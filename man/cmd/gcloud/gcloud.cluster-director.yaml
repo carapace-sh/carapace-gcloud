@@ -8,131 +8,1520 @@ commands:
         - name: create
           description: Creates a Cluster Director resource.
           documentation:
-            command: Creates a Cluster Director resource.
+            command: |4
+                *gcloud cluster-director clusters create* facilitates the creation of a cluster resource.
+
+                Use one of the following options to create a cluster:
+                - [Preferred] Use granular flags to define cluster specs.
+                - Use --reference-architecture to apply pre-configured templates.
+
+                ## REFERENCE ARCHITECTURES
+                Reference architectures allow you to quickly provision clusters with pre-defined configurations for compute, storage, and orchestrator.
+
+                *quickstart* (applied when using `--reference-architecture=quickstart`):
+                - Compute: 2x a3-megagpu-8g nodes (Flex Start, max duration 7 days).
+                - Login Node: 1x n2-standard-16 node.
+                - Storage: 36TB Lustre storage (scratch disk).
+
+                *a3-ultra* (applied when using `--reference-architecture=a3-ultra`):
+                - Compute: 4x reserved nodes (requires specifying `--reserved-instances`).
+                - Login Node: 1x n2-standard-16 node.
+                - Storage: 36TB Lustre storage (scratch disk) and 5.1TB Filestore storage.
+
+                *a4-high-flex-start* (applied when using `--reference-architecture=a4-high-flex-start`):
+                - Compute: 4x a4-highgpu-8g nodes (Flex Start, max duration 7 days).
+                - Login Node: 1x n2-standard-16 node.
+                - Storage: 18TB Lustre storage (scratch disk) and 2TB Filestore storage.
+
+                *a4x-high* (applied when using `--reference-architecture=a4x-high`):
+                - Compute: 18x reserved nodes (requires specifying `--reserved-instances`).
+                - Login Node: 1x n2-standard-16 node.
+                - Storage: 36TB Lustre storage (scratch disk).
+
+                *g4-flex-start* (applied when using `--reference-architecture=g4-flex-start`):
+                - Compute: 4x g4-standard-384 nodes (Flex Start, max duration 7 days).
+                - Login Node: 1x n2-standard-16 node.
+                - Storage: 36TB Lustre storage (scratch disk) and 10.2TB Filestore storage.
+
+                *h4d-highmem-flex-start* (applied when using `--reference-architecture=h4d-highmem-flex-start`):
+                - Compute: 4x h4d-highmem-192 nodes (Flex Start, max duration 7 days).
+                - Login Node: 1x n2-standard-16 node.
+                - Storage: 18TB Lustre storage (scratch disk) and 1TB Filestore storage.
+
+                Please refer to the examples below for more details.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                buckets: Reference of existing Google Cloud Storage bucket.
-                create-buckets: Parameters to create a Google Cloud Storage bucket.
-                create-filestores: Parameters to create a filestore instance.
-                create-lustres: Parameters to create a Lustre instance.
-                create-network: Parameters to create a VPC (Virtual Private Cloud) network.
-                description: Description of the cluster.
-                filestores: Reference of existing filestore instance.
-                flex-start-instances: Parameters to define cluster Flex Start instances.
-                labels: Cluster labels as key value pairs.
-                location: Location ID of the cluster resource.
-                lustres: Reference of existing Lustre instance.
-                network: Reference of existing network name.
-                network-project: Project ID of the project containing the network and subnetwork
-                on-demand-instances: Parameters to define cluster on demand instances.
-                reference-architecture: Reference a pre-defined architecture.
-                reserved-instances: Parameters to define cluster reserved instances.
-                slurm-default-partition: Parameters to define slurm cluster default partition.
-                slurm-epilog-scripts: Slurm epilog bash scripts.
-                slurm-login-node: Parameters to define slurm cluster login node.
-                slurm-node-sets: Parameters to define slurm cluster nodeset config.
-                slurm-partitions: Parameters to define slurm cluster partitions.
-                slurm-prolog-scripts: Slurm prolog bash scripts.
-                spot-instances: Parameters to define cluster spot instances.
-                subnet: Reference of existing subnetwork name.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                buckets: |-
+                    Reference of existing Google Cloud Storage bucket.
+                    +
+                    id: ID of the bucket resource, used to refer to this resource in storage-configs.
+                    name: Name of the existing Cloud Storage bucket to import from your project in the format of bucket-name.
+                    +
+                    For example --buckets id=my-bucket,name=bucket-1.
+                    +
+                    Sets `buckets` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --buckets=id=string,name=string --buckets=id=string,name=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --buckets='[{"id": "string", "name": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --buckets=path_to_file.(yaml|json)
+                    +
+                    ```
+                create-buckets: |-
+                    Parameters to create a Google Cloud Storage bucket.
+                    +
+                    Required fields:
+                    - id
+                    - name
+                    +
+                    For example --create-buckets id=my-bucket,name=bucket-1,storageClass=STANDARD,enableHNS=true
+                    +
+                    Supported storageClass values:
+                    - STANDARD
+                    - NEARLINE
+                    - COLDLINE
+                    - ARCHIVE
+                    +
+                    Defaults:
+                    - storageClass: STANDARD
+                    +
+                    Note:
+                    - Either storageClass or enableAutoclass can be set.
+                    - HNS: Hierarchical namespace. Hierarchical namespace buckets cannot use Autoclass.
+                    +
+                    Sets `create_buckets` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --create-buckets=enableAutoclass=boolean,enableHNS=boolean,id=string,name=string,storageClass=string --create-buckets=enableAutoclass=boolean,enableHNS=boolean,id=string,name=string,storageClass=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --create-buckets='[{"enableAutoclass": boolean, "enableHNS": boolean, "id": "string", "name": "string", "storageClass": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --create-buckets=path_to_file.(yaml|json)
+                    +
+                    ```
+                create-filestores: |-
+                    Parameters to create a filestore instance.
+                    +
+                    Required fields:
+                    - id
+                    - name
+                    - tier
+                    - capacityGb
+                    - fileshare
+                    +
+                    For example --create-filestores id=my-fs,name=locations/us-central1/instances/filestore-1,tier=REGIONAL,capacityGb=1024,fileshare=share1
+                    +
+                    id: Alphanumeric identifier of the filestore resource. Can be used to refer to this resource in storage-configs.
+                    name: Name of the filestore instance to create in your project in the format of locations/us-central1/instances/filestore-1.
+                    +
+                    capacityGb: Size of the filestore in GiB. Must be between 1024 and 102400, and must meet scalability requirements described at
+                    https://cloud.google.com/filestore/docs/service-tiers.
+                    +
+                    fileshare: The directory on a Filestore instance where all shared files
+                    are stored. Must match the regex `[a-z]([-a-z0-9]*[a-z0-9])?`, be 1-63
+                    characters in length, and comply with RFC1035.
+                    +
+                    Supported protocol values:
+                    - NFSV3
+                    - NFSV41
+                    - If not specified, defaults to NFSV3
+                    +
+                    Defaults:
+                    - protocol: NFSV3.
+                    +
+                    Sets `create_filestores` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --create-filestores=capacityGb=int,description=string,fileshare=string,id=string,name=string,protocol=string,tier=string --create-filestores=capacityGb=int,description=string,fileshare=string,id=string,name=string,protocol=string,tier=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --create-filestores='[{"capacityGb": int, "description": "string", "fileshare": "string", "id": "string", "name": "string", "protocol": "string", "tier": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --create-filestores=path_to_file.(yaml|json)
+                    +
+                    ```
+                create-lustres: |-
+                    Parameters to create a Lustre instance.
+                    +
+                    Required fields:
+                    - id
+                    - name
+                    - capacityGb
+                    - filesystem.
+                    +
+                    id: ID of the lustre resource, used to refer to this resource in storage-configs.
+                    +
+                    name: Name of the Managed Lustre instance to create in your project in the format of locations/us-central1/instances/lustre-1.
+                    +
+                    For example --create-lustres id=my-lustre,name=locations/us-central1/instances/lustre-1,capacityGb=1024,filesystem=fs-1,perUnitStorageThroughput=1000
+                    +
+                    Values for perUnitStorageThroughput: 125, 250, 500, 1000.
+                    +
+                    Sets `create_lustres` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --create-lustres=capacityGb=int,description=string,filesystem=string,id=string,name=string,perUnitStorageThroughput=int --create-lustres=capacityGb=int,description=string,filesystem=string,id=string,name=string,perUnitStorageThroughput=int
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --create-lustres='[{"capacityGb": int, "description": "string", "filesystem": "string", "id": "string", "name": "string", "perUnitStorageThroughput": int}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --create-lustres=path_to_file.(yaml|json)
+                    +
+                    ```
+                create-network: |-
+                    Parameters to create a VPC (Virtual Private Cloud) network.
+                    +
+                    Required fields:
+                    - name
+                    Name: Must match the regex `[a-z]([-a-z0-9]*[a-z0-9])?`, be 1-63
+                    characters in length, and comply with RFC1035.
+                    +
+                    Description: A description of the network. Maximum of 2048 characters.
+                    +
+                    For example --create-network name=network-1,description="My network".
+                    +
+                    Sets `create_network` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --create-network=description=string,name=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --create-network='{"description": "string", "name": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --create-network=path_to_file.(yaml|json)
+                    +
+                    ```
+                description: |-
+                    Description of the cluster.
+                    +
+                    For example --description "My cluster"
+                filestores: |-
+                    Reference of existing filestore instance.
+                    +
+                    id: ID of the filestore resource, used to refer to this resource in storage-configs.
+                    name: Name of the existing filestore instance to import from your project in the format of locations/us-central1/instances/filestore-1.
+                    +
+                    For example --filestores id=my-fs,name=locations/us-central1/instances/filestore-1.
+                    +
+                    Sets `filestores` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --filestores=id=string,name=string --filestores=id=string,name=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --filestores='[{"id": "string", "name": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --filestores=path_to_file.(yaml|json)
+                    +
+                    ```
+                flex-start-instances: |-
+                    Parameters to define cluster Flex Start instances.
+                    +
+                    For example --flex-start-instances id=c1,zone=us-central1-a,machineType=n1-standard-1,maxDuration=10000s.
+                    +
+                    Sets `flex_start_instances` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --flex-start-instances=id=string,machineType=string,maxDuration=string,zone=string --flex-start-instances=id=string,machineType=string,maxDuration=string,zone=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --flex-start-instances='[{"id": "string", "machineType": "string", "maxDuration": "string", "zone": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --flex-start-instances=path_to_file.(yaml|json)
+                    +
+                    ```
+                labels: |-
+                    Cluster labels as key value pairs.
+                    +
+                    For example --labels key1=value1,key2=value2.
+                    +
+                    Sets `labels` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels={string=string}
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: |-
+                    Location ID of the cluster resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `cluster` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                lustres: |-
+                    Reference of existing Lustre instance.
+                    +
+                    id: ID of the lustre resource, used to refer to this resource in storage-configs.
+                    name: Name of the existing Managed Lustre instance to import from your project in the format of locations/us-central1/instances/lustre-1.
+                    +
+                    For example --lustres id=my-lustre,name=locations/us-central1/instances/lustre-1.
+                    +
+                    Sets `lustres` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --lustres=id=string,name=string --lustres=id=string,name=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --lustres='[{"id": "string", "name": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --lustres=path_to_file.(yaml|json)
+                    +
+                    ```
+                network: |-
+                    Reference of existing network name.
+                    If the network is in a different project (Shared VPC), specify
+                    the project ID using --network-project.
+                    +
+                    For example --network network-1
+                network-project: |-
+                    Project ID of the project containing the network and subnetwork
+                    resources, if different from the cluster project (e.g. for Shared VPC).
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                on-demand-instances: |-
+                    Parameters to define cluster on demand instances.
+                    +
+                    For example --on-demand-instances id=c1,zone=us-central1-a,machineType=n1-standard-1.
+                    +
+                    Sets `on_demand_instances` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --on-demand-instances=id=string,machineType=string,zone=string --on-demand-instances=id=string,machineType=string,zone=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --on-demand-instances='[{"id": "string", "machineType": "string", "zone": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --on-demand-instances=path_to_file.(yaml|json)
+                    +
+                    ```
+                reference-architecture: |-
+                    Reference a pre-defined architecture. Available options:
+                    - a3-ultra: 4x reserved nodes (requires --reserved-instances), 1x login node (n2-standard-16), 36TB Lustre storage, and 5.1TB Filestore storage.
+                    - a4-high-flex-start: 4x a4-highgpu-8g compute nodes (Flex Start), 1x login node (n2-standard-16), 18TB Lustre storage, and 2TB Filestore storage.
+                    - a4x-high: 18x reserved nodes (requires --reserved-instances), 1x login node (n2-standard-16), and 36TB Lustre storage.
+                    - g4-flex-start: 4x g4-standard-384 compute nodes (Flex Start), 1x login node (n2-standard-16), 36TB Lustre storage, and 10.2TB Filestore storage.
+                    - h4d-highmem-flex-start: 4x h4d-highmem-192 compute nodes (Flex Start), 1x login node (n2-standard-16), 18TB Lustre storage, and 1TB Filestore storage.
+                    - quickstart: 2x a3-megagpu-8g compute nodes (Flex Start, max duration 7 days), 1x login node (n2-standard-16), and 36TB Lustre storage. _REFERENCE_ARCHITECTURE_ must be one of: *a3-ultra*, *a4-high-flex-start*, *a4x-high*, *g4-flex-start*, *h4d-highmem-flex-start*, *quickstart*.
+                reserved-instances: |-
+                    Parameters to define cluster reserved instances.
+                    +
+                    For example --reserved-instances id=c1,reservation=zones/us-central1-a/reservations/reservation-1.
+                    +
+                    Sets `reserved_instances` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --reserved-instances=id=string,reservation=string --reserved-instances=id=string,reservation=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --reserved-instances='[{"id": "string", "reservation": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --reserved-instances=path_to_file.(yaml|json)
+                    +
+                    ```
+                slurm-default-partition: |-
+                    Parameters to define slurm cluster default partition.
+                    +
+                    For example --slurm-default-partition p1
+                slurm-epilog-scripts: |-
+                    Slurm epilog bash scripts.
+                    +
+                    For example --slurm-epilog-scripts script1.sh,script2.sh
+                slurm-login-node: |-
+                    Parameters to define slurm cluster login node.
+                    +
+                    Required:
+                    - machineType
+                    - zone
+                    +
+                    For example --slurm-login-node machineType=n1-standard-1,zone=us-central1-a,count=1
+                    +
+                    Defaults:
+                    - count: 1
+                    - enableOsLogin: true
+                    - enablePublicIPs: true
+                    - bootDisk.sizeGb: 100
+                    +
+                    Note:
+                    - startupScript:
+                      - Either str or file_path
+                      - For file_path, only bash file format (.sh or .bash) is supported.
+                      - For file_path, only absolute path is supported.
+                    - bootDisk:
+                      - Must be 50 GB or greater.
+                    +
+                    Sets `slurm_login_node` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --slurm-login-node=bootDisk={sizeGb=int,type=string},count=int,enableOsLogin=boolean,enablePublicIps=boolean,labels={string=string},machineType=string,startupScript=string,storageConfigs=[{id=string,localMount=string}],zone=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --slurm-login-node='{"bootDisk": {"sizeGb": int, "type": "string"}, "count": int, "enableOsLogin": boolean, "enablePublicIps": boolean, "labels": {"string": "string"}, "machineType": "string", "startupScript": "string", "storageConfigs": [{"id": "string", "localMount": "string"}], "zone": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --slurm-login-node=path_to_file.(yaml|json)
+                    +
+                    ```
+                slurm-node-sets: |-
+                    Parameters to define slurm cluster nodeset config.
+                    +
+                    Required fields:
+                    - id
+                    +
+                    For example --slurm-node-sets id=ns1,computeId=c1,staticNodeCount=1,maxDynamicNodeCount=2,computeInstance=[startupScript="echo hello",labels="k1=v1"]
+                    +
+                    Defaults:
+                    +
+                    Note:
+                    - startupScript:
+                      - Either str or file_path
+                      - For file_path, only bash file format (.sh or .bash) is supported.
+                      - For file_path, only absolute path is supported.
+                    +
+                    Sets `slurm_node_sets` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --slurm-node-sets=computeId=string,computeInstance={bootDisk={sizeGb=int,type=string},labels={string=string},startupScript=string},id=string,maxDynamicNodeCount=int,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}] --slurm-node-sets=computeId=string,computeInstance={bootDisk={sizeGb=int,type=string},labels={string=string},startupScript=string},id=string,maxDynamicNodeCount=int,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}]
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --slurm-node-sets='[{"computeId": "string", "computeInstance": {"bootDisk": {"sizeGb": int, "type": "string"}, "labels": {"string": "string"}, "startupScript": "string"}, "id": "string", "maxDynamicNodeCount": int, "staticNodeCount": int, "storageConfigs": [{"id": "string", "localMount": "string"}]}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --slurm-node-sets=path_to_file.(yaml|json)
+                    +
+                    ```
+                slurm-partitions: |-
+                    Parameters to define slurm cluster partitions.
+                    +
+                    For example --slurm-partitions id=p1,nodesetIds=[ns1,ns2].
+                    +
+                    Sets `slurm_partitions` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --slurm-partitions=id=string,nodeSetIds=[string] --slurm-partitions=id=string,nodeSetIds=[string]
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --slurm-partitions='[{"id": "string", "nodeSetIds": ["string"]}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --slurm-partitions=path_to_file.(yaml|json)
+                    +
+                    ```
+                slurm-prolog-scripts: |-
+                    Slurm prolog bash scripts.
+                    +
+                    For example --slurm-prolog-scripts script1.sh,script2.sh
+                spot-instances: |-
+                    Parameters to define cluster spot instances.
+                    +
+                    For example --spot-instances id=c1,zone=us-central1-a,machineType=n1-standard-1.
+                    +
+                    Sets `spot_instances` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --spot-instances=id=string,machineType=string,terminationAction=string,zone=string --spot-instances=id=string,machineType=string,terminationAction=string,zone=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --spot-instances='[{"id": "string", "machineType": "string", "terminationAction": "string", "zone": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --spot-instances=path_to_file.(yaml|json)
+                    +
+                    ```
+                subnet: |-
+                    Reference of existing subnetwork name.
+                    If the subnetwork is in a different project (Shared VPC), specify
+                    the project ID using --network-project.
+                    +
+                    For example --subnet regions/us-central1/subnetworks/subnet-1
         - name: delete
           description: Deletes a Cluster Director resource.
           documentation:
-            command: Deletes a Cluster Director resource.
+            command: |
+                Deletes a Cluster Director resource.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                location: Location ID of the cluster resource.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    Location ID of the cluster resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `cluster` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
         - name: describe
           description: Gets details of a Cluster Director resource.
           documentation:
-            command: Gets details of a Cluster Director resource.
+            command: |
+                Gets details of a Cluster Director resource.
             flag:
-                location: Location ID of the cluster resource.
+                location: |-
+                    Location ID of the cluster resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `cluster` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: export
           description: Exports a Cluster Director resource.
           documentation:
-            command: Exports a Cluster Director resource.
+            command: |
+                Exports a Cluster Director resource configuration to a YAML file.
             flag:
-                destination: Path to a YAML file where the configuration will be exported.
-                endpoint-mode: Specifies endpoint mode for a given command.
-                location: Location ID of the cluster resource.
+                destination: |-
+                    Path to a YAML file where the configuration will be exported.
+                    The exported data will not contain any output-only fields.
+                    Alternatively, you may omit this flag to write to standard output.
+                    For a schema describing the export/import format, see
+                    $CLOUDSDKROOT/lib/googlecloudsdk/schemas/...
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                location: |-
+                    Location ID of the cluster resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `cluster` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: import
           description: Imports a Cluster Director resource.
           documentation:
-            command: Imports a Cluster Director resource.
+            command: |
+                Imports a Cluster Director resource configuration from a YAML file.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                endpoint-mode: Specifies endpoint mode for a given command.
-                location: Location ID of the cluster resource.
-                source: Path to a YAML file containing the configuration export data.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                location: |-
+                    Location ID of the cluster resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `cluster` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                source: |-
+                    Path to a YAML file containing the configuration export data. The
+                    YAML file must not contain any output-only fields. Alternatively, you
+                    may omit this flag to read from standard input. For a schema
+                    describing the export/import format, see:
+                    $CLOUDSDKROOT/lib/googlecloudsdk/schemas/...
+                    +
+                    $CLOUDSDKROOT is can be obtained with the following command:
+                    +
+                      $ gcloud info --format='value(installation.sdk_root)'
         - name: list
           description: List Cluster Director resources.
           documentation:
-            command: List Cluster Director resources.
+            command: |
+                List Cluster Director resources.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Updates a Cluster Director resource.
           documentation:
-            command: Updates a Cluster Director resource.
+            command: |4
+                *gcloud cluster-director clusters update* facilitates the updation of a cluster resource.
+
+                There are following ways to update a cluster:
+                - [Preferred] Use granular flags to update cluster specs, based on read-modify-update pattern.
+                  - Read the existing cluster specs through `get` cluster request.
+                  - Modify the cluster specs through granular flags.
+                  - Update the cluster specs through `patch` cluster request.
+
+                Please refer to the examples below for more details.
             flag:
-                add-filestore-instances: Reference of existing filestore instance.
-                add-flex-start-instances: Parameters to define cluster Flex Start instances.
-                add-labels: Cluster labels as key value pairs.
-                add-lustre-instances: Reference of existing Lustre instance.
-                add-new-filestore-instances: Parameters to create a filestore instance.
-                add-new-lustre-instances: Parameters to create a Lustre instance.
-                add-new-storage-buckets: Parameters to create a Google Cloud Storage bucket.
-                add-on-demand-instances: Parameters to define cluster on demand instances.
-                add-reserved-instances: Parameters to define cluster reserved instances.
-                add-slurm-epilog-scripts: Slurm epilog bash scripts.
-                add-slurm-node-sets: Parameters to define slurm cluster nodeset config.
-                add-slurm-partitions: Parameters to define slurm cluster partitions.
-                add-slurm-prolog-scripts: Slurm prolog bash scripts.
-                add-spot-instances: Parameters to define cluster spot instances.
-                add-storage-buckets: Reference of existing Google Cloud Storage bucket.
-                async: Return immediately, without waiting for the operation in progress to
-                description: Description of the cluster.
-                location: Location ID of the cluster resource.
-                remove-filestore-instances: Parameters to remove filestore instance config by filestore name.
-                remove-flex-start-instances: Parameters to remove Flex Start instance config by compute id.
-                remove-labels: Parameters to remove cluster label by key.
-                remove-lustre-instances: Parameters to remove lustre instance config by lustre name.
-                remove-on-demand-instances: Parameters to remove on demand instances config by compute id.
-                remove-reserved-instances: Parameters to remove reserved instance config by compute id.
-                remove-slurm-epilog-scripts: Scripts to remove from Slurm epilog bash scripts.
-                remove-slurm-node-sets: Parameters to remove slurm nodeset config by nodeset id.
-                remove-slurm-partitions: Parameters to remove slurm partition config by partition id.
-                remove-slurm-prolog-scripts: Scripts to remove from Slurm prolog bash scripts.
-                remove-spot-instances: Parameters to remove spot instance config by compute id.
-                remove-storage-buckets: Parameters to remove Google Cloud Storage bucket by bucket name.
-                slurm-default-partition: Parameters to define slurm cluster default partition.
-                update-slurm-login-node: Parameters to update slurm cluster login node.
-                update-slurm-node-sets: Parameters to define and update slurm cluster nodeset config.
-                update-slurm-partitions: Parameters to define and update slurm cluster partition config.
+                add-filestore-instances: |-
+                    Reference of existing filestore instance.
+                    +
+                    id: ID of the filestore resource, used to refer to this resource in storage-configs.
+                    name: Name of the existing filestore instance to import from your project in the format of locations/us-central1/instances/filestore-1.
+                    +
+                    For example --add-filestore-instances id=my-fs,name=locations/us-central1/instances/filestore-1.
+                    +
+                    Sets `add_filestore_instances` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-filestore-instances=id=string,name=string --add-filestore-instances=id=string,name=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-filestore-instances='[{"id": "string", "name": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-filestore-instances=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-flex-start-instances: |-
+                    Parameters to define cluster Flex Start instances.
+                    +
+                    For example --add-flex-start-instances id=c1,zone=us-central1-a,machineType=n1-standard-1,maxDuration=10000s.
+                    +
+                    Sets `add_flex_start_instances` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-flex-start-instances=id=string,machineType=string,maxDuration=string,zone=string --add-flex-start-instances=id=string,machineType=string,maxDuration=string,zone=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-flex-start-instances='[{"id": "string", "machineType": "string", "maxDuration": "string", "zone": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-flex-start-instances=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-labels: |-
+                    Cluster labels as key value pairs.
+                    +
+                    For example --add-labels key1=value1,key2=value2.
+                    +
+                    Sets `add_labels` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-labels={string=string}
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-lustre-instances: |-
+                    Reference of existing Lustre instance.
+                    +
+                    id: ID of the lustre resource, used to refer to this resource in storage-configs.
+                    name: Name of the existing Managed Lustre instance to import from your project in the format of locations/us-central1/instances/lustre-1.
+                    +
+                    For example --add-lustre-instances id=my-lustre,name=locations/us-central1/instances/lustre-1.
+                    +
+                    Sets `add_lustre_instances` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-lustre-instances=id=string,name=string --add-lustre-instances=id=string,name=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-lustre-instances='[{"id": "string", "name": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-lustre-instances=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-new-filestore-instances: |-
+                    Parameters to create a filestore instance.
+                    +
+                    Required fields:
+                    - id
+                    - name
+                    - tier
+                    - capacityGb
+                    - fileshare
+                    +
+                    For example --create-filestores id=my-fs,name=locations/us-central1/instances/filestore-1,tier=REGIONAL,capacityGb=1024,fileshare=share1
+                    +
+                    id: Alphanumeric identifier of the filestore resource. Can be used to refer to this resource in storage-configs.
+                    name: Name of the filestore instance to create in your project in the format of locations/us-central1/instances/filestore-1.
+                    +
+                    capacityGb: Size of the filestore in GiB. Must be between 1024 and 102400, and must meet scalability requirements described at
+                    https://cloud.google.com/filestore/docs/service-tiers.
+                    +
+                    fileshare: The directory on a Filestore instance where all shared files
+                    are stored. Must match the regex `[a-z]([-a-z0-9]*[a-z0-9])?`, be 1-63
+                    characters in length, and comply with RFC1035.
+                    +
+                    Supported protocol values:
+                    - NFSV3
+                    - NFSV41
+                    - If not specified, defaults to NFSV3
+                    +
+                    Defaults:
+                    - protocol: NFSV3.
+                    +
+                    Sets `add_new_filestore_instances` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-new-filestore-instances=capacityGb=int,description=string,fileshare=string,id=string,name=string,protocol=string,tier=string --add-new-filestore-instances=capacityGb=int,description=string,fileshare=string,id=string,name=string,protocol=string,tier=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-new-filestore-instances='[{"capacityGb": int, "description": "string", "fileshare": "string", "id": "string", "name": "string", "protocol": "string", "tier": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-new-filestore-instances=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-new-lustre-instances: |-
+                    Parameters to create a Lustre instance.
+                    +
+                    Required fields:
+                    - id
+                    - name
+                    - capacityGb
+                    - filesystem.
+                    +
+                    id: ID of the lustre resource, used to refer to this resource in storage-configs.
+                    +
+                    name: Name of the Managed Lustre instance to create in your project in the format of locations/us-central1/instances/lustre-1.
+                    +
+                    For example --add-new-lustre-instances id=my-lustre,name=locations/us-central1/instances/lustre-1,capacityGb=1024,filesystem=fs-1,perUnitStorageThroughput=1000
+                    +
+                    Values for perUnitStorageThroughput: 125, 250, 500, 1000.
+                    +
+                    Sets `add_new_lustre_instances` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-new-lustre-instances=capacityGb=int,description=string,filesystem=string,id=string,name=string,perUnitStorageThroughput=int --add-new-lustre-instances=capacityGb=int,description=string,filesystem=string,id=string,name=string,perUnitStorageThroughput=int
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-new-lustre-instances='[{"capacityGb": int, "description": "string", "filesystem": "string", "id": "string", "name": "string", "perUnitStorageThroughput": int}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-new-lustre-instances=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-new-storage-buckets: |-
+                    Parameters to create a Google Cloud Storage bucket.
+                    +
+                    Required fields:
+                    - id
+                    - name
+                    +
+                    For example --add-new-storage-buckets id=my-bucket,name=bucket-1,storageClass=STANDARD,enableHNS=true
+                    +
+                    Supported storageClass values:
+                    - STANDARD
+                    - NEARLINE
+                    - COLDLINE
+                    - ARCHIVE
+                    +
+                    Defaults:
+                    - storageClass: STANDARD
+                    +
+                    Note:
+                    - Either storageClass or enableAutoclass can be set.
+                    - HNS: Hierarchical namespace. Hierarchical namespace buckets cannot use Autoclass.
+                    +
+                    Sets `add_new_storage_buckets` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-new-storage-buckets=enableAutoclass=boolean,enableHNS=boolean,id=string,name=string,storageClass=string --add-new-storage-buckets=enableAutoclass=boolean,enableHNS=boolean,id=string,name=string,storageClass=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-new-storage-buckets='[{"enableAutoclass": boolean, "enableHNS": boolean, "id": "string", "name": "string", "storageClass": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-new-storage-buckets=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-on-demand-instances: |-
+                    Parameters to define cluster on demand instances.
+                    +
+                    For example --add-on-demand-instances id=c1,zone=us-central1-a,machineType=n1-standard-1.
+                    +
+                    Sets `add_on_demand_instances` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-on-demand-instances=id=string,machineType=string,zone=string --add-on-demand-instances=id=string,machineType=string,zone=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-on-demand-instances='[{"id": "string", "machineType": "string", "zone": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-on-demand-instances=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-reserved-instances: |-
+                    Parameters to define cluster reserved instances.
+                    +
+                    For example --add-reserved-instances id=c1,reservation=zones/us-central1-a/reservations/reservation-1.
+                    +
+                    Sets `add_reserved_instances` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-reserved-instances=id=string,reservation=string --add-reserved-instances=id=string,reservation=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-reserved-instances='[{"id": "string", "reservation": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-reserved-instances=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-slurm-epilog-scripts: |-
+                    Slurm epilog bash scripts.
+                    +
+                    For example --add-slurm-epilog-scripts script1.sh,script2.sh
+                add-slurm-node-sets: |-
+                    Parameters to define slurm cluster nodeset config.
+                    +
+                    Required fields:
+                    - id
+                    +
+                    For example --add-slurm-node-sets id=ns1,computeId=c1,staticNodeCount=1,maxDynamicNodeCount=2,computeInstance=[startupScript="echo hello",labels="k1=v1"]
+                    +
+                    Defaults:
+                    +
+                    Note:
+                    - startupScript:
+                      - Either str or file_path
+                      - For file_path, only bash file format (.sh or .bash) is supported.
+                      - For file_path, only absolute path is supported.
+                    +
+                    Sets `add_slurm_node_sets` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-slurm-node-sets=computeId=string,computeInstance={bootDisk={sizeGb=int,type=string},labels={string=string},startupScript=string},id=string,maxDynamicNodeCount=int,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}] --add-slurm-node-sets=computeId=string,computeInstance={bootDisk={sizeGb=int,type=string},labels={string=string},startupScript=string},id=string,maxDynamicNodeCount=int,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}]
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-slurm-node-sets='[{"computeId": "string", "computeInstance": {"bootDisk": {"sizeGb": int, "type": "string"}, "labels": {"string": "string"}, "startupScript": "string"}, "id": "string", "maxDynamicNodeCount": int, "staticNodeCount": int, "storageConfigs": [{"id": "string", "localMount": "string"}]}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-slurm-node-sets=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-slurm-partitions: |-
+                    Parameters to define slurm cluster partitions.
+                    +
+                    For example --add-slurm-partitions id=p1,nodesetIds=[ns1,ns2].
+                    +
+                    Sets `add_slurm_partitions` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-slurm-partitions=id=string,nodeSetIds=[string] --add-slurm-partitions=id=string,nodeSetIds=[string]
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-slurm-partitions='[{"id": "string", "nodeSetIds": ["string"]}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-slurm-partitions=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-slurm-prolog-scripts: |-
+                    Slurm prolog bash scripts.
+                    +
+                    For example --add-slurm-prolog-scripts script1.sh,script2.sh
+                add-spot-instances: |-
+                    Parameters to define cluster spot instances.
+                    +
+                    For example --add-spot-instances id=c1,zone=us-central1-a,machineType=n1-standard-1.
+                    +
+                    Sets `add_spot_instances` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-spot-instances=id=string,machineType=string,terminationAction=string,zone=string --add-spot-instances=id=string,machineType=string,terminationAction=string,zone=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-spot-instances='[{"id": "string", "machineType": "string", "terminationAction": "string", "zone": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-spot-instances=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-storage-buckets: |-
+                    Reference of existing Google Cloud Storage bucket.
+                    +
+                    id: ID of the bucket resource, used to refer to this resource in storage-configs.
+                    name: Name of the existing Cloud Storage bucket to import from your project in the format of bucket-name.
+                    +
+                    For example --add-storage-buckets id=my-bucket,name=bucket-1.
+                    +
+                    Sets `add_storage_buckets` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-storage-buckets=id=string,name=string --add-storage-buckets=id=string,name=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-storage-buckets='[{"id": "string", "name": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-storage-buckets=path_to_file.(yaml|json)
+                    +
+                    ```
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                description: |-
+                    Description of the cluster.
+                    +
+                    For example --description "My cluster"
+                location: |-
+                    Location ID of the cluster resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `cluster` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                remove-filestore-instances: |-
+                    Parameters to remove filestore instance config by filestore name.
+                    +
+                    For example --remove-filestore-instances locations/us-central1/instances/filestore-1,locations/us-central1/instances/filestore-2,...
+                remove-flex-start-instances: |-
+                    Parameters to remove Flex Start instance config by compute id.
+                    +
+                    For example --remove-flex-start-instances c1,c2,...
+                remove-labels: |-
+                    Parameters to remove cluster label by key.
+                    +
+                    For example --remove-labels key1,key2,...
+                remove-lustre-instances: |-
+                    Parameters to remove lustre instance config by lustre name.
+                    +
+                    For example --remove-lustre-instances locations/us-central1/instances/lustre-1,locations/us-central1/instances/lustre-2,...
+                remove-on-demand-instances: |-
+                    Parameters to remove on demand instances config by compute id.
+                    +
+                    For example --remove-on-demand-instances c1,c2,...
+                remove-reserved-instances: |-
+                    Parameters to remove reserved instance config by compute id.
+                    +
+                    For example --remove-reserved-instances c1,c2,...
+                remove-slurm-epilog-scripts: |-
+                    Scripts to remove from Slurm epilog bash scripts.
+                    +
+                    For example --remove-slurm-epilog-scripts script1.sh,script2.sh
+                remove-slurm-node-sets: |-
+                    Parameters to remove slurm nodeset config by nodeset id.
+                    +
+                    For example --remove-slurm-node-sets ns1,ns2,...
+                remove-slurm-partitions: |-
+                    Parameters to remove slurm partition config by partition id.
+                    +
+                    For example --remove-slurm-partitions p1,p2,...
+                remove-slurm-prolog-scripts: |-
+                    Scripts to remove from Slurm prolog bash scripts.
+                    +
+                    For example --remove-slurm-prolog-scripts script1.sh,script2.sh
+                remove-spot-instances: |-
+                    Parameters to remove spot instance config by compute id.
+                    +
+                    For example --remove-spot-instances c1,c2,...
+                remove-storage-buckets: |-
+                    Parameters to remove Google Cloud Storage bucket by bucket name.
+                    +
+                    For example --remove-storage-buckets bucket-1,bucket-2,...
+                slurm-default-partition: |-
+                    Parameters to define slurm cluster default partition.
+                    +
+                    For example --slurm-default-partition p1
+                update-slurm-login-node: |-
+                    Parameters to update slurm cluster login node.
+                    Only bootDisk, count and startupScript can be updated.
+                    +
+                    For example --update-slurm-login-node count=2,startupScript="echo hello".
+                    +
+                    Sets `update_slurm_login_node` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-slurm-login-node=bootDisk={sizeGb=int,type=string},count=int,startupScript=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-slurm-login-node='{"bootDisk": {"sizeGb": int, "type": "string"}, "count": int, "startupScript": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-slurm-login-node=path_to_file.(yaml|json)
+                    +
+                    ```
+                update-slurm-node-sets: |-
+                    Parameters to define and update slurm cluster nodeset config.
+                    +
+                    For example --update-slurm-node-sets id=ns1,staticNodeCount=1,maxDynamicNodeCount=2,computeInstance=[startupScript="echo hello"].
+                    +
+                    Sets `update_slurm_node_sets` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-slurm-node-sets=computeId=string,computeInstance={bootDisk={sizeGb=int,type=string},labels={string=string},startupScript=string},id=string,maxDynamicNodeCount=int,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}] --update-slurm-node-sets=computeId=string,computeInstance={bootDisk={sizeGb=int,type=string},labels={string=string},startupScript=string},id=string,maxDynamicNodeCount=int,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}]
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-slurm-node-sets='[{"computeId": "string", "computeInstance": {"bootDisk": {"sizeGb": int, "type": "string"}, "labels": {"string": "string"}, "startupScript": "string"}, "id": "string", "maxDynamicNodeCount": int, "staticNodeCount": int, "storageConfigs": [{"id": "string", "localMount": "string"}]}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-slurm-node-sets=path_to_file.(yaml|json)
+                    +
+                    ```
+                update-slurm-partitions: |-
+                    Parameters to define and update slurm cluster partition config.
+                    +
+                    For example --update-slurm-partitions id=p1,nodesetIds=[ns1,ns2].
+                    +
+                    Sets `update_slurm_partitions` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-slurm-partitions=id=string,nodeSetIds=[string] --update-slurm-partitions=id=string,nodeSetIds=[string]
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-slurm-partitions='[{"id": "string", "nodeSetIds": ["string"]}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-slurm-partitions=path_to_file.(yaml|json)
+                    +
+                    ```
       documentation:
-        command: Deploy and manage large-scale AI and high-performance computing (HPC) clusters.
+        command: |-
+            Cluster Director is a unified management plane that simplifies deploying and
+            running large-scale AI and high-performance computing (HPC) clusters.
+
+            The service automates complex infrastructure setup by integrating compute,
+            networking, and storage to maximize performance and minimize downtimes.
+
+            To start from a pre-configuration:
+            - Use `--reference-architecture=quickstart` to create and connect a managed
+            Slurm cluster with basic defaults
+            - Use `--reference-architecture` to choose from workload-optimized templates
+
+            To fully customize:
+            - Run the 'clusters create' command for the most granular configuration
+            options
+
+
+            Learn more at https://docs.cloud.google.com/cluster-director/
     - name: locations
       description: View supported locations.
       commands:
         - name: describe
           description: Describe locations.
           documentation:
-            command: Describe locations.
+            command: |
+                Describe a location.
         - name: list
           description: List locations.
           documentation:
-            command: List locations.
+            command: |
+                List locations.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
       documentation:
         command: View supported locations.
     - name: operations
@@ -141,10 +1530,32 @@ commands:
         - name: describe
           description: Describe operations.
           documentation:
-            command: Describe operations.
+            command: Describe an operation
             flag:
-                location: The location id of the operation resource.
+                location: |-
+                    The location id of the operation resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `operation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
       documentation:
         command: Manage Operation resources.
 documentation:
-    command: Manage Cluster Director resources.
+    command: |-
+        Cluster Director is a unified management plane that simplifies deploying and
+        running large-scale AI and high-performance computing (HPC) clusters.
+
+        The service automates complex infrastructure setup by integrating compute,
+        networking, and storage to maximize performance and minimize downtimes.
+
+        To start from a pre-configuration:
+        - Use `--reference-architecture=quickstart` to create and connect a managed
+        Slurm cluster with basic defaults
+        - Use `--reference-architecture` to choose from workload-optimized templates
+
+        To fully customize:
+        - Run the 'clusters create' command for the most granular configuration
+        options
+
+
+        Learn more at https://docs.cloud.google.com/cluster-director/

@@ -8,126 +8,366 @@ commands:
         - name: describe
           description: Show details about a DNS key resource.
           documentation:
-            command: Show details about a DNS key resource.
+            command: This command displays the details of a single DNS key resource.
             flag:
                 zone: The name of the managed-zone the DNSKEY record belongs to
         - name: list
           description: List DNS key resources.
           documentation:
-            command: List DNS key resources.
+            command: List DNS key resources in a managed zone.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 zone: The name of the managed-zone you want to list DNSKEY records for.
       documentation:
-        command: Manage Cloud DNS DNSKEY records.
+        command: |-
+            The commands in this group manage Cloud DNS DNS key resources. A DNS key
+            resource represents a cryptographic signing key for use in DNSSEC; a DNSKEY
+            record contains a public key used for digitally signing zone data.
+
+            For more information, including instructions for managing and using DNS keys,
+            see the [documentation for DNSSEC](https://cloud.google.com/dns/dnssec).
     - name: managed-zones
       description: Manage your Cloud DNS managed-zones.
       commands:
         - name: create
           description: Create a Cloud DNS managed-zone.
           documentation:
-            command: Create a Cloud DNS managed-zone.
+            command: |-
+                This command creates a Cloud DNS managed-zone.
+
+                ## EXAMPLES
+
+                To create a managed-zone, run:
+
+                  $ gcloud dns managed-zones create my-zone --dns-name=my.zone.com. --description="My zone!"
+
+                To create a managed-zone with DNSSEC, run:
+
+                  $ gcloud dns managed-zones create my-zone-2 --description="Signed Zone"
+                      --dns-name=myzone.example
+                      --dnssec-state=on
+
+                  To create a zonal managed-zone scoped to a GKE Cluster in us-east1-a, run:
+
+                  $ gcloud dns managed-zones create my-zonal-zone --description="Signed Zone"
+                      --dns-name=cluster.local
+                      --visibility=private
+                      --gkeclusters=cluster1
+                      --location=us-east1-a
             flag:
-                denial-of-existence: Requires DNSSEC enabled.
+                denial-of-existence: 'Requires DNSSEC enabled. _DENIAL_OF_EXISTENCE_ must be one of: *nsec*, *nsec3*.'
                 description: Short description for the managed zone.
                 dns-name: The DNS name suffix that will be managed with the created zone.
-                dnssec-state: The DNSSEC state for this managed zone.
-                forwarding-targets: List of IPv4/IPv6 addresses or one domain name of the target name server that the zone will forward queries to.
+                dnssec-state: |-
+                    The DNSSEC state for this managed zone. _DNSSEC_STATE_ must be one of:
+                    +
+                    *off*::: Disable DNSSEC for the managed zone.
+                    *on*::: Enable DNSSEC for the managed zone.
+                    *transfer*::: Enable DNSSEC and allow transferring a signed zone in or out.
+                    :::
+                    +
+                forwarding-targets: List of IPv4/IPv6 addresses or one domain name of the target name server that the zone will forward queries to. Ignored for `public` visibility. Non-RFC1918 addresses will forward to the target through the Internet. RFC1918 addresses will forward through the VPC.
                 gkeclusters: List of GKE clusters that the zone should be visible in if the zone visibility is [private].
-                ksk-algorithm: String mnemonic specifying the DNSSEC algorithm of the key-signing key.
-                ksk-key-length: Length of the key-signing key in bits.
-                labels: List of label KEY=VALUE pairs to add.
-                location: Specifies the desired service location the request is sent to.
-                log-dns-queries: Specifies whether to enable query logging.
+                ksk-algorithm: 'String mnemonic specifying the DNSSEC algorithm of the key-signing key. Requires DNSSEC enabled. _KSK_ALGORITHM_ must be one of: *ecdsap256sha256*, *ecdsap384sha384*, *rsasha1*, *rsasha256*, *rsasha512*.'
+                ksk-key-length: Length of the key-signing key in bits. Requires DNSSEC enabled.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
+                log-dns-queries: Specifies whether to enable query logging. Defaults to False. Use *--log-dns-queries* to enable and *--no-log-dns-queries* to disable.
                 managed-reverse-lookup: Specifies whether this zone is a managed reverse lookup zone, required for Cloud DNS to correctly resolve Non-RFC1918 PTR records.
                 networks: List of networks that the zone should be visible in if the zone visibility is [private].
-                private-forwarding-targets: List of IPv4/IPv6 addresses or one domain name of the target name server that the zone will forward queries to.
-                service-directory-namespace: The fully qualified URL of the service directory namespace that should be associated with the zone.
+                no-log-dns-queries: Specifies whether to enable query logging. Defaults to False.
+                no-managed-reverse-lookup: Specifies whether this zone is a managed reverse lookup zone, required for Cloud DNS to correctly resolve Non-RFC1918 PTR records.
+                private-forwarding-targets: List of IPv4/IPv6 addresses or one domain name of the target name server that the zone will forward queries to. Ignored for `public` visibility. All addresses specified for this parameter will be reached through the VPC.
+                service-directory-namespace: The fully qualified URL of the service directory namespace that should be associated with the zone. Ignored for `public` visibility zones.
                 target-network: Network ID of the Google Compute Engine private network to forward queries to.
                 target-project: Project ID of the Google Compute Engine private network to forward queries to.
-                visibility: Visibility of the zone.
-                zsk-algorithm: String mnemonic specifying the DNSSEC algorithm of the key-signing key.
-                zsk-key-length: Length of the zone-signing key in bits.
+                visibility: 'Visibility of the zone. Public zones are visible to the public internet. Private zones are only visible in your internal networks denoted by the `--networks` flag. _VISIBILITY_ must be one of: *public*, *private*.'
+                zsk-algorithm: 'String mnemonic specifying the DNSSEC algorithm of the key-signing key. Requires DNSSEC enabled. _ZSK_ALGORITHM_ must be one of: *ecdsap256sha256*, *ecdsap384sha384*, *rsasha1*, *rsasha256*, *rsasha512*.'
+                zsk-key-length: Length of the zone-signing key in bits. Requires DNSSEC enabled.
         - name: delete
           description: Delete an empty Cloud DNS managed-zone.
           documentation:
-            command: Delete an empty Cloud DNS managed-zone.
+            command: |-
+                This command deletes an empty Cloud DNS managed-zone. An empty managed-zone
+                has only SOA and NS record-sets.
+
+                ## EXAMPLES
+
+                To delete an empty managed-zone, run:
+
+                  $ gcloud dns managed-zones delete my-zone
+
+                To delete an empty zonal managed-zone in us-east1-c, run:
+
+                  $ gcloud dns managed-zones delete my-zone --location=us-east1-c
             flag:
-                location: Specifies the desired service location the request is sent to.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
         - name: describe
           description: View the details of a Cloud DNS managed-zone.
           documentation:
-            command: View the details of a Cloud DNS managed-zone.
+            command: |-
+                This command displays the details of the specified managed-zone.
+
+                ## EXAMPLES
+
+                To display the details of your managed-zone, run:
+
+                  $ gcloud dns managed-zones describe my-zone
+
+                To display the details of a zonal managed-zone in Zonal Cloud DNS service in
+                us-east1-c, run:
+
+                  $ gcloud dns managed-zones describe my-zone --location=us-east1-c
             flag:
-                location: Specifies the desired service location the request is sent to.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
         - name: get-iam-policy
           description: Get the IAM policy for a Cloud DNS managed-zone.
           documentation:
-            command: Get the IAM policy for a Cloud DNS managed-zone.
+            command: |-
+                This command displays the IAM policy of the specified managed-zone.
+
+                ## EXAMPLES
+
+                To view the details of your managed-zone IAM policy , run:
+
+                  $ gcloud dns managed-zones get-iam-policy my-zone
         - name: list
           description: View the list of all your managed-zones.
           documentation:
-            command: View the list of all your managed-zones.
+            command: |-
+                This command displays the list of your managed-zones.
+
+                ## EXAMPLES
+
+                To see the list of all managed-zones, run:
+
+                  $ gcloud dns managed-zones list
+
+                To see the list of first 10 managed-zones, run:
+
+                  $ gcloud dns managed-zones list --limit=10
+
+                To see the list of all managed-zones in a Zonal Cloud DNS service in
+                us-east1-c, run:
+
+                  $ gcloud dns managed-zones list --location=us-east1-c
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: Specifies the desired service location the request is sent to.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: set-iam-policy
           description: Set the IAM policy for a Cloud DNS managed-zone.
           documentation:
-            command: Set the IAM policy for a Cloud DNS managed-zone.
+            command: |-
+                This command sets the IAM policy of the specified managed-zone.
+
+                ## EXAMPLES
+
+                To set the IAM policy of your managed-zone , run:
+
+                  $ gcloud dns managed-zones set-iam-policy my-zone --policy-file=policy.json
             flag:
                 policy-file: JSON or YAML file with the IAM policy
         - name: update
           description: Update an existing Cloud DNS managed-zone.
           documentation:
-            command: Update an existing Cloud DNS managed-zone.
+            command: |-
+                Update an existing Cloud DNS managed-zone.
+
+                ## EXAMPLES
+
+                To change the description of a managed-zone, run:
+
+                  $ gcloud dns managed-zones update my-zone --description="Hello, world!"
+
+                To change the description of a zonal managed-zone in us-east1-a, run:
+
+                  $ gcloud dns managed-zones update my-zone --description="Hello, world!" --location=us-east1-a
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                clear-labels: Remove all labels.
-                denial-of-existence: Requires DNSSEC enabled.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                denial-of-existence: 'Requires DNSSEC enabled. _DENIAL_OF_EXISTENCE_ must be one of: *nsec*, *nsec3*.'
                 description: Short description for the managed zone.
-                dnssec-state: The DNSSEC state for this managed zone.
-                forwarding-targets: List of IPv4/IPv6 addresses or one domain name of the target name server that the zone will forward queries to.
+                dnssec-state: |-
+                    The DNSSEC state for this managed zone. _DNSSEC_STATE_ must be one of:
+                    +
+                    *off*::: Disable DNSSEC for the managed zone.
+                    *on*::: Enable DNSSEC for the managed zone.
+                    *transfer*::: Enable DNSSEC and allow transferring a signed zone in or out.
+                    :::
+                    +
+                forwarding-targets: List of IPv4/IPv6 addresses or one domain name of the target name server that the zone will forward queries to. Ignored for `public` visibility. Non-RFC1918 addresses will forward to the target through the Internet. RFC1918 addresses will forward through the VPC.
                 gkeclusters: List of GKE clusters that the zone should be visible in if the zone visibility is [private].
-                ksk-algorithm: String mnemonic specifying the DNSSEC algorithm of the key-signing key.
-                ksk-key-length: Length of the key-signing key in bits.
-                location: Specifies the desired service location the request is sent to.
-                log-dns-queries: Specifies whether to enable query logging.
+                ksk-algorithm: 'String mnemonic specifying the DNSSEC algorithm of the key-signing key. Requires DNSSEC enabled. _KSK_ALGORITHM_ must be one of: *ecdsap256sha256*, *ecdsap384sha384*, *rsasha1*, *rsasha256*, *rsasha512*.'
+                ksk-key-length: Length of the key-signing key in bits. Requires DNSSEC enabled.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
+                log-dns-queries: Specifies whether to enable query logging. Defaults to False. Use *--log-dns-queries* to enable and *--no-log-dns-queries* to disable.
                 managed-reverse-lookup: Specifies whether this zone is a managed reverse lookup zone, required for Cloud DNS to correctly resolve Non-RFC1918 PTR records.
                 networks: List of networks that the zone should be visible in if the zone visibility is [private].
-                private-forwarding-targets: List of IPv4/IPv6 addresses or one domain name of the target name server that the zone will forward queries to.
-                remove-labels: List of label keys to remove.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-clear-labels: |
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+
+                    For example, to remove all labels:
+
+                        $ {command} --clear-labels
+
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                no-log-dns-queries: Specifies whether to enable query logging. Defaults to False.
+                no-managed-reverse-lookup: Specifies whether this zone is a managed reverse lookup zone, required for Cloud DNS to correctly resolve Non-RFC1918 PTR records.
+                private-forwarding-targets: List of IPv4/IPv6 addresses or one domain name of the target name server that the zone will forward queries to. Ignored for `public` visibility. All addresses specified for this parameter will be reached through the VPC.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
                 target-network: Network ID of the Google Compute Engine private network to forward queries to.
                 target-project: Project ID of the Google Compute Engine private network to forward queries to.
-                update-labels: List of label KEY=VALUE pairs to update.
-                zsk-algorithm: String mnemonic specifying the DNSSEC algorithm of the key-signing key.
-                zsk-key-length: Length of the zone-signing key in bits.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                zsk-algorithm: 'String mnemonic specifying the DNSSEC algorithm of the key-signing key. Requires DNSSEC enabled. _ZSK_ALGORITHM_ must be one of: *ecdsap256sha256*, *ecdsap384sha384*, *rsasha1*, *rsasha256*, *rsasha512*.'
+                zsk-key-length: Length of the zone-signing key in bits. Requires DNSSEC enabled.
       documentation:
-        command: Manage your Cloud DNS managed-zones.
+        command: |-
+            Manage your Cloud DNS managed-zones. See
+            [Managing Zones](https://cloud.google.com/dns/zones/) for details.
+
+            ## EXAMPLES
+
+            To create a managed-zone, run:
+
+              $ gcloud dns managed-zones create my-zone --description="My Zone" --dns-name="my.zone.com."
+
+            To delete a managed-zone, run:
+
+              $ gcloud dns managed-zones delete my-zone
+
+            To view the details of a managed-zone, run:
+
+              $ gcloud dns managed-zones describe my-zone
+
+            To see the list of all managed-zones, run:
+
+              $ gcloud dns managed-zones list
     - name: operations
       description: Manage your Cloud DNS operations.
       commands:
         - name: describe
           description: Describe an operation.
           documentation:
-            command: Describe an operation.
+            command: |-
+                This command displays the details of a single managed-zone operation.
+
+                ## EXAMPLES
+
+                To describe a managed-zone operation:
+
+                  $ gcloud dns operations describe 1234 --zone=my_zone
             flag:
                 zone: Name of zone to get operations from.
         - name: list
           description: List Cloud DNS operations.
           documentation:
-            command: List Cloud DNS operations.
+            command: |-
+                This command displays Cloud DNS operations for one or more Cloud DNS
+                managed-zones (see `$ gcloud dns managed-zones --help`).
+
+                ## EXAMPLES
+
+                To see the list of all operations for two managed-zones, run:
+
+                  $ gcloud dns operations list --zones=zone1,zone2
+
+                To see the last 5 operations for two managed-zones, run:
+
+                  $ gcloud dns operations list --zones=zone1,zone2 --sort-by=~start_time --limit=5
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                zones: IDs of the zones or fully qualified identifiers for the zones.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                zones: |-
+                    IDs of the zones or fully qualified identifiers for the zones.
+                    +
+                    To set the `zone` attribute:
+                    * provide the argument `--zones` on the command line.
       documentation:
         command: Manage your Cloud DNS operations.
     - name: policies
@@ -136,45 +376,125 @@ commands:
         - name: create
           description: Creates a new Cloud DNS policy.
           documentation:
-            command: Creates a new Cloud DNS policy.
+            command: |-
+                This command creates a new Cloud DNS policy.
+
+                ## EXAMPLES
+
+                To create a new policy with minimal arguments, run:
+
+                  $ gcloud dns policies create mypolicy \
+                  --description='My new policy test policy 5' \
+                  --networks=''
+
+                To create a new policy with all optional arguments, run:
+
+                  $ gcloud dns policies create mypolicy \
+                  --description='My new policy test policy 5' \
+                  --networks=network1,network2 \
+                  --alternative-name-servers=192.168.1.1,192.168.1.2 \
+                  --enable-inbound-forwarding \
+                  --enable-logging \
+                  --enable-dns64-all-queries
             flag:
-                alternative-name-servers: List of alternative name servers to forward to.
+                alternative-name-servers: List of alternative name servers to forward to. Non-RFC1918 addresses will forward to the target through the Internet.RFC1918 addresses will forward through the VPC.
                 description: A description of the policy.
                 enable-dns64-all-queries: Specifies whether to allow networks bound to this policy to use DNS64 for IPv6-only VM instances.
-                enable-inbound-forwarding: Specifies whether to allow networks bound to this policy to receive DNS queries sent by VMs or applications over VPN connections.
-                enable-logging: Specifies whether to enable query logging.
+                enable-inbound-forwarding: Specifies whether to allow networks bound to this policy to receive DNS queries sent by VMs or applications over VPN connections. Defaults to False.
+                enable-logging: Specifies whether to enable query logging. Defaults to False.
                 networks: The comma separated list of network names to associate with the policy.
-                private-alternative-name-servers: List of alternative name servers to forward to.
+                no-enable-dns64-all-queries: Specifies whether to allow networks bound to this policy to use DNS64 for IPv6-only VM instances.
+                no-enable-inbound-forwarding: Specifies whether to allow networks bound to this policy to receive DNS queries sent by VMs or applications over VPN connections. Defaults to False.
+                no-enable-logging: Specifies whether to enable query logging. Defaults to False.
+                private-alternative-name-servers: List of alternative name servers to forward to. All addresses specified for this parameter will be reached through the VPC.
         - name: delete
           description: Deletes a Cloud DNS policy.
           documentation:
-            command: Deletes a Cloud DNS policy.
+            command: |
+                Deletes a Cloud DNS policy.
+                ## EXAMPLES
+
+                To delete a policy, run:
+
+                  $ gcloud dns policies delete mypolicy
         - name: describe
           description: Describes a Cloud DNS policy.
           documentation:
-            command: Describes a Cloud DNS policy.
+            command: |
+                Describes details of a Cloud DNS policy.
+                ## EXAMPLES
+
+                To describe a policy, run:
+
+                  $ gcloud dns policies describe mypolicy
         - name: list
           description: View the list of all your Cloud DNS policies.
           documentation:
-            command: View the list of all your Cloud DNS policies.
+            command: |
+                Displays the list of all Cloud DNS policies in a given project.
+                ## EXAMPLES
+
+                To see the list of all policies, run:
+
+                  $ gcloud dns policies list
+
+                To see the list of first 10 policies, run:
+
+                  $ gcloud dns policies list --limit=10
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update an existing Cloud DNS policy.
           documentation:
-            command: Update an existing Cloud DNS policy.
+            command: |-
+                Update an existing Cloud DNS policy.
+
+                ## EXAMPLES
+
+                To change the description of a policy, run:
+
+                  $ gcloud dns policies update mypolicy --description="Hello, world!"
             flag:
-                alternative-name-servers: List of alternative name servers to forward to.
+                alternative-name-servers: List of alternative name servers to forward to. Non-RFC1918 addresses will forward to the target through the Internet.RFC1918 addresses will forward through the VPC.
                 description: A description of the policy.
-                enable-dns64-all-queries: Specifies whether to allow networks bound to this policy to use DNS64 for IPv6-only VM instances.
-                enable-inbound-forwarding: Specifies whether to allow networks bound to this policy to receive DNS queries sent by VMs or applications over VPN connections.
-                enable-logging: Specifies whether to enable query logging.
+                enable-dns64-all-queries: Specifies whether to allow networks bound to this policy to use DNS64 for IPv6-only VM instances. Use *--enable-dns64-all-queries* to enable and *--no-enable-dns64-all-queries* to disable.
+                enable-inbound-forwarding: Specifies whether to allow networks bound to this policy to receive DNS queries sent by VMs or applications over VPN connections. Defaults to False.
+                enable-logging: Specifies whether to enable query logging. Defaults to False.
                 networks: The comma separated list of network names to associate with the policy.
-                private-alternative-name-servers: List of alternative name servers to forward to.
+                no-enable-dns64-all-queries: Specifies whether to allow networks bound to this policy to use DNS64 for IPv6-only VM instances.
+                no-enable-inbound-forwarding: Specifies whether to allow networks bound to this policy to receive DNS queries sent by VMs or applications over VPN connections. Defaults to False.
+                no-enable-logging: Specifies whether to enable query logging. Defaults to False.
+                private-alternative-name-servers: List of alternative name servers to forward to. All addresses specified for this parameter will be reached through the VPC.
       documentation:
         command: Manage your Cloud DNS policies.
     - name: project-info
@@ -183,9 +503,24 @@ commands:
         - name: describe
           description: View Cloud DNS related information for a project.
           documentation:
-            command: View Cloud DNS related information for a project.
+            command: |-
+                This command displays Cloud DNS related information for your project including
+                quotas for various resources and operations.
+
+                ## EXAMPLES
+
+                To display Cloud DNS related information for your project, run:
+
+                  $ gcloud dns project-info describe my_project_id
       documentation:
-        command: View Cloud DNS related information for a project.
+        command: |-
+            View Cloud DNS related information for a project.
+
+            ## EXAMPLES
+
+            To display Cloud DNS related information for your project, run:
+
+              $ gcloud dns project-info describe
     - name: record-sets
       description: Manage the record-sets within your managed-zones.
       commands:
@@ -195,92 +530,304 @@ commands:
             - name: describe
               description: View the details of a change.
               documentation:
-                command: View the details of a change.
+                command: |-
+                    This command displays the details of the specified change.
+
+                    ## EXAMPLES
+
+                    To display the details of a change, run:
+
+                      $ gcloud dns record-sets changes describe change_id
                 flag:
                     zone: Name of the managed zone whose record sets you want to manage.
             - name: list
               description: View the list of changes that have been made to your record-sets.
               documentation:
-                command: View the list of changes that have been made to your record-sets.
+                command: |-
+                    This command displays the list of changes that have been made to your
+                    record-sets.
+
+                    ## EXAMPLES
+
+                    To see the list of changes, run:
+
+                      $ gcloud dns record-sets changes list
+
+                    To see the list of first 10 changes, run:
+
+                      $ gcloud dns record-sets changes list --limit=10
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    sort-order: Sort order for listing.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    sort-order: 'Sort order for listing. _SORT_ORDER_ must be one of: *ascending*, *descending*.'
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
                     zone: Name of the managed zone whose record sets you want to manage.
           documentation:
-            command: View details about changes to your Cloud DNS record-sets.
+            command: |-
+                View details about changes to your Cloud DNS record-sets.
+
+                ## EXAMPLES
+
+                To view the details of a particular change, run:
+
+                  $ gcloud dns record-sets changes describe CHANGE_ID --zone=MANAGED_ZONE
+
+                To view the list of all changes, run:
+
+                  $ gcloud dns record-sets changes list --zone=MANAGED_ZONE
         - name: create
           description: Creates a record-set in a managed-zone.
           documentation:
-            command: Creates a record-set in a managed-zone.
+            command: |
+                This command creates a record-set contained within the specified
+                managed-zone.
             flag:
                 backup-data-trickle-ratio: Specifies the percentage of traffic to send to the backup targets even when the primary targets are healthy.
                 enable-geo-fencing: Specifies whether to enable fencing for geo queries.
                 enable-health-checking: Required if specifying forwarding rule names for rrdata.
-                health-check: Specifies the health check to be used for public IP health checking.
-                location: Specifies the desired service location the request is sent to.
-                routing-policy-backup-data: (DEPRECATED) Specify the backup configuration for a primary backup routing policy.
-                routing-policy-backup-data-type: For FAILOVER routing policies, the type of routing policy the backup data uses.
-                routing-policy-backup-item: Specify this argument multiple times to define multiple items
-                routing-policy-data: (DEPRECATED) The routing policy data supports one of two formats below, depending on the choice of routing-policy-type.
-                routing-policy-item: Specify this argument multiple times for a weighted round robin (WRR)
-                routing-policy-primary-data: The primary configuration for a primary backup routing policy.
-                routing-policy-type: Indicates what type of routing policy is being specified.
-                rrdatas: DNS data (Address/CNAME/MX info, etc.) of the record-set.
+                health-check: Specifies the health check to be used for public IP health checking. Either the health check name or full resource path should be provided.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
+                no-enable-geo-fencing: Specifies whether to enable fencing for geo queries.
+                no-enable-health-checking: Required if specifying forwarding rule names for rrdata.
+                routing-policy-backup-data: |-
+                    (DEPRECATED) Specify the backup configuration for a primary backup routing policy. This backup configuration uses the same format as the routing-policy-data argument because it functions as another geolocation routing policy.
+                    +
+                    The `--routing-policy-backup-data` flag is deprecated. Use --routing-policy-backup-item instead.
+                routing-policy-backup-data-type: 'For FAILOVER routing policies, the type of routing policy the backup data uses. Currently, this must be GEO. _ROUTING_POLICY_BACKUP_DATA_TYPE_ must be (only one value is supported): *GEO*.'
+                routing-policy-backup-item: |-
+                    Specify this argument multiple times to define multiple items
+                    for a primary backup routing policy.
+                    +
+                    (e.g. --routing-policy-backup-item=location=us-east1-a,rrdatas=1.2.3.4;2.3.4.5,external_endpoints=3.4.5.6;4.5.6.7
+                    --routing-policy-backup-item=location=us-east1-b,rrdatas=10.0.0.1;10.0.0.2,external_endpoints=10.0.0.4)
+                    +
+                    *location*::: The location corresponding to the item.
+                    +
+                    *rrdatas*::: The list of rrdatas, split by ";".
+                    +
+                    *external_endpoints*::: The list of health checked ips, split by ";".
+                    +
+                    *internal_load_balancers*::: The list of health checked internal load balancers, split by ";".
+                routing-policy-data: |-
+                    (DEPRECATED) The routing policy data supports one of two formats below, depending on the choice of routing-policy-type.
+                    +
+                    For --routing-policy-type = "WRR" this flag indicates the weighted round robin policy data. The field accepts a semicolon-delimited list of the format "${weight_percent}=${rrdata},${rrdata}". Specify weight as a non-negative number (0 is allowed). Ratio of traffic routed to the target is calculated from the ratio of individual weight over the total across all weights.
+                    +
+                    For --routing-policy-type = "GEO" this flag indicates the geo-locations policy data. The field accepts a semicolon-delimited list of the format "${region}=${rrdata},${rrdata}". Each rrdata can either be an IP address or a reference to a forwarding rule of the format "FORWARDING_RULE_NAME", "FORWARDING_RULE_NAME@{region}", "FORWARDING_RULE_NAME@global", or the full resource path of the forwarding rule.
+                    +
+                    The `--routing-policy-data` flag is deprecated. Use --routing-policy-item instead.
+                routing-policy-item: |-
+                    Specify this argument multiple times for a weighted round robin (WRR)
+                    or geolocation routing policy. Use this repeated argument for only one
+                    routing policy type (WRR or geolocation), not both. Similarly, use it
+                    only for health checking either internal load balancers or external IP
+                    addresses, not both.
+                    +
+                    (e.g. --routing-policy-item=weight=1,rrdatas=1.2.3.4;2.3.4.5,external_endpoints=3.4.5.6;4.5.6.7
+                    --routing-policy-item=weight=1,rrdatas=10.0.0.1;10.0.0.2,external_endpoints=10.0.0.4)
+                    +
+                    *weight*::: The weight of the item. This is specified only for WRR routing policy items.
+                    +
+                    *location*::: The location corresponding to the item. This is specified only for GEO routing policy items.
+                    +
+                    *rrdatas*::: The list of rrdatas, split by ";".
+                    +
+                    *external_endpoints*::: The list of health checked ips, split by ";".
+                    +
+                    *internal_load_balancers*::: The list of health checked internal load balancers, split by ";".
+                routing-policy-primary-data: The primary configuration for a primary backup routing policy. This configuration is a list of forwarding rules of the format "FORWARDING_RULE_NAME", "FORWARDING_RULE_NAME@scope", or the full resource path of the forwarding rule.
+                routing-policy-type: 'Indicates what type of routing policy is being specified. As of this time, this field can take on either "WRR" for weighted round robin, "GEO" for geo location, or "FAILOVER" for a primary-backup configuration. This field cannot be modified - once a policy has a chosen type, the only way to change it is to delete the policy and add a new one with the different type. _ROUTING_POLICY_TYPE_ must be one of: *GEO*, *WRR*, *FAILOVER*.'
+                rrdatas: DNS data (Address/CNAME/MX info, etc.) of the record-set. This is RDATA; the format of this information varies depending on the type and class of the resource record.
                 ttl: TTL (time to live) for the record-set.
                 type: DNS record type of the record-set (e.g. A, AAAA, MX etc.).
                 zone: Name of the managed zone whose record sets you want to manage.
         - name: delete
           description: Delete a record-set in a managed-zone.
           documentation:
-            command: Delete a record-set in a managed-zone.
+            command: |-
+                This command deletes a record-set contained within the specified
+                managed-zone.
+
+                ## EXAMPLES
+
+                To delete a record-set with dnsName foo.bar.com. and record type A, rrdata
+                run:
+
+                  $ gcloud dns record-sets delete foo.bar.com. --type=A --zone=my_zone
             flag:
-                location: Specifies the desired service location the request is sent to.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
                 type: DNS record type of the record-set (e.g. A, AAAA, MX etc.).
                 zone: Name of the managed zone whose record sets you want to manage.
         - name: describe
           description: Describe a record-set in a managed-zone.
           documentation:
-            command: Describe a record-set in a managed-zone.
+            command: |-
+                This command describes a record-set contained within the specified
+                managed-zone.
+
+                ## EXAMPLES
+
+                To describe a record-set with dnsName foo.bar.com. and record type A, rrdata
+                run:
+
+                  $ gcloud dns record-sets describe foo.bar.com. --type=A --zone=my_zone
             flag:
-                location: Specifies the desired service location the request is sent to.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
                 type: DNS record type of the record-set (e.g. A, AAAA, MX etc.).
                 zone: Name of the managed zone whose record sets you want to manage.
         - name: export
           description: Export your record-sets into a file.
           documentation:
-            command: Export your record-sets into a file.
+            command: |-
+                This command exports the record-sets contained within the specified
+                managed-zone into a file.
+                The formats you can export to are YAML records format (default) and
+                BIND zone file format.
+
+                ## EXAMPLES
+
+                To export record-sets into a yaml file, run:
+
+                  $ gcloud dns record-sets export records.yaml --zone=examplezonename
+
+                To export record-sets into a BIND zone formatted file instead, run:
+
+                  $ gcloud dns record-sets export pathto.zonefile --zone=examplezonename --zone-file-format
+
+                Similarly, to import record-sets into a BIND zone formatted zone file, run:
+
+                  $ gcloud dns record-sets import pathto.zonefile --zone-file-format \
+                    --zone=examplezonename
             flag:
-                location: Specifies the desired service location the request is sent to.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
+                no-zone-file-format: Indicates that records-file should be in the zone file format. When using this flag, expect the record-set to be exported to a BIND zone formatted file. If you omit this flag, the record-set is exported into a YAML formatted records file. Note, this format flag determines the format of the output recorded in the records-file; it is different from the global `--format` flag which affects console output alone.
                 zone: Name of the managed zone whose record sets you want to manage.
-                zone-file-format: Indicates that records-file should be in the zone file format.
+                zone-file-format: Indicates that records-file should be in the zone file format. When using this flag, expect the record-set to be exported to a BIND zone formatted file. If you omit this flag, the record-set is exported into a YAML formatted records file. Note, this format flag determines the format of the output recorded in the records-file; it is different from the global `--format` flag which affects console output alone.
         - name: import
           description: Import record-sets into your managed-zone.
           documentation:
-            command: Import record-sets into your managed-zone.
+            command: |-
+                This command imports record-sets contained within the specified record-sets
+                file into your managed-zone. Note that NS records for the origin of the zone
+                and the SOA NS field are not imported since name-servers are managed by
+                Cloud DNS. By default, record-sets cannot be imported if there are any
+                conflicts. A conflict exists if an existing record-set has the same name and
+                type as a record-set that is being imported. In contrast, if the
+                --delete-all-existing flag is used, the imported record-sets will replace all
+                the records-sets currently in the managed-zone.
+
+                ## EXAMPLES
+
+                To import record-sets from a yaml record-sets file, run:
+
+                  $ gcloud dns record-sets import YAML_RECORDS_FILE --zone=MANAGED_ZONE
+
+                To import record-sets from a zone file, run:
+
+                  $ gcloud dns record-sets import ZONE_FILE --zone-file-format --zone=MANAGED_ZONE
+
+                To replace all the record-sets in your zone with records from a yaml
+                file, run:
+
+                  $ gcloud dns record-sets import YAML_RECORDS_FILE --delete-all-existing --zone=MANAGED_ZONE
             flag:
                 delete-all-existing: Indicates that all existing record-sets should be deleted before importing the record-sets in the records-file.
-                location: Specifies the desired service location the request is sent to.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
+                no-delete-all-existing: Indicates that all existing record-sets should be deleted before importing the record-sets in the records-file.
+                no-replace-origin-ns: Indicates that NS records for the origin of a zone should be imported if defined
+                no-skip-soa-update: Skip incrementing the serial number of the SOA record when making changes to the record-sets.
+                no-zone-file-format: Indicates that the input records-file is in BIND zone format. If omitted, indicates that the records-file is in YAML format.
                 replace-origin-ns: Indicates that NS records for the origin of a zone should be imported if defined
                 skip-soa-update: Skip incrementing the serial number of the SOA record when making changes to the record-sets.
                 zone: Name of the managed zone whose record sets you want to manage.
-                zone-file-format: Indicates that the input records-file is in BIND zone format.
+                zone-file-format: Indicates that the input records-file is in BIND zone format. If omitted, indicates that the records-file is in YAML format.
         - name: list
           description: View the list of record-sets in a managed-zone.
           documentation:
-            command: View the list of record-sets in a managed-zone.
+            command: |-
+                This command displays the list of record-sets contained within the specified
+                managed-zone.
+
+                ## EXAMPLES
+
+                To see the list of all record-sets in my_zone, run:
+
+                  $ gcloud dns record-sets list --zone=my_zone
+
+                To see the list of first 10 record-sets in my_zone, run:
+
+                  $ gcloud dns record-sets list --zone=my_zone --limit=10
+
+                To see the list of 'my.zone.com.' record-sets in my_zone, run:
+
+                  $ gcloud dns record-sets list --zone=my_zone --name="my.zone.com."
+
+                To see the list of 'my.zone.com.' CNAME record-sets in my_zone, run:
+
+                  $ gcloud dns record-sets list --zone=my_zone --name="my.zone.com." --type="CNAME"
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: Specifies the desired service location the request is sent to.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
                 name: Only list record-sets with this exact domain name.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                type: Only list records of this type.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                type: Only list records of this type. If present, the --name parameter must also be present.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
                 zone: Name of the managed zone whose record sets you want to manage.
         - name: transaction
           description: Make scriptable and transactional changes to your record-sets.
@@ -288,14 +835,41 @@ commands:
             - name: abort
               description: Abort transaction.
               documentation:
-                command: Abort transaction.
+                command: |-
+                    This command aborts the transaction and deletes the transaction file.
+
+                    ## EXAMPLES
+
+                    To abort the transaction, run:
+
+                      $ gcloud dns record-sets transaction abort --zone=MANAGED_ZONE
                 flag:
                     transaction-file: Path of the file which contains the transaction.
                     zone: Name of the managed zone whose record sets you want to manage.
             - name: add
               description: Append a record-set addition to the transaction.
               documentation:
-                command: Append a record-set addition to the transaction.
+                command: |-
+                    This command appends a record-set addition to the transaction.
+
+                    For a guide detailing how to manage records, see:
+                    https://cloud.google.com/dns/records/
+
+                    ## EXAMPLES
+
+                    To add an A record with an IP address of "1.2.3.4", domain name of
+                    "my.domain.", and a managed zone "MANAGED_ZONE", run:
+
+                      $ gcloud dns record-sets transaction add "1.2.3.4" \
+                          --name=my.domain. --ttl=1234 \
+                          --type=A --zone=MANAGED_ZONE
+
+                    To add a TXT record with multiple data values while specifying time to
+                    live as 14400 seconds, run:
+
+                      $ gcloud dns record-sets transaction add "Hello world" "Bye world" \
+                          --name=my.domain. --ttl=14400 \
+                          --type=TXT --zone=MANAGED_ZONE
                 flag:
                     name: DNS or domain name of the record-set to add.
                     transaction-file: Path of the file which contains the transaction.
@@ -305,26 +879,80 @@ commands:
             - name: describe
               description: Describe the transaction.
               documentation:
-                command: Describe the transaction.
+                command: |-
+                    This command displays the contents of the transaction.
+
+                    ## EXAMPLES
+
+                    To look at the contents of the transaction, run:
+
+                      $ gcloud dns record-sets transaction describe --zone=MANAGED_ZONE
                 flag:
                     transaction-file: Path of the file which contains the transaction.
                     zone: Name of the managed zone whose record sets you want to manage.
             - name: execute
               description: Execute the transaction on Cloud DNS.
               documentation:
-                command: Execute the transaction on Cloud DNS.
+                command: |-
+                    This command executes the transaction on Cloud DNS. This will result in
+                    record-sets being changed as specified in the transaction.
+
+                    ## EXAMPLES
+
+                    To execute the transaction, run:
+
+                      $ gcloud dns record-sets transaction execute --zone=MANAGED_ZONE
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
                     transaction-file: Path of the file which contains the transaction.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
                     zone: Name of the managed zone whose record sets you want to manage.
             - name: remove
               description: Append a record-set deletion to the transaction.
               documentation:
-                command: Append a record-set deletion to the transaction.
+                command: |-
+                    This command appends a record-set deletion to the transaction.
+
+                    ## EXAMPLES
+
+                    To remove an A record, run:
+
+                      $ gcloud dns record-sets transaction remove --zone=MANAGED_ZONE --name=my.domain. --ttl=1234 \
+                          --type=A "1.2.3.4"
+
+                    To remove a TXT record with multiple data values, run:
+
+                      $ gcloud dns record-sets transaction remove --zone=MANAGED_ZONE --name=my.domain. --ttl=2345 \
+                          --type=TXT "Hello world" "Bye world"
                 flag:
                     name: DNS name of the record-set to be removed.
                     transaction-file: Path of the file which contains the transaction.
@@ -334,133 +962,538 @@ commands:
             - name: start
               description: Start a transaction.
               documentation:
-                command: Start a transaction.
+                command: |-
+                    This command starts a transaction.
+
+                    ## EXAMPLES
+
+                    To start a transaction, run:
+
+                      $ gcloud dns record-sets transaction start --zone=MANAGED_ZONE
                 flag:
+                    no-skip-soa-update: Skip incrementing the serial number of the SOA record when making changes to the record-sets.
                     skip-soa-update: Skip incrementing the serial number of the SOA record when making changes to the record-sets.
                     transaction-file: Path of the file which contains the transaction.
                     zone: Name of the managed zone whose record sets you want to manage.
           documentation:
-            command: Make scriptable and transactional changes to your record-sets.
+            command: |-
+                Make scriptable and transactional changes to your record-sets.
+
+                ## EXAMPLES
+
+                To start a transaction, run:
+
+                  $ gcloud dns record-sets transaction start --zone=MANAGED_ZONE
+
+                To append a record-set addition to the transaction, run:
+
+                  $ gcloud dns record-sets transaction add --name RECORD_SET_NAME --ttl TTL --type TYPE DATA \
+                      --zone=MANAGED_ZONE
+
+                To append a record-set removal to the transaction, run:
+
+                  $ gcloud dns record-sets transaction remove --name RECORD_SET_NAME --ttl TTL --type TYPE DATA
+
+                To look at the details of the transaction, run:
+
+                  $ gcloud dns record-sets transaction describe --zone=MANAGED_ZONE
+
+                To delete the transaction, run:
+
+                  $ gcloud dns record-sets transaction abort --zone=MANAGED_ZONE
+
+                To execute the transaction, run:
+
+                  $ gcloud dns record-sets transaction execute --zone=MANAGED_ZONE
             flag:
                 transaction-file: Path of the file which contains the transaction.
         - name: update
           description: Updates a record-set in a managed-zone.
           documentation:
-            command: Updates a record-set in a managed-zone.
+            command: |-
+                This command updates a record-set contained within the specified
+                managed-zone.
+
+                ## EXAMPLES
+
+                To update a record-set with dnsName foo.bar.com., record type A to have rrdata
+                [1.2.3.4, 9.8.7.6] and ttl 60 in my_zone, run:
+
+                  $ gcloud dns record-sets update foo.bar.com. --rrdatas=1.2.3.4,9.8.7.6 --type=A --ttl=60
+                     --zone=my_zone
+
+                To update a record-set with dnsName foo.bar.com., record type A to have rrdata
+                [1.2.3.4, 9.8.7.6] and ttl 60 in my_zone that is located in us-east1-a, run:
+
+                  $ gcloud dns record-sets update foo.bar.com. --rrdatas=1.2.3.4,9.8.7.6 --type=A --ttl=60
+                     --zone=my_zone --location=us-east1-a
             flag:
                 backup-data-trickle-ratio: Specifies the percentage of traffic to send to the backup targets even when the primary targets are healthy.
                 enable-geo-fencing: Specifies whether to enable fencing for geo queries.
                 enable-health-checking: Required if specifying forwarding rule names for rrdata.
-                health-check: Specifies the health check to be used for public IP health checking.
-                location: Specifies the desired service location the request is sent to.
-                routing-policy-backup-data: (DEPRECATED) Specify the backup configuration for a primary backup routing policy.
-                routing-policy-backup-data-type: For FAILOVER routing policies, the type of routing policy the backup data uses.
-                routing-policy-backup-item: Specify this argument multiple times to define multiple items
-                routing-policy-data: (DEPRECATED) The routing policy data supports one of two formats below, depending on the choice of routing-policy-type.
-                routing-policy-item: Specify this argument multiple times for a weighted round robin (WRR)
-                routing-policy-primary-data: The primary configuration for a primary backup routing policy.
-                routing-policy-type: Indicates what type of routing policy is being specified.
-                rrdatas: DNS data (Address/CNAME/MX info, etc.) of the record-set.
+                health-check: Specifies the health check to be used for public IP health checking. Either the health check name or full resource path should be provided.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
+                no-enable-geo-fencing: Specifies whether to enable fencing for geo queries.
+                no-enable-health-checking: Required if specifying forwarding rule names for rrdata.
+                routing-policy-backup-data: |-
+                    (DEPRECATED) Specify the backup configuration for a primary backup routing policy. This backup configuration uses the same format as the routing-policy-data argument because it functions as another geolocation routing policy.
+                    +
+                    The `--routing-policy-backup-data` flag is deprecated. Use --routing-policy-backup-item instead.
+                routing-policy-backup-data-type: 'For FAILOVER routing policies, the type of routing policy the backup data uses. Currently, this must be GEO. _ROUTING_POLICY_BACKUP_DATA_TYPE_ must be (only one value is supported): *GEO*.'
+                routing-policy-backup-item: |-
+                    Specify this argument multiple times to define multiple items
+                    for a primary backup routing policy.
+                    +
+                    (e.g. --routing-policy-backup-item=location=us-east1-a,rrdatas=1.2.3.4;2.3.4.5,external_endpoints=3.4.5.6;4.5.6.7
+                    --routing-policy-backup-item=location=us-east1-b,rrdatas=10.0.0.1;10.0.0.2,external_endpoints=10.0.0.4)
+                    +
+                    *location*::: The location corresponding to the item.
+                    +
+                    *rrdatas*::: The list of rrdatas, split by ";".
+                    +
+                    *external_endpoints*::: The list of health checked ips, split by ";".
+                    +
+                    *internal_load_balancers*::: The list of health checked internal load balancers, split by ";".
+                routing-policy-data: |-
+                    (DEPRECATED) The routing policy data supports one of two formats below, depending on the choice of routing-policy-type.
+                    +
+                    For --routing-policy-type = "WRR" this flag indicates the weighted round robin policy data. The field accepts a semicolon-delimited list of the format "${weight_percent}=${rrdata},${rrdata}". Specify weight as a non-negative number (0 is allowed). Ratio of traffic routed to the target is calculated from the ratio of individual weight over the total across all weights.
+                    +
+                    For --routing-policy-type = "GEO" this flag indicates the geo-locations policy data. The field accepts a semicolon-delimited list of the format "${region}=${rrdata},${rrdata}". Each rrdata can either be an IP address or a reference to a forwarding rule of the format "FORWARDING_RULE_NAME", "FORWARDING_RULE_NAME@{region}", "FORWARDING_RULE_NAME@global", or the full resource path of the forwarding rule.
+                    +
+                    The `--routing-policy-data` flag is deprecated. Use --routing-policy-item instead.
+                routing-policy-item: |-
+                    Specify this argument multiple times for a weighted round robin (WRR)
+                    or geolocation routing policy. Use this repeated argument for only one
+                    routing policy type (WRR or geolocation), not both. Similarly, use it
+                    only for health checking either internal load balancers or external IP
+                    addresses, not both.
+                    +
+                    (e.g. --routing-policy-item=weight=1,rrdatas=1.2.3.4;2.3.4.5,external_endpoints=3.4.5.6;4.5.6.7
+                    --routing-policy-item=weight=1,rrdatas=10.0.0.1;10.0.0.2,external_endpoints=10.0.0.4)
+                    +
+                    *weight*::: The weight of the item. This is specified only for WRR routing policy items.
+                    +
+                    *location*::: The location corresponding to the item. This is specified only for GEO routing policy items.
+                    +
+                    *rrdatas*::: The list of rrdatas, split by ";".
+                    +
+                    *external_endpoints*::: The list of health checked ips, split by ";".
+                    +
+                    *internal_load_balancers*::: The list of health checked internal load balancers, split by ";".
+                routing-policy-primary-data: The primary configuration for a primary backup routing policy. This configuration is a list of forwarding rules of the format "FORWARDING_RULE_NAME", "FORWARDING_RULE_NAME@scope", or the full resource path of the forwarding rule.
+                routing-policy-type: 'Indicates what type of routing policy is being specified. As of this time, this field can take on either "WRR" for weighted round robin, "GEO" for geo location, or "FAILOVER" for a primary-backup configuration. This field cannot be modified - once a policy has a chosen type, the only way to change it is to delete the policy and add a new one with the different type. _ROUTING_POLICY_TYPE_ must be one of: *GEO*, *WRR*, *FAILOVER*.'
+                rrdatas: DNS data (Address/CNAME/MX info, etc.) of the record-set. This is RDATA; the format of this information varies depending on the type and class of the resource record.
                 ttl: TTL (time to live) for the record-set.
                 type: DNS record type of the record-set (e.g. A, AAAA, MX etc.).
                 zone: Name of the managed zone whose record sets you want to manage.
       documentation:
-        command: Manage the record-sets within your managed-zones.
+        command: |-
+            Manage the record-sets within your managed-zones.
+
+            ## EXAMPLES
+
+            To import record-sets from a BIND zone file, run:
+
+              $ gcloud dns record-sets import --zone=MANAGED_ZONE --zone-file-format ZONE_FILE
+
+            To export record-sets in yaml format, run:
+
+              $ gcloud dns record-sets export --zone=MANAGED_ZONE
+
+            To see how to make scriptable changes to your record-sets through
+            transactions, run:
+
+              $ gcloud dns record-sets transaction --help
+
+            To list all changes, run:
+
+              $ gcloud dns record-sets changes list --zone=MANAGED_ZONE
+
+            To see change details, run:
+
+              $ gcloud dns record-sets changes describe CHANGE_ID --zone=MANAGED_ZONE
+
+            To see the list of all record-sets, run:
+
+              $ gcloud dns record-sets list --zone=MANAGED_ZONE
     - name: response-policies
       description: Manage your Cloud DNS response policy.
       commands:
         - name: create
           description: Creates a new Cloud DNS response policy.
           documentation:
-            command: Creates a new Cloud DNS response policy.
+            command: |-
+                This command creates a new Cloud DNS response policy.
+
+                ## EXAMPLES
+
+                To create a new response policy with minimal arguments, run:
+
+                  $ gcloud dns response-policies create myresponsepolicy --description='My new response policy.'
+                  --networks=''
+
+                To create a new response policy with all optional arguments, run:
+
+                  $ gcloud dns response-policies create myresponsepolicy --description='My new response policy.'
+                  --networks=network1,network2
+
+                To create a new zonal response policy scoped to a GKE cluster in
+                  us-central1-a, run (alpha/beta):
+
+                  $ gcloud dns response-policies create beta myresponsepolicy --description='My new response
+                  policy.'
+                  --gkeclusters=cluster1 --location=us-central1-a
             flag:
                 description: A description of the response policy.
                 gkeclusters: The comma-separated list of GKE cluster names to associate with the response policy.
-                location: Specifies the desired service location the request is sent to.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
                 networks: The comma-separated list of network names to associate with the response policy.
         - name: delete
           description: Deletes a Cloud DNS response policy.
           documentation:
-            command: Deletes a Cloud DNS response policy.
+            command: |-
+                This command deletes a new Cloud DNS response policy.
+
+                ## EXAMPLES
+
+                To delete a global response policy (default), run:
+
+                  $ gcloud dns response-policies delete myresponsepolicy
             flag:
-                location: Specifies the desired service location the request is sent to.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
         - name: describe
           description: Describes a Cloud DNS response policy.
           documentation:
-            command: Describes a Cloud DNS response policy.
+            command: |-
+                This command describes details of a Cloud DNS response policy.
+
+                ## EXAMPLES
+
+                To describe a global response policy (default), run:
+
+                  $ gcloud dns response-policies describe myresponsepolicy
             flag:
-                location: Specifies the desired service location the request is sent to.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
         - name: list
           description: Displays the list of all Cloud DNS response policies in a given project.
           documentation:
-            command: Displays the list of all Cloud DNS response policies in a given project.
+            command: |-
+                ## EXAMPLES
+
+                To list response policies in Global Cloud DNS server (default), run:
+
+                  $ gcloud dns response-policies list
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: Specifies the desired service location the request is sent to.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: rules
           description: Manage your Cloud DNS response policy rules.
           commands:
             - name: create
               description: Creates a new Cloud DNS response policy rule.
               documentation:
-                command: Creates a new Cloud DNS response policy rule.
+                command: |-
+                    ## EXAMPLES
+
+                    To create a new response policy rule with local data rrsets, run:
+
+                      $ gcloud dns response-policies rules create myresponsepolicyrule --response-policy="myresponsepolicy"
+                      --dns-name="www.zone.com."
+                      --local-data=name=www.zone.com.,type=CNAME,ttl=21600,rrdatas=zone.com.
+
+                    To create a new response policy rule with behavior, run:
+
+                      $ gcloud dns response-policies rules create myresponsepolicyrule --response-policy="myresponsepolicy"
+                      --dns-name="www.zone.com." --behavior=bypassResponsePolicy
+
+                    To create a new response policy rule with behavior in a zonal response
+                    policy in us-east1-a, run:
+
+                      $ gcloud dns response-policies rules create myresponsepolicyrule --response-policy="myresponsepolicy"
+                      --dns-name="www.zone.com." --behavior=bypassResponsePolicy
+                      --location=us-east1-a
                 flag:
-                    behavior: The response policy rule query behavior.
+                    behavior: 'The response policy rule query behavior. _BEHAVIOR_ must be one of: *behaviorUnspecified*, *bypassResponsePolicy*.'
                     dns-name: DNS name (wildcard or exact) to apply this rule to.
-                    local-data: All resource record sets for this selector, one per resource record
-                    location: Specifies the desired service location the request is sent to.
-                    response-policy: The Cloud DNS response policy name response_policy_rule.
+                    local-data: |-
+                        All resource record sets for this selector, one per resource record
+                        type. The name must match the dns_name.
+                        +
+                        This is a repeated argument that can be specified multiple times to specify
+                        multiple local data rrsets.
+                        (e.g. --local-data=name="zone.com.",type="A",ttl=21600,rrdata="1.2.3.4 "
+                        --local-data=name="www.zone.com.",type="CNAME",ttl=21600,rrdata="1.2.3.4|5.6.7.8")
+                        +
+                        *name*::: The DnsName of a resource record set.
+                        +
+                        *type*::: Type of all resource records in this set. For example, A, AAAA, SOA, MX,
+                        NS, TXT ...
+                        +
+                        *ttl*::: Number of seconds that this ResourceRecordSet can be cached by resolvers.
+                        +
+                        *rrdatas*::: The list of datas for this record, split by "|".
+                    location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
+                    response-policy: |-
+                        The Cloud DNS response policy name response_policy_rule.
+                        +
+                        To set the `response-policy` attribute:
+                        * provide the argument `response_policy_rule` on the command line with a fully specified name;
+                        * provide the argument `--response-policy` on the command line.
             - name: delete
               description: Deletes a Cloud DNS response policy rule.
               documentation:
-                command: Deletes a Cloud DNS response policy rule.
+                command: |-
+                    ## EXAMPLES
+
+                    To delete a response policy rule, run:
+
+                      $ gcloud dns response-policies rules delete --response-policy=myresponsepolicy rulename
                 flag:
-                    location: Specifies the desired service location the request is sent to.
-                    response-policy: The Cloud DNS response policy name response_policy_rule.
+                    location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
+                    response-policy: |-
+                        The Cloud DNS response policy name response_policy_rule.
+                        +
+                        To set the `response-policy` attribute:
+                        * provide the argument `response_policy_rule` on the command line with a fully specified name;
+                        * provide the argument `--response-policy` on the command line.
             - name: describe
               description: Shows details about a Cloud DNS response policy rule.
               documentation:
-                command: Shows details about a Cloud DNS response policy rule.
+                command: |-
+                    ## EXAMPLES
+
+                    To show details about a response policy rule, run:
+
+                      $ gcloud dns response-policies rules describe --response-policy=myresponsepolicy rulename
                 flag:
-                    location: Specifies the desired service location the request is sent to.
-                    response-policy: The Cloud DNS response policy name response_policy_rule.
+                    location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
+                    response-policy: |-
+                        The Cloud DNS response policy name response_policy_rule.
+                        +
+                        To set the `response-policy` attribute:
+                        * provide the argument `response_policy_rule` on the command line with a fully specified name;
+                        * provide the argument `--response-policy` on the command line.
             - name: list
               description: Displays the list of all a Cloud DNS response policy rules.
               documentation:
-                command: Displays the list of all a Cloud DNS response policy rules.
+                command: |-
+                    ## EXAMPLES
+
+                    To list response policie rules in Global Cloud DNS server (default), run:
+
+                      $ gcloud dns response-policies rules list myresponsepolicy
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    location: Specifies the desired service location the request is sent to.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
             - name: update
               description: Updates a new Cloud DNS response policy rule.
               documentation:
-                command: Updates a new Cloud DNS response policy rule.
+                command: |-
+                    This command updates a new Cloud DNS response policy rule.
+
+                    ## EXAMPLES
+
+                    To update a new response policy rule with DNS name, run:
+
+                      $ gcloud dns response-policies rules update myresponsepolicyrule --response-policy="myresponsepolicy"
+                      --dns-name="www.newzone.com." # pylint: disable=line-too-long
+
+                    To update a new response policy rule with local data rrsets, run:
+
+                      $ gcloud dns response-policies rules update myresponsepolicyrule --response-policy="myresponsepolicy"
+                      --local-data=name=www.zone.com.,type=A,ttl=21600,rrdatas=1.2.3.4
+
+                    To update a new response policy rule with behavior, run:
+
+                      $ gcloud dns response-policies rules update myresponsepolicyrule --response-policy="myresponsepolicy"
+                      --behavior=bypassResponsePolicy
                 flag:
-                    behavior: The response policy rule query behavior.
+                    behavior: 'The response policy rule query behavior. _BEHAVIOR_ must be one of: *behaviorUnspecified*, *bypassResponsePolicy*.'
                     dns-name: DNS name (wildcard or exact) to apply this rule to.
-                    local-data: All resource record sets for this selector, one per resource record
-                    location: Specifies the desired service location the request is sent to.
-                    response-policy: The Cloud DNS response policy name response_policy_rule.
+                    local-data: |-
+                        All resource record sets for this selector, one per resource record
+                        type. The name must match the dns_name.
+                        +
+                        This is a repeated argument that can be specified multiple times to specify
+                        multiple local data rrsets.
+                        (e.g. --local-data=name="zone.com.",type="A",ttl=21600,rrdata="1.2.3.4 "
+                        --local-data=name="www.zone.com.",type="CNAME",ttl=21600,rrdata="1.2.3.4|5.6.7.8")
+                        +
+                        *name*::: The DnsName of a resource record set.
+                        +
+                        *type*::: Type of all resource records in this set. For example, A, AAAA, SOA, MX,
+                        NS, TXT ...
+                        +
+                        *ttl*::: Number of seconds that this ResourceRecordSet can be cached by resolvers.
+                        +
+                        *rrdatas*::: The list of datas for this record, split by "|".
+                    location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
+                    response-policy: |-
+                        The Cloud DNS response policy name response_policy_rule.
+                        +
+                        To set the `response-policy` attribute:
+                        * provide the argument `response_policy_rule` on the command line with a fully specified name;
+                        * provide the argument `--response-policy` on the command line.
           documentation:
-            command: Manage your Cloud DNS response policy rules.
+            command: |-
+                ## EXAMPLES
+
+                To create a new response policy rule with local data rrsets, run:
+
+                  $ gcloud dns response-policies rules myresponsepolicyrule --response-policy="myresponsepolicy"
+                  --dns-name="www.zone.com."
+                  --local-data=name=www.zone.com.,type=CNAME,ttl=21600,rrdatas=zone.com.
+
+                To create a new response policy rule with behavior, run:
+
+                  $ gcloud dns response-policies rules myresponsepolicyrule --response-policy="myresponsepolicy"
+                  --dns-name="www.zone.com." --behavior=bypassResponsePolicy
+
+                To update a new response policy rule with local data rrsets, run:
+
+                  $ gcloud dns response-policies rules myresponsepolicyrule --response-policy="myresponsepolicy"
+                  --local-data=name=www.zone.com.,type=A,ttl=21600,rrdatas=1.2.3.4
+
+                To update a new response policy rule with behavior, run:
+
+                  $ gcloud dns response-policies rules myresponsepolicyrule --response-policy="myresponsepolicy"
+                  --behavior=bypassResponsePolicy
         - name: update
           description: Updates a Cloud DNS response policy.
           documentation:
-            command: Updates a Cloud DNS response policy.
+            command: |-
+                This command updates a Cloud DNS response policy.
+
+                ## EXAMPLES
+
+                To update a response policy with minimal arguments, run:
+
+                  $ gcloud dns response-policies update myresponsepolicy --description='My updated response policy.'
+                  --networks=''
+
+                To update a response policy with all optional arguments, run:
+
+                  $ gcloud dns response-policies update myresponsepolicy --description='My updated response policy.'
+                  --networks=network1,network2
+
+                To update a new zonal response policy scoped to a GKE cluster in
+                us-central1-a, run:
+
+                  $ gcloud dns response-policies update myresponsepolicy --description='My new response policy.'
+                  --gkeclusters=cluster1 --location=us-central1-a
             flag:
                 description: A description of the response policy.
                 gkeclusters: The comma-separated list of GKE cluster names to associate with the response policy.
-                location: Specifies the desired service location the request is sent to.
+                location: Specifies the desired service location the request is sent to. Defaults to Cloud DNS global service. Use --location=global if you want to target the global service.
                 networks: The comma-separated list of network names to associate with the response policy.
       documentation:
-        command: Manage your Cloud DNS response policy.
+        command: |-
+            ## EXAMPLES
+
+            To create a response policy, run:
+
+              $ gcloud dns response-policies create myresponsepolicy --description="My Response Policy" --network=''
+
+            To update a response policy, run:
+
+              $ gcloud dns response-policies update myresponsepolicy --description="My Response Policy" --network=''
+
+            To delete a response policy, run:
+
+              $ gcloud dns response-policies delete myresponsepolicy
+
+            To view the details of a response policy, run
+
+              $ gcloud dns response-policies describe myresponsepolicy
+
+            To see a list of all response policies, run
+
+              $ gcloud dns response-policies list
 documentation:
-    command: Manage your Cloud DNS managed-zones and record-sets.
+    command: |-
+        The gcloud dns command group lets you create and manage DNS zones and
+        their associated records on Google Cloud DNS.
+
+        Cloud DNS is a scalable, reliable and managed authoritative DNS service
+        running on the same infrastructure as Google. It has low latency, high
+        availability and is a cost-effective way to make your applications and
+        services available to your users.
+
+        More information on Cloud DNS can be found here:
+        https://cloud.google.com/dns and detailed documentation can be found
+        here: https://cloud.google.com/dns/docs/
+
+        ## EXAMPLES
+
+        To see how to create and maintain managed-zones, run:
+
+          $ gcloud dns managed-zones --help
+
+        To see how to maintain the record-sets within a managed-zone, run:
+
+          $ gcloud dns record-sets --help
+
+        To display Cloud DNS related information for your project, run:
+
+          $ gcloud dns project-info describe --help

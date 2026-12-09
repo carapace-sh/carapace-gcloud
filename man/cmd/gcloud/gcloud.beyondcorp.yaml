@@ -8,20 +8,55 @@ commands:
         - name: describe
           description: Describe operations.
           documentation:
-            command: Describe operations.
+            command: Describe an operation
             flag:
-                location: The location id of the operation resource.
+                location: |-
+                    The location id of the operation resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `operation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: list
           description: List operations.
           documentation:
-            command: List operations.
+            command: List operations
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
       documentation:
         command: Manage Operation resources.
     - name: security-gateways
@@ -30,226 +65,1805 @@ commands:
         - name: add-iam-policy-binding
           description: Add an IAM policy binding to a security gateway.
           documentation:
-            command: Add an IAM policy binding to a security gateway.
+            command: |-
+                Adds an IAM policy binding to the given security gateway.
+
+                  EXAMPLES
+                      To add an IAM policy binding for the role of
+                      'roles/beyondcorp.serviceDiscoveryUser' for the user 'test-user@gmail.com'
+                      on a security gateway with ID 'my-security-gateway':
+
+                      $ gcloud beyondcorp security-gateways add-iam-policy-binding my-security-gateway --member='user:test-user@gmail.com' \
+                      --role='roles/beyondcorp.serviceDiscoveryUser' --location=global
+
+                      To add the same binding with a condition:
+
+                      $ gcloud beyondcorp security-gateways add-iam-policy-binding my-security-gateway --member='user:test-user@gmail.com' \
+                      --role='roles/beyondcorp.serviceDiscoveryUser' --location=global \
+                      --condition="expression=request.time < timestamp('2026-01-01T00:00:00Z'),title=expires_2026"
             flag:
-                condition: A condition to include in the binding.
-                condition-from-file: Path to a local JSON or YAML file that defines the condition.
-                location: The location id.
-                member: The principal to add the binding for.
-                role: Role name to assign to the principal.
+                condition: |-
+                    A condition to include in the binding. When the condition is explicitly
+                    specified as `None` (`--condition=None`), a binding without a condition is
+                    added. When the condition is specified and is not `None`, `--role` cannot be a
+                    basic role. Basic roles are `roles/editor`, `roles/owner`, and `roles/viewer`.
+                    For more on conditions, refer to the conditions overview guide:
+                    https://cloud.google.com/iam/docs/conditions-overview
+                    +
+                    When using the `--condition` flag, include the following key-value pairs:
+                    +
+                    *expression*::: (Required) Condition expression that evaluates to True or False.
+                    This uses a subset of Common Expression Language syntax.
+                    +
+                    If the condition expression includes a comma, use a different delimiter to
+                    separate the key-value pairs. Specify the delimiter before listing the
+                    key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                    following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                    information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                    +
+                    *title*::: (Required) A short string describing the purpose of the expression.
+                    +
+                    *description*::: (Optional) Additional description for the expression.
+                condition-from-file: |-
+                    Path to a local JSON or YAML file that defines the condition.
+                    To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
+                location: |-
+                    The location id. We support only global location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `security_gateway` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                member: |-
+                    The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: |-
+                    Role name to assign to the principal. The role name is the complete path of
+                    a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                    custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
         - name: applications
           description: Manage Application resources.
           commands:
             - name: add-iam-policy-binding
               description: Add an IAM policy binding to a security gateway application.
               documentation:
-                command: Add an IAM policy binding to a security gateway application.
+                command: |-
+                    Adds an IAM policy binding to the given security gateway application.
+
+                      EXAMPLES
+                          To add an IAM policy binding for the role of
+                          'roles/beyondcorp.sgApplicationUser' for the user 'test-user@gmail.com'
+                          on a security gateway application 'my-app' under security gateway
+                          'my-security-gateway':
+
+                          $ gcloud beyondcorp security-gateways applications add-iam-policy-binding my-app --security-gateway=my-security-gateway \
+                          --member='user:test-user@gmail.com' \
+                          --role='roles/beyondcorp.sgApplicationUser' --location=global
+
+                          To add the same binding with a condition:
+
+                          $ gcloud beyondcorp security-gateways applications add-iam-policy-binding my-app --security-gateway=my-security-gateway \
+                          --member='user:test-user@gmail.com' \
+                          --role='roles/beyondcorp.sgApplicationUser' --location=global \
+                          --condition="expression=request.time < timestamp('2026-01-01T00:00:00Z'),title=expires_2026"
                 flag:
-                    condition: A condition to include in the binding.
-                    condition-from-file: Path to a local JSON or YAML file that defines the condition.
-                    location: The location id.
-                    member: The principal to add the binding for.
-                    role: Role name to assign to the principal.
-                    security-gateway: The security gateway ID.
+                    condition: |-
+                        A condition to include in the binding. When the condition is explicitly
+                        specified as `None` (`--condition=None`), a binding without a condition is
+                        added. When the condition is specified and is not `None`, `--role` cannot be a
+                        basic role. Basic roles are `roles/editor`, `roles/owner`, and `roles/viewer`.
+                        For more on conditions, refer to the conditions overview guide:
+                        https://cloud.google.com/iam/docs/conditions-overview
+                        +
+                        When using the `--condition` flag, include the following key-value pairs:
+                        +
+                        *expression*::: (Required) Condition expression that evaluates to True or False.
+                        This uses a subset of Common Expression Language syntax.
+                        +
+                        If the condition expression includes a comma, use a different delimiter to
+                        separate the key-value pairs. Specify the delimiter before listing the
+                        key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                        following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                        information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                        +
+                        *title*::: (Required) A short string describing the purpose of the expression.
+                        +
+                        *description*::: (Optional) Additional description for the expression.
+                    condition-from-file: |-
+                        Path to a local JSON or YAML file that defines the condition.
+                        To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
+                    location: |-
+                        The location id. We support only global location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    member: |-
+                        The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                        `domain:domain`.
+                        +
+                        Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                        `serviceAccount:test123@example.domain.com`, or
+                        `domain:example.domain.com`.
+                        +
+                        Some resources also accept the following special values:
+                        * `allUsers` - Special identifier that represents anyone who is on the internet,
+                           with or without a Google account.
+                        * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                           authenticated with a Google account or a service account.
+                    role: |-
+                        Role name to assign to the principal. The role name is the complete path of
+                        a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                        custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
+                    security-gateway: |-
+                        The security gateway ID.
+                        +
+                        To set the `security-gateway` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--security-gateway` on the command line.
             - name: create
               description: Create applications.
               documentation:
-                command: Create applications.
+                command: Create an application
                 flag:
-                    async: Return immediately, without waiting for the operation in progress to
-                    display-name: An arbitrary user-provided name for the application resource.
-                    endpoint-matchers: An array of conditions to match the application's network endpoint.
-                    location: The location id of the application resource.
-                    request-id: An optional request ID to identify requests.
-                    schema: Type of the external application.
-                    security-gateway: The securityGateway id of the application resource.
-                    upstreams: Which upstream resources to forward traffic to.
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    display-name: |-
+                        An arbitrary user-provided name for the application resource.
+                        Cannot exceed 64 characters.
+                    endpoint-matchers: |-
+                        An array of conditions to match the application's network endpoint.
+                        Each element in the array is an EndpointMatcher object, which defines a
+                        specific combination of a hostname pattern and one or more ports. The
+                        application is considered matched if at least one of the EndpointMatcher
+                        conditions in this array is met (the conditions are combined using OR
+                        logic). Each EndpointMatcher must contain a hostname pattern, such as
+                        "example.com", and one or more port numbers specified as a string, such as
+                        "443".
+                        +
+                        Hostname and port number examples:
+                        "*.example.com", "443"
+                        "example.com" and "22"
+                        "example.com" and "22,33".
+                        +
+                        *hostname*:::
+                        Hostname of the application.
+                        +
+                        *ports*:::
+                        The ports of the application.
+                        +
+                        :::
+                        *Shorthand Example:*
+                        +
+                        ```
+                        +
+                        --endpoint-matchers=hostname=string,ports=[int] --endpoint-matchers=hostname=string,ports=[int]
+                        +
+                        ```
+                        +
+                        *JSON Example:*
+                        +
+                        ```
+                        +
+                        --endpoint-matchers='[{"hostname": "string", "ports": [int]}]'
+                        +
+                        ```
+                        +
+                        *File Example:*
+                        +
+                        ```
+                        +
+                        --endpoint-matchers=path_to_file.(yaml|json)
+                        +
+                        ```
+                    location: |-
+                        The location id of the application resource. We support only global location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    no-async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    request-id: |-
+                        An optional request ID to identify requests. Specify a unique request ID
+                        so that if you must retry your request, the server will know to ignore
+                        request if it has already been completed. The server will guarantee
+                        that for at least 60 minutes since the first request.
+                    schema: |-
+                        Type of the external application. _SCHEMA_ must be one of:
+                        +
+                        *api-gateway*::: Service Discovery API endpoint when Service Discovery is enabled in
+                        Gateway.
+                        *proxy-gateway*::: Proxy which routes traffic to actual applications, like Netscaler
+                        Gateway.
+                        :::
+                        +
+                    security-gateway: |-
+                        The securityGateway id of the application resource.
+                        +
+                        To set the `security-gateway` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--security-gateway` on the command line.
+                    upstreams: |-
+                        Which upstream resources to forward traffic to.
+                        +
+                        *egressPolicy*:::
+                        Routing policy information.
+                        +
+                        *regions*::::
+                        List of the regions where the application sends traffic.
+                        +
+                        *external*:::
+                        List of the external endpoints to forward traffic to.
+                        +
+                        *endpoints*::::
+                        List of the endpoints to forward traffic to.
+                        +
+                        *hostname*:::::
+                        Hostname of the endpoint.
+                        +
+                        *port*:::::
+                        Port of the endpoint.
+                        +
+                        *network*:::
+                        Network to forward traffic to.
+                        +
+                        *name*::::
+                        Network name is of the format:
+                        `projects/{project}/global/networks/{network}.
+                        +
+                        *proxyProtocol*:::
+                        Enables proxy protocol configuration for the upstream.
+                        +
+                        *allowedClientHeaders*::::
+                        List of the allowed client header names.
+                        +
+                        *clientIp*::::
+                        Client IP configuration. The client IP address is included if true.
+                        +
+                        *contextualHeaders*::::
+                        Configuration for the contextual headers.
+                        +
+                        *deviceInfo*:::::
+                        The device information configuration.
+                        +
+                        *outputType*::::::
+                        The output type details for the delegated device.
+                        +
+                        *dispatchInfo*:::::
+                        The dispatch information configuration.
+                        +
+                        *outputType*::::::
+                        The output type details for the delegated dispatch information.
+                        +
+                        *groupInfo*:::::
+                        Group details.
+                        +
+                        *outputType*::::::
+                        The output type of the delegated group information.
+                        +
+                        *outputType*:::::
+                        Default output type for all enabled headers.
+                        +
+                        *userInfo*:::::
+                        User details.
+                        +
+                        *outputType*::::::
+                        The delegated user's information.
+                        +
+                        *gatewayIdentity*::::
+                        The security gateway identity configuration.
+                        +
+                        *metadataHeaders*::::
+                        Custom resource specific headers along with the values.
+                        The names should conform to RFC 9110:
+                        >Field names can contain alphanumeric characters, hyphens, and periods, can
+                        contain only ASCII-printable characters and tabs, and must start with a
+                        letter.
+                        +
+                        *KEY*:::::
+                        Sets `KEY` value.
+                        +
+                        *VALUE*:::::
+                        Sets `VALUE` value.
+                        +
+                        :::
+                        *Shorthand Example:*
+                        +
+                        ```
+                        +
+                        --upstreams=egressPolicy={regions=[string]},external={endpoints=[{hostname=string,port=int}]},network={name=string},proxyProtocol={allowedClientHeaders=[string],clientIp=boolean,contextualHeaders={deviceInfo={outputType=string},dispatchInfo={outputType=string},groupInfo={outputType=string},outputType=string,userInfo={outputType=string}},gatewayIdentity=string,metadataHeaders={string=string}} --upstreams=egressPolicy={regions=[string]},external={endpoints=[{hostname=string,port=int}]},network={name=string},proxyProtocol={allowedClientHeaders=[string],clientIp=boolean,contextualHeaders={deviceInfo={outputType=string},dispatchInfo={outputType=string},groupInfo={outputType=string},outputType=string,userInfo={outputType=string}},gatewayIdentity=string,metadataHeaders={string=string}}
+                        +
+                        ```
+                        +
+                        *JSON Example:*
+                        +
+                        ```
+                        +
+                        --upstreams='[{"egressPolicy": {"regions": ["string"]}, "external": {"endpoints": [{"hostname": "string", "port": int}]}, "network": {"name": "string"}, "proxyProtocol": {"allowedClientHeaders": ["string"], "clientIp": boolean, "contextualHeaders": {"deviceInfo": {"outputType": "string"}, "dispatchInfo": {"outputType": "string"}, "groupInfo": {"outputType": "string"}, "outputType": "string", "userInfo": {"outputType": "string"}}, "gatewayIdentity": "string", "metadataHeaders": {"string": "string"}}}]'
+                        +
+                        ```
+                        +
+                        *File Example:*
+                        +
+                        ```
+                        +
+                        --upstreams=path_to_file.(yaml|json)
+                        +
+                        ```
             - name: delete
               description: Delete applications.
               documentation:
-                command: Delete applications.
+                command: Delete an application
                 flag:
-                    async: Return immediately, without waiting for the operation in progress to
-                    location: The location id of the application resource.
-                    request-id: An optional request ID to identify requests.
-                    security-gateway: The securityGateway id of the application resource.
-                    validate-only: If set, validates request by executing a dry-run which would not
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    location: |-
+                        The location id of the application resource. We support only global location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    no-async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    no-validate-only: |-
+                        If set, validates request by executing a dry-run which would not
+                        alter the resource in any way.
+                    request-id: |-
+                        An optional request ID to identify requests. Specify a unique request ID
+                        so that if you must retry your request, the server will know to ignore
+                        the request if it has already been completed. The server will guarantee
+                        that for at least 60 minutes after the first request.
+                        +
+                        For example, consider a situation where you make an initial request and
+                        the request times out. If you make the request again with the same request
+                        ID, the server can check if original operation with the same request ID
+                        was received, and if so, will ignore the second request. This prevents
+                        clients from accidentally creating duplicate commitments.
+                        +
+                        The request ID must be a valid UUID with the exception that zero UUID is
+                        not supported (00000000-0000-0000-0000-000000000000).
+                    security-gateway: |-
+                        The securityGateway id of the application resource.
+                        +
+                        To set the `security-gateway` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--security-gateway` on the command line.
+                    validate-only: |-
+                        If set, validates request by executing a dry-run which would not
+                        alter the resource in any way.
             - name: describe
               description: Describe applications.
               documentation:
-                command: Describe applications.
+                command: Describe an application
                 flag:
-                    location: The location id of the application resource.
-                    security-gateway: The securityGateway id of the application resource.
+                    location: |-
+                        The location id of the application resource. We support only global location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    security-gateway: |-
+                        The securityGateway id of the application resource.
+                        +
+                        To set the `security-gateway` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--security-gateway` on the command line.
             - name: get-iam-policy
               description: Get the IAM policy for a security gateway application.
               documentation:
-                command: Get the IAM policy for a security gateway application.
+                command: Gets the IAM policy for the given security gateway application.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    location: The location id of the application resource.
-                    page-size: Some services group resource list output into pages.
-                    security-gateway: The securityGateway id of the application resource.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The location id of the application resource. We support only global location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    security-gateway: |-
+                        The securityGateway id of the application resource.
+                        +
+                        To set the `security-gateway` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--security-gateway` on the command line.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
             - name: list
               description: List applications.
               documentation:
-                command: List applications.
+                command: List applications
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    location: The location id of the securityGateway resource.
-                    page-size: Some services group resource list output into pages.
-                    security-gateway: ID of the securityGateway or fully qualified identifier for the securityGateway.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The location id of the securityGateway resource. We support only global location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--security-gateway` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    security-gateway: |-
+                        ID of the securityGateway or fully qualified identifier for the securityGateway.
+                        +
+                        To set the `security-gateway` attribute:
+                        * provide the argument `--security-gateway` on the command line.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
             - name: remove-iam-policy-binding
               description: Remove an IAM policy binding from a security gateway application.
               documentation:
-                command: Remove an IAM policy binding from a security gateway application.
+                command: |-
+                    Removes an IAM policy binding from the given security gateway application.
+
+                      EXAMPLES
+                          To remove an IAM policy binding for the role of
+                          'roles/beyondcorp.sgApplicationUser' for the user 'test-user@gmail.com'
+                          on a security gateway application 'my-app' under security gateway
+                          'my-security-gateway':
+
+                          $ gcloud beyondcorp security-gateways applications remove-iam-policy-binding my-app --security-gateway=my-security-gateway \
+                          --member='user:test-user@gmail.com' \
+                          --role='roles/beyondcorp.sgApplicationUser' --location=global
+
+                          To remove a binding with a condition:
+
+                          $ gcloud beyondcorp security-gateways applications remove-iam-policy-binding my-app --security-gateway=my-security-gateway \
+                          --member='user:test-user@gmail.com' \
+                          --role='roles/beyondcorp.sgApplicationUser' --location=global \
+                          --condition="expression=request.time < timestamp('2026-01-01T00:00:00Z'),title=expires_2026"
                 flag:
-                    all: Remove all bindings with this role and principal, irrespective of any
-                    condition: The condition of the binding that you want to remove.
-                    condition-from-file: Path to a local JSON or YAML file that defines the condition.
-                    location: The location id.
-                    member: The principal to remove the binding for.
+                    all: |-
+                        Remove all bindings with this role and principal, irrespective of any
+                        conditions.
+                    condition: |-
+                        The condition of the binding that you want to remove. When the condition is
+                        explicitly specified as `None` (`--condition=None`), a binding without a
+                        condition is removed. Otherwise, only a binding with a condition that exactly
+                        matches the specified condition (including the optional description) is removed.
+                        For more on conditions, refer to the conditions overview guide:
+                        https://cloud.google.com/iam/docs/conditions-overview
+                        +
+                        When using the `--condition` flag, include the following key-value pairs:
+                        +
+                        *expression*::: (Required) Condition expression that evaluates to True or False.
+                        This uses a subset of Common Expression Language syntax.
+                        +
+                        If the condition expression includes a comma, use a different delimiter to
+                        separate the key-value pairs. Specify the delimiter before listing the
+                        key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                        following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                        information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                        +
+                        *title*::: (Required) A short string describing the purpose of the expression.
+                        +
+                        *description*::: (Optional) Additional description for the expression.
+                    condition-from-file: |-
+                        Path to a local JSON or YAML file that defines the condition.
+                        To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
+                    location: |-
+                        The location id. We support only global location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    member: |-
+                        The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                        `domain:domain`.
+                        +
+                        Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                        `serviceAccount:test123@example.domain.com`, or
+                        `domain:example.domain.com`.
+                        +
+                        Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                        where ``UID'' is a unique identifier for the principal. Example:
+                        `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                        +
+                        Some resources also accept the following special values:
+                        * `allUsers` - Special identifier that represents anyone who is on the internet,
+                           with or without a Google account.
+                        * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                           authenticated with a Google account or a service account.
+                    no-all: |4-
+                        Remove all bindings with this role and principal, irrespective of any
+                        conditions.
                     role: The role to remove the principal from.
-                    security-gateway: The security gateway ID.
+                    security-gateway: |-
+                        The security gateway ID.
+                        +
+                        To set the `security-gateway` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--security-gateway` on the command line.
             - name: set-iam-policy
               description: Set the IAM policy for a security gateway application.
               documentation:
-                command: Set the IAM policy for a security gateway application.
+                command: Sets the IAM policy for the given security gateway application.
                 flag:
-                    location: The location id of the application resource.
-                    security-gateway: The securityGateway id of the application resource.
+                    location: |-
+                        The location id of the application resource. We support only global location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    security-gateway: |-
+                        The securityGateway id of the application resource.
+                        +
+                        To set the `security-gateway` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--security-gateway` on the command line.
             - name: update
               description: Update applications.
               documentation:
-                command: Update applications.
+                command: Update an application
                 flag:
-                    add-endpoint-matchers: Add new value to endpoint_matchers list.
-                    add-upstreams: Add new value to upstreams list.
-                    async: Return immediately, without waiting for the operation in progress to
+                    add-endpoint-matchers: |-
+                        Add new value to endpoint_matchers list. An array of conditions to match the application's network endpoint.
+                        Each element in the array is an EndpointMatcher object, which defines a
+                        specific combination of a hostname pattern and one or more ports. The
+                        application is considered matched if at least one of the EndpointMatcher
+                        conditions in this array is met (the conditions are combined using OR
+                        logic). Each EndpointMatcher must contain a hostname pattern, such as
+                        "example.com", and one or more port numbers specified as a string, such as
+                        "443".
+                        +
+                        Hostname and port number examples:
+                        "*.example.com", "443"
+                        "example.com" and "22"
+                        "example.com" and "22,33".
+                        +
+                        *hostname*:::
+                        Hostname of the application.
+                        +
+                        *ports*:::
+                        The ports of the application.
+                        +
+                        :::
+                        *Shorthand Example:*
+                        +
+                        ```
+                        +
+                        --add-endpoint-matchers=hostname=string,ports=[int] --add-endpoint-matchers=hostname=string,ports=[int]
+                        +
+                        ```
+                        +
+                        *JSON Example:*
+                        +
+                        ```
+                        +
+                        --add-endpoint-matchers='[{"hostname": "string", "ports": [int]}]'
+                        +
+                        ```
+                        +
+                        *File Example:*
+                        +
+                        ```
+                        +
+                        --add-endpoint-matchers=path_to_file.(yaml|json)
+                        +
+                        ```
+                    add-upstreams: |-
+                        Add new value to upstreams list. Which upstream resources to forward traffic to.
+                        +
+                        *egressPolicy*:::
+                        Routing policy information.
+                        +
+                        *regions*::::
+                        List of the regions where the application sends traffic.
+                        +
+                        *external*:::
+                        List of the external endpoints to forward traffic to.
+                        +
+                        *endpoints*::::
+                        List of the endpoints to forward traffic to.
+                        +
+                        *hostname*:::::
+                        Hostname of the endpoint.
+                        +
+                        *port*:::::
+                        Port of the endpoint.
+                        +
+                        *network*:::
+                        Network to forward traffic to.
+                        +
+                        *name*::::
+                        Network name is of the format:
+                        `projects/{project}/global/networks/{network}.
+                        +
+                        *proxyProtocol*:::
+                        Enables proxy protocol configuration for the upstream.
+                        +
+                        *allowedClientHeaders*::::
+                        List of the allowed client header names.
+                        +
+                        *clientIp*::::
+                        Client IP configuration. The client IP address is included if true.
+                        +
+                        *contextualHeaders*::::
+                        Configuration for the contextual headers.
+                        +
+                        *deviceInfo*:::::
+                        The device information configuration.
+                        +
+                        *outputType*::::::
+                        The output type details for the delegated device.
+                        +
+                        *dispatchInfo*:::::
+                        The dispatch information configuration.
+                        +
+                        *outputType*::::::
+                        The output type details for the delegated dispatch information.
+                        +
+                        *groupInfo*:::::
+                        Group details.
+                        +
+                        *outputType*::::::
+                        The output type of the delegated group information.
+                        +
+                        *outputType*:::::
+                        Default output type for all enabled headers.
+                        +
+                        *userInfo*:::::
+                        User details.
+                        +
+                        *outputType*::::::
+                        The delegated user's information.
+                        +
+                        *gatewayIdentity*::::
+                        The security gateway identity configuration.
+                        +
+                        *metadataHeaders*::::
+                        Custom resource specific headers along with the values.
+                        The names should conform to RFC 9110:
+                        >Field names can contain alphanumeric characters, hyphens, and periods, can
+                        contain only ASCII-printable characters and tabs, and must start with a
+                        letter.
+                        +
+                        *KEY*:::::
+                        Sets `KEY` value.
+                        +
+                        *VALUE*:::::
+                        Sets `VALUE` value.
+                        +
+                        :::
+                        *Shorthand Example:*
+                        +
+                        ```
+                        +
+                        --add-upstreams=egressPolicy={regions=[string]},external={endpoints=[{hostname=string,port=int}]},network={name=string},proxyProtocol={allowedClientHeaders=[string],clientIp=boolean,contextualHeaders={deviceInfo={outputType=string},dispatchInfo={outputType=string},groupInfo={outputType=string},outputType=string,userInfo={outputType=string}},gatewayIdentity=string,metadataHeaders={string=string}} --add-upstreams=egressPolicy={regions=[string]},external={endpoints=[{hostname=string,port=int}]},network={name=string},proxyProtocol={allowedClientHeaders=[string],clientIp=boolean,contextualHeaders={deviceInfo={outputType=string},dispatchInfo={outputType=string},groupInfo={outputType=string},outputType=string,userInfo={outputType=string}},gatewayIdentity=string,metadataHeaders={string=string}}
+                        +
+                        ```
+                        +
+                        *JSON Example:*
+                        +
+                        ```
+                        +
+                        --add-upstreams='[{"egressPolicy": {"regions": ["string"]}, "external": {"endpoints": [{"hostname": "string", "port": int}]}, "network": {"name": "string"}, "proxyProtocol": {"allowedClientHeaders": ["string"], "clientIp": boolean, "contextualHeaders": {"deviceInfo": {"outputType": "string"}, "dispatchInfo": {"outputType": "string"}, "groupInfo": {"outputType": "string"}, "outputType": "string", "userInfo": {"outputType": "string"}}, "gatewayIdentity": "string", "metadataHeaders": {"string": "string"}}}]'
+                        +
+                        ```
+                        +
+                        *File Example:*
+                        +
+                        ```
+                        +
+                        --add-upstreams=path_to_file.(yaml|json)
+                        +
+                        ```
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
                     clear-endpoint-matchers: Clear endpoint_matchers value and set to empty list.
                     clear-upstreams: Clear upstreams value and set to empty list.
-                    display-name: An arbitrary user-provided name for the application resource.
-                    endpoint-matchers: Set endpoint_matchers to new value.
-                    location: The location id of the application resource.
-                    remove-endpoint-matchers: Remove existing value from endpoint_matchers list.
-                    remove-upstreams: Remove existing value from upstreams list.
-                    request-id: An optional request ID to identify requests.
-                    schema: Type of the external application.
-                    security-gateway: The securityGateway id of the application resource.
-                    upstreams: Set upstreams to new value.
+                    display-name: |-
+                        An arbitrary user-provided name for the application resource.
+                        Cannot exceed 64 characters.
+                    endpoint-matchers: |-
+                        Set endpoint_matchers to new value. An array of conditions to match the application's network endpoint.
+                        Each element in the array is an EndpointMatcher object, which defines a
+                        specific combination of a hostname pattern and one or more ports. The
+                        application is considered matched if at least one of the EndpointMatcher
+                        conditions in this array is met (the conditions are combined using OR
+                        logic). Each EndpointMatcher must contain a hostname pattern, such as
+                        "example.com", and one or more port numbers specified as a string, such as
+                        "443".
+                        +
+                        Hostname and port number examples:
+                        "*.example.com", "443"
+                        "example.com" and "22"
+                        "example.com" and "22,33".
+                        +
+                        *hostname*:::
+                        Hostname of the application.
+                        +
+                        *ports*:::
+                        The ports of the application.
+                        +
+                        :::
+                        *Shorthand Example:*
+                        +
+                        ```
+                        +
+                        --endpoint-matchers=hostname=string,ports=[int] --endpoint-matchers=hostname=string,ports=[int]
+                        +
+                        ```
+                        +
+                        *JSON Example:*
+                        +
+                        ```
+                        +
+                        --endpoint-matchers='[{"hostname": "string", "ports": [int]}]'
+                        +
+                        ```
+                        +
+                        *File Example:*
+                        +
+                        ```
+                        +
+                        --endpoint-matchers=path_to_file.(yaml|json)
+                        +
+                        ```
+                    location: |-
+                        The location id of the application resource. We support only global location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    no-async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    no-clear-endpoint-matchers: Clear endpoint_matchers value and set to empty list.
+                    no-clear-upstreams: Clear upstreams value and set to empty list.
+                    remove-endpoint-matchers: |-
+                        Remove existing value from endpoint_matchers list. An array of conditions to match the application's network endpoint.
+                        Each element in the array is an EndpointMatcher object, which defines a
+                        specific combination of a hostname pattern and one or more ports. The
+                        application is considered matched if at least one of the EndpointMatcher
+                        conditions in this array is met (the conditions are combined using OR
+                        logic). Each EndpointMatcher must contain a hostname pattern, such as
+                        "example.com", and one or more port numbers specified as a string, such as
+                        "443".
+                        +
+                        Hostname and port number examples:
+                        "*.example.com", "443"
+                        "example.com" and "22"
+                        "example.com" and "22,33".
+                        +
+                        *hostname*:::
+                        Hostname of the application.
+                        +
+                        *ports*:::
+                        The ports of the application.
+                        +
+                        :::
+                        *Shorthand Example:*
+                        +
+                        ```
+                        +
+                        --remove-endpoint-matchers=hostname=string,ports=[int] --remove-endpoint-matchers=hostname=string,ports=[int]
+                        +
+                        ```
+                        +
+                        *JSON Example:*
+                        +
+                        ```
+                        +
+                        --remove-endpoint-matchers='[{"hostname": "string", "ports": [int]}]'
+                        +
+                        ```
+                        +
+                        *File Example:*
+                        +
+                        ```
+                        +
+                        --remove-endpoint-matchers=path_to_file.(yaml|json)
+                        +
+                        ```
+                    remove-upstreams: |-
+                        Remove existing value from upstreams list. Which upstream resources to forward traffic to.
+                        +
+                        *egressPolicy*:::
+                        Routing policy information.
+                        +
+                        *regions*::::
+                        List of the regions where the application sends traffic.
+                        +
+                        *external*:::
+                        List of the external endpoints to forward traffic to.
+                        +
+                        *endpoints*::::
+                        List of the endpoints to forward traffic to.
+                        +
+                        *hostname*:::::
+                        Hostname of the endpoint.
+                        +
+                        *port*:::::
+                        Port of the endpoint.
+                        +
+                        *network*:::
+                        Network to forward traffic to.
+                        +
+                        *name*::::
+                        Network name is of the format:
+                        `projects/{project}/global/networks/{network}.
+                        +
+                        *proxyProtocol*:::
+                        Enables proxy protocol configuration for the upstream.
+                        +
+                        *allowedClientHeaders*::::
+                        List of the allowed client header names.
+                        +
+                        *clientIp*::::
+                        Client IP configuration. The client IP address is included if true.
+                        +
+                        *contextualHeaders*::::
+                        Configuration for the contextual headers.
+                        +
+                        *deviceInfo*:::::
+                        The device information configuration.
+                        +
+                        *outputType*::::::
+                        The output type details for the delegated device.
+                        +
+                        *dispatchInfo*:::::
+                        The dispatch information configuration.
+                        +
+                        *outputType*::::::
+                        The output type details for the delegated dispatch information.
+                        +
+                        *groupInfo*:::::
+                        Group details.
+                        +
+                        *outputType*::::::
+                        The output type of the delegated group information.
+                        +
+                        *outputType*:::::
+                        Default output type for all enabled headers.
+                        +
+                        *userInfo*:::::
+                        User details.
+                        +
+                        *outputType*::::::
+                        The delegated user's information.
+                        +
+                        *gatewayIdentity*::::
+                        The security gateway identity configuration.
+                        +
+                        *metadataHeaders*::::
+                        Custom resource specific headers along with the values.
+                        The names should conform to RFC 9110:
+                        >Field names can contain alphanumeric characters, hyphens, and periods, can
+                        contain only ASCII-printable characters and tabs, and must start with a
+                        letter.
+                        +
+                        *KEY*:::::
+                        Sets `KEY` value.
+                        +
+                        *VALUE*:::::
+                        Sets `VALUE` value.
+                        +
+                        :::
+                        *Shorthand Example:*
+                        +
+                        ```
+                        +
+                        --remove-upstreams=egressPolicy={regions=[string]},external={endpoints=[{hostname=string,port=int}]},network={name=string},proxyProtocol={allowedClientHeaders=[string],clientIp=boolean,contextualHeaders={deviceInfo={outputType=string},dispatchInfo={outputType=string},groupInfo={outputType=string},outputType=string,userInfo={outputType=string}},gatewayIdentity=string,metadataHeaders={string=string}} --remove-upstreams=egressPolicy={regions=[string]},external={endpoints=[{hostname=string,port=int}]},network={name=string},proxyProtocol={allowedClientHeaders=[string],clientIp=boolean,contextualHeaders={deviceInfo={outputType=string},dispatchInfo={outputType=string},groupInfo={outputType=string},outputType=string,userInfo={outputType=string}},gatewayIdentity=string,metadataHeaders={string=string}}
+                        +
+                        ```
+                        +
+                        *JSON Example:*
+                        +
+                        ```
+                        +
+                        --remove-upstreams='[{"egressPolicy": {"regions": ["string"]}, "external": {"endpoints": [{"hostname": "string", "port": int}]}, "network": {"name": "string"}, "proxyProtocol": {"allowedClientHeaders": ["string"], "clientIp": boolean, "contextualHeaders": {"deviceInfo": {"outputType": "string"}, "dispatchInfo": {"outputType": "string"}, "groupInfo": {"outputType": "string"}, "outputType": "string", "userInfo": {"outputType": "string"}}, "gatewayIdentity": "string", "metadataHeaders": {"string": "string"}}}]'
+                        +
+                        ```
+                        +
+                        *File Example:*
+                        +
+                        ```
+                        +
+                        --remove-upstreams=path_to_file.(yaml|json)
+                        +
+                        ```
+                    request-id: |-
+                        An optional request ID to identify requests. Specify a unique request ID
+                        so that if you must retry your request, the server will know to ignore
+                        the request if it has already been completed. The server will guarantee
+                        that for at least 60 minutes after the first request.
+                        +
+                        For example, consider a situation where you make an initial request and
+                        the request timed out. If you make the request again with the same request
+                        ID, the server can check if original operation with the same request ID
+                        was received, and if so, will ignore the second request. This prevents
+                        clients from accidentally creating duplicate commitments.
+                        +
+                        The request ID must be a valid UUID with the exception that zero UUID is
+                        not supported (00000000-0000-0000-0000-000000000000).
+                    schema: |-
+                        Type of the external application. _SCHEMA_ must be one of:
+                        +
+                        *api-gateway*::: Service Discovery API endpoint when Service Discovery is enabled in
+                        Gateway.
+                        *proxy-gateway*::: Proxy which routes traffic to actual applications, like Netscaler
+                        Gateway.
+                        :::
+                        +
+                    security-gateway: |-
+                        The securityGateway id of the application resource.
+                        +
+                        To set the `security-gateway` attribute:
+                        * provide the argument `application` on the command line with a fully specified name;
+                        * provide the argument `--security-gateway` on the command line.
+                    upstreams: |-
+                        Set upstreams to new value. Which upstream resources to forward traffic to.
+                        +
+                        *egressPolicy*:::
+                        Routing policy information.
+                        +
+                        *regions*::::
+                        List of the regions where the application sends traffic.
+                        +
+                        *external*:::
+                        List of the external endpoints to forward traffic to.
+                        +
+                        *endpoints*::::
+                        List of the endpoints to forward traffic to.
+                        +
+                        *hostname*:::::
+                        Hostname of the endpoint.
+                        +
+                        *port*:::::
+                        Port of the endpoint.
+                        +
+                        *network*:::
+                        Network to forward traffic to.
+                        +
+                        *name*::::
+                        Network name is of the format:
+                        `projects/{project}/global/networks/{network}.
+                        +
+                        *proxyProtocol*:::
+                        Enables proxy protocol configuration for the upstream.
+                        +
+                        *allowedClientHeaders*::::
+                        List of the allowed client header names.
+                        +
+                        *clientIp*::::
+                        Client IP configuration. The client IP address is included if true.
+                        +
+                        *contextualHeaders*::::
+                        Configuration for the contextual headers.
+                        +
+                        *deviceInfo*:::::
+                        The device information configuration.
+                        +
+                        *outputType*::::::
+                        The output type details for the delegated device.
+                        +
+                        *dispatchInfo*:::::
+                        The dispatch information configuration.
+                        +
+                        *outputType*::::::
+                        The output type details for the delegated dispatch information.
+                        +
+                        *groupInfo*:::::
+                        Group details.
+                        +
+                        *outputType*::::::
+                        The output type of the delegated group information.
+                        +
+                        *outputType*:::::
+                        Default output type for all enabled headers.
+                        +
+                        *userInfo*:::::
+                        User details.
+                        +
+                        *outputType*::::::
+                        The delegated user's information.
+                        +
+                        *gatewayIdentity*::::
+                        The security gateway identity configuration.
+                        +
+                        *metadataHeaders*::::
+                        Custom resource specific headers along with the values.
+                        The names should conform to RFC 9110:
+                        >Field names can contain alphanumeric characters, hyphens, and periods, can
+                        contain only ASCII-printable characters and tabs, and must start with a
+                        letter.
+                        +
+                        *KEY*:::::
+                        Sets `KEY` value.
+                        +
+                        *VALUE*:::::
+                        Sets `VALUE` value.
+                        +
+                        :::
+                        *Shorthand Example:*
+                        +
+                        ```
+                        +
+                        --upstreams=egressPolicy={regions=[string]},external={endpoints=[{hostname=string,port=int}]},network={name=string},proxyProtocol={allowedClientHeaders=[string],clientIp=boolean,contextualHeaders={deviceInfo={outputType=string},dispatchInfo={outputType=string},groupInfo={outputType=string},outputType=string,userInfo={outputType=string}},gatewayIdentity=string,metadataHeaders={string=string}} --upstreams=egressPolicy={regions=[string]},external={endpoints=[{hostname=string,port=int}]},network={name=string},proxyProtocol={allowedClientHeaders=[string],clientIp=boolean,contextualHeaders={deviceInfo={outputType=string},dispatchInfo={outputType=string},groupInfo={outputType=string},outputType=string,userInfo={outputType=string}},gatewayIdentity=string,metadataHeaders={string=string}}
+                        +
+                        ```
+                        +
+                        *JSON Example:*
+                        +
+                        ```
+                        +
+                        --upstreams='[{"egressPolicy": {"regions": ["string"]}, "external": {"endpoints": [{"hostname": "string", "port": int}]}, "network": {"name": "string"}, "proxyProtocol": {"allowedClientHeaders": ["string"], "clientIp": boolean, "contextualHeaders": {"deviceInfo": {"outputType": "string"}, "dispatchInfo": {"outputType": "string"}, "groupInfo": {"outputType": "string"}, "outputType": "string", "userInfo": {"outputType": "string"}}, "gatewayIdentity": "string", "metadataHeaders": {"string": "string"}}}]'
+                        +
+                        ```
+                        +
+                        *File Example:*
+                        +
+                        ```
+                        +
+                        --upstreams=path_to_file.(yaml|json)
+                        +
+                        ```
           documentation:
             command: Manage Application resources.
         - name: create
           description: Create securityGateways.
           documentation:
-            command: Create securityGateways.
+            command: Create a securityGateway
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                contextual-headers-output-type: Default output type for all enabled headers.
-                device-info-output-type: The output type details for the delegated device.
-                dispatch-info-output-type: The output type details for the delegated dispatch information.
-                display-name: An arbitrary user-provided name for the SecurityGateway.
-                group-info-output-type: The output type of the delegated group information.
-                hubs: Map of Hubs that represents regional data path deployment with Google Cloud Platform region
-                location: The location id of the securityGateway resource.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                contextual-headers-output-type: |-
+                    Default output type for all enabled headers. _CONTEXTUAL_HEADERS_OUTPUT_TYPE_ must be one of:
+                    +
+                    *json*::: JSON output type.
+                    *none*::: Explicitly disable header output.
+                    *protobuf*::: Protobuf output type.
+                    :::
+                    +
+                device-info-output-type: |-
+                    The output type details for the delegated device. _DEVICE_INFO_OUTPUT_TYPE_ must be one of:
+                    +
+                    *json*::: JSON output type.
+                    *none*::: Explicitly disable header output.
+                    *protobuf*::: Protobuf output type.
+                    :::
+                    +
+                dispatch-info-output-type: |-
+                    The output type details for the delegated dispatch information. _DISPATCH_INFO_OUTPUT_TYPE_ must be one of:
+                    +
+                    *json*::: JSON output type.
+                    *none*::: Explicitly disable header output.
+                    *protobuf*::: Protobuf output type.
+                    :::
+                    +
+                display-name: |-
+                    An arbitrary user-provided name for the SecurityGateway.
+                    Cannot exceed 64 characters.
+                group-info-output-type: |-
+                    The output type of the delegated group information. _GROUP_INFO_OUTPUT_TYPE_ must be one of:
+                    +
+                    *json*::: JSON output type.
+                    *none*::: Explicitly disable header output.
+                    *protobuf*::: Protobuf output type.
+                    :::
+                    +
+                hubs: |-
+                    Map of Hubs that represents regional data path deployment with Google Cloud Platform region
+                    as a key.
+                    +
+                    *KEY*:::
+                    Sets `KEY` value.
+                    +
+                    *VALUE*:::
+                    Sets `VALUE` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --hubs=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --hubs='{"string": {}}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --hubs=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: |-
+                    The location id of the securityGateway resource. We support only global location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `security_gateway` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                logging: Configuration for Cloud Logging.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-proxy-protocol-config-client-ip: Client IP configuration. The client IP address is included if true.
                 proxy-protocol-config-allowed-client-headers: List of the allowed client header names.
-                proxy-protocol-config-client-ip: Client IP configuration.
-                proxy-protocol-config-gateway-identity: The security gateway identity configuration.
-                proxy-protocol-config-metadata-headers: Custom resource specific headers along with the values.
-                request-id: An optional request ID to identify requests.
+                proxy-protocol-config-client-ip: Client IP configuration. The client IP address is included if true.
+                proxy-protocol-config-gateway-identity: |-
+                    The security gateway identity configuration. _PROXY_PROTOCOL_CONFIG_GATEWAY_IDENTITY_ must be (only one value is supported):
+                    +
+                    *resource-name*::: Resource name for gateway identity, in the format:
+                    projects/{project_id}/locations/{location_id}/securityGateways/{security_gateway_id}
+                    :::
+                    +
+                proxy-protocol-config-metadata-headers: |-
+                    Custom resource specific headers along with the values.
+                    The names should conform to RFC 9110:
+                    >Field names can contain alphanumeric characters, hyphens, and periods, can
+                    contain only ASCII-printable characters and tabs, and must start with a
+                    letter.
+                    +
+                    *KEY*:::
+                    Sets `KEY` value.
+                    +
+                    *VALUE*:::
+                    Sets `VALUE` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --proxy-protocol-config-metadata-headers=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --proxy-protocol-config-metadata-headers='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --proxy-protocol-config-metadata-headers=path_to_file.(yaml|json)
+                    +
+                    ```
+                request-id: |-
+                    An optional request ID to identify requests. Specify a unique request ID
+                    so that if you must retry your request, the server will know to ignore the
+                    request if it has already been completed. The server will guarantee
+                    that for at least 60 minutes since the first request.
                 resource-override-path: Contains the URI path fragment where HTTP request is sent.
-                service-discovery: Settings related to the Service Discovery.
-                user-info-output-type: The delegated user's information.
+                service-discovery: |-
+                    Settings related to the Service Discovery.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --service-discovery=apiGateway={resourceOverride={path=string}}
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --service-discovery='{"apiGateway": {"resourceOverride": {"path": "string"}}}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --service-discovery=path_to_file.(yaml|json)
+                    +
+                    ```
+                user-info-output-type: |-
+                    The delegated user's information. _USER_INFO_OUTPUT_TYPE_ must be one of:
+                    +
+                    *json*::: JSON output type.
+                    *none*::: Explicitly disable header output.
+                    *protobuf*::: Protobuf output type.
+                    :::
+                    +
         - name: delete
           description: Delete securityGateways.
           documentation:
-            command: Delete securityGateways.
+            command: Delete a securityGateway
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                location: The location id of the securityGateway resource.
-                request-id: An optional request ID to identify requests.
-                validate-only: If set, validates request by executing a dry-run which would not
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The location id of the securityGateway resource. We support only global location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `security_gateway` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-validate-only: |-
+                    If set, validates request by executing a dry-run which would not
+                    alter the resource in any way.
+                request-id: |-
+                    An optional request ID to identify requests. Specify a unique request ID
+                    so that if you must retry your request, the server will know to ignore
+                    the request if it has already been completed. The server will guarantee
+                    that for at least 60 minutes after the first request.
+                    +
+                    For example, consider a situation where you make an initial request and
+                    the request times out. If you make the request again with the same request
+                    ID, the server can check if original operation with the same request ID
+                    was received, and if so, will ignore the second request. This prevents
+                    clients from accidentally creating duplicate commitments.
+                    +
+                    The request ID must be a valid UUID with the exception that zero UUID is
+                    not supported (00000000-0000-0000-0000-000000000000).
+                validate-only: |-
+                    If set, validates request by executing a dry-run which would not
+                    alter the resource in any way.
         - name: describe
           description: Describe securityGateways.
           documentation:
-            command: Describe securityGateways.
+            command: Describe a securityGateway
             flag:
-                location: The location id of the securityGateway resource.
+                location: |-
+                    The location id of the securityGateway resource. We support only global location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `security_gateway` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: get-iam-policy
           description: Get the IAM policy for a security gateway.
           documentation:
-            command: Get the IAM policy for a security gateway.
+            command: Gets the IAM policy for the given security gateway.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: The location id of the securityGateway resource.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    The location id of the securityGateway resource. We support only global location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `security_gateway` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: list
           description: List securityGateways.
           documentation:
-            command: List securityGateways.
+            command: List securityGateways
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: remove-iam-policy-binding
           description: Remove an IAM policy binding from a security gateway.
           documentation:
-            command: Remove an IAM policy binding from a security gateway.
+            command: |-
+                Removes an IAM policy binding from the given security gateway.
+
+                  EXAMPLES
+                      To remove an IAM policy binding for the role of
+                      'roles/beyondcorp.serviceDiscoveryUser' for the user 'test-user@gmail.com'
+                      on a security gateway with ID 'my-security-gateway':
+
+                      $ gcloud beyondcorp security-gateways remove-iam-policy-binding my-security-gateway --member='user:test-user@gmail.com' \
+                      --role='roles/beyondcorp.serviceDiscoveryUser' --location=global
+
+                      To remove a binding with a condition:
+
+                      $ gcloud beyondcorp security-gateways remove-iam-policy-binding my-security-gateway --member='user:test-user@gmail.com' \
+                      --role='roles/beyondcorp.serviceDiscoveryUser' --location=global \
+                      --condition="expression=request.time < timestamp('2026-01-01T00:00:00Z'),title=expires_2026"
             flag:
-                all: Remove all bindings with this role and principal, irrespective of any
-                condition: The condition of the binding that you want to remove.
-                condition-from-file: Path to a local JSON or YAML file that defines the condition.
-                location: The location id.
-                member: The principal to remove the binding for.
+                all: |-
+                    Remove all bindings with this role and principal, irrespective of any
+                    conditions.
+                condition: |-
+                    The condition of the binding that you want to remove. When the condition is
+                    explicitly specified as `None` (`--condition=None`), a binding without a
+                    condition is removed. Otherwise, only a binding with a condition that exactly
+                    matches the specified condition (including the optional description) is removed.
+                    For more on conditions, refer to the conditions overview guide:
+                    https://cloud.google.com/iam/docs/conditions-overview
+                    +
+                    When using the `--condition` flag, include the following key-value pairs:
+                    +
+                    *expression*::: (Required) Condition expression that evaluates to True or False.
+                    This uses a subset of Common Expression Language syntax.
+                    +
+                    If the condition expression includes a comma, use a different delimiter to
+                    separate the key-value pairs. Specify the delimiter before listing the
+                    key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                    following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                    information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                    +
+                    *title*::: (Required) A short string describing the purpose of the expression.
+                    +
+                    *description*::: (Optional) Additional description for the expression.
+                condition-from-file: |-
+                    Path to a local JSON or YAML file that defines the condition.
+                    To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
+                location: |-
+                    The location id. We support only global location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `security_gateway` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                member: |-
+                    The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                    where ``UID'' is a unique identifier for the principal. Example:
+                    `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                no-all: |4-
+                    Remove all bindings with this role and principal, irrespective of any
+                    conditions.
                 role: The role to remove the principal from.
         - name: set-iam-policy
           description: Set the IAM policy for a security gateway.
           documentation:
-            command: Set the IAM policy for a security gateway.
+            command: Sets the IAM policy for the given security gateway.
             flag:
-                location: The location id of the securityGateway resource.
+                location: |-
+                    The location id of the securityGateway resource. We support only global location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `security_gateway` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: update
           description: Update securityGateways.
           documentation:
-            command: Update securityGateways.
+            command: Update a securityGateway
             flag:
                 add-proxy-protocol-config-allowed-client-headers: Add new value to proxy_protocol_config_allowed_client_headers list.
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 clear-hubs: Clear hubs value and set to empty map.
+                clear-logging: Set googleCloudBeyondcorpSecuritygatewaysV1SecurityGateway.logging back to default value.
                 clear-proxy-protocol-config: Set googleCloudBeyondcorpSecuritygatewaysV1SecurityGateway.proxyProtocolConfig back to default value.
                 clear-proxy-protocol-config-allowed-client-headers: Clear proxy_protocol_config_allowed_client_headers value and set to empty list.
                 clear-proxy-protocol-config-metadata-headers: Clear proxy_protocol_config_metadata_headers value and set to empty map.
                 clear-service-discovery: Set googleCloudBeyondcorpSecuritygatewaysV1SecurityGateway.serviceDiscovery back to default value.
-                contextual-headers-output-type: Default output type for all enabled headers.
-                device-info-output-type: The output type details for the delegated device.
-                dispatch-info-output-type: The output type details for the delegated dispatch information.
-                display-name: An arbitrary user-provided name for the SecurityGateway.
-                group-info-output-type: The output type of the delegated group information.
-                hubs: Set hubs to new value.
-                location: The location id of the securityGateway resource.
+                contextual-headers-output-type: |-
+                    Default output type for all enabled headers. _CONTEXTUAL_HEADERS_OUTPUT_TYPE_ must be one of:
+                    +
+                    *json*::: JSON output type.
+                    *none*::: Explicitly disable header output.
+                    *protobuf*::: Protobuf output type.
+                    :::
+                    +
+                device-info-output-type: |-
+                    The output type details for the delegated device. _DEVICE_INFO_OUTPUT_TYPE_ must be one of:
+                    +
+                    *json*::: JSON output type.
+                    *none*::: Explicitly disable header output.
+                    *protobuf*::: Protobuf output type.
+                    :::
+                    +
+                dispatch-info-output-type: |-
+                    The output type details for the delegated dispatch information. _DISPATCH_INFO_OUTPUT_TYPE_ must be one of:
+                    +
+                    *json*::: JSON output type.
+                    *none*::: Explicitly disable header output.
+                    *protobuf*::: Protobuf output type.
+                    :::
+                    +
+                display-name: |-
+                    An arbitrary user-provided name for the SecurityGateway.
+                    Cannot exceed 64 characters.
+                group-info-output-type: |-
+                    The output type of the delegated group information. _GROUP_INFO_OUTPUT_TYPE_ must be one of:
+                    +
+                    *json*::: JSON output type.
+                    *none*::: Explicitly disable header output.
+                    *protobuf*::: Protobuf output type.
+                    :::
+                    +
+                hubs: |-
+                    Set hubs to new value. Map of Hubs that represents regional data path deployment with Google Cloud Platform region
+                    as a key.
+                    +
+                    *KEY*:::
+                    Sets `KEY` value.
+                    +
+                    *VALUE*:::
+                    Sets `VALUE` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --hubs=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --hubs='{"string": {}}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --hubs=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: |-
+                    The location id of the securityGateway resource. We support only global location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `security_gateway` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                logging: Configuration for Cloud Logging.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-clear-hubs: Clear hubs value and set to empty map.
+                no-clear-logging: Set googleCloudBeyondcorpSecuritygatewaysV1SecurityGateway.logging back to default value.
+                no-clear-proxy-protocol-config: Set googleCloudBeyondcorpSecuritygatewaysV1SecurityGateway.proxyProtocolConfig back to default value.
+                no-clear-proxy-protocol-config-allowed-client-headers: Clear proxy_protocol_config_allowed_client_headers value and set to empty list.
+                no-clear-proxy-protocol-config-metadata-headers: Clear proxy_protocol_config_metadata_headers value and set to empty map.
+                no-clear-service-discovery: Set googleCloudBeyondcorpSecuritygatewaysV1SecurityGateway.serviceDiscovery back to default value.
+                no-proxy-protocol-config-client-ip: Client IP configuration. The client IP address is included if true.
                 proxy-protocol-config-allowed-client-headers: Set proxy_protocol_config_allowed_client_headers to new value.
-                proxy-protocol-config-client-ip: Client IP configuration.
-                proxy-protocol-config-gateway-identity: The security gateway identity configuration.
-                proxy-protocol-config-metadata-headers: Set proxy_protocol_config_metadata_headers to new value.
-                remove-hubs: Remove existing value from map hubs.
+                proxy-protocol-config-client-ip: Client IP configuration. The client IP address is included if true. Use *--proxy-protocol-config-client-ip* to enable and *--no-proxy-protocol-config-client-ip* to disable.
+                proxy-protocol-config-gateway-identity: |-
+                    The security gateway identity configuration. _PROXY_PROTOCOL_CONFIG_GATEWAY_IDENTITY_ must be (only one value is supported):
+                    +
+                    *resource-name*::: Resource name for gateway identity, in the format:
+                    projects/{project_id}/locations/{location_id}/securityGateways/{security_gateway_id}
+                    :::
+                    +
+                proxy-protocol-config-metadata-headers: |-
+                    Set proxy_protocol_config_metadata_headers to new value. Custom resource specific headers along with the values.
+                    The names should conform to RFC 9110:
+                    >Field names can contain alphanumeric characters, hyphens, and periods, can
+                    contain only ASCII-printable characters and tabs, and must start with a
+                    letter.
+                    +
+                    *KEY*:::
+                    Sets `KEY` value.
+                    +
+                    *VALUE*:::
+                    Sets `VALUE` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --proxy-protocol-config-metadata-headers=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --proxy-protocol-config-metadata-headers='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --proxy-protocol-config-metadata-headers=path_to_file.(yaml|json)
+                    +
+                    ```
+                remove-hubs: |-
+                    Remove existing value from map hubs. Sets `remove_hubs` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-hubs=string,string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-hubs=["string"]
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-hubs=path_to_file.(yaml|json)
+                    +
+                    ```
                 remove-proxy-protocol-config-allowed-client-headers: Remove existing value from proxy_protocol_config_allowed_client_headers list.
-                remove-proxy-protocol-config-metadata-headers: Remove existing value from map proxy_protocol_config_metadata_headers.
-                request-id: An optional request ID to identify requests.
+                remove-proxy-protocol-config-metadata-headers: |-
+                    Remove existing value from map proxy_protocol_config_metadata_headers. Sets `remove_proxy_protocol_config_metadata_headers` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-proxy-protocol-config-metadata-headers=string,string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-proxy-protocol-config-metadata-headers=["string"]
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-proxy-protocol-config-metadata-headers=path_to_file.(yaml|json)
+                    +
+                    ```
+                request-id: |-
+                    An optional request ID to identify requests. Specify a unique request ID
+                    so that if you must retry your request, the server will know to ignore
+                    the request if it has already been completed. The server will guarantee
+                    that for at least 60 minutes after the first request.
+                    +
+                    For example, consider a situation where you make an initial request and
+                    the request timed out. If you make the request again with the same request
+                    ID, the server can check if original operation with the same request ID
+                    was received, and if so, will ignore the second request. This prevents
+                    clients from accidentally creating duplicate commitments.
+                    +
+                    The request ID must be a valid UUID with the exception that zero UUID is
+                    not supported (00000000-0000-0000-0000-000000000000).
                 resource-override-path: Contains the URI path fragment where HTTP request is sent.
-                service-discovery: Settings related to the Service Discovery.
-                update-hubs: Update hubs value or add key value pair.
-                update-proxy-protocol-config-metadata-headers: Update proxy_protocol_config_metadata_headers value or add key value pair.
-                user-info-output-type: The delegated user's information.
+                service-discovery: |-
+                    Settings related to the Service Discovery.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --service-discovery=apiGateway={resourceOverride={path=string}}
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --service-discovery='{"apiGateway": {"resourceOverride": {"path": "string"}}}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --service-discovery=path_to_file.(yaml|json)
+                    +
+                    ```
+                update-hubs: |-
+                    Update hubs value or add key value pair. Map of Hubs that represents regional data path deployment with Google Cloud Platform region
+                    as a key.
+                    +
+                    *KEY*:::
+                    Sets `KEY` value.
+                    +
+                    *VALUE*:::
+                    Sets `VALUE` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-hubs=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-hubs='{"string": {}}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-hubs=path_to_file.(yaml|json)
+                    +
+                    ```
+                update-proxy-protocol-config-metadata-headers: |-
+                    Update proxy_protocol_config_metadata_headers value or add key value pair. Custom resource specific headers along with the values.
+                    The names should conform to RFC 9110:
+                    >Field names can contain alphanumeric characters, hyphens, and periods, can
+                    contain only ASCII-printable characters and tabs, and must start with a
+                    letter.
+                    +
+                    *KEY*:::
+                    Sets `KEY` value.
+                    +
+                    *VALUE*:::
+                    Sets `VALUE` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-proxy-protocol-config-metadata-headers=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-proxy-protocol-config-metadata-headers='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-proxy-protocol-config-metadata-headers=path_to_file.(yaml|json)
+                    +
+                    ```
+                user-info-output-type: |-
+                    The delegated user's information. _USER_INFO_OUTPUT_TYPE_ must be one of:
+                    +
+                    *json*::: JSON output type.
+                    *none*::: Explicitly disable header output.
+                    *protobuf*::: Protobuf output type.
+                    :::
+                    +
       documentation:
         command: Manage Security Gateway resources.
 documentation:

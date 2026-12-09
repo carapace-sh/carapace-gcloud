@@ -8,276 +8,726 @@ commands:
         - name: create
           description: Create an execution.
           documentation:
-            command: Create an execution.
+            command: |4
+                Create a notebook execution to be used on a Colab Enterprise runtime.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                commit-sha: The commit SHA to read from the Dataform repository.
-                dataform-repository-name: ID of the dataform repository or fully qualified identifier for the dataform repository.
-                direct-content: The direct notebook content as IPYNB.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                commit-sha: The commit SHA to read from the Dataform repository. If unset, the file will be read from HEAD.
+                dataform-repository-name: |-
+                    ID of the dataform repository or fully qualified identifier for the dataform repository.
+                    +
+                    To set the `name` attribute:
+                    * provide the argument `--dataform-repository-name` on the command line.
+                direct-content: The direct notebook content as IPYNB. This can be a local filepath to an .ipynb file or can be set to `-` to read content from stdin.
                 display-name: The display name of the execution.
-                execution-timeout: The max running time of the execution job, as a duration.
-                gcs-notebook-uri: The Cloud Storage uri pointing to the notebook.
-                gcs-output-uri: The Cloud Storage location to upload notebook execution results to.
-                generation: The version of the Cloud Storage object to read.
-                notebook-runtime-template: ID of the notebook runtime template or fully qualified identifier for the notebook runtime template.
-                region: ID of the region or fully qualified identifier for the region.
+                execution-job-id: The id to assign to the execution job. If not specified, a random id will be generated.
+                execution-timeout: The max running time of the execution job, as a duration. See '$ gcloud topic datetimes' for details on formatting the input duration.
+                gcs-notebook-uri: 'The Cloud Storage uri pointing to the notebook. Format: gs://bucket/notebook_file.ipynb'
+                gcs-output-uri: 'The Cloud Storage location to upload notebook execution results to. Format: gs://bucket-name.'
+                generation: The version of the Cloud Storage object to read. If unset, the current version of the object will be used.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                notebook-runtime-template: |-
+                    ID of the notebook runtime template or fully qualified identifier for the notebook runtime template.
+                    +
+                    To set the `name` attribute:
+                    * provide the argument `--notebook-runtime-template` on the command line.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
                 service-account: The service account to run the execution as.
-                user-email: The user email to run the execution as.
+                user-email: The user email to run the execution as. This requires the provided runtime template to have end user credentials enabled.
         - name: delete
           description: Delete an execution.
           documentation:
-            command: Delete an execution.
+            command: |4
+                Delete a Colab Enterprise notebook execution.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                region: Cloud region for the notebook execution job.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                region: |-
+                    Cloud region for the notebook execution job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `execution` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
         - name: describe
           description: Describe an execution.
           documentation:
-            command: Describe an execution.
+            command: |4
+                Describe a Colab Enterprise notebook execution.
             flag:
-                region: Cloud region for the notebook execution job.
+                region: |-
+                    Cloud region for the notebook execution job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `execution` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
         - name: list
           description: List your Colab Enterprise notebook execution jobs.
           documentation:
-            command: List your Colab Enterprise notebook execution jobs.
+            command: |4
+                List your project's Colab Enterprise notebook executions in a given region.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                region: ID of the region or fully qualified identifier for the region.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
       documentation:
-        command: Manage Colab Enterprise notebook execution jobs.
+        command: |-
+            For more information about executions, see
+            https://cloud.google.com/colab/docs/schedule-notebook-run.
     - name: runtime-templates
       description: Manage Colab Enterprise runtime templates.
       commands:
         - name: add-iam-policy-binding
           description: Add an IAM policy binding to a Colab Enterprise runtime template.
           documentation:
-            command: Add an IAM policy binding to a Colab Enterprise runtime template.
+            command: |4
+                Add an IAM policy binding to a Colab Enterprise runtime template.
             flag:
-                member: The principal to add the binding for.
-                region: Cloud region for the runtime template.
-                role: Role name to assign to the principal.
+                member: |-
+                    The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                region: |-
+                    Cloud region for the runtime template.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `runtime_template` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
+                role: |-
+                    Role name to assign to the principal. The role name is the complete path of
+                    a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                    custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
         - name: create
           description: Create a runtime template.
           documentation:
-            command: Create a runtime template.
+            command: |4
+                Create a Colab Enterprise runtime template, a VM configuration for your notebook runtimes.
             flag:
                 accelerator-count: The number of accelerators used by the runtime.
-                accelerator-type: The type of hardware accelerator used by the runtime.
-                async: Return immediately, without waiting for the operation in progress to
+                accelerator-type: 'The type of hardware accelerator used by the runtime. If specified, --accelerator-count must also be specified. _ACCELERATOR_TYPE_ must be one of: *NVIDIA_TESLA_V100*, *NVIDIA_TESLA_T4*, *NVIDIA_TESLA_A100*, *NVIDIA_A100_80GB*, *NVIDIA_L4*.'
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 description: The description of the runtime template.
-                disk-size-gb: The disk size of the runtime in GB.
-                disk-type: The type of the disk.
+                disk-size-gb: The disk size of the runtime in GB. If specified, the --disk-type must also be specified. The minimum size is 10GB and the maximum is 65536GB.
+                disk-type: 'The type of the disk. _DISK_TYPE_ must be one of: *PD_STANDARD*, *PD_SSD*, *PD_BALANCED*, *PD_EXTREME*, *HYPERDISK_BALANCED*.'
                 display-name: The display name of the runtime template.
-                enable-euc: Enable end user credential access for the runtime.
-                enable-internet-access: Enable public internet access for the runtime.
-                enable-secure-boot: Enables secure boot for the runtime.
-                idle-shutdown-timeout: The duration after which the runtime is automatically shut down.
-                kms-key: ID of the key or fully qualified identifier for the key.
-                kms-keyring: KMS keyring id of the key.
-                kms-location: Cloud location for the key.
-                kms-project: Cloud project id for the key.
+                enable-euc: Enable end user credential access for the runtime. Enabled by default, use *--no-enable-euc* to disable.
+                enable-internet-access: Enable public internet access for the runtime. Enabled by default, use *--no-enable-internet-access* to disable.
+                enable-secure-boot: Enables secure boot for the runtime. Disabled by default.
+                idle-shutdown-timeout: The duration after which the runtime is automatically shut down. An input of 0s disables the idle shutdown feature, and a valid range is [10m, 24h]. See '$ gcloud topic datetimes' for details on formatting the input duration.
+                kms-key: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                kms-keyring: |-
+                    KMS keyring id of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-location: |-
+                    Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    Cloud project id for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line.
                 labels: Add labels to identify and group the runtime template.
                 machine-type: The Compute Engine machine type selected for the runtime.
-                network: ID of the network or fully qualified identifier for the network.
+                network: |-
+                    ID of the network or fully qualified identifier for the network.
+                    +
+                    To set the `network` attribute:
+                    * provide the argument `--network` on the command line.
                 network-tags: Applies the given Compute Engine tags to the runtime.
-                region: ID of the region or fully qualified identifier for the region.
-                runtime-template-id: The id of the runtime template.
-                subnetwork: ID of the subnetwork or fully qualified identifier for the subnetwork.
-                subnetwork-region: Google Cloud region of this subnetwork https://cloud.google.com/compute/docs/regions-zones/#locations.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-enable-euc: Enable end user credential access for the runtime.
+                no-enable-internet-access: Enable public internet access for the runtime.
+                no-enable-secure-boot: Enables secure boot for the runtime. Disabled by default.
+                post-startup-script: Post startup script in raw string to execute on the runtime.
+                post-startup-script-behavior: The behavior of the post startup script. The default if passing a post-startup-script-url is RUN_ONCE.
+                post-startup-script-url: Post startup script URL to execute on the runtime. This can be a public or private Google Cloud Storage object. In the form of gs://bucket/object or https://storage.googleapis.com/bucket/object.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
+                runtime-template-id: The id of the runtime template. If not specified, a random id will be generated.
+                set-env-vars: Set environment variables used by the runtime.
+                subnetwork: |-
+                    ID of the subnetwork or fully qualified identifier for the subnetwork.
+                    +
+                    To set the `subnetwork` attribute:
+                    * provide the argument `--subnetwork` on the command line.
+                subnetwork-region: |-
+                    Google Cloud region of this subnetwork https://cloud.google.com/compute/docs/regions-zones/#locations.
+                    +
+                    To set the `subnetwork-region` attribute:
+                    * provide the argument `--subnetwork` on the command line with a fully specified name;
+                    * provide the argument `--subnetwork-region` on the command line.
         - name: delete
           description: Delete a runtime template.
           documentation:
-            command: Delete a runtime template.
+            command: |4
+                Delete a Colab Enterprise notebook runtime template.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                region: Cloud region for the runtime template.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                region: |-
+                    Cloud region for the runtime template.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `runtime_template` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
         - name: describe
           description: Describe a runtime template.
           documentation:
-            command: Describe a runtime template.
+            command: |4
+                Describe a Colab Enterprise notebook runtime template.
             flag:
-                region: Cloud region for the runtime template.
+                region: |-
+                    Cloud region for the runtime template.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `runtime_template` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
         - name: get-iam-policy
           description: Get IAM policy for a Colab Enterprise runtime template.
           documentation:
-            command: Get IAM policy for a Colab Enterprise runtime template.
+            command: |4
+                Get the IAM policy for a Colab Enterprise runtime template.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                region: Cloud region for the runtime template.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    Cloud region for the runtime template.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `runtime_template` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: list
           description: List your runtime templates.
           documentation:
-            command: List your runtime templates.
+            command: |4
+                List your project's Colab Enterprise notebook runtime templates in a given region.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                region: ID of the region or fully qualified identifier for the region.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: remove-iam-policy-binding
           description: Remove an IAM policy binding from a Colab Enterprise runtime template.
           documentation:
-            command: Remove an IAM policy binding from a Colab Enterprise runtime template.
+            command: |4
+                Remove an IAM policy binding from a Colab Enterprise runtime template.
             flag:
-                member: The principal to remove the binding for.
-                region: Cloud region for the runtime template.
+                member: |-
+                    The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                    where ``UID'' is a unique identifier for the principal. Example:
+                    `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                region: |-
+                    Cloud region for the runtime template.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `runtime_template` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
                 role: The role to remove the principal from.
         - name: set-iam-policy
           description: Set IAM policy for a Colab Enterprise runtime template as defined in a JSON or YAML file.
           documentation:
-            command: Set IAM policy for a Colab Enterprise runtime template as defined in a JSON or YAML file.
+            command: |4
+                Set the IAM policy for a Colab Enterprise runtime template as defined in a JSON or YAML file.
+
+                See https://cloud.google.com/iam/docs/managing-policies for details of
+                the policy file format and contents.
             flag:
-                region: Cloud region for the runtime template.
+                region: |-
+                    Cloud region for the runtime template.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `runtime_template` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
       documentation:
-        command: Manage Colab Enterprise runtime templates.
+        command: |-
+            For more information about runtime templates, see
+            https://cloud.google.com/colab/docs/runtimes#runtime-templates
     - name: runtimes
       description: Manage Colab Enterprise runtimes.
       commands:
         - name: create
           description: Create a notebook runtime.
           documentation:
-            command: Create a notebook runtime.
+            command: |4
+                Create a notebook runtime that can be used to run code from your notebook (IPYNB file).
             flag:
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 description: The description
                 display-name: The display name of the runtime to create.
                 labels: Add labels to identify and group the runtime template.
-                region: ID of the region or fully qualified identifier for the region.
-                runtime-id: The id of the runtime to create.
-                runtime-template: ID of the runtime template or fully qualified identifier for the runtime template.
-                runtime-user: User email for the runtime owner.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
+                runtime-id: The id of the runtime to create. If not specified, a random id will be generated.
+                runtime-template: |-
+                    ID of the runtime template or fully qualified identifier for the runtime template.
+                    +
+                    To set the `name` attribute:
+                    * provide the argument `--runtime-template` on the command line.
+                runtime-user: User email for the runtime owner. Runtimes can only be used by the owner. If a user is not provided, the gcloud user will be assumed to be the owner. The user cannot be a service account.
         - name: delete
           description: Delete a runtime.
           documentation:
-            command: Delete a runtime.
+            command: |4
+                Delete a Colab Enterprise notebook runtime.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                region: Cloud region for the runtime.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                region: |-
+                    Cloud region for the runtime.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `runtime` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
         - name: describe
           description: Describe a runtime.
           documentation:
-            command: Describe a runtime.
+            command: |4
+                Describe a Colab Enterprise notebook runtime.
             flag:
-                region: Cloud region for the runtime.
+                region: |-
+                    Cloud region for the runtime.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `runtime` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
         - name: list
           description: List your project's runtimes.
           documentation:
-            command: List your project's runtimes.
+            command: |4
+                List your project's Colab Enterprise notebook runtimes in a given region.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                region: ID of the region or fully qualified identifier for the region.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: start
           description: Start a stopped runtime.
           documentation:
-            command: Start a stopped runtime.
+            command: |4
+                Start a stopped Colab Enterprise notebook runtime.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                region: Cloud region for the runtime.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                region: |-
+                    Cloud region for the runtime.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `runtime` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
         - name: stop
           description: Stop a runtime.
           documentation:
-            command: Stop a runtime.
+            command: |4
+                Stop a Colab Enterprise notebook runtime.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                region: Cloud region for the runtime.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                region: |-
+                    Cloud region for the runtime.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `runtime` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
         - name: upgrade
           description: Upgrade a runtime.
           documentation:
-            command: Upgrade a runtime.
+            command: |4
+                Upgrade a Colab Enterprise notebook runtime.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                region: Cloud region for the runtime.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                region: |-
+                    Cloud region for the runtime.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `runtime` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
       documentation:
-        command: Manage Colab Enterprise runtimes.
+        command: |-
+            For more information about runtimes, see
+            https://cloud.google.com/colab/docs/runtimes#runtimes
     - name: schedules
       description: Manage Colab Enterprise notebook execution schedules.
       commands:
         - name: create
           description: Create a schedule.
           documentation:
-            command: Create a schedule.
+            command: |4
+                Create a schedule to run a Colab Enterprise notebook execution job.
             flag:
-                commit-sha: The commit SHA to read from the Dataform repository.
-                cron-schedule: Cron schedule (https://en.wikipedia.org/wiki/Cron) to launch scheduled runs.
-                dataform-repository-name: ID of the dataform repository or fully qualified identifier for the dataform repository.
+                commit-sha: The commit SHA to read from the Dataform repository. If unset, the file will be read from HEAD.
+                cron-schedule: 'Cron schedule (https://en.wikipedia.org/wiki/Cron) to launch scheduled runs. To explicitly set a timezone to the cron tab, apply a prefix in the cron tab: "CRON_TZ=${IANA_TIME_ZONE}" or "TZ=${IANA_TIME_ZONE}". The ${IANA_TIME_ZONE} may only be a valid string from IANA time zone database. For example, "CRON_TZ=America/New_York 1 * * * *", or "TZ=America/New_York 1 * * * *".'
+                dataform-repository-name: |-
+                    ID of the dataform repository or fully qualified identifier for the dataform repository.
+                    +
+                    To set the `name` attribute:
+                    * provide the argument `--dataform-repository-name` on the command line.
                 display-name: The display name of the schedule.
-                enable-queueing: Enables new scheduled runs to be queued when max_concurrent_runs limit is reached.
-                end-time: Timestamp after which no new runs can be scheduled.
+                enable-queueing: Enables new scheduled runs to be queued when max_concurrent_runs limit is reached. If set to true, new runs will be queued instead of skipped.
+                end-time: Timestamp after which no new runs can be scheduled. If specified, the schedule will be completed when either end_time is reached or when scheduled_run_count >= max_run_count. If neither end time nor max_run_count is specified, new runs will keep getting scheduled until this Schedule is paused or deleted. Must be in the RFC 3339 (https://www.rfc-editor.org/rfc/rfc3339.txt) format. E.g. "2026-01-01T00:00:00Z" or "2026-01-01T00:00:00-05:00"
                 execution-display-name: The display name of the execution.
-                execution-timeout: The max running time of the execution job, as a duration.
-                gcs-notebook-uri: The Cloud Storage uri pointing to the notebook.
-                gcs-output-uri: The Cloud Storage location to upload notebook execution results to.
-                generation: The version of the Cloud Storage object to read.
-                max-concurrent-runs: Maximum number of runs that can be started concurrently for this Schedule.
+                execution-timeout: The max running time of the execution job, as a duration. See '$ gcloud topic datetimes' for details on formatting the input duration.
+                gcs-notebook-uri: 'The Cloud Storage uri pointing to the notebook. Format: gs://bucket/notebook_file.ipynb'
+                gcs-output-uri: 'The Cloud Storage location to upload notebook execution results to. Format: gs://bucket-name.'
+                generation: The version of the Cloud Storage object to read. If unset, the current version of the object will be used.
+                max-concurrent-runs: Maximum number of runs that can be started concurrently for this Schedule. This is the limit for starting the scheduled requests and not the execution of the notebook execution jobs created by the requests.
                 max-runs: The max runs for the schedule.
-                notebook-runtime-template: ID of the notebook runtime template or fully qualified identifier for the notebook runtime template.
-                region: ID of the region or fully qualified identifier for the region.
+                no-enable-queueing: Enables new scheduled runs to be queued when max_concurrent_runs limit is reached. If set to true, new runs will be queued instead of skipped.
+                notebook-runtime-template: |-
+                    ID of the notebook runtime template or fully qualified identifier for the notebook runtime template.
+                    +
+                    To set the `name` attribute:
+                    * provide the argument `--notebook-runtime-template` on the command line.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
                 service-account: The service account to run the execution as.
-                start-time: The timestamp after which the first run can be scheduled.
-                user-email: The user email to run the execution as.
+                start-time: The timestamp after which the first run can be scheduled. Defaults to the schedule creation time. Must be in the RFC 3339 (https://www.rfc-editor.org/rfc/rfc3339.txt) format. E.g. "2026-01-01T00:00:00Z" or "2026-01-01T00:00:00-05:00"
+                user-email: The user email to run the execution as. This requires the provided runtime template to have end user credentials enabled.
         - name: delete
           description: Delete a schedule.
           documentation:
-            command: Delete a schedule.
+            command: |4
+                Delete a Colab Enterprise notebook execution schedule.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                region: Cloud region for the schedule.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                region: |-
+                    Cloud region for the schedule.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `schedule` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
         - name: describe
           description: Describe a schedule.
           documentation:
-            command: Describe a schedule.
+            command: |4
+                Describe a Colab Enterprise notebook execution schedule.
             flag:
-                region: Cloud region for the schedule.
+                region: |-
+                    Cloud region for the schedule.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `schedule` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
         - name: list
           description: List your Colab Enterprise notebook execution schedules.
           documentation:
-            command: List your Colab Enterprise notebook execution schedules.
+            command: |4
+                List your project's Colab Enterprise notebook execution schedules in a given region.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                region: ID of the region or fully qualified identifier for the region.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: pause
           description: Pause a schedule.
           documentation:
-            command: Pause a schedule.
+            command: |4
+                Pause a Colab Enterprise notebook execution schedule.
             flag:
-                region: Cloud region for the schedule.
+                region: |-
+                    Cloud region for the schedule.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `schedule` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
         - name: resume
           description: Resume a schedule.
           documentation:
-            command: Resume a schedule.
+            command: |4
+                Resume a Colab Enterprise notebook execution schedule.
             flag:
-                enable-catch-up: Enables backfilling missed runs when the schedule is resumed from PAUSED state.
-                region: Cloud region for the schedule.
+                enable-catch-up: Enables backfilling missed runs when the schedule is resumed from PAUSED state. If enabled, all missed runs will be scheduled and new runs will be scheduled after the backfill is complete.
+                no-enable-catch-up: Enables backfilling missed runs when the schedule is resumed from PAUSED state. If enabled, all missed runs will be scheduled and new runs will be scheduled after the backfill is complete.
+                region: |-
+                    Cloud region for the schedule.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `schedule` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
         - name: update
           description: Update a schedule.
           documentation:
-            command: Update a schedule.
+            command: |4
+                Update a Colab Enterprise notebook execution schedule.
             flag:
-                cron-schedule: Cron schedule (https://en.wikipedia.org/wiki/Cron) to launch scheduled runs.
+                cron-schedule: 'Cron schedule (https://en.wikipedia.org/wiki/Cron) to launch scheduled runs. To explicitly set a timezone to the cron tab, apply a prefix in the cron tab: "CRON_TZ=${IANA_TIME_ZONE}" or "TZ=${IANA_TIME_ZONE}". The ${IANA_TIME_ZONE} may only be a valid string from IANA time zone database. For example, "CRON_TZ=America/New_York 1 * * * *", or "TZ=America/New_York 1 * * * *".'
                 display-name: The display name of the schedule.
-                enable-queueing: Enables new scheduled runs to be queued when max_concurrent_runs limit is reached.
-                end-time: Timestamp after which no new runs can be scheduled.
-                max-concurrent-runs: Maximum number of runs that can be started concurrently for this Schedule.
+                enable-queueing: Enables new scheduled runs to be queued when max_concurrent_runs limit is reached. If set to true, new runs will be queued instead of skipped.
+                end-time: Timestamp after which no new runs can be scheduled. If specified, the schedule will be completed when either end_time is reached or when scheduled_run_count >= max_run_count. If neither end time nor max_run_count is specified, new runs will keep getting scheduled until this Schedule is paused or deleted. Must be in the RFC 3339 (https://www.rfc-editor.org/rfc/rfc3339.txt) format. E.g. "2026-01-01T00:00:00Z" or "2026-01-01T00:00:00-05:00"
+                max-concurrent-runs: Maximum number of runs that can be started concurrently for this Schedule. This is the limit for starting the scheduled requests and not the execution of the notebook execution jobs created by the requests.
                 max-runs: The max runs for the schedule.
-                region: Cloud region for the schedule.
-                start-time: The timestamp after which the first run can be scheduled.
+                no-enable-queueing: Enables new scheduled runs to be queued when max_concurrent_runs limit is reached. If set to true, new runs will be queued instead of skipped.
+                region: |-
+                    Cloud region for the schedule.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `schedule` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `colab/region`.
+                start-time: The timestamp after which the first run can be scheduled. Defaults to the schedule creation time. Must be in the RFC 3339 (https://www.rfc-editor.org/rfc/rfc3339.txt) format. E.g. "2026-01-01T00:00:00Z" or "2026-01-01T00:00:00-05:00"
       documentation:
-        command: Manage Colab Enterprise notebook execution schedules.
+        command: |-
+            For more information about schedules, see
+            https://cloud.google.com/colab/docs/schedule-notebook-run.
 documentation:
     command: Manage Colab Enterprise resources.

@@ -5,167 +5,317 @@ commands:
     - name: analyze-iam-policy
       description: Analyzes IAM policies that match a request.
       documentation:
-        command: Analyzes IAM policies that match a request.
+        command: |
+            Analyzes IAM policies that match a request.
         flag:
             access-time: The hypothetical access timestamp to evaluate IAM conditions.
-            analyze-service-account-impersonation: If true, the response will include access analysis from identities to resources via service account impersonation.
-            execution-timeout: The amount of time the executable has to complete.
-            expand-groups: If true, the identities section of the result will expand any Google groups appearing in an IAM policy binding.
-            expand-resources: If true, the resource section of the result will expand any resource attached to an IAM policy to include resources lower in the resource hierarchy.
-            expand-roles: If true, the access section of result will expand any roles appearing in IAM policy bindings to include their permissions.
-            folder: Folder ID on which to perform the analysis.
+            analyze-service-account-impersonation: If true, the response will include access analysis from identities to resources via service account impersonation. This is a very expensive operation, because many derived queries will be executed. We highly recommend you use AnalyzeIamPolicyLongrunning rpc instead. Default is false.
+            execution-timeout: The amount of time the executable has to complete. See JSON representation of [Duration](https://developers.google.com/protocol-buffers/docs/proto3#json). Deafult is empty.
+            expand-groups: If true, the identities section of the result will expand any Google groups appearing in an IAM policy binding. Default is false.
+            expand-resources: If true, the resource section of the result will expand any resource attached to an IAM policy to include resources lower in the resource hierarchy. Default is false.
+            expand-roles: If true, the access section of result will expand any roles appearing in IAM policy bindings to include their permissions. Default is false.
+            folder: Folder ID on which to perform the analysis. Only policies defined at or below this folder will be  targeted in the analysis.
             full-resource-name: The full resource name.
             identity: The identity appearing in the form of principals in the IAM policy binding.
-            organization: Organization ID on which to perform the analysis.
-            output-group-edges: If true, the result will output the relevant membership relationships between groups.
-            output-resource-edges: If true, the result will output the relevant parent/child relationships between resources.
+            no-analyze-service-account-impersonation: If true, the response will include access analysis from identities to resources via service account impersonation. This is a very expensive operation, because many derived queries will be executed. We highly recommend you use AnalyzeIamPolicyLongrunning rpc instead. Default is false.
+            no-expand-groups: If true, the identities section of the result will expand any Google groups appearing in an IAM policy binding. Default is false.
+            no-expand-resources: If true, the resource section of the result will expand any resource attached to an IAM policy to include resources lower in the resource hierarchy. Default is false.
+            no-expand-roles: If true, the access section of result will expand any roles appearing in IAM policy bindings to include their permissions. Default is false.
+            no-output-group-edges: If true, the result will output the relevant membership relationships between groups. Default is false.
+            no-output-resource-edges: If true, the result will output the relevant parent/child relationships between resources. Default is false.
+            no-show-response: If true, the response will be showed as-is in the command output.
+            organization: Organization ID on which to perform the analysis. Only policies defined at or below this organization  will be targeted in the analysis.
+            output-group-edges: If true, the result will output the relevant membership relationships between groups. Default is false.
+            output-resource-edges: If true, the result will output the relevant parent/child relationships between resources. Default is false.
             permissions: The permissions to appear in the result.
             roles: The roles to appear in the result.
-            saved-analysis-query: The name of a saved query.
+            saved-analysis-query: "The name of a saved query. \nWhen a `saved_analysis_query` is provided, its query content will be used as the base query. Other flags' values will override the base query to compose the final query to run. IDs might be in one of the following formats:\n* projects/project_number/savedQueries/saved_query_id* folders/folder_number/savedQueries/saved_query_id* organizations/organization_number/savedQueries/saved_query_id"
             show-response: If true, the response will be showed as-is in the command output.
     - name: analyze-iam-policy-longrunning
       description: Analyzes IAM policies that match a request asynchronously and writes the results to Google Cloud Storage or BigQuery destination.
       documentation:
-        command: Analyzes IAM policies that match a request asynchronously and writes the results to Google Cloud Storage or BigQuery destination.
+        command: |
+            Analyzes IAM policies that match a request asynchronously and writes
+            the results to Google Cloud Storage or BigQuery destination.
         flag:
             access-time: The hypothetical access timestamp to evaluate IAM conditions.
-            analyze-service-account-impersonation: If true, the response will include access analysis from identities to resources via service account impersonation.
-            bigquery-dataset: BigQuery dataset where the results will be written.
-            bigquery-partition-key: This enum determines the partition key column for the bigquery tables.
-            bigquery-table-prefix: The prefix of the BigQuery tables to which the analysis results will be written.
-            bigquery-write-disposition: Specifies the action that occurs if the destination table or partition already exists.
-            expand-groups: If true, the identities section of the result will expand any Google groups appearing in an IAM policy binding.
-            expand-resources: If true, the resource section of the result will expand any resource attached to an IAM policy to include resources lower in the resource hierarchy.
-            expand-roles: If true, the access section of result will expand any roles appearing in IAM policy bindings to include their permissions.
-            folder: Folder ID on which to perform the analysis.
+            analyze-service-account-impersonation: If true, the response will include access analysis from identities to resources via service account impersonation. This is a very expensive operation, because many derived queries will be executed. We highly recommend you use AnalyzeIamPolicyLongrunning rpc instead. Default is false.
+            bigquery-dataset: BigQuery dataset where the results will be written. Must be a dataset relative name starting with "projects/". For example, "projects/project_id/datasets/dataset_id".
+            bigquery-partition-key: 'This enum determines the partition key column for the bigquery tables. Partitioning can improve query performance and reduce query cost by filtering partitions. Refer to https://cloud.google.com/bigquery/docs/partitioned-tables for details. _BIGQUERY_PARTITION_KEY_ must be one of: *PARTITION_KEY_UNSPECIFIED*, *REQUEST_TIME*.'
+            bigquery-table-prefix: The prefix of the BigQuery tables to which the analysis results will be written. A table name consists of letters, numbers and underscores".
+            bigquery-write-disposition: 'Specifies the action that occurs if the destination table or partition already exists. The following values are supported: WRITE_TRUNCATE, WRITE_APPEND and WRITE_EMPTY. The default value is WRITE_APPEND.'
+            expand-groups: If true, the identities section of the result will expand any Google groups appearing in an IAM policy binding. Default is false.
+            expand-resources: If true, the resource section of the result will expand any resource attached to an IAM policy to include resources lower in the resource hierarchy. Default is false.
+            expand-roles: If true, the access section of result will expand any roles appearing in IAM policy bindings to include their permissions. Default is false.
+            folder: Folder ID on which to perform the analysis. Only policies defined at or below this folder will be  targeted in the analysis.
             full-resource-name: The full resource name.
-            gcs-output-path: Google Cloud Storage URI where the results will be written.
+            gcs-output-path: Google Cloud Storage URI where the results will be written. URI must start with "gs://". For example, "gs://bucket_name/object_name".
             identity: The identity appearing in the form of principals in the IAM policy binding.
-            organization: Organization ID on which to perform the analysis.
-            output-group-edges: If true, the result will output the relevant membership relationships between groups.
-            output-resource-edges: If true, the result will output the relevant parent/child relationships between resources.
+            no-analyze-service-account-impersonation: If true, the response will include access analysis from identities to resources via service account impersonation. This is a very expensive operation, because many derived queries will be executed. We highly recommend you use AnalyzeIamPolicyLongrunning rpc instead. Default is false.
+            no-expand-groups: If true, the identities section of the result will expand any Google groups appearing in an IAM policy binding. Default is false.
+            no-expand-resources: If true, the resource section of the result will expand any resource attached to an IAM policy to include resources lower in the resource hierarchy. Default is false.
+            no-expand-roles: If true, the access section of result will expand any roles appearing in IAM policy bindings to include their permissions. Default is false.
+            no-output-group-edges: If true, the result will output the relevant membership relationships between groups. Default is false.
+            no-output-resource-edges: If true, the result will output the relevant parent/child relationships between resources. Default is false.
+            organization: Organization ID on which to perform the analysis. Only policies defined at or below this organization  will be targeted in the analysis.
+            output-group-edges: If true, the result will output the relevant membership relationships between groups. Default is false.
+            output-resource-edges: If true, the result will output the relevant parent/child relationships between resources. Default is false.
             permissions: The permissions to appear in the result.
             roles: The roles to appear in the result.
     - name: analyze-move
       description: Analyzes resource move.
       documentation:
-        command: Analyzes resource move.
+        command: Analyze resource migration from its current resource hierarchy.
         flag:
-            blockers-only: Determines whether to perform analysis against blockers only.
+            blockers-only: Determines whether to perform analysis against blockers only. Leaving it empty means the full analysis will be performed including warnings and blockers for the specified resource move.
             destination-folder: The destination folder ID to perform the analysis.
             destination-organization: The destination organization ID to perform the analysis.
+            folder: The folder ID to perform the analysis.
     - name: analyze-org-policies
       description: Analyze organization policies under a scope.
       documentation:
-        command: Analyze organization policies under a scope.
+        command: |
+            Analyze organization policies under a scope.
         flag:
-            constraint: The name of the constraint to analyze organization policies for.
-            filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-            limit: Maximum number of resources to list.
-            page-size: Some services group resource list output into pages.
-            scope: Scope can only be an organization.
-            sort-by: Comma-separated list of resource field key names to sort by.
+            constraint: |-
+                The name of the constraint to analyze organization policies for. The
+                response only contains analyzed organization policies for the provided
+                constraint.
+                +
+                Example:
+                +
+                * organizations/{ORGANIZATION_NUMBER}/customConstraints/{CUSTOM_CONSTRAINT_NAME}
+                  for a user-defined custom constraint.
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is determined by the
+                service if it supports paging, otherwise it is *unlimited* (no paging).
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            scope: |-
+                Scope can only be an organization. The analysis is
+                limited to the Cloud organization policies within this scope. The caller must be
+                granted the `cloudasset.assets.searchAllResources` permission on
+                the desired scope.
+                +
+                The allowed values are:
+                +
+                  * ```organizations/{ORGANIZATION_NUMBER}``` (e.g. ``organizations/123456'')
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
     - name: analyze-org-policy-governed-assets
       description: Analyze organization policies governed assets under a scope.
       documentation:
-        command: Analyze organization policies governed assets under a scope.
+        command: |
+            Analyze organization policies governed assets under a scope.
         flag:
-            constraint: The name of the constraint to analyze organization policies for.
-            filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-            limit: Maximum number of resources to list.
-            page-size: Some services group resource list output into pages.
-            scope: Scope can only be an organization.
-            sort-by: Comma-separated list of resource field key names to sort by.
+            constraint: |-
+                The name of the constraint to analyze organization policies for. The
+                response only contains analyzed organization policies for the provided
+                constraint.
+                +
+                Examples:
+                +
+                * organizations/{ORGANIZATION_NUMBER}/customConstraints/{CUSTOM_CONSTRAINT_NAME}
+                  for a user-defined custom constraint.
+                * organizations/{ORGANIZATION_NUMBER}/constraints/{CANNED_CONSTRAINT_NAME}
+                  for a gcp-service-defined canned constraint.
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is determined by the
+                service if it supports paging, otherwise it is *unlimited* (no paging).
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            scope: |-
+                Scope can only be an organization. The analysis is
+                limited to the Cloud organization policies and assets within this scope. The caller must be
+                granted the `cloudasset.assets.searchAllResources` and `cloudasset.assets.searchAllIamPolicies` permission on
+                the desired scope.
+                +
+                The allowed values are:
+                +
+                  * ```organizations/{ORGANIZATION_NUMBER}``` (e.g. ``organizations/123456'')
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
     - name: analyze-org-policy-governed-containers
       description: Analyze organization policies governed containers under a scope.
       documentation:
-        command: Analyze organization policies governed containers under a scope.
+        command: |
+            Analyze organization policies governed containers under a scope.
         flag:
-            constraint: The name of the constraint to analyze organization policies for.
-            filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-            limit: Maximum number of resources to list.
-            page-size: Some services group resource list output into pages.
-            scope: Scope can only be an organization.
-            sort-by: Comma-separated list of resource field key names to sort by.
+            constraint: |-
+                The name of the constraint to analyze organization policies for. The
+                response only contains analyzed organization policies for the provided
+                constraint.
+                +
+                Example:
+                +
+                * organizations/{ORGANIZATION_NUMBER}/customConstraints/{CUSTOM_CONSTRAINT_NAME}
+                  for a user-defined custom constraint.
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is determined by the
+                service if it supports paging, otherwise it is *unlimited* (no paging).
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            scope: |-
+                Scope can only be an organization. The analysis is
+                limited to the Cloud organization policies and containers within this scope. The caller must be
+                granted the `cloudasset.assets.searchAllResources` permission on
+                the desired scope.
+                +
+                The allowed values are:
+                +
+                  * ```organizations/{ORGANIZATION_NUMBER}``` (e.g. ``organizations/123456'')
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
     - name: export
       description: Export the cloud assets to Google Cloud Storage/BigQuery.
       documentation:
-        command: Export the cloud assets to Google Cloud Storage/BigQuery.
+        command: |
+            Export the cloud assets to Google Cloud Storage or BigQuery. Use gcloud
+            asset operations describe to get the latest status of the operation. Note
+            that to export a project different from the project you want to bill, you
+            can use  --billing-project or authenticate with a service account.
+            See https://cloud.google.com/resource-manager/docs/cloud-asset-inventory/gcloud-asset
+            for examples of using a service account.
         flag:
-            asset-types: A list of asset types (i.e., "compute.googleapis.com/Disk") to take a snapshot.
-            bigquery-dataset: The id of the BigQuery dataset.
-            bigquery-table: ID of the table or fully qualified identifier for the table.
-            content-type: Asset content type.
+            asset-types: A list of asset types (i.e., "compute.googleapis.com/Disk") to take a snapshot. If specified and non-empty, only assets matching the specified types will be returned. See http://cloud.google.com/asset-inventory/docs/supported-asset-types for supported asset types.
+            bigquery-dataset: |-
+                The id of the BigQuery dataset.
+                +
+                To set the `bigquery-dataset` attribute:
+                * provide the argument `--bigquery-table` on the command line with a fully specified name;
+                * provide the argument `--bigquery-dataset` on the command line.
+            bigquery-table: |-
+                ID of the table or fully qualified identifier for the table.
+                +
+                To set the `table` attribute:
+                * provide the argument `--bigquery-table` on the command line.
+            content-type: 'Asset content type. If specified, only content matching the specified type will be returned. Otherwise, no content but the asset name will be returned. Specifying `resource` will export resource metadata, specifying `iam-policy` will export the IAM policy for each child asset, specifying `org-policy` will export the Org Policy set on child assets, specifying `access-policy` will export the Access Policy set on child assets, specifying `os-inventory` will export the OS inventory of VM instances, and specifying `relationship` will export relationships of the assets. _CONTENT_TYPE_ must be one of: *resource*, *iam-policy*, *org-policy*, *access-policy*, *os-inventory*, *relationship*.'
             folder: The ID of the folder which is the root asset.
+            no-output-bigquery-force: If the destination table already exists and this flag is specified, the table will be overwritten by the contents of assets snapshot. If the flag is not specified and the destination table already exists, the export call returns an error.
+            no-per-asset-type: If the flag is specified, the snapshot results will be written to one or more tables, each of which contains results of one asset type.
             organization: The ID of the organization which is the root asset.
-            output-bigquery-force: If the destination table already exists and this flag is specified, the table will be overwritten by the contents of assets snapshot.
-            output-path: Google Cloud Storage URI where the results will go.
-            output-path-prefix: Google Cloud Storage URI where the results will go.
-            partition-key: If specified.
+            output-bigquery-force: If the destination table already exists and this flag is specified, the table will be overwritten by the contents of assets snapshot. If the flag is not specified and the destination table already exists, the export call returns an error.
+            output-path: Google Cloud Storage URI where the results will go. URI must start with "gs://". For example, "gs://bucket_name/object_name"
+            output-path-prefix: 'Google Cloud Storage URI where the results will go. URI must start with "gs://". For example, "gs://bucket_name/object_name_prefix", in which case each exported object uri is in format: "gs://bucket_name/object_name_prefix/<asset type>/<shard number>" and it only contains assets for that type.'
+            partition-key: 'If specified. the snapshot results will be written to partitioned table(s) with two additional timestamp columns, readTime and requestTime, one of which will be the partition key. _PARTITION_KEY_ must be one of: *read-time*, *request-time*.'
             per-asset-type: If the flag is specified, the snapshot results will be written to one or more tables, each of which contains results of one asset type.
-            relationship-types: A list of relationship types (i.e., "INSTANCE_TO_INSTANCEGROUP") to take a snapshot.
-            snapshot-time: Timestamp to take a snapshot on assets.
+            relationship-types: A list of relationship types (i.e., "INSTANCE_TO_INSTANCEGROUP") to take a snapshot. This argument will only be honoured if content_type=RELATIONSHIP. If specified and non-empty, only relationships matching the specified types will be returned. See http://cloud.google.com/asset-inventory/docs/supported-asset-types for supported relationship types.
+            snapshot-time: Timestamp to take a snapshot on assets. This can only be a current or past time. If not specified, the current time will be used. Due to delays in resource data collection and indexing, there is a volatile window during which running the same query at different times may return different results. See $ gcloud topic datetimes for information on time formats.
     - name: feeds
       description: Manage Cloud Asset Inventory feeds.
       commands:
         - name: create
           description: Create a Cloud Asset Inventory Feed.
           documentation:
-            command: Create a Cloud Asset Inventory Feed.
+            command: |
+                Create a new Cloud Asset Inventory Feed for updates on assets.
             flag:
-                asset-names: A comma-separated list of the full names of the assets to receive updates.
-                asset-types: A comma-separated list of types of the assets types to receive updates.
-                condition-description: Description of the feed condition.
-                condition-expression: Feed condition expression.
-                condition-title: Title of the feed condition.
-                content-type: Asset content type.
+                asset-names: 'A comma-separated list of the full names of the assets to receive updates. For example: `//compute.googleapis.com/projects/my_project_123/zones/zone1/instances/instance1`. For more information, see: https://cloud.google.com/apis/design/resource_names#full_resource_name'
+                asset-types: 'A comma-separated list of types of the assets types to receive updates. For example: `compute.googleapis.com/Disk,compute.googleapis.com/Network`. Regular expressions (https://github.com/google/re2/wiki/Syntax) are also supported. For more information, see: https://cloud.google.com/resource-manager/docs/cloud-asset-inventory/overview'
+                condition-description: Description of the feed condition. For reference only.
+                condition-expression: 'Feed condition expression. If not specified, no condition will be applied to feed. For more information, see: https://cloud.google.com/asset-inventory/docs/monitoring-asset-changes#feed_with_condition'
+                condition-title: Title of the feed condition. For reference only.
+                content-type: 'Asset content type. If not specified, no content but the asset name and type will be returned in the feed. For more information, see https://cloud.google.com/resource-manager/docs/cloud-asset-inventory/overview#asset_content_type. _CONTENT_TYPE_ must be one of: *resource*, *iam-policy*, *org-policy*, *access-policy*, *os-inventory*, *relationship*.'
                 folder: Folder of the feed.
                 organization: Organization of the feed.
-                pubsub-topic: Name of the Cloud Pub/Sub topic to publish to, of the form `projects/PROJECT_ID/topics/TOPIC_ID`.
-                relationship-types: A comma-separated list of the relationship types (i.e., "INSTANCE_TO_INSTANCEGROUP") to receive updates.
+                pubsub-topic: Name of the Cloud Pub/Sub topic to publish to, of the form `projects/PROJECT_ID/topics/TOPIC_ID`. You can list existing topics with `gcloud pubsub topics list --format="text(name)"`
+                relationship-types: A comma-separated list of the relationship types (i.e., "INSTANCE_TO_INSTANCEGROUP") to receive updates. This argument will only be honoured if content_type=RELATIONSHIP.See http://cloud.google.com/asset-inventory/docs/supported-asset-types for supported relationship types.
         - name: delete
           description: Delete a Cloud Asset Inventory Feed.
           documentation:
-            command: Delete a Cloud Asset Inventory Feed.
+            command: |
+                Delete a Cloud Asset Inventory Feed.
             flag:
                 folder: Folder of the feed.
                 organization: Organization of the feed.
         - name: describe
           description: Describe a Cloud Asset Inventory Feed.
           documentation:
-            command: Describe a Cloud Asset Inventory Feed.
+            command: |
+                Describe a Cloud Asset Inventory Feed.
             flag:
                 folder: Folder of the feed.
                 organization: Organization of the feed.
         - name: list
           description: List Cloud Asset Inventory Feeds.
           documentation:
-            command: List Cloud Asset Inventory Feeds.
+            command: |
+                List Cloud Asset Inventory Feeds under a parent resource.
             flag:
                 folder: Folder of the feed.
                 organization: Organization of the feed.
         - name: update
           description: Update an existing Cloud Asset Inventory Feed.
           documentation:
-            command: Update an existing Cloud Asset Inventory Feed.
+            command: |
+                Update an existing Cloud Asset Inventory Feed.
             flag:
                 add-asset-names: Append the given values to the current assetNames.
                 add-asset-types: Append the given values to the current assetTypes.
                 add-relationship-types: Append the given values to the current relationshipTypes.
                 clear-asset-names: Empty the current assetNames.
                 clear-asset-types: Empty the current assetTypes.
-                clear-condition-description: Clear any existing condition description setting on the feed.
-                clear-condition-expression: Clear any existing condition expression setting on the feed.
-                clear-condition-title: Clear any existing condition title setting on the feed.
-                clear-content-type: Clear any existing content type setting on the feed.
+                clear-condition-description: Clear any existing condition description setting on the feed. Condition description will be empty.
+                clear-condition-expression: Clear any existing condition expression setting on the feed. No condition will be applied to feed.
+                clear-condition-title: Clear any existing condition title setting on the feed. Condition title will be empty.
+                clear-content-type: Clear any existing content type setting on the feed. Content type will be unspecified, no content but the asset name and type will be returned in the feed.
                 clear-relationship-types: Empty the current relationshipTypes.
                 condition-description: Condition description to overwrite the existing one.
-                condition-expression: Condition expression to overwrite the existing one.
+                condition-expression: 'Condition expression to overwrite the existing one. For more information, see: https://cloud.google.com/asset-inventory/docs/monitoring-asset-changes#feed_with_condition'
                 condition-title: Condition title to overwrite the existing one.
-                content-type: Asset content type to overwrite the existing one.
+                content-type: 'Asset content type to overwrite the existing one. For more information, see: https://cloud.google.com/resource-manager/docs/cloud-asset-inventory/overview#asset_content_type. _CONTENT_TYPE_ must be one of: *resource*, *iam-policy*, *org-policy*, *access-policy*, *os-inventory*, *relationship*.'
                 folder: Folder of the feed.
+                no-clear-asset-names: Empty the current assetNames.
+                no-clear-asset-types: Empty the current assetTypes.
+                no-clear-condition-description: Clear any existing condition description setting on the feed. Condition description will be empty.
+                no-clear-condition-expression: Clear any existing condition expression setting on the feed. No condition will be applied to feed.
+                no-clear-condition-title: Clear any existing condition title setting on the feed. Condition title will be empty.
+                no-clear-content-type: Clear any existing content type setting on the feed. Content type will be unspecified, no content but the asset name and type will be returned in the feed.
+                no-clear-relationship-types: Empty the current relationshipTypes.
                 organization: Organization of the feed.
-                pubsub-topic: Name of the Cloud Pub/Sub topic to publish to, of the form `projects/PROJECT_ID/topics/TOPIC_ID`.
+                pubsub-topic: Name of the Cloud Pub/Sub topic to publish to, of the form `projects/PROJECT_ID/topics/TOPIC_ID`. You can list existing topics with `gcloud pubsub topics list --format="text(name)"`
                 remove-asset-names: Remove the given values from the current assetNames.
                 remove-asset-types: Remove the given values from the current assetTypes.
                 remove-relationship-types: Remove the given values from the current relationshipTypes.
@@ -174,36 +324,81 @@ commands:
     - name: get-effective-iam-policy
       description: Get effective IAM policies for a specified list of resources within accessible scope, such as a project, folder or organization.
       documentation:
-        command: Get effective IAM policies for a specified list of resources within accessible scope, such as a project, folder or organization.
+        command: |
+            Batch get effective IAM policies that match a request.
         flag:
-            names: Names refer to a list of
-            scope: Scope can be a project, a folder, or an organization.
+            names: |-
+                Names refer to a list of
+                [full resource names](https://cloud.google.com/asset-inventory/docs/resource-name-format)
+                of [searchable asset types](https://cloud.google.com/asset-inventory/docs/supported-asset-types).
+                For each batch call, total number of names provided is between 1 and 20.
+                +
+                The example value is:
+                +
+                  * ```//cloudsql.googleapis.com/projects/{PROJECT_ID}/instances/{INSTANCE}```
+                  (e.g. ``//cloudsql.googleapis.com/projects/probe-per-rt-project/instances/instance1'')
+            scope: |-
+                Scope can be a project, a folder, or an organization. The search is
+                limited to the IAM policies within this scope. The caller must be
+                granted the ``cloudasset.assets.analyzeIamPolicy'',
+                ``cloudasset.assets.searchAllResources'',
+                ``cloudasset.assets.searchAllIamPolicies'' permissions
+                on the desired scope.
+                +
+                The allowed values are:
+                +
+                  * ```projects/{PROJECT_ID}``` (e.g. ``projects/foo-bar'')
+                  * ```projects/{PROJECT_NUMBER}``` (e.g. ``projects/12345678'')
+                  * ```folders/{FOLDER_NUMBER}``` (e.g. ``folders/1234567'')
+                  * ```organizations/{ORGANIZATION_NUMBER}``` (e.g. ``organizations/123456'')
     - name: get-history
       description: Get the update history of assets that overlaps a time window.
       documentation:
         command: Get the update history of assets that overlaps a time window.
         flag:
-            asset-names: A list of full names of the assets to get the history for.
-            content-type: Asset content type.
-            end-time: End time of the time window (exclusive) for the asset history.
+            asset-names: 'A list of full names of the assets to get the history for. For more information, see: https://cloud.google.com/apis/design/resource_names#full_resource_name'
+            content-type: 'Asset content type. Specifying `resource` will export resource metadata, specifying `iam-policy` will export the IAM policy for each child asset, specifying `org-policy` will export the Org Policy set on child assets, specifying `access-policy` will export the Access Policy set on child assets, specifying `os-inventory` will export the OS inventory of VM instances, and specifying `relationship` will export relationships of the assets. _CONTENT_TYPE_ must be one of: *resource*, *iam-policy*, *org-policy*, *access-policy*, *os-inventory*, *relationship*.'
+            end-time: End time of the time window (exclusive) for the asset history. Defaults to current time if not specified. See $ gcloud topic datetimes for information on time formats.
             organization: The ID of the organization which is the root asset.
-            relationship-types: A list of relationship types (i.e., "INSTANCE_TO_INSTANCEGROUP") to take a snapshot.
-            start-time: Start time of the time window (inclusive) for the asset history.
+            relationship-types: A list of relationship types (i.e., "INSTANCE_TO_INSTANCEGROUP") to take a snapshot. This argument will only be honoured if content_type=RELATIONSHIP. If specified and non-empty, only relationships matching the specified types will be returned. See http://cloud.google.com/asset-inventory/docs/supported-asset-types for supported relationship types.
+            start-time: Start time of the time window (inclusive) for the asset history. Must be after the current time minus 35 days. See $ gcloud topic datetimes for information on time formats.
     - name: list
       description: List the Cloud assets.
       documentation:
-        command: List the Cloud assets.
+        command: |
+            List the Cloud assets. Note
+            that to list a project different from the project you want to bill, you
+            can use  --billing-project or authenticate with a service account.
+            See https://cloud.google.com/resource-manager/docs/cloud-asset-inventory/gcloud-asset
+            for examples of using a service account.
         flag:
-            asset-types: A list of asset types (i.e., "compute.googleapis.com/Disk") to take a snapshot.
-            content-type: Asset content type.
-            filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+            asset-types: A list of asset types (i.e., "compute.googleapis.com/Disk") to take a snapshot. If specified and non-empty, only assets matching the specified types will be returned. See http://cloud.google.com/asset-inventory/docs/supported-asset-types for supported asset types.
+            content-type: 'Asset content type. If not specified, no content but the asset name and type will be returned in the feed. For more information, see https://cloud.google.com/asset-inventory/docs/reference/rest/v1/feeds#ContentType. _CONTENT_TYPE_ must be one of: *resource*, *iam-policy*, *org-policy*, *access-policy*, *os-inventory*, *relationship*.'
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
             folder: The ID of the folder which is the root asset.
-            limit: Maximum number of resources to list.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
             organization: The ID of the organization which is the root asset.
-            page-size: Some services group resource list output into pages.
-            relationship-types: A list of relationship types (i.e., "INSTANCE_TO_INSTANCEGROUP") to take a snapshot.
-            snapshot-time: Timestamp to take a snapshot on assets.
-            sort-by: Comma-separated list of resource field key names to sort by.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is determined by the
+                service if it supports paging, otherwise it is *unlimited* (no paging).
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            relationship-types: A list of relationship types (i.e., "INSTANCE_TO_INSTANCEGROUP") to take a snapshot. This argument will only be honoured if content_type=RELATIONSHIP. If specified and non-empty, only relationships matching the specified types will be returned. See http://cloud.google.com/asset-inventory/docs/supported-asset-types for supported relationship types.
+            snapshot-time: Timestamp to take a snapshot on assets. This can only be a current or past time. If not specified, the current time will be used. Due to delays in resource data collection and indexing, there is a volatile window during which running the same query at different times may return different results. See $ gcloud topic datetimes for information on time formats.
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
     - name: operations
       description: Manage Cloud Asset Inventory operations.
       commands:
@@ -216,95 +411,466 @@ commands:
     - name: query
       description: Query the Cloud assets.
       documentation:
-        command: Query the Cloud assets.
+        command: |
+            Issue an analytical query on Cloud assets using a BigQuery Standard SQL
+            compatible statement.
         flag:
-            bigquery-dataset: The id of the BigQuery dataset.
-            bigquery-table: ID of the table or fully qualified identifier for the table.
-            end-time: End time of the time window (exclusive) for the asset history.
+            bigquery-dataset: |-
+                The id of the BigQuery dataset.
+                +
+                To set the `bigquery-dataset` attribute:
+                * provide the argument `--bigquery-table` on the command line with a fully specified name;
+                * provide the argument `--bigquery-dataset` on the command line.
+            bigquery-table: |-
+                ID of the table or fully qualified identifier for the table.
+                +
+                To set the `table` attribute:
+                * provide the argument `--bigquery-table` on the command line.
+            end-time: End time of the time window (exclusive) for the asset history. Defaults to current time if not specified. See $ gcloud topic datetimes for information on time formats.
             folder: The ID of the folder which is the root asset.
             job-reference: Reference to the query job, which is from the previous call.
             organization: The ID of the organization which is the root asset.
-            page-size: The maximum number of rows to return in the results.
+            page-size: The maximum number of rows to return in the results. One page is also limited to 10 MB.
             page-token: A page token received from previous call.
-            snapshot-time: Timestamp to take a snapshot on assets.
-            start-time: Start time of the time window (inclusive) for the asset history.
-            statement: A BigQuery Standard SQL compatible statement.
+            snapshot-time: Timestamp to take a snapshot on assets. This can only be a current or past time. If not specified, the current time will be used. Due to delays in resource data collection and indexing, there is a volatile window during which running the same query at different times may return different results. See $ gcloud topic datetimes for information on time formats.
+            start-time: Start time of the time window (inclusive) for the asset history. Must be after the current time minus 35 days. See $ gcloud topic datetimes for information on time formats.
+            statement: A BigQuery Standard SQL compatible statement. If the query execution finishes within timeout and there is no pagination, the full query results will be returned. Otherwise, pass job_reference from previous call as `--job-reference` to obtain the full results.
             timeout: Maximum amount of time that the client will wait for the query to complete.
-            write-disposition: Specifies the action that occurs if the destination table or partition already exists.
+            write-disposition: |-
+                Specifies the action that occurs if the destination table or partition already exists. _WRITE_DISPOSITION_ must be one of:
+                +
+                *write-append*::: If the table or partition already exists, BigQuery appends the
+                              data to the table or the latest partition.
+                *write-empty*::: If the table already exists and contains data, an error is
+                              returned.
+                *write-truncate*::: If the table or partition already exists, BigQuery overwrites
+                              the entire table or all the partition's data.
+                :::
+                +
     - name: saved-queries
       description: Manage Cloud Asset Inventory saved queries.
       commands:
         - name: create
           description: Create a Cloud Asset Inventory saved query.
           documentation:
-            command: Create a Cloud Asset Inventory saved query.
+            command: |
+                Create a new Cloud Asset Inventory saved query.
             flag:
                 description: A string describing the query.
                 folder: Folder of the saved query.
-                labels: List of label KEY=VALUE pairs to add.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
                 organization: Organization of the saved query.
                 query-file-path: Path to JSON or YAML file that contains the query.
         - name: delete
           description: Delete a Cloud Asset Inventory saved query.
           documentation:
-            command: Delete a Cloud Asset Inventory saved query.
+            command: |
+                Delete a Cloud Asset Inventory saved query.
             flag:
                 folder: Folder of the saved query.
                 organization: Organization of the saved query.
         - name: describe
           description: Describe a Cloud Asset Inventory saved query.
           documentation:
-            command: Describe a Cloud Asset Inventory saved query.
+            command: |
+                Describe a Cloud Asset Inventory saved query.
             flag:
                 folder: Folder of the saved query.
                 organization: Organization of the saved query.
         - name: list
           description: List Cloud Asset Inventory saved query.
           documentation:
-            command: List Cloud Asset Inventory saved query.
+            command: |
+                List Cloud Asset Inventory saved queries under a parent resource.
             flag:
                 folder: Folder of the saved query.
                 organization: Organization of the saved query.
         - name: update
           description: Update an existing Cloud Asset Inventory saved query.
           documentation:
-            command: Update an existing Cloud Asset Inventory saved query.
+            command: |
+                Update an existing Cloud Asset Inventory saved query.
             flag:
-                clear-labels: Remove all labels.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
                 description: A string describing the query.
                 folder: Folder of the saved query.
+                no-clear-labels: |
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+
+                    For example, to remove all labels:
+
+                        $ {command} --clear-labels
+
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
                 organization: Organization of the saved query.
                 query-file-path: Path to JSON or YAML file that contains the query.
-                remove-labels: List of label keys to remove.
-                update-labels: List of label KEY=VALUE pairs to update.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
       documentation:
         command: Manage Cloud Asset Inventory saved queries.
     - name: search-all-iam-policies
       description: Searches all IAM policies within the specified accessible scope, such as a project, folder or organization.
       documentation:
-        command: Searches all IAM policies within the specified accessible scope, such as a project, folder or organization.
+        command: |
+            Searches all IAM policies within the specified scope, such as a project,
+            folder or organization. The caller must be granted the
+            ``cloudasset.assets.searchAllIamPolicies'' permission on the desired
+            scope.
+
+            Note: The query is compared against each IAM policy binding, including its
+            principals, roles and conditions. The returned IAM policies, will only
+            contain the bindings that match your query. To learn more about the IAM
+            policy structure, see the [IAM policy documentation](https://cloud.google.com/iam/help/allow-policies/structure).
         flag:
-            asset-types: List of asset types that the IAM policies are attached to.
-            filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-            limit: Maximum number of resources to list.
-            order-by: Comma-separated list of fields specifying the sorting order of the
-            page-size: Some services group resource list output into pages.
-            query: Query statement.
-            scope: Scope can be a project, a folder, or an organization.
-            sort-by: Comma-separated list of resource field key names to sort by.
+            asset-types: |-
+                List of asset types that the IAM policies are attached to. If empty, it
+                will search the IAM policies that are attached to all the [searchable asset types](https://cloud.google.com/asset-inventory/docs/supported-asset-types).
+                +
+                Regular expressions are also supported. For example:
+                +
+                  * ``compute.googleapis.com.*'' snapshots IAM policies attached to
+                    asset type starts with ``compute.googleapis.com''.
+                  * ``.*Instance'' snapshots IAM policies attached to asset type ends
+                    with ``Instance''.
+                  * ``.*Instance.*'' snapshots IAM policies attached to asset type
+                    contains ``Instance''.
+                +
+                See [RE2](https://github.com/google/re2/wiki/Syntax) for all supported
+                regular expression syntax. If the regular expression does not match any
+                supported asset type, an ``INVALID_ARGUMENT'' error will be returned.
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            order-by: |-
+                Comma-separated list of fields specifying the sorting order of the
+                results. The default order is ascending. Add `` DESC'' after the field
+                name to indicate descending order. Redundant space characters are
+                ignored. Example: ``assetType DESC, resource''. Only singular primitive
+                fields in the response are sortable:
+                +
+                  * `resource`
+                  * `assetType`
+                  * `project`
+                +
+                All the other fields such as repeated fields (e.g., `folders`) and
+                non-primitive fields (e.g., `policy`) are not supported.
+                +
+                Both ```--order-by``` and ```--sort-by``` flags can be used to sort the
+                output, with the following differences:
+                +
+                * The ```--order-by``` flag performs server-side sorting (better
+                  performance), while the ```--sort-by``` flag performs client-side
+                  sorting.
+                * The ```--sort-by``` flag supports all the fields in the output, while
+                  the ```--order-by``` flag only supports limited fields as shown above.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is determined by the
+                service if it supports paging, otherwise it is *unlimited* (no paging).
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            query: |-
+                Query statement. See [how to construct a
+                query](https://cloud.google.com/asset-inventory/docs/searching-iam-policies#how_to_construct_a_query)
+                for more information. If not specified or empty, it will search all the
+                IAM policies within the specified ```scope```. Note that the query
+                string is compared against each Cloud IAM policy binding, including its
+                principals, roles, and Cloud IAM conditions. The returned Cloud IAM
+                policies will only contain the bindings that match your query. To learn
+                more about the IAM policy structure, see the [IAM policy documentation](https://cloud.google.com/iam/help/allow-policies/structure).
+                +
+                Examples:
+                +
+                * ```policy:amy@gmail.com``` to find IAM policy bindings that specify
+                  user ``amy@gmail.com''.
+                * ```policy:roles/compute.admin``` to find IAM policy bindings that
+                  specify the Compute Admin role.
+                * ```policy:comp*``` to find IAM policy bindings that contain ``comp''
+                  as a prefix of any word in the binding.
+                * ```policy.role.permissions:storage.buckets.update``` to find IAM
+                  policy bindings that specify a role containing the
+                  ``storage.buckets.update'' permission. Note that if callers haven't
+                  been granted the ``iam.roles.get'' permission for a role's included
+                  permissions, policy bindings that specify this role will be dropped
+                  from the search results.
+                * ```policy.role.permissions:upd*``` to find IAM policy bindings that
+                  specify a role containing ``upd'' as a prefix of any word in the role
+                  permission. Note that if callers haven't been granted the
+                  ``iam.roles.get'' permission for a role's included permissions, policy
+                  bindings that specify this role will be dropped from the search
+                  results.
+                * ```resource:organizations/123456``` to find IAM policy bindings that
+                  are set on ``organizations/123456''.
+                * ```resource=//cloudresourcemanager.googleapis.com/projects/myproject```
+                  to find IAM policy bindings that are set on the project named
+                  ``myproject''.
+                * ```Important``` to find IAM policy bindings that contain ``Important''
+                  as a word in any of the searchable fields (except for the included
+                  permissions).
+                * ```resource:(instance1 OR instance2) policy:amy``` to find IAM policy
+                  bindings that are set on resources ``instance1'' or ``instance2'' and
+                  also specify user ``amy''.
+                * ```roles:roles/compute.admin``` to find IAM policy bindings that
+                  specify the Compute Admin role.
+                * ```memberTypes:user``` to find IAM policy bindings that contain the
+                  ``user'' principal type.
+            scope: |-
+                Scope can be a project, a folder, or an organization. The search is
+                limited to the IAM policies within this scope. The caller must be
+                granted the ``cloudasset.assets.searchAllIamPolicies'' permission
+                on the desired scope. If not specified, the [configured project property](https://cloud.google.com//sdk/docs/configurations#setting_configuration_properties)
+                will be used. To find the configured project, run:
+                ```gcloud config get project```. To change the setting, run:
+                ```gcloud config set project PROJECT_ID```.
+                +
+                The allowed values are:
+                +
+                  * ```projects/{PROJECT_ID}``` (e.g. ``projects/foo-bar'')
+                  * ```projects/{PROJECT_NUMBER}``` (e.g. ``projects/12345678'')
+                  * ```folders/{FOLDER_NUMBER}``` (e.g. ``folders/1234567'')
+                  * ```organizations/{ORGANIZATION_NUMBER}``` (e.g. ``organizations/123456'')
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
     - name: search-all-resources
       description: Searches all Cloud resources within the specified accessible scope, such as a project, folder or organization.
       documentation:
-        command: Searches all Cloud resources within the specified accessible scope, such as a project, folder or organization.
+        command: |
+            Searches all Cloud resources within the specified scope, such as a
+            project, folder or organization. The caller must be granted the
+            ``cloudasset.assets.searchAllResources'' permission on the desired
+            scope.
         flag:
-            asset-types: A list of asset types that this request searches for.
-            filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-            limit: Maximum number of resources to list.
-            order-by: A comma-separated list of fields specifying the sorting order of the
-            page-size: Some services group resource list output into pages.
-            query: The query statement.
-            read-mask: A comma-separated list of fields specifying which fields to be returned
-            scope: A scope can be a project, a folder, or an organization.
-            sort-by: Comma-separated list of resource field key names to sort by.
+            asset-types: |-
+                A list of asset types that this request searches for. If empty, it will
+                search all the [searchable asset types](https://cloud.google.com/asset-inventory/docs/supported-asset-types).
+                +
+                Regular expressions are also supported. For example:
+                +
+                  * ``compute.googleapis.com.*'' snapshots resources whose asset type
+                    starts with ``compute.googleapis.com''.
+                  * ``.*Instance'' snapshots resources whose asset type ends with
+                    ``Instance''.
+                  * ``.*Instance.*'' snapshots resources whose asset type contains
+                    ``Instance''.
+                +
+                See [RE2](https://github.com/google/re2/wiki/Syntax) for all supported
+                regular expression syntax. If the regular expression does not match any
+                supported asset type, an ``INVALID_ARGUMENT'' error will be returned.
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            order-by: |-
+                A comma-separated list of fields specifying the sorting order of the
+                results. The default order is ascending. Add `` DESC'' after the field
+                name to indicate descending order. Redundant space characters are
+                ignored. Example: ``location DESC, name''. Only singular primitive
+                fields in the response are sortable:
+                +
+                  * `name`
+                  * `assetType`
+                  * `project`
+                  * `displayName`
+                  * `description`
+                  * `location`
+                  * `createTime`
+                  * `updateTime`
+                  * `state`
+                  * `parentFullResourceName`
+                  * `parentAssetType`
+                +
+                All the other fields such as repeated fields (e.g., `networkTags`,
+                `kmsKeys`), map fields (e.g., `labels`) and struct fields (e.g.,
+                `additionalAttributes`) are not supported.
+                +
+                Both ```--order-by``` and ```--sort-by``` flags can be used to sort the
+                output, with the following differences:
+                +
+                * The ```--order-by``` flag performs server-side sorting (better
+                  performance), while the ```--sort-by``` flag performs client-side
+                  sorting.
+                * The ```--sort-by``` flag supports all the fields in the output, while
+                  the ```--order-by``` flag only supports limited fields as shown above.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is determined by the
+                service if it supports paging, otherwise it is *unlimited* (no paging).
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            query: |-
+                The query statement. See [how to construct a
+                query](https://cloud.google.com/asset-inventory/docs/searching-resources#how_to_construct_a_query)
+                for more details. If not specified or empty, it will search all the
+                resources within the specified ```scope```.
+                +
+                Examples:
+                +
+                * ```name:Important``` to find Cloud resources whose name contains
+                  ``Important'' as a word.
+                * ```name=Important``` to find the Cloud resource whose name is exactly
+                  ``Important''.
+                * ```displayName:Impor*``` to find Cloud resources whose display name
+                  contains ``Impor'' as a prefix of any word.
+                * ```location:us-west*``` to find Cloud resources whose location
+                  contains both ``us'' and ``west'' as prefixes.
+                * ```labels:prod``` to find Cloud resources whose labels contain
+                  ``prod'' as a key or value.
+                * ```labels.env:prod``` to find Cloud resources that have a label
+                  ``env'' and its value is ``prod''.
+                * ```labels.env:*``` to find Cloud resources that have a label
+                  ``env''.
+                * ```tagKeys:env``` to find Cloud resources that are directly attached
+                to tags where the
+                  [`TagKey.namespacedName`](https://cloud.google.com/resource-manager/reference/rest/v3/tagKeys#resource:-tagkey)
+                  contains `env`.
+                * ```tagValues:prod*``` to find Cloud resources that are directly
+                  attached to tags where the
+                  [`TagValue.namespacedName`](https://cloud.google.com/resource-manager/reference/rest/v3/tagValues#resource:-tagvalue)
+                  contains a word prefixed by `prod`.
+                * ```tagValueIds=tagValues/123``` to find Cloud resources that are
+                  directly attached to tags where the
+                  [`TagValue.name`](https://cloud.google.com/resource-manager/reference/rest/v3/tagValues#resource:-tagvalue)
+                  is exactly `tagValues/123`.
+                * ```effectiveTagKeys:env``` to find Cloud resources that are directly
+                  attached to or inherited tags where the
+                  [`TagKey.namespacedName`](https://cloud.google.com/resource-manager/reference/rest/v3/tagKeys#resource:-tagkey)
+                  contains `env`.
+                * ```effectiveTagValues:prod*``` to find Cloud resources that are
+                  directly attached to or inherited tags where the
+                  [`TagValue.namespacedName`](https://cloud.google.com/resource-manager/reference/rest/v3/tagValues#resource:-tagvalue)
+                  contains a word prefixed by `prod`.
+                * ```effectiveTagValueIds=tagValues/123``` to find Cloud resources that
+                  are directly attached to or inherited tags where the
+                  [`TagValue.name`](https://cloud.google.com/resource-manager/reference/rest/v3/tagValues#resource:-tagvalue)
+                  is exactly `tagValues/123`.
+                * ```kmsKey:key``` to find Cloud resources encrypted with a
+                  customer-managed encryption key whose name contains ``key'' as a word.
+                  This field is deprecated. Please use the `kmsKeys` field to retrieve
+                  KMS key information.
+                * ```kmsKeys:key``` to find Cloud resources encrypted with
+                  customer-managed encryption keys whose name contains the word ``key''.
+                * ```relationships:instance-group-1``` to find Cloud resources that have
+                  relationships with ``instance-group-1'' in the related resource name.
+                * ```relationships:INSTANCE_TO_INSTANCEGROUP``` to find Compute
+                   instances that have relationships of type
+                   ``INSTANCE_TO_INSTANCEGROUP''.
+                * ```relationships.INSTANCE_TO_INSTANCEGROUP:instance-group-1``` to find
+                  Compute instances that have relationships with ``instance-group-1'' in
+                  the Compute instance group resource name, for relationship type
+                  ``INSTANCE_TO_INSTANCEGROUP''.
+                * ```sccSecurityMarks.key=value``` to find Cloud resources that are
+                  attached with security marks whose key is ``key'' and value is
+                  ``value''.
+                * ```sccSecurityMarks.key:*``` to find Cloud resources that are attached
+                  with security marks whose key is ``key''.
+                * ```state:ACTIVE``` to find Cloud resources whose state contains
+                  ``ACTIVE'' as a word.
+                * ```NOT state:ACTIVE``` to find Cloud resources whose state doesn't
+                  contain ``ACTIVE'' as a word.
+                * ```createTime<1609459200``` or ```createTime<2021-01-01``` or
+                  ```createTime<"2021-01-01T00:00:00"``` to find Cloud resources that
+                  were created before ``2021-01-01 00:00:00 UTC''. 1609459200 is the
+                  epoch timestamp of ``2021-01-01 00:00:00 UTC'' in seconds.
+                * ```updateTime>1609459200``` or ```updateTime>2021-01-01``` or
+                  ```updateTime>"2021-01-01T00:00:00"``` to find Cloud resources that
+                  were updated after ``2021-01-01 00:00:00 UTC''. 1609459200 is the
+                  epoch timestamp of ``2021-01-01 00:00:00 UTC'' in seconds.
+                * ```Important``` to find Cloud resources that contain ``Important''
+                  as a word in any of the searchable fields.
+                * ```Impor*``` to find Cloud resources that contain ``Impor'' as a
+                  prefix of any word in any of the searchable fields.
+                * ```Important location:(us-west1 OR global)``` to find
+                  Cloud resources that contain ``Important'' as a word in any of the
+                  searchable fields and are also located in the ``us-west1'' region or
+                  the ``global'' location.
+            read-mask: |-
+                A comma-separated list of fields specifying which fields to be returned
+                in the results. Only `"*"` or combination of top level fields can be
+                specified. Examples: `"*"`, `"name,location"`, `"name,versionedResources"`.
+                +
+                The read_mask paths must be valid field paths listed but not limited to
+                the following (both snake_case and camelCase are supported):
+                  * `name`
+                  * `asset_type` or `assetType`
+                  * `project`
+                  * `display_name` or `displayName`
+                  * `description`
+                  * `location`
+                  * `labels`
+                  * `tags`
+                  * `effective_tags` or `effectiveTags`
+                  * `network_tags` or `networkTags`
+                  * `kms_keys` or `kmsKeys`
+                  * `create_time` or `createTime`
+                  * `update_time` or `updateTime`
+                  * `state`
+                  * `additional_attributes` or `additionalAttributes`
+                  * `versioned_resources` or `versionedResources`
+                +
+                If read_mask is not specified, all fields except versionedResources
+                will be returned.
+                +
+                If only `"*"` is specified, all fields including versionedResources will
+                be returned.
+            scope: |-
+                A scope can be a project, a folder, or an organization. The search is
+                limited to the Cloud resources within this scope. The caller must be
+                granted the ``cloudasset.assets.searchAllResources'' permission on
+                the desired scope. If not specified, the [configured project property](https://cloud.google.com//sdk/docs/configurations#setting_configuration_properties)
+                will be used. To find the configured project, run:
+                ```gcloud config get project```. To change the setting, run:
+                ```gcloud config set project PROJECT_ID```.
+                +
+                The allowed values are:
+                +
+                  * ```projects/{PROJECT_ID}``` (e.g., ``projects/foo-bar'')
+                  * ```projects/{PROJECT_NUMBER}``` (e.g., ``projects/12345678'')
+                  * ```folders/{FOLDER_NUMBER}``` (e.g., ``folders/1234567'')
+                  * ```organizations/{ORGANIZATION_NUMBER}``` (e.g. ``organizations/123456'')
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
 documentation:
     command: Manage the Cloud Asset Inventory.

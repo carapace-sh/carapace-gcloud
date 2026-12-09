@@ -8,52 +8,210 @@ commands:
         - name: delete
           description: Delete an Apigee API proxy.
           documentation:
-            command: Delete an Apigee API proxy.
+            command: |-
+                Delete an Apigee API proxy.
+
+                `gcloud apigee apis delete` deletes an API proxy and all of its revisions.
+
+                The API proxy must not have any deployed revisions. To undeploy a revision,
+                run `gcloud apigee apis undeploy`. Deleting an API proxy cannot be undone.
             flag:
-                organization: Apigee organization containing the API proxy.
+                organization: |-
+                    Apigee organization containing the API proxy. If unspecified, the Cloud Platform project's associated organization will be used.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `API` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
         - name: deploy
           description: Deploy an Apigee API proxy to an environment.
           documentation:
-            command: Deploy an Apigee API proxy to an environment.
+            command: |4
+                 Deploy an Apigee API proxy to an environment.
+
+                `gcloud apigee apis deploy` installs an API proxy revision in an Apigee runtime environment.
+
+                By default, the API proxy's base path must not already be in use by a deployed
+                proxy in the target environment. To allow Apigee to undeploy any conflicting
+                API proxy as part of the deployment, use the `--override` command.
+
+                Once a particular revision of an API proxy has been deployed, that revision
+                can no longer be modified. Any updates to the API proxy must be saved as a new
+                revision.
             flag:
-                api: API proxy to be deployed.
-                environment: Environment in which to deploy the API proxy.
-                organization: Apigee organization of the proxy and environment.
-                override: Force the deployment of the new revision, overriding any currently deployed revision that would conflict with it.
+                api: |-
+                    API proxy to be deployed. To get a list of available API proxies, run `{parent_command} list`.
+                    +
+                    To set the `api` attribute:
+                    * provide the argument `REVISION` on the command line with a fully specified name;
+                    * leave the argument unspecified for it to be chosen automatically with a fully specified name;
+                    * provide the argument `--api` on the command line.
+                environment: |-
+                    Environment in which to deploy the API proxy. To get a list of available environments, run `{grandparent_command} environments list`.
+                    +
+                    To set the `environment` attribute:
+                    * provide the argument `REVISION` on the command line with a fully specified name;
+                    * leave the argument unspecified for it to be chosen automatically with a fully specified name;
+                    * provide the argument `--environment` on the command line.
+                no-override: |-
+                    Force the deployment of the new revision, overriding any currently deployed revision that would conflict with it.
+
+                    If an existing API proxy revision is deployed, set this flag to ensure seamless deployment with zero downtime. In this case, the existing revision remains deployed until the new revision is fully deployed.
+
+                    If unset, `{command}` will fail unless all conflicting API proxies are first undeployed from the environment. To do this, run `{parent_command} undeploy` on the conflicting deployment.
+                organization: |-
+                    Apigee organization of the proxy and environment. If unspecified, the Cloud Platform project's associated organization will be used.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `REVISION` on the command line with a fully specified name;
+                    * leave the argument unspecified for it to be chosen automatically with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
+                override: |-
+                    Force the deployment of the new revision, overriding any currently deployed revision that would conflict with it.
+                    +
+                    If an existing API proxy revision is deployed, set this flag to ensure seamless deployment with zero downtime. In this case, the existing revision remains deployed until the new revision is fully deployed.
+                    +
+                    If unset, `{command}` will fail unless all conflicting API proxies are first undeployed from the environment. To do this, run `{parent_command} undeploy` on the conflicting deployment.
         - name: describe
           description: Describe an Apigee API proxy.
           documentation:
-            command: Describe an Apigee API proxy.
+            command: |-
+                Describe an Apigee API proxy.
+
+                `gcloud apigee apis describe` shows metadata about an API proxy and its revisions.
             flag:
-                organization: Apigee organization containing the API proxy.
+                no-verbose: Include proxy revision info in the description.
+                organization: |-
+                    Apigee organization containing the API proxy. If unspecified, the Cloud Platform project's associated organization will be used.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `API` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
                 verbose: Include proxy revision info in the description.
         - name: import
           description: Import an Apigee API proxy from local files.
           documentation:
-            command: Import an Apigee API proxy from local files.
+            command: |-
+                Import an Apigee API proxy from local files.
+
+                `gcloud apigee apis import` uploads local files describing an API proxy to Apigee. If an API
+                proxy with the given name already exists, a new revision is created;
+                otherwise, a new API proxy is created.
+
+                The API proxy source is provided in exactly one of two formats.
+
+                Use `--from-bundle` to upload a standard Apigee API proxy bundle ZIP, which
+                stores the proxy configuration under an `apiproxy/` directory.
+
+                Use `--from-template` to build the API proxy from an Apigee Feature Template:
+                a YAML file that composes one or more reusable feature files into an API
+                proxy. The template is compiled into a bundle locally before being uploaded.
+
+                When using `--from-template`, any feature files referenced by the template
+                must reside in the same directory as the template file.
+
+                For an overview of defining an API proxy in YAML, see
+                link:https://cloud.google.com/apigee/docs/api-platform/fundamentals/configure-proxy-with-yaml[Configuring a proxy with YAML].
+                For the complete set of fields supported in templates, features, and proxies,
+                see the
+                link:https://cloud.google.com/apigee/docs/api-platform/reference/api-proxy-yaml-configuration-reference[API proxy YAML configuration reference].
+
+                To use this command, the active Google Cloud project must have an associated
+                Apigee organization, or an organization must be specified with
+                `--organization` or by providing the fully qualified name (FQN) of the API
+                proxy as the API proxy name (for example,
+                ``organizations/my-org/apis/helloworld'').
             flag:
-                from-bundle: Path to an Apigee API proxy bundle ZIP file to import the API proxy from.
-                from-template: Path to an Apigee Feature Template YAML file to import the API proxy from.
-                organization: Apigee organization containing the API proxy.
+                from-bundle: |-
+                    Path to an Apigee API proxy bundle ZIP file to import the API proxy from.
+                    +
+                    The ZIP file must contain the API proxy configuration under an `apiproxy/` directory.
+                from-template: |-
+                    Path to an Apigee Feature Template YAML file to import the API proxy from.
+                    +
+                    The template composes one or more reusable feature files into an API proxy. Any feature files referenced by the template must reside in the same directory as the template file.
+                    +
+                    The template is compiled into an API proxy bundle locally before being uploaded to Apigee.
+                    +
+                    For an overview of defining an API proxy in YAML, see link:https://cloud.google.com/apigee/docs/api-platform/fundamentals/configure-proxy-with-yaml[Configuring a proxy with YAML]. For the complete set of fields supported in templates, features, and proxies, see the link:https://cloud.google.com/apigee/docs/api-platform/reference/api-proxy-yaml-configuration-reference[API proxy YAML configuration reference].
+                organization: |-
+                    Apigee organization containing the API proxy. If unspecified, the Cloud Platform project's associated organization will be used.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `API` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
         - name: list
           description: List Apigee API proxies.
           documentation:
             command: List Apigee API proxies.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                organization: ID of the organization or fully qualified identifier for the organization.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                organization: |-
+                    ID of the organization or fully qualified identifier for the organization.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: undeploy
           description: Undeploy an Apigee API proxy from an environment.
           documentation:
             command: Undeploy an Apigee API proxy from an environment.
             flag:
-                api: API proxy to be undeployed.
-                environment: Environment from which to undeploy the API proxy.
-                organization: Apigee organization of the proxy and environment.
+                api: |-
+                    API proxy to be undeployed. Must currently be deployed. To get a list of available deployed proxies, run `{grandparent_command} deployments list --environment=ENV`.
+                    +
+                    To set the `api` attribute:
+                    * provide the argument `REVISION` on the command line with a fully specified name;
+                    * leave the argument unspecified for it to be chosen automatically with a fully specified name;
+                    * provide the argument `--api` on the command line.
+                environment: |-
+                    Environment from which to undeploy the API proxy. To get a list of available environments, run `{grandparent_command} environments list`.
+                    +
+                    To set the `environment` attribute:
+                    * provide the argument `REVISION` on the command line with a fully specified name;
+                    * leave the argument unspecified for it to be chosen automatically with a fully specified name;
+                    * provide the argument `--environment` on the command line.
+                organization: |-
+                    Apigee organization of the proxy and environment.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `REVISION` on the command line with a fully specified name;
+                    * leave the argument unspecified for it to be chosen automatically with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
       documentation:
         command: Manage Apigee API proxies.
     - name: applications
@@ -62,72 +220,252 @@ commands:
         - name: describe
           description: Describe an Apigee application.
           documentation:
-            command: Describe an Apigee application.
+            command: |4
+                Describe an Apigee application.
+
+                `gcloud apigee applications describe` retrieves the application's details, including its
+                developer, credentials, API products, and other information.
             flag:
-                organization: Apigee organization containing the application.
+                organization: |-
+                    Apigee organization containing the application. If unspecified, the Cloud Platform project's associated organization will be used.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `APPLICATION` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
         - name: list
           description: List Apigee applications.
           documentation:
             command: List Apigee applications.
             flag:
-                developer: ID of the developer or fully qualified identifier for the developer.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                organization: Apigee organization containing the developer.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                developer: |-
+                    ID of the developer or fully qualified identifier for the developer.
+                    +
+                    To set the `developer` attribute:
+                    * provide the argument `--developer` on the command line;
+                    * leave the argument unspecified for it to be chosen automatically.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                organization: |-
+                    Apigee organization containing the developer. If unspecified, the Cloud Platform project's associated organization will be used.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `--developer` on the command line with a fully specified name;
+                    * leave the argument unspecified for it to be chosen automatically with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
       documentation:
-        command: Manage third-party applications which call Apigee API proxies.
+        command: |4
+            Manage third-party applications which call Apigee API proxies.
+
+            `gcloud apigee applications` manages applications that want to use APIs exposed via
+            Apigee.
     - name: deployments
       description: Manage deployments of Apigee API proxies in runtime environments.
       commands:
         - name: describe
           description: Describe an Apigee API proxy deployment.
           documentation:
-            command: Describe an Apigee API proxy deployment.
+            command: |
+                Describe an Apigee API proxy deployment.
+
+                `gcloud apigee deployments describe` retrieves the status of a specific API proxy's deployment to a
+                specific environment.
             flag:
-                api: Deployed API proxy.
-                environment: Environment in which the proxy was deployed.
-                organization: Apigee Organization of the proxy and environment.
+                api: |-
+                    Deployed API proxy.
+                    +
+                    To set the `api` attribute:
+                    * provide the argument `REVISION` on the command line with a fully specified name;
+                    * leave the argument unspecified for it to be chosen automatically with a fully specified name;
+                    * provide the argument `--api` on the command line.
+                environment: |-
+                    Environment in which the proxy was deployed.
+                    +
+                    To set the `environment` attribute:
+                    * provide the argument `REVISION` on the command line with a fully specified name;
+                    * leave the argument unspecified for it to be chosen automatically with a fully specified name;
+                    * provide the argument `--environment` on the command line.
+                organization: |-
+                    Apigee Organization of the proxy and environment. If unspecified, the Cloud Platform project's associated organization will be used.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `REVISION` on the command line with a fully specified name;
+                    * leave the argument unspecified for it to be chosen automatically with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
         - name: list
           description: List Apigee API proxy deployments.
           documentation:
-            command: List Apigee API proxy deployments.
+            command: |
+                List Apigee API proxy deployments.
+
+                `gcloud apigee deployments list` lists deployments of API proxies, optionally filtered by
+                environment, proxy name, proxy revision, or a combination of these.
             flag:
-                api: The API proxy whose deployments should be listed.
-                environment: The environment whose deployments should be listed.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                organization: The organization whose deployments should be listed.If unspecified, the Cloud Platform project's associated organization will be used.
-                page-size: Some services group resource list output into pages.
-                revision: ID of the revision or fully qualified identifier for the revision.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                api: |-
+                    The API proxy whose deployments should be listed. If not provided, all proxies will be listed. To get a list of existing API proxies, run `{grandparent_command} apis list`.
+                    +
+                    To set the `api` attribute:
+                    * provide the argument `--revision` on the command line with a fully specified name;
+                    * leave the argument unspecified for it to be chosen automatically with a fully specified name;
+                    * provide the argument `--api` on the command line;
+                    * leave the argument unspecified for it to be chosen automatically.
+                environment: |-
+                    The environment whose deployments should be listed. If not provided, all environments will be listed. To get a list of available environments, run `{grandparent_command} environments list`.
+                    +
+                    To set the `environment` attribute:
+                    * provide the argument `--revision` on the command line with a fully specified name;
+                    * leave the argument unspecified for it to be chosen automatically with a fully specified name;
+                    * provide the argument `--environment` on the command line;
+                    * leave the argument unspecified for it to be chosen automatically.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                organization: |-
+                    The organization whose deployments should be listed.If unspecified, the Cloud Platform project's associated organization will be used.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `--revision` on the command line with a fully specified name;
+                    * leave the argument unspecified for it to be chosen automatically with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                revision: |-
+                    ID of the revision or fully qualified identifier for the revision.
+                    +
+                    To set the `revision` attribute:
+                    * provide the argument `--revision` on the command line;
+                    * leave the argument unspecified for it to be chosen automatically.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
       documentation:
-        command: Manage deployments of Apigee API proxies in runtime environments.
+        command: |4
+            Manage deployments of Apigee API proxies in runtime environments.
+
+            `gcloud apigee deployments` contains commands for enumerating and checking the status
+            of deployments of proxies to runtime environments.
     - name: developers
       description: Manage Apigee developers.
       commands:
         - name: describe
           description: Describe an Apigee developer.
           documentation:
-            command: Describe an Apigee developer.
+            command: |4
+                Describe an Apigee developer.
+
+                `gcloud apigee developers describe` retrieves the developer's details, including the
+                developer's name, email address, apps, and other information.
             flag:
-                organization: Apigee organization containing the developer.
+                organization: |-
+                    Apigee organization containing the developer. If unspecified, the Cloud Platform project's associated organization will be used.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `DEVELOPER` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
         - name: list
           description: List Apigee developers by email address.
           documentation:
             command: List Apigee developers by email address.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                organization: ID of the organization or fully qualified identifier for the organization.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                organization: |-
+                    ID of the organization or fully qualified identifier for the organization.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
       documentation:
-        command: Manage Apigee developers.
+        command: |4
+            Manage Apigee developers.
+
+            `gcloud apigee developers` manages developers that want to use APIs exposed via
+            Apigee in their applications.
     - name: environments
       description: Manage Apigee environments.
       commands:
@@ -136,12 +474,43 @@ commands:
           documentation:
             command: List Apigee deployment environments.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                organization: ID of the organization or fully qualified identifier for the organization.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                organization: |-
+                    ID of the organization or fully qualified identifier for the organization.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
       documentation:
         command: Manage Apigee environments.
     - name: organizations
@@ -150,67 +519,251 @@ commands:
         - name: list
           description: List Apigee organizations and their paired Cloud Platform projects.
           documentation:
-            command: List Apigee organizations and their paired Cloud Platform projects.
+            command: |
+                List Apigee organizations and their paired Cloud Platform projects.
+
+                `gcloud apigee organizations list` lists all organizations to which the user's `gcloud auth`
+                credentials have access, even if they don't match the active Cloud Platform
+                project.
+
+                Apigee organizations are distinct from Cloud Platform organizations, and
+                usually have a one-to-one relationship with Cloud Platform projects.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
       documentation:
-        command: Manage Apigee organizations.
+        command: |
+            Manage Apigee organizations.
+
+            `gcloud apigee organizations` contains commands for managing Apigee organizations, the
+            highest-level grouping of Apigee objects. All API proxies, environments, and
+            so forth each belong to one organization.
+
+            Apigee organizations are distinct from Cloud Platform organizations, being
+            more similar to Cloud Platform projects in scope and purpose.
     - name: products
       description: Manage Apigee API products.
       commands:
         - name: create
           description: Create an Apigee API product.
           documentation:
-            command: Create an Apigee API product.
+            command: |4
+                Create an Apigee API product.
+
+                `gcloud apigee products create` publishes a collection of API proxy resources as an API
+                product.
+
+                API products combine their underlying API proxies with quota settings
+                and metadata, to deliver customized and productized API bundles to
+                the developer community.
+
+                API products enable the repackaging of APIs on-the-fly, without having
+                to do any additional coding or configuration. Apigee recommends
+                starting with a simple API product including only required elements,
+                and then provisioning credentials to apps to enable them to start
+                testing those APIs.
+
+                At minimum, a new API product requires an internal name, access
+                policy, and declaration of what environments and API proxies to
+                include in the product. If these aren't provided, interactive calls
+                will prompt for the missing values, and non-interactive calls will
+                fail.
             flag:
                 all-environments: Make all environments accessible through this API product.
-                all-proxies: Expose all available API proxies and their resources.
-                apis: Comma-separated names of API proxies to which this API product is bound.
-                attributes: Key-value attribute pairs that may be used to extend the default API product profile with customer-specific metadata.
-                description: Overview of the API product.
+                all-proxies: Expose all available API proxies and their resources. Must be explicitly specified if neither `--apis` nor `--resources` is provided.
+                apis: |-
+                    Comma-separated names of API proxies to which this API product is bound. Only
+                    those API proxies will be accessible through the new API product.
+                    +
+                    If not provided, all deployed API proxies will be included in the product, so
+                    long as they match the other parameters.
+                    +
+                    The API proxy names must already be deployed to the bound environments, or
+                    creation of the API product will fail. To get a list of deployed API proxies,
+                    run:
+                    +
+                        $ {grandparent_command} deployments list
+                    +
+                    To deploy an API proxy, run:
+                    +
+                        $ {grandparent_command} apis deploy
+                attributes: Key-value attribute pairs that may be used to extend the default API product profile with customer-specific metadata. Up to 17 attributes can be specified.
+                description: Overview of the API product. Include key information about the API product that is not captured by other fields.
                 display-name: Name to be displayed in the UI or developer portal to developers registering for API access.
-                environments: Environments to which the API product is bound.
+                environments: |-
+                    Environments to which the API product is bound. Requests to environments that are not listed are rejected, preventing developers from accessing those resources through API Proxies deployed in another environment.
+                    +
+                    For example, this can prevent resources associated with API proxies in a ``prod'' environment from also granting access to matching API proxies deployed in a ``test'' environment.
+                    +
+                    To get a list of available environments, run:
+                    +
+                        $ {grandparent_command} environments list
                 internal-access: Prevent external access to this API product.
-                manual-approval: Require manual approval of developer requests to access this API product before their consumer keys can be used.
-                oauth-scopes: Comma-separated list of OAuth scopes that are validated at runtime.
-                organization: Apigee organization containing the API product.
+                manual-approval: Require manual approval of developer requests to access this API product before their consumer keys can be used. If unset, the consumer key is generated in an "approved" state and can be used immediately.
+                no-all-proxies: Expose all available API proxies and their resources. Must be explicitly specified if neither `--apis` nor `--resources` is provided.
+                no-manual-approval: Require manual approval of developer requests to access this API product before their consumer keys can be used. If unset, the consumer key is generated in an "approved" state and can be used immediately.
+                oauth-scopes: Comma-separated list of OAuth scopes that are validated at runtime. Apigee validates that the scopes in any access token presented match the scopes defined in the OAuth policy assoicated with the API product.
+                organization: |-
+                    Apigee organization containing the API product. If unspecified, the Cloud Platform project's associated organization will be used.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `INTERNAL_NAME` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line.
                 private-access: Hide this API product in the developer portal but make it accessible by external developers.
                 public-access: Make this API product visible to developers in the Apigee developer portal.
-                quota: Number of request messages permitted per app by this API product
-                quota-interval: Time interval over which the number of request messages is calculated.
-                quota-unit: Time unit for `--quota-interval`.
-                resources: API resources to be bundled in the API product, separated by `#` signs.
+                quota: |-
+                    Number of request messages permitted per app by this API product
+                    for the specified `--quota-interval` and `--quota-unit`.
+                    +
+                    For example, to create an API product that allows 50 requests every twelve hours
+                    to every deployed API proxy, run:
+                    +
+                        $ {command} PRODUCT --all-environments --all-proxies --public-access --quota=50 --quota-interval=12 --quota-unit=hour
+                    +
+                    If specified, `--quota-interval` and `--quota-unit` must be specified too.
+                quota-interval: |-
+                    Time interval over which the number of request messages is calculated.
+                    +
+                    If specified, `--quota` and `--quota-unit` must be specified too.
+                quota-unit: |-
+                    Time unit for `--quota-interval`.
+                    +
+                    If specified, `--quota` and `--quota-interval` must be specified too.
+                    +
+                    _QUOTA_UNIT_ must be one of: *minute*, *hour*, *day*, *month*.
+                resources: |-
+                    API resources to be bundled in the API product, separated by `#` signs.
+                    +
+                    By default, the resource paths are mapped from the `proxy.pathsuffix` variable.
+                    +
+                    The proxy path suffix is defined as the URI fragment following the
+                    ProxyEndpoint base path. For example, if ``/forecastrss'' is given as an element
+                    of this list, and the base path defined for the API proxy is `/weather`, then
+                    only requests to `/weather/forecastrss` are permitted by the API product.
+                    +
+                    Proxy paths can use asterisks as wildcards; `/**` indicates that all sub-URIs
+                    are included, whereas a single asterisk indicates that only URIs one level
+                    down are included.
+                    +
+                    By default, `/` supports the same resources as `/**` as well as the base path
+                    defined by the API proxy.
+                    +
+                    For example, if the base path of the API proxy is `/v1/weatherapikey`, then
+                    the API product supports requests to `/v1/weatherapikey` and to any sub-URIs,
+                    such as `/v1/weatherapikey/forecastrss`, `/v1/weatherapikey/region/CA`, and so
+                    on.
+                    +
+                    If not provided, all deployed API resources will be included in the product, so
+                    long as they match the other parameters.
+                    +
+                    The API proxy resources must already be deployed to the bound environments, or
+                    creation of the API product will fail.
         - name: delete
           description: Delete an Apigee API product.
           documentation:
             command: Delete an Apigee API product.
             flag:
-                organization: Apigee organization containing the API product.
+                organization: |-
+                    Apigee organization containing the API product. If unspecified, the Cloud Platform project's associated organization will be used.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `PRODUCT` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
         - name: describe
           description: Describe an Apigee API product.
           documentation:
             command: Describe an Apigee API product.
             flag:
-                organization: Apigee organization containing the API product.
+                organization: |-
+                    Apigee organization containing the API product. If unspecified, the Cloud Platform project's associated organization will be used.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `PRODUCT` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
         - name: list
           description: List Apigee API products.
           documentation:
             command: List Apigee API products.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                organization: ID of the organization or fully qualified identifier for the organization.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                organization: |-
+                    ID of the organization or fully qualified identifier for the organization.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update an existing Apigee API product.
           documentation:
-            command: Update an existing Apigee API product.
+            command: |4
+                Update an existing Apigee API product.
+
+                `gcloud apigee products update` applies a set of modifications to an existing API product.
+
+                To create a new API product, run:
+
+                    $ gcloud apigee products create
             flag:
                 add-api: Adds a new API to the set of APIs.
                 add-attribute: Adds a new attribute to the set of attributes.
@@ -225,22 +778,46 @@ commands:
                 clear-description: Remove the API product's description.
                 clear-oauth-scopes: Removes all OAuth scopes.
                 clear-quota: Remove any quota currently imposed on the API product.
-                description: Overview of the API product.
+                description: Overview of the API product. Include key information about the API product that is not captured by other fields.
                 display-name: Name to be displayed in the UI or developer portal to developers registering for API access.
                 internal-access: Prevent external access to this API product.
                 manual-approval: Require manual approval of developer requests to access this API product before their consumer keys can be used.
-                organization: Apigee organization containing the API product.
+                no-all-apis: Include all deployed API proxies in the product, so long as they match the other parameters.
+                no-all-environments: Make all environments accessible through this API product.
+                no-all-resources: Include all deployed API resources in the product, so long as they match the other parameters.
+                no-clear-attributes: Removes all attributes.
+                no-clear-description: Remove the API product's description.
+                no-clear-oauth-scopes: Removes all OAuth scopes.
+                no-clear-quota: Remove any quota currently imposed on the API product.
+                organization: |-
+                    Apigee organization containing the API product. If unspecified, the Cloud Platform project's associated organization will be used.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `PRODUCT` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property [project] or provide the argument [--project] on the command line, using a Cloud Platform project with an associated Apigee organization.
                 private-access: Hide this API product in the developer portal but make it accessible by external developers.
                 public-access: Make this API product visible to developers in the Apigee developer portal.
-                quota: Number of request messages permitted per app by this API
+                quota: |-
+                    Number of request messages permitted per app by this API
+                    product for the specified `--quota-interval` and `--quota-unit`.
+                    +
+                    For example, `--quota=50`, `--quota-interval=12`, and `--quota-unit=hour` means
+                    50 requests are allowed every 12 hours.
                 quota-interval: Time interval over which the number of request messages is calculated.
-                quota-unit: Time unit for `--quota-interval`.
+                quota-unit: 'Time unit for `--quota-interval`. _QUOTA_UNIT_ must be one of: *minute*, *hour*, *day*, *month*.'
                 remove-api: Removes an existing API from the set of APIs.
                 remove-attribute: Removes an existing attribute from the set of attributes.
                 remove-environment: Removes an existing environment from the set of environments.
                 remove-oauth-scope: Removes an existing OAuth scope from the set of OAuth scopes.
                 remove-resource: Removes an existing resource from the set of resources.
       documentation:
-        command: Manage Apigee API products.
+        command: |4
+            Manage Apigee API products.
+
+            `gcloud apigee products` manipulates API products. These are collections of
+            deployed API resources, combined with quota settings and metadata,
+            used to deliver customized and productized API bundles to the
+            developer community.
 documentation:
     command: Manage Apigee resources.

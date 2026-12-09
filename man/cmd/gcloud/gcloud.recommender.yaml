@@ -8,7 +8,9 @@ commands:
         - name: describe
           description: Describe an insight type configuration.
           documentation:
-            command: Describe an insight type configuration.
+            command: |-
+                Describe an insight type configuration based on a given entity (project,
+                organization, billing account), location, and insight type.
             flag:
                 billing-account: The Google Cloud billing account ID to use for this invocation.
                 location: Location to use for this invocation.
@@ -16,7 +18,10 @@ commands:
         - name: update
           description: Update an insight type configuration.
           documentation:
-            command: Update an insight type configuration.
+            command: |-
+                Update an insight type configuration based on a given entity (project,
+                organization, billing account),
+                location, and insight type.
             flag:
                 annotations: Store small amounts of arbitrary data on the insight type configuration.
                 billing-account: The Google Cloud billing account ID to use for this invocation.
@@ -24,6 +29,7 @@ commands:
                 display-name: Display name of the insight type configuration.
                 etag: Etag of the insight type configuration.
                 location: Location to use for this invocation.
+                no-validate-only: If true, validate the request and preview the change, but do not actually update it.
                 organization: The Google Cloud organization ID to use for this invocation.
                 validate-only: If true, validate the request and preview the change, but do not actually update it.
       documentation:
@@ -34,7 +40,9 @@ commands:
         - name: describe
           description: Describe an insight.
           documentation:
-            command: Describe an insight.
+            command: |
+                Describe an insight. This currently supports the following parent
+                entities: project, billing account, folder, and organization.
             flag:
                 billing-account: The Google Cloud Platform billing account ID to use for this invocation.
                 folder: The Google Cloud Platform folder ID to use for this invocation.
@@ -44,22 +52,56 @@ commands:
         - name: list
           description: List insights for a Google Cloud entity.
           documentation:
-            command: List insights for a Google Cloud entity.
+            command: |-
+                This command lists all insights for a given Google Cloud entity, location, and
+                insight type. Supported insight-types can be found here:
+                https://cloud.google.com/recommender/docs/insights/insight-types. Currently
+                the following Google Cloud entity types are supported: project,
+                billing_account, folder, and organization.
             flag:
                 billing-account: The Google Cloud Platform billing account ID to use for this invocation.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
                 folder: The Google Cloud Platform folder ID to use for this invocation.
-                insight-type: Insight type to list insights for.
-                limit: Maximum number of resources to list.
+                insight-type: 'Insight type to list insights for. Supported insight-types can be found here: https://cloud.google.com/recommender/docs/insights/insight-types'
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 location: Location to list insights for.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
                 organization: The Google Cloud Platform organization ID to use for this invocation.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: mark-accepted
           description: Mark an insight's state as ACCEPTED.
           documentation:
-            command: Mark an insight's state as ACCEPTED.
+            command: |-
+                Mark an insight's state as ACCEPTED. Can be applied to insights in ACTIVE
+                or ACCEPTED state. The following are currently supported: project,
+                billing_account, folder, and organization.
             flag:
                 billing-account: The Google Cloud Platform billing account ID to use for this invocation.
                 etag: Etag of a insight
@@ -76,7 +118,15 @@ commands:
         - name: describe
           description: Describe a recommendation for a Cloud project.
           documentation:
-            command: Describe a recommendation for a Cloud project.
+            command: |-
+                Describe a recommendation. This currently supports the following parent
+                entities: project, billing account, folder, and organization.
+
+                ## EXAMPLES
+                To describe a recommendation:
+
+                 $ gcloud recommender recommendations describe RECOMMENDATION_ID --project=${PROJECT} --location=${LOCATION}
+                 --recommender=${RECOMMENDER}
             flag:
                 billing-account: The Google Cloud Platform billing account ID to use for this invocation.
                 folder: The Google Cloud Platform folder ID to use for this invocation.
@@ -86,22 +136,66 @@ commands:
         - name: list
           description: List operations for a recommendation.
           documentation:
-            command: List operations for a recommendation.
+            command: |-
+                This command lists all recommendations for a given Google Cloud entity ID,
+                location, and recommender. Supported recommenders can be found here:
+                https://cloud.google.com/recommender/docs/recommenders.
+                The following Google Cloud entity types are supported: project,
+                billing_account, folder and organization.
             flag:
                 billing-account: The Google Cloud Platform billing account ID to use for this invocation.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
                 folder: The Google Cloud Platform folder ID to use for this invocation.
-                limit: Maximum number of resources to list.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 location: Location to list recommendations for.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
                 organization: The Google Cloud Platform organization ID to use for this invocation.
-                page-size: Some services group resource list output into pages.
-                recommender: Recommender to list recommendations for.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                recommender: 'Recommender to list recommendations for. Supported recommenders can be found here: https://cloud.google.com/recommender/docs/recommenders.'
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: mark-claimed
           description: Mark a recommendation's state as CLAIMED.
           documentation:
-            command: Mark a recommendation's state as CLAIMED.
+            command: |-
+                Mark a recommendation's state as CLAIMED. Can be applied to
+                 recommendations in
+                 CLAIMED, SUCCEEDED, FAILED, or ACTIVE state. Users can use this method to
+                 indicate to the Recommender API that they are starting to apply the
+                 recommendation themselves. This stops the recommendation content from
+                 being updated.
+
+                ## EXAMPLES
+                 To mark a recommendation as CLAIMED:
+
+                 $ gcloud recommender recommendations mark-claimed abcd-1234 --project=project-id --location=global
+                 --recommender=google.compute.instance.MachineTypeRecommender --etag=abc123
+                 --state-metadata=key1=value1,key2=value2
             flag:
                 billing-account: The Google Cloud Platform billing account ID to use for this invocation.
                 etag: Etag of a recommendation
@@ -113,7 +207,17 @@ commands:
         - name: mark-dismissed
           description: Mark recommendation's state as DISMISSED.
           documentation:
-            command: Mark recommendation's state as DISMISSED.
+            command: |-
+                Mark recommendation's state as DISMISSED. Can be applied to recommendations
+                in ACTIVE state. The following parent resources are supported: project,
+                billing account, folder, and organization as parent resources for
+                recommendations.
+
+                ## EXAMPLES
+                To mark a recommendation as DISMISSED:
+
+                $ gcloud recommender recommendations mark-dismissed abcd-1234 --project=project-id --location=global
+                --recommender=google.compute.instance.MachineTypeRecommender --etag=abc123
             flag:
                 billing-account: The Google Cloud Platform billing account ID to use for this invocation.
                 etag: Etag of a recommendation
@@ -124,7 +228,9 @@ commands:
         - name: mark-failed
           description: Mark a recommendation's state as FAILED.
           documentation:
-            command: Mark a recommendation's state as FAILED.
+            command: |-
+                Mark a recommendation's state as FAILED. Can be applied to recommendations
+                in ACTIVE, CLAIMED, SUCCEEDED, or FAILED state.
             flag:
                 billing-account: The Google Cloud Platform billing account ID to use for this invocation.
                 etag: Etag of a recommendation.
@@ -136,7 +242,10 @@ commands:
         - name: mark-succeeded
           description: Mark a recommendation's state as SUCCEEDED.
           documentation:
-            command: Mark a recommendation's state as SUCCEEDED.
+            command: |-
+                Mark a recommendation's state as SUCCEEDED. Can be applied to
+                recommendations
+                in ACTIVE, CLAIMED, SUCCEEDED, or FAILED state.
             flag:
                 billing-account: The Google Cloud Platform billing account ID to use for this invocation.
                 etag: Etag of a recommendation
@@ -153,7 +262,9 @@ commands:
         - name: describe
           description: Describe a recommender configuration.
           documentation:
-            command: Describe a recommender configuration.
+            command: |-
+                Describe a recommender configuration based on a given entity (project,
+                organization, billing account), location, and recommender.
             flag:
                 billing-account: The Google Cloud billing account ID to use for this invocation.
                 location: Location to use for this invocation.
@@ -161,7 +272,10 @@ commands:
         - name: update
           description: Update a recommender configuration.
           documentation:
-            command: Update a recommender configuration.
+            command: |-
+                Update a recommender configuration based on a given entity (project,
+                organization, billing account),
+                location, and recommender.
             flag:
                 annotations: Store small amounts of arbitrary data on the recommender configuration.
                 billing-account: The Google Cloud billing account ID to use for this invocation.
@@ -169,9 +283,16 @@ commands:
                 display-name: Display name of the recommender configuration.
                 etag: Etag of the recommender configuration.
                 location: Location to use for this invocation.
+                no-validate-only: If true, validate the request and preview the change, but do not actually update it.
                 organization: The Google Cloud organization ID to use for this invocation.
                 validate-only: If true, validate the request and preview the change, but do not actually update it.
       documentation:
         command: Manage Cloud resource recommender configuration.
 documentation:
-    command: Manage Cloud recommendations and recommendation rules.
+    command: |-
+        Recommender allows you to retrieve recommendations for Cloud resources,
+        helping you to improve security, save costs, and more. Each recommendation
+        includes a suggested action, its justification, and its impact.
+        Recommendations are grouped into a per-resource collection. To apply a
+        recommendation, you must use the desired service's API, not the Recommender.
+        Interact with and manage resources in Cloud Recommender.

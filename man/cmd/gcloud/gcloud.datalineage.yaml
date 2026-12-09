@@ -8,20 +8,50 @@ commands:
         - name: describe
           description: Describe Data Lineage configuration.
           documentation:
-            command: Describe Data Lineage configuration.
+            command: |-
+                ## EXAMPLES
+
+                To describe the configuration for the current project, run:
+
+                      $ gcloud datalineage config describe
+
+                To describe the configuration for the project ``my-project'', run:
+
+                      $ gcloud datalineage config describe --project=my-project
+
+                To describe the configuration for the folder ``123456'', run:
+
+                      $ gcloud datalineage config describe --folder=123456
+
+                To describe the configuration for the organization ``789012'', run:
+
+                      $ gcloud datalineage config describe --organization=789012
             flag:
                 folder: Folder ID.
                 organization: Organization ID.
         - name: update
           description: Update Data Lineage configuration.
           documentation:
-            command: Update Data Lineage configuration.
+            command: |-
+                ## EXAMPLES
+
+                To update the configuration for the current project using a JSON file
+                ``my_config.json``, run:
+
+                      $ gcloud datalineage config update --config=my_config.json
+
+                To update the configuration for the project ``my-project`` using an inline
+                JSON string, run:
+
+                      $ gcloud datalineage config update --project=my-project --config='{"ingestion": {"rules":
+                      [{"integrationSelector": {"integration": "BIGQUERY"},
+                      "lineageEnablement": {"enabled": true}}]}}'
             flag:
                 config: Inline JSON/YAML config or path to a file containing it.
                 folder: Folder ID.
                 organization: Organization ID.
       documentation:
-        command: Manage Data Lineage configurations.
+        command: Commands for describing and updating Data Lineage configurations.
     - name: lineage-events
       description: Manage Data Lineage events.
       commands:
@@ -31,89 +61,294 @@ commands:
             command: Create a Data Lineage event.
             flag:
                 end-time: The end time of the lineage event.
-                links: A list of source-target links representing data lineage.
-                location: The location of the lineage_event.
-                process: The name of the process.
-                run: The name of the run.
+                links: |-
+                    A list of source-target links representing data lineage.
+                    +
+                    *source*:::
+                    Required, The source entity.
+                    +
+                    *field*::::
+                    The fields of the source entity.
+                    +
+                    *fullyQualifiedName*::::
+                    Required, The fully qualified name of the source entity.
+                    +
+                    *target*:::
+                    Required, The target entity.
+                    +
+                    *field*::::
+                    The fields of the target entity.
+                    +
+                    *fullyQualifiedName*::::
+                    Required, The fully qualified name of the target entity.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --links=source={field=[string],fullyQualifiedName=string},target={field=[string],fullyQualifiedName=string} --links=source={field=[string],fullyQualifiedName=string},target={field=[string],fullyQualifiedName=string}
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --links='[{"source": {"field": ["string"], "fullyQualifiedName": "string"}, "target": {"field": ["string"], "fullyQualifiedName": "string"}}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --links=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: |-
+                    The location of the lineage_event.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `lineage_event` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                process: |-
+                    The name of the process.
+                    +
+                    To set the `process` attribute:
+                    * provide the argument `lineage_event` on the command line with a fully specified name;
+                    * provide the argument `--process` on the command line.
+                run: |-
+                    The name of the run.
+                    +
+                    To set the `run` attribute:
+                    * provide the argument `lineage_event` on the command line with a fully specified name;
+                    * provide the argument `--run` on the command line.
                 start-time: The start time of the lineage event.
         - name: delete
           description: Delete a Data Lineage event.
           documentation:
-            command: Delete a Data Lineage event.
+            command: |
+                Delete a Data Lineage event.
             flag:
-                location: The location of the lineage_event.
-                process: The name of the process.
-                run: The name of the run.
+                location: |-
+                    The location of the lineage_event.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `lineage_event` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                process: |-
+                    The name of the process.
+                    +
+                    To set the `process` attribute:
+                    * provide the argument `lineage_event` on the command line with a fully specified name;
+                    * provide the argument `--process` on the command line.
+                run: |-
+                    The name of the run.
+                    +
+                    To set the `run` attribute:
+                    * provide the argument `lineage_event` on the command line with a fully specified name;
+                    * provide the argument `--run` on the command line.
         - name: describe
           description: Describe a Data Lineage event.
           documentation:
-            command: Describe a Data Lineage event.
+            command: |
+                Display all metadata associated with a Data Lineage event.
             flag:
-                location: The location of the lineage_event.
-                process: The name of the process.
-                run: The name of the run.
+                location: |-
+                    The location of the lineage_event.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `lineage_event` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                process: |-
+                    The name of the process.
+                    +
+                    To set the `process` attribute:
+                    * provide the argument `lineage_event` on the command line with a fully specified name;
+                    * provide the argument `--process` on the command line.
+                run: |-
+                    The name of the run.
+                    +
+                    To set the `run` attribute:
+                    * provide the argument `lineage_event` on the command line with a fully specified name;
+                    * provide the argument `--run` on the command line.
         - name: list
           description: List Data Lineage events.
           documentation:
-            command: List Data Lineage events.
+            command: |
+                List all Data Lineage events under the specified run.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: The location of the run.
-                page-size: Some services group resource list output into pages.
-                process: The name of the process.
-                run: ID of the run or fully qualified identifier for the run.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    The location of the run.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `--run` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                process: |-
+                    The name of the process.
+                    +
+                    To set the `process` attribute:
+                    * provide the argument `--run` on the command line with a fully specified name;
+                    * provide the argument `--process` on the command line.
+                run: |-
+                    ID of the run or fully qualified identifier for the run.
+                    +
+                    To set the `run` attribute:
+                    * provide the argument `--run` on the command line.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
       documentation:
-        command: Manage Data Lineage events.
+        command: Commands for describing, listing, creating, and deleting Data Lineage events.
     - name: processes
       description: Manage Data Lineage processes.
       commands:
         - name: create
           description: Create a Data Lineage process.
           documentation:
-            command: Create a Data Lineage process.
+            command: Create a new Data Lineage process.
             flag:
                 attributes: Additional attributes for the process.
                 display-name: A human-readable name for the process.
-                location: The location of the process.
+                location: |-
+                    The location of the process.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `process` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
                 origin-name: The name of the origin (e.g. the application or pipeline name).
-                origin-source-type: Type of the source.
+                origin-source-type: |-
+                    Type of the source. Use of a source type other than `custom` for process creation
+                    or updating is highly discouraged. It might be restricted in the future
+                    without notice. There will be increase in cost if you use any of the source
+                    types other than `custom`. _ORIGIN_SOURCE_TYPE_ must be one of: *bigquery*, *composer*, *custom*, *dataflow*, *dataproc*, *data-fusion*, *looker-core*, *looker-studio*, *source-type-unspecified*, *vertex-ai*.
         - name: delete
           description: Delete a Data Lineage process.
           documentation:
-            command: Delete a Data Lineage process.
+            command: |
+                Delete a Data Lineage process. All associated runs and lineage events
+                will also be deleted.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                location: The location of the process.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The location of the process.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `process` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
         - name: describe
           description: Describe a Data Lineage process.
           documentation:
-            command: Describe a Data Lineage process.
+            command: |
+                Display all metadata associated with a Data Lineage process.
             flag:
-                location: The location of the process.
+                location: |-
+                    The location of the process.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `process` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: list
           description: List Data Lineage processes.
           documentation:
-            command: List Data Lineage processes.
+            command: |
+                List all Data Lineage processes in the specified location.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update a data lineage process.
           documentation:
             command: Update a data lineage process.
             flag:
-                attributes: The new attributes of the process.
+                attributes: The new attributes of the process. This will replace any existing attributes.
                 display-name: The new display name of the process.
-                location: The location of the process.
+                location: |-
+                    The location of the process.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `process` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
       documentation:
-        command: Manage Data Lineage processes.
+        command: |-
+            Commands for describing, listing, creating, and deleting Data Lineage
+            processes.
     - name: runs
       description: Manage Data Lineage runs.
       commands:
@@ -125,49 +360,137 @@ commands:
                 attributes: Additional attributes for the run.
                 display-name: The display name of the run.
                 end-time: The end time of the run.
-                location: The location of the run.
-                process: The name of the process.
+                location: |-
+                    The location of the run.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `run` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                process: |-
+                    The name of the process.
+                    +
+                    To set the `process` attribute:
+                    * provide the argument `run` on the command line with a fully specified name;
+                    * provide the argument `--process` on the command line.
                 start-time: The start time of the run.
-                state: The state of the run.
+                state: 'The state of the run. _STATE_ must be one of: *aborted*, *completed*, *failed*, *started*, *unknown*.'
         - name: delete
           description: Delete a Data Lineage run.
           documentation:
-            command: Delete a Data Lineage run.
+            command: |
+                Delete a Data Lineage run. All associated lineage events will also be deleted.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                location: The location of the run.
-                process: The name of the process.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The location of the run.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `run` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                process: |-
+                    The name of the process.
+                    +
+                    To set the `process` attribute:
+                    * provide the argument `run` on the command line with a fully specified name;
+                    * provide the argument `--process` on the command line.
         - name: describe
           description: Describe a Data Lineage run.
           documentation:
-            command: Describe a Data Lineage run.
+            command: |
+                Display all metadata associated with a Data Lineage run.
             flag:
-                location: The location of the run.
-                process: The name of the process.
+                location: |-
+                    The location of the run.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `run` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                process: |-
+                    The name of the process.
+                    +
+                    To set the `process` attribute:
+                    * provide the argument `run` on the command line with a fully specified name;
+                    * provide the argument `--process` on the command line.
         - name: list
           description: List Data Lineage runs.
           documentation:
-            command: List Data Lineage runs.
+            command: |
+                List all Data Lineage runs under the specified process.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: The location of the process.
-                page-size: Some services group resource list output into pages.
-                process: ID of the process or fully qualified identifier for the process.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    The location of the process.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `--process` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                process: |-
+                    ID of the process or fully qualified identifier for the process.
+                    +
+                    To set the `process` attribute:
+                    * provide the argument `--process` on the command line.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update a data lineage run.
           documentation:
             command: Update a data lineage run.
             flag:
-                attributes: The new attributes of the run.
+                attributes: The new attributes of the run. This will replace any existing attributes.
                 display-name: The new display name of the run.
                 end-time: The end time of the run.
-                location: The location of the run.
-                process: The name of the process.
-                state: The new state of the run.
+                location: |-
+                    The location of the run.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `run` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                process: |-
+                    The name of the process.
+                    +
+                    To set the `process` attribute:
+                    * provide the argument `run` on the command line with a fully specified name;
+                    * provide the argument `--process` on the command line.
+                state: 'The new state of the run. _STATE_ must be one of: *aborted*, *completed*, *failed*, *started*, *unknown*.'
       documentation:
-        command: Manage Data Lineage runs.
+        command: Commands for describing, listing, creating, and deleting Data Lineage runs.
 documentation:
-    command: Manage Google Cloud Data Lineage resources.
+    command: Data Lineage is a service that tracks the flow of data within Google Cloud.

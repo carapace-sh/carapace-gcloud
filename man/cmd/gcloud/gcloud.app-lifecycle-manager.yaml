@@ -8,327 +8,2106 @@ commands:
         - name: create
           description: Create a release.
           documentation:
-            command: Create a release.
+            command: |-
+                Create an App Lifecycle Manager release.
+
+                A release is a new version to be propagated and deployed to units. It
+                includes a pointer to a blueprint, which is an Open Container Initiative
+                (OCI) image stored in Artifact Registry or another OCI registry.
             flag:
-                blueprint-package: URI of the blueprint used by the unit.
-                input-variable-defaults: Mapping of input variables to default values.
-                labels: Labels on the resource, which can be used for categorization, similar
-                location: For resources [release, unit-kind], provides fallback value for resource location attribute.
-                unit-kind: ID of the unitKind or fully qualified identifier for the unitKind.
-                upgradeable-from-releases: Releases from which a unit can be upgraded to this release.
+                blueprint-package: |-
+                    URI of the blueprint used by the unit. The blueprint package cannot
+                    be changed after the release is created.
+                input-variable-defaults: |-
+                    Mapping of input variables to default values. A maximum of 100 input
+                    variables can be specified.
+                    +
+                    *type*:::
+                    Name of a supported variable type. Supported types are `string`,
+                    `int`, `bool`, `struct`, and `list`.
+                    +
+                    *value*:::
+                    String-encoded value for the variable. Values of type `struct` or
+                    `list` must be JSON-encoded strings.
+                    +
+                    *variable*:::
+                    Required, Name of the variable from the actuation configuration.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --input-variable-defaults=type=string,value=string,variable=string --input-variable-defaults=type=string,value=string,variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --input-variable-defaults='[{"type": "string", "value": "string", "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --input-variable-defaults=path_to_file.(yaml|json)
+                    +
+                    ```
+                labels: |-
+                    Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: For resources [release, unit-kind], provides fallback value for resource location attribute. When the resource's full URI path is not provided, location will fallback to this flag value.
+                unit-kind: |-
+                    ID of the unitKind or fully qualified identifier for the unitKind.
+                    +
+                    To set the `unit-kind` attribute:
+                    * provide the argument `--unit-kind` on the command line.
+                upgradeable-from-releases: |-
+                    Releases from which a unit can be upgraded to this release. If empty,
+                    no constraints are applied. If provided, unit upgrade requests to this
+                    release check and enforce this constraint.
         - name: delete
           description: Delete a release.
           documentation:
-            command: Delete a release.
+            command: |-
+                Delete an App Lifecycle Manager release.
+
+                The command prompts for confirmation before the release is deleted.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `release` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: describe
           description: Describe a release.
           documentation:
-            command: Describe a release.
+            command: Display the details of an App Lifecycle Manager release.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `release` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: list
           description: List releases.
           documentation:
-            command: List releases.
+            command: |-
+                List App Lifecycle Manager releases.
+
+                If `--location` is not specified, releases in all locations are listed.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * if left empty, will use the wildcard '-' to list all locations.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update a release.
           documentation:
-            command: Update a release.
+            command: Update an App Lifecycle Manager release.
             flag:
-                add-input-variable-defaults: Add new value to input_variable_defaults list.
+                add-input-variable-defaults: |-
+                    Add new value to input_variable_defaults list. Mapping of input variables to default values. A maximum of 100 input
+                    variables can be specified.
+                    +
+                    *type*:::
+                    Name of a supported variable type. Supported types are `string`,
+                    `int`, `bool`, `struct`, and `list`.
+                    +
+                    *value*:::
+                    String-encoded value for the variable. Values of type `struct` or
+                    `list` must be JSON-encoded strings.
+                    +
+                    *variable*:::
+                    Name of the variable from the actuation configuration.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-input-variable-defaults=type=string,value=string,variable=string --add-input-variable-defaults=type=string,value=string,variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-input-variable-defaults='[{"type": "string", "value": "string", "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-input-variable-defaults=path_to_file.(yaml|json)
+                    +
+                    ```
                 add-upgradeable-from-releases: Add new value to upgradeable_from_releases list.
                 clear-input-variable-defaults: Clear input_variable_defaults value and set to empty list.
                 clear-labels: Clear labels value and set to empty map.
                 clear-upgradeable-from-releases: Clear upgradeable_from_releases value and set to empty list.
-                input-variable-defaults: Set input_variable_defaults to new value.
-                labels: Set labels to new value.
-                location: Location ID
-                remove-input-variable-defaults: Remove existing value from input_variable_defaults list.
-                remove-labels: Remove existing value from map labels.
+                input-variable-defaults: |-
+                    Set input_variable_defaults to new value. Mapping of input variables to default values. A maximum of 100 input
+                    variables can be specified.
+                    +
+                    *type*:::
+                    Name of a supported variable type. Supported types are `string`,
+                    `int`, `bool`, `struct`, and `list`.
+                    +
+                    *value*:::
+                    String-encoded value for the variable. Values of type `struct` or
+                    `list` must be JSON-encoded strings.
+                    +
+                    *variable*:::
+                    Name of the variable from the actuation configuration.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --input-variable-defaults=type=string,value=string,variable=string --input-variable-defaults=type=string,value=string,variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --input-variable-defaults='[{"type": "string", "value": "string", "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --input-variable-defaults=path_to_file.(yaml|json)
+                    +
+                    ```
+                labels: |-
+                    Set labels to new value. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `release` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-clear-input-variable-defaults: Clear input_variable_defaults value and set to empty list.
+                no-clear-labels: Clear labels value and set to empty map.
+                no-clear-upgradeable-from-releases: Clear upgradeable_from_releases value and set to empty list.
+                remove-input-variable-defaults: |-
+                    Remove existing value from input_variable_defaults list. Mapping of input variables to default values. A maximum of 100 input
+                    variables can be specified.
+                    +
+                    *type*:::
+                    Name of a supported variable type. Supported types are `string`,
+                    `int`, `bool`, `struct`, and `list`.
+                    +
+                    *value*:::
+                    String-encoded value for the variable. Values of type `struct` or
+                    `list` must be JSON-encoded strings.
+                    +
+                    *variable*:::
+                    Name of the variable from the actuation configuration.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-input-variable-defaults=type=string,value=string,variable=string --remove-input-variable-defaults=type=string,value=string,variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-input-variable-defaults='[{"type": "string", "value": "string", "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-input-variable-defaults=path_to_file.(yaml|json)
+                    +
+                    ```
+                remove-labels: |-
+                    Remove existing value from map labels. Sets `remove_labels` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=string,string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=["string"]
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=path_to_file.(yaml|json)
+                    +
+                    ```
                 remove-upgradeable-from-releases: Remove existing value from upgradeable_from_releases list.
-                update-labels: Update labels value or add key value pair.
+                update-labels: |-
+                    Update labels value or add key value pair. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=path_to_file.(yaml|json)
+                    +
+                    ```
                 upgradeable-from-releases: Set upgradeable_from_releases to new value.
       documentation:
-        command: Manage App Lifecycle Manager releases.
+        command: |4
+            Manage App Lifecycle Manager releases. A release is a new version to
+            be propagated and deployed to units. It includes a pointer to a
+            blueprint, which is an Open Container Initiative (OCI) image stored
+            in Artifact Registry or another OCI registry.
     - name: rollout-kinds
       description: Manage App Lifecycle Manager rollout kinds.
       commands:
         - name: create
           description: Create a rollout kind.
           documentation:
-            command: Create a rollout kind.
+            command: |-
+                Create an App Lifecycle Manager rollout kind.
+
+                A rollout kind describes the settings of rollout execution for the units
+                of a unit kind, such as the orchestration strategy and error budget.
             flag:
-                error-budget-allowed-count: Maximum number of failed units allowed in a location without
-                error-budget-allowed-percentage: Maximum percentage of units allowed to fail in a location
-                labels: Labels on the resource, which can be used for categorization, similar
-                location: For resources [rollout_kind, unit-kind], provides fallback value for resource location attribute.
-                rollout-orchestration-strategy: Strategy to use for executing rollouts.
-                unit-filter: Filter, in Common Expression Language (CEL) format, that selects the
-                unit-kind: ID of the unitKind or fully qualified identifier for the unitKind.
-                update-unit-kind-strategy: Strategy for updating the unit kind.
+                error-budget-allowed-count: |-
+                    Maximum number of failed units allowed in a location without
+                    pausing the rollout.
+                error-budget-allowed-percentage: |-
+                    Maximum percentage of units allowed to fail in a location
+                    without pausing the rollout. Must be greater than 0 and at most
+                    100.
+                labels: |-
+                    Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: For resources [rollout_kind, unit-kind], provides fallback value for resource location attribute. When the resource's full URI path is not provided, location will fallback to this flag value.
+                rollout-orchestration-strategy: |-
+                    Strategy to use for executing rollouts. Supported values are
+                    `Google.Cloud.Simple.AllAtOnce`,
+                    `Google.Cloud.Simple.OneLocationAtATime`,
+                    `Google.Cloud.Progressive.Gradual.v1`, and
+                    `Google.Cloud.Progressive.SingleLocation.v1`.
+                unit-filter: |-
+                    Filter, in Common Expression Language (CEL) format, that selects the
+                    eligible units. The filter can only reduce, not expand, the scope of
+                    the rollout. For more information about CEL, see
+                    https://github.com/google/cel-spec.
+                unit-kind: |-
+                    ID of the unitKind or fully qualified identifier for the unitKind.
+                    +
+                    To set the `unit_kind` attribute:
+                    * provide the argument `--unit-kind` on the command line.
+                update-unit-kind-strategy: |-
+                    Strategy for updating the unit kind. By default, the unit kind is
+                    updated when the rollout starts. _UPDATE_UNIT_KIND_STRATEGY_ must be one of:
+                    +
+                    *never*::: Never update the unit kind.
+                    *on-start*::: Update the unit kind when the rollout starts.
+                    :::
+                    +
         - name: delete
           description: Delete a rollout kind.
           documentation:
-            command: Delete a rollout kind.
+            command: |-
+                Delete an App Lifecycle Manager rollout kind.
+
+                The command prompts for confirmation before the rollout kind is deleted.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `rollout_kind` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: describe
           description: Describe a rollout kind.
           documentation:
-            command: Describe a rollout kind.
+            command: Display the details of an App Lifecycle Manager rollout kind.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `rollout_kind` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: list
           description: List rollout kinds.
           documentation:
-            command: List rollout kinds.
+            command: |-
+                List App Lifecycle Manager rollout kinds.
+
+                If `--location` is not specified, rollout kinds in all locations are
+                listed.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * if left empty, will use the wildcard '-' to list all locations.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update a rollout kind.
           documentation:
-            command: Update a rollout kind.
+            command: Update an App Lifecycle Manager rollout kind.
             flag:
                 clear-error-budget: Set rolloutKind.errorBudget back to default value.
                 clear-labels: Clear labels value and set to empty map.
-                error-budget-allowed-count: Maximum number of failed units allowed in a location without
-                error-budget-allowed-percentage: Maximum percentage of units allowed to fail in a location
-                labels: Set labels to new value.
-                location: Location ID
-                remove-labels: Remove existing value from map labels.
-                rollout-orchestration-strategy: Strategy to use for executing rollouts.
-                unit-filter: Filter, in Common Expression Language (CEL) format, that selects the
-                update-labels: Update labels value or add key value pair.
-                update-unit-kind-strategy: Strategy for updating the unit kind.
+                error-budget-allowed-count: |-
+                    Maximum number of failed units allowed in a location without
+                    pausing the rollout.
+                error-budget-allowed-percentage: |-
+                    Maximum percentage of units allowed to fail in a location
+                    without pausing the rollout. Must be greater than 0 and at most
+                    100.
+                labels: |-
+                    Set labels to new value. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `rollout_kind` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-clear-error-budget: Set rolloutKind.errorBudget back to default value.
+                no-clear-labels: Clear labels value and set to empty map.
+                remove-labels: |-
+                    Remove existing value from map labels. Sets `remove_labels` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=string,string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=["string"]
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                rollout-orchestration-strategy: |-
+                    Strategy to use for executing rollouts. Supported values are
+                    `Google.Cloud.Simple.AllAtOnce`,
+                    `Google.Cloud.Simple.OneLocationAtATime`,
+                    `Google.Cloud.Progressive.Gradual.v1`, and
+                    `Google.Cloud.Progressive.SingleLocation.v1`.
+                unit-filter: |-
+                    Filter, in Common Expression Language (CEL) format, that selects the
+                    eligible units. The filter can only reduce, not expand, the scope of
+                    the rollout. For more information about CEL, see
+                    https://github.com/google/cel-spec.
+                update-labels: |-
+                    Update labels value or add key value pair. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                update-unit-kind-strategy: |-
+                    Strategy for updating the unit kind. If not set, the unit kind is
+                    updated when the rollout starts. _UPDATE_UNIT_KIND_STRATEGY_ must be one of:
+                    +
+                    *never*::: Never update the unit kind.
+                    *on-start*::: Update the unit kind when the rollout starts.
+                    :::
+                    +
       documentation:
-        command: Manage App Lifecycle Manager rollout kinds.
+        command: |4
+            Manage App Lifecycle Manager rollout kinds. A rollout kind describes
+            the settings of rollout execution for the units of a unit kind,
+            such as the orchestration strategy and error budget.
     - name: rollouts
       description: Manage App Lifecycle Manager rollouts.
       commands:
         - name: create
           description: Create a rollout.
           documentation:
-            command: Create a rollout.
+            command: |-
+                Create an App Lifecycle Manager rollout.
+
+                A rollout represents a single execution of rolling out a release to the
+                target units, including its results. The rollout follows the settings of
+                the rollout kind that it stems from.
             flag:
-                control-action: Action to perform on the rollout.
-                labels: Labels on the resource, which can be used for categorization, similar
-                location: For resources [release, rollout, rollout-kind], provides fallback value for resource location attribute.
-                release: ID of the release or fully qualified identifier for the release.
-                retry-failed-operations: Retry failed operations when the rollout is resumed.
-                rollout-kind: ID of the rolloutKindId or fully qualified identifier for the rolloutKindId.
-                rollout-orchestration-strategy: Strategy to use for executing this rollout.
-                unit-filter: Filter, in Common Expression Language (CEL) format, that selects the
+                control-action: |-
+                    Action to perform on the rollout. By default, the rollout runs
+                    until it naturally reaches a terminal state. _CONTROL_ACTION_ must be one of:
+                    +
+                    *cancel*::: Cancel the rollout permanently.
+                    *pause*::: Pause the rollout until it is resumed (that is, until the `run`
+                    action is requested).
+                    *run*::: Run the rollout until it naturally reaches a terminal state. A
+                    rollout requested to run progresses through all natural rollout
+                    states, such as from running to succeeded or from running to
+                    failed. If errors that can be retried occur during the rollout,
+                    the rollout is paused by default and can be resumed by requesting
+                    the `run` action again.
+                    :::
+                    +
+                labels: |-
+                    Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: For resources [release, rollout, rollout-kind], provides fallback value for resource location attribute. When the resource's full URI path is not provided, location will fallback to this flag value.
+                no-retry-failed-operations: |-
+                    Retry failed operations when the rollout is resumed. Applies
+                    only if the rollout is paused.
+                release: |-
+                    ID of the release or fully qualified identifier for the release.
+                    +
+                    To set the `release` attribute:
+                    * provide the argument `--release` on the command line.
+                retry-failed-operations: |-
+                    Retry failed operations when the rollout is resumed. Applies
+                    only if the rollout is paused. Use *--retry-failed-operations* to enable and *--no-retry-failed-operations* to disable.
+                rollout-kind: |-
+                    ID of the rolloutKindId or fully qualified identifier for the rolloutKindId.
+                    +
+                    To set the `rollout-kind` attribute:
+                    * provide the argument `--rollout-kind` on the command line.
+                rollout-orchestration-strategy: |-
+                    Strategy to use for executing this rollout. Supported values are
+                    `Google.Cloud.Simple.AllAtOnce`,
+                    `Google.Cloud.Simple.OneLocationAtATime`,
+                    `Google.Cloud.Progressive.Gradual.v1`, and
+                    `Google.Cloud.Progressive.SingleLocation.v1`. If not set, the strategy
+                    from the rollout kind is used.
+                unit-filter: |-
+                    Filter, in Common Expression Language (CEL) format, that selects the
+                    eligible units. The filter can only reduce, not expand, the scope of
+                    the rollout. If empty, the unit filter from the rollout kind is used.
+                    For more information about CEL, see
+                    https://github.com/google/cel-spec.
         - name: delete
           description: Delete a rollout.
           documentation:
-            command: Delete a rollout.
+            command: |-
+                Delete an App Lifecycle Manager rollout.
+
+                The command prompts for confirmation before the rollout is deleted.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `rollout` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: describe
           description: Describe a rollout.
           documentation:
-            command: Describe a rollout.
+            command: Display the details of an App Lifecycle Manager rollout.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `rollout` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: list
           description: List rollouts.
           documentation:
-            command: List rollouts.
+            command: |-
+                List App Lifecycle Manager rollouts.
+
+                If `--location` is not specified, rollouts in all locations are listed.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * if left empty, will use the wildcard '-' to list all locations.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update a rollout.
           documentation:
-            command: Update a rollout.
+            command: |-
+                Update an App Lifecycle Manager rollout.
+
+                Use `--control-action` to pause, resume, or cancel a rollout.
             flag:
                 clear-control: Set rollout.control back to default value.
                 clear-labels: Clear labels value and set to empty map.
-                control-action: Action to perform on the rollout.
-                labels: Set labels to new value.
-                location: Location ID
-                remove-labels: Remove existing value from map labels.
-                retry-failed-operations: Retry failed operations when the rollout is resumed.
-                rollout-orchestration-strategy: Strategy to use for executing this rollout.
-                unit-filter: Filter, in Common Expression Language (CEL) format, that selects the
-                update-labels: Update labels value or add key value pair.
+                control-action: |-
+                    Action to perform on the rollout. If no action is set, the rollout
+                    runs until it naturally reaches a terminal state. _CONTROL_ACTION_ must be one of:
+                    +
+                    *cancel*::: Cancel the rollout permanently.
+                    *pause*::: Pause the rollout until it is resumed (that is, until the `run`
+                    action is requested).
+                    *run*::: Run the rollout until it naturally reaches a terminal state. A
+                    rollout requested to run progresses through all natural rollout
+                    states, such as from running to succeeded or from running to
+                    failed. If errors that can be retried occur during the rollout,
+                    the rollout is paused by default and can be resumed by requesting
+                    the `run` action again.
+                    :::
+                    +
+                labels: |-
+                    Set labels to new value. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `rollout` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-clear-control: Set rollout.control back to default value.
+                no-clear-labels: Clear labels value and set to empty map.
+                no-retry-failed-operations: |-
+                    Retry failed operations when the rollout is resumed. Applies
+                    only if the rollout is paused.
+                remove-labels: |-
+                    Remove existing value from map labels. Sets `remove_labels` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=string,string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=["string"]
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                retry-failed-operations: |-
+                    Retry failed operations when the rollout is resumed. Applies
+                    only if the rollout is paused. Use *--retry-failed-operations* to enable and *--no-retry-failed-operations* to disable.
+                rollout-orchestration-strategy: |-
+                    Strategy to use for executing this rollout. Supported values are
+                    `Google.Cloud.Simple.AllAtOnce`,
+                    `Google.Cloud.Simple.OneLocationAtATime`,
+                    `Google.Cloud.Progressive.Gradual.v1`, and
+                    `Google.Cloud.Progressive.SingleLocation.v1`. If not set when the
+                    rollout is created, the strategy from the rollout kind is used.
+                unit-filter: |-
+                    Filter, in Common Expression Language (CEL) format, that selects the
+                    eligible units. The filter can only reduce, not expand, the scope of
+                    the rollout. If empty, the unit filter from the rollout kind is used.
+                    For more information about CEL, see
+                    https://github.com/google/cel-spec.
+                update-labels: |-
+                    Update labels value or add key value pair. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=path_to_file.(yaml|json)
+                    +
+                    ```
       documentation:
-        command: Manage App Lifecycle Manager rollouts.
+        command: |4
+            Manage App Lifecycle Manager rollouts. A rollout represents a single
+            execution of rolling out a release to the target units, including
+            its results. The rollout follows the settings of the rollout kind
+            that it stems from.
     - name: saas
       description: Manage App Lifecycle Manager SaaS offerings.
       commands:
         - name: create
           description: Create a SaaS offering.
           documentation:
-            command: Create a SaaS offering.
+            command: |-
+                Create an App Lifecycle Manager SaaS offering.
+
+                A SaaS offering (also called an app offering) represents a SaaS product
+                managed by the service producer. It defines the locations in which the
+                product is available.
             flag:
-                application-template: Full resource name of the Application Design Center composite
-                application-template-revision: Revision of the application template to use.
-                labels: Labels on the resource, which can be used for categorization, similar
-                location: Location ID
-                locations: Required, Locations in which the SaaS offering is available.
+                application-template: |-
+                    Full resource name of the Application Design Center composite
+                    application template to import.
+                application-template-revision: |-
+                    Revision of the application template to use. Changes to the revision
+                    trigger manual resynchronization. If empty, the application template
+                    is ignored.
+                labels: |-
+                    Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `saas` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                locations: |-
+                    Required, Locations in which the SaaS offering is available. Rollouts use this
+                    list to generate a rollout plan. Repeat the flag to specify multiple
+                    locations.
+                    +
+                    *name*:::
+                    Name of the location.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --locations=name=string --locations=name=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --locations='[{"name": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --locations=path_to_file.(yaml|json)
+                    +
+                    ```
         - name: delete
           description: Delete a SaaS offering.
           documentation:
-            command: Delete a SaaS offering.
+            command: |-
+                Delete an App Lifecycle Manager SaaS offering.
+
+                The command prompts for confirmation before the SaaS offering is deleted.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `saas` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: describe
           description: Describe a SaaS offering.
           documentation:
-            command: Describe a SaaS offering.
+            command: Display the details of an App Lifecycle Manager SaaS offering.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `saas` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: list
           description: List SaaS offerings.
           documentation:
-            command: List SaaS offerings.
+            command: |-
+                List App Lifecycle Manager SaaS offerings.
+
+                If `--location` is not specified, SaaS offerings in all locations are
+                listed.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * if left empty, will use the wildcard '-' to list all locations.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update a SaaS offering.
           documentation:
-            command: Update a SaaS offering.
+            command: Update an App Lifecycle Manager SaaS offering.
             flag:
-                add-locations: Add new value to locations list.
-                application-template: Full resource name of the Application Design Center composite
-                application-template-revision: Revision of the application template to use.
+                add-locations: |-
+                    Add new value to locations list. Locations in which the SaaS offering is available. Rollouts use this
+                    list to generate a rollout plan. Repeat the flag to specify multiple
+                    locations.
+                    +
+                    *name*:::
+                    Name of the location.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-locations=name=string --add-locations=name=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-locations='[{"name": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-locations=path_to_file.(yaml|json)
+                    +
+                    ```
+                application-template: |-
+                    Full resource name of the Application Design Center composite
+                    application template to import.
+                application-template-revision: |-
+                    Revision of the application template to use. Changes to the revision
+                    trigger manual resynchronization. If empty, the application template
+                    is ignored.
                 clear-application-template: Set saas.applicationTemplate back to default value.
                 clear-labels: Clear labels value and set to empty map.
                 clear-locations: Clear locations value and set to empty list.
-                labels: Set labels to new value.
-                location: Location ID
-                locations: Set locations to new value.
-                remove-labels: Remove existing value from map labels.
-                remove-locations: Remove existing value from locations list.
-                update-labels: Update labels value or add key value pair.
+                labels: |-
+                    Set labels to new value. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `saas` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                locations: |-
+                    Set locations to new value. Locations in which the SaaS offering is available. Rollouts use this
+                    list to generate a rollout plan. Repeat the flag to specify multiple
+                    locations.
+                    +
+                    *name*:::
+                    Name of the location.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --locations=name=string --locations=name=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --locations='[{"name": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --locations=path_to_file.(yaml|json)
+                    +
+                    ```
+                no-clear-application-template: Set saas.applicationTemplate back to default value.
+                no-clear-labels: Clear labels value and set to empty map.
+                no-clear-locations: Clear locations value and set to empty list.
+                remove-labels: |-
+                    Remove existing value from map labels. Sets `remove_labels` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=string,string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=["string"]
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                remove-locations: |-
+                    Remove existing value from locations list. Locations in which the SaaS offering is available. Rollouts use this
+                    list to generate a rollout plan. Repeat the flag to specify multiple
+                    locations.
+                    +
+                    *name*:::
+                    Name of the location.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-locations=name=string --remove-locations=name=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-locations='[{"name": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-locations=path_to_file.(yaml|json)
+                    +
+                    ```
+                update-labels: |-
+                    Update labels value or add key value pair. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=path_to_file.(yaml|json)
+                    +
+                    ```
       documentation:
-        command: Manage App Lifecycle Manager SaaS offerings.
+        command: |4
+            Manage App Lifecycle Manager SaaS offerings. A SaaS offering (also
+            called an app offering) represents a SaaS product managed by the
+            service producer. It defines the locations in which the product is
+            available.
     - name: tenants
       description: Manage App Lifecycle Manager tenants.
       commands:
         - name: create
           description: Create a tenant.
           documentation:
-            command: Create a tenant.
+            command: |-
+                Create an App Lifecycle Manager tenant.
+
+                A tenant represents the service producer side of an instance of the
+                service that is created based on a request from a consumer. A tenant
+                usually maps one-to-one to a resource given out to a service consumer.
             flag:
-                consumer-resource: Consumer resource that this tenant represents.
-                labels: Labels on the resource, which can be used for categorization, similar
-                location: For resources [tenant, saas], provides fallback value for resource location attribute.
-                saas: ID of the saas or fully qualified identifier for the saas.
+                consumer-resource: |-
+                    Consumer resource that this tenant represents. The consumer resource
+                    cannot be changed after it is set.
+                labels: |-
+                    Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: For resources [tenant, saas], provides fallback value for resource location attribute. When the resource's full URI path is not provided, location will fallback to this flag value.
+                saas: |-
+                    ID of the saas or fully qualified identifier for the saas.
+                    +
+                    To set the `saas` attribute:
+                    * provide the argument `--saas` on the command line.
         - name: delete
           description: Delete a tenant.
           documentation:
-            command: Delete a tenant.
+            command: |-
+                Delete an App Lifecycle Manager tenant.
+
+                The command prompts for confirmation before the tenant is deleted.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `tenant` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: describe
           description: Describe a tenant.
           documentation:
-            command: Describe a tenant.
+            command: Display the details of an App Lifecycle Manager tenant.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `tenant` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: list
           description: List tenants.
           documentation:
-            command: List tenants.
+            command: |-
+                List App Lifecycle Manager tenants.
+
+                If `--location` is not specified, tenants in all locations are listed.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * if left empty, will use the wildcard '-' to list all locations.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update a tenant.
           documentation:
-            command: Update a tenant.
+            command: Update an App Lifecycle Manager tenant.
             flag:
                 clear-labels: Clear labels value and set to empty map.
-                labels: Set labels to new value.
-                location: Location ID
-                remove-labels: Remove existing value from map labels.
-                update-labels: Update labels value or add key value pair.
+                labels: |-
+                    Set labels to new value. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `tenant` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-clear-labels: Clear labels value and set to empty map.
+                remove-labels: |-
+                    Remove existing value from map labels. Sets `remove_labels` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=string,string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=["string"]
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                update-labels: |-
+                    Update labels value or add key value pair. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=path_to_file.(yaml|json)
+                    +
+                    ```
       documentation:
-        command: Manage App Lifecycle Manager tenants.
+        command: |4
+            Manage App Lifecycle Manager tenants. A tenant represents the
+            service producer side of an instance of the service that is created
+            based on a request from a consumer. A tenant usually maps one-to-one
+            to a resource given out to a service consumer.
     - name: unit-kinds
       description: Manage App Lifecycle Manager unit kinds.
       commands:
         - name: create
           description: Create a unit kind.
           documentation:
-            command: Create a unit kind.
+            command: |-
+                Create an App Lifecycle Manager unit kind.
+
+                A unit kind defines a type of managed component (unit) within a SaaS
+                offering. Units of the same unit kind are managed together; for example,
+                they follow the same release model and are typically rolled out
+                together.
             flag:
-                app-params-group: Grouping used to construct the name of the App Hub application.
-                application-template-component: Name of the component in the Application Design Center composite
-                application-template-component-revision: Revision of the component.
-                composite-ref-application-template: Full resource name of the Application Design Center composite
-                composite-ref-revision: Revision of the composite application template to use.
-                default-release: ID of the release or fully qualified identifier for the release.
-                dependencies: Other unit kinds that this unit kind depends on.
-                input-variable-mappings: Input variables of this unit kind that are either retrieved from the
-                labels: Labels on the resource, which can be used for categorization, similar
-                location: For resources [default-release, saas, unit_kind], provides fallback value for resource location attribute.
-                output-variable-mappings: Output variables of this unit kind that are passed to the output
-                saas: ID of the saas or fully qualified identifier for the saas.
-                scope-type: Scope type of the application.
+                app-params-group: |-
+                    Grouping used to construct the name of the App Hub application.
+                    Multiple unit kinds can specify the same group to use the same
+                    application across their respective units. Corresponds to
+                    `app_boundary_id` in the Application Design Center composite
+                    application template. Defaults to the name of the unit kind.
+                application-template-component: |-
+                    Name of the component in the Application Design Center composite
+                    application template.
+                application-template-component-revision: |-
+                    Revision of the component. If the component does not have a
+                    revision, this defaults to the revision of the composite
+                    application template.
+                composite-ref-application-template: |-
+                    Full resource name of the Application Design Center composite
+                    application template.
+                composite-ref-revision: |-
+                    Revision of the composite application template to use. Changes
+                    to the revision trigger manual resynchronization. If empty, the
+                    application template is ignored.
+                default-release: |-
+                    ID of the release or fully qualified identifier for the release.
+                    +
+                    To set the `release` attribute:
+                    * provide the argument `--default-release` on the command line.
+                dependencies: |-
+                    Other unit kinds that this unit kind depends on. Dependencies are
+                    automatically provisioned if not found. A maximum of 10 dependencies
+                    can be specified. Dependencies cannot be changed after the unit kind is
+                    created.
+                    +
+                    *alias*:::
+                    Alias for the dependency, used for input variable mapping.
+                    +
+                    *unitKind*:::
+                    Unit kind of the dependency.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --dependencies=alias=string,unitKind=string --dependencies=alias=string,unitKind=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --dependencies='[{"alias": "string", "unitKind": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --dependencies=path_to_file.(yaml|json)
+                    +
+                    ```
+                input-variable-mappings: |-
+                    Input variables of this unit kind that are either retrieved from the
+                    output variables of a dependency or passed on to the input variables
+                    of a dependency. A maximum of 100 mappings can be specified.
+                    +
+                    *from*:::
+                    Output variable of a dependency from which the variable gets its
+                    value.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency.
+                    +
+                    *outputVariable*::::
+                    Required, Name of the output variable on the dependency.
+                    +
+                    *to*:::
+                    Input variable of a dependency to which the value of the variable is
+                    passed on.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency that the variable passes its value to.
+                    +
+                    *ignoreForLookup*::::
+                    If true, App Lifecycle Manager does not use the input variable as
+                    a lookup key when looking for an existing dependency unit.
+                    +
+                    *inputVariable*::::
+                    Required, Name of the input variable on the dependency.
+                    +
+                    *variable*:::
+                    Required, Name of the variable.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --input-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string --input-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --input-variable-mappings='[{"from": {"dependency": "string", "outputVariable": "string"}, "to": {"dependency": "string", "ignoreForLookup": boolean, "inputVariable": "string"}, "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --input-variable-mappings=path_to_file.(yaml|json)
+                    +
+                    ```
+                labels: |-
+                    Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: For resources [default-release, saas, unit_kind], provides fallback value for resource location attribute. When the resource's full URI path is not provided, location will fallback to this flag value.
+                output-variable-mappings: |-
+                    Output variables of this unit kind that are passed to the output
+                    variables of the unit. A maximum of 100 mappings can be specified.
+                    +
+                    *from*:::
+                    Output variable of a dependency from which the variable gets its
+                    value.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency.
+                    +
+                    *outputVariable*::::
+                    Required, Name of the output variable on the dependency.
+                    +
+                    *to*:::
+                    Input variable of a dependency to which the value of the variable is
+                    passed on.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency that the variable passes its value to.
+                    +
+                    *ignoreForLookup*::::
+                    If true, App Lifecycle Manager does not use the input variable as
+                    a lookup key when looking for an existing dependency unit.
+                    +
+                    *inputVariable*::::
+                    Required, Name of the input variable on the dependency.
+                    +
+                    *variable*:::
+                    Required, Name of the variable.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --output-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string --output-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --output-variable-mappings='[{"from": {"dependency": "string", "outputVariable": "string"}, "to": {"dependency": "string", "ignoreForLookup": boolean, "inputVariable": "string"}, "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --output-variable-mappings=path_to_file.(yaml|json)
+                    +
+                    ```
+                saas: |-
+                    ID of the saas or fully qualified identifier for the saas.
+                    +
+                    To set the `saas` attribute:
+                    * provide the argument `--saas` on the command line.
+                scope-type: |-
+                    Scope type of the application. Corresponds to `scope` in the
+                    Application Design Center composite application template.
+                    Defaults to `type-regional`. _SCOPE_TYPE_ must be one of:
+                    +
+                    *type-global*::: Global scope.
+                    *type-regional*::: Regional scope.
+                    :::
+                    +
         - name: delete
           description: Delete a unit kind.
           documentation:
-            command: Delete a unit kind.
+            command: |-
+                Delete an App Lifecycle Manager unit kind.
+
+                The command prompts for confirmation before the unit kind is deleted.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `unit_kind` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: describe
           description: Describe a unit kind.
           documentation:
-            command: Describe a unit kind.
+            command: Display the details of an App Lifecycle Manager unit kind.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `unit_kind` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: list
           description: List unit kinds.
           documentation:
-            command: List unit kinds.
+            command: |-
+                List App Lifecycle Manager unit kinds.
+
+                If `--location` is not specified, unit kinds in all locations are listed.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * if left empty, will use the wildcard '-' to list all locations.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update a unit kind.
           documentation:
-            command: Update a unit kind.
+            command: Update an App Lifecycle Manager unit kind.
             flag:
-                add-dependencies: Add new value to dependencies list.
-                add-input-variable-mappings: Add new value to input_variable_mappings list.
-                add-output-variable-mappings: Add new value to output_variable_mappings list.
-                app-params-group: Grouping used to construct the name of the App Hub application.
-                application-template-component: Name of the component in the Application Design Center composite
-                application-template-component-revision: Revision of the component.
+                add-dependencies: |-
+                    Add new value to dependencies list. Other unit kinds that this unit kind depends on. Dependencies are
+                    automatically provisioned if not found. A maximum of 10 dependencies
+                    can be specified. Dependencies cannot be changed after the unit kind is
+                    created.
+                    +
+                    *alias*:::
+                    Alias for the dependency, used for input variable mapping.
+                    +
+                    *unitKind*:::
+                    Unit kind of the dependency.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-dependencies=alias=string,unitKind=string --add-dependencies=alias=string,unitKind=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-dependencies='[{"alias": "string", "unitKind": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-dependencies=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-input-variable-mappings: |-
+                    Add new value to input_variable_mappings list. Input variables of this unit kind that are either retrieved from the
+                    output variables of a dependency or passed on to the input variables
+                    of a dependency. A maximum of 100 mappings can be specified.
+                    +
+                    *from*:::
+                    Output variable of a dependency from which the variable gets its
+                    value.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency.
+                    +
+                    *outputVariable*::::
+                    Required, Name of the output variable on the dependency.
+                    +
+                    *to*:::
+                    Input variable of a dependency to which the value of the variable is
+                    passed on.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency that the variable passes its value to.
+                    +
+                    *ignoreForLookup*::::
+                    If true, App Lifecycle Manager does not use the input variable as
+                    a lookup key when looking for an existing dependency unit.
+                    +
+                    *inputVariable*::::
+                    Required, Name of the input variable on the dependency.
+                    +
+                    *variable*:::
+                    Required, Name of the variable.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-input-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string --add-input-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-input-variable-mappings='[{"from": {"dependency": "string", "outputVariable": "string"}, "to": {"dependency": "string", "ignoreForLookup": boolean, "inputVariable": "string"}, "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-input-variable-mappings=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-output-variable-mappings: |-
+                    Add new value to output_variable_mappings list. Output variables of this unit kind that are passed to the output
+                    variables of the unit. A maximum of 100 mappings can be specified.
+                    +
+                    *from*:::
+                    Output variable of a dependency from which the variable gets its
+                    value.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency.
+                    +
+                    *outputVariable*::::
+                    Required, Name of the output variable on the dependency.
+                    +
+                    *to*:::
+                    Input variable of a dependency to which the value of the variable is
+                    passed on.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency that the variable passes its value to.
+                    +
+                    *ignoreForLookup*::::
+                    If true, App Lifecycle Manager does not use the input variable as
+                    a lookup key when looking for an existing dependency unit.
+                    +
+                    *inputVariable*::::
+                    Required, Name of the input variable on the dependency.
+                    +
+                    *variable*:::
+                    Required, Name of the variable.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-output-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string --add-output-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-output-variable-mappings='[{"from": {"dependency": "string", "outputVariable": "string"}, "to": {"dependency": "string", "ignoreForLookup": boolean, "inputVariable": "string"}, "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-output-variable-mappings=path_to_file.(yaml|json)
+                    +
+                    ```
+                app-params-group: |-
+                    Grouping used to construct the name of the App Hub application.
+                    Multiple unit kinds can specify the same group to use the same
+                    application across their respective units. Corresponds to
+                    `app_boundary_id` in the Application Design Center composite
+                    application template. Defaults to the name of the unit kind.
+                application-template-component: |-
+                    Name of the component in the Application Design Center composite
+                    application template.
+                application-template-component-revision: |-
+                    Revision of the component. If the component does not have a
+                    revision, this defaults to the revision of the composite
+                    application template.
                 clear-app-params: Set unitKind.appParams back to default value.
                 clear-application-template-component: Set unitKind.applicationTemplateComponent back to default value.
                 clear-default-release: Clear default_release value and set to null.
@@ -336,76 +2115,763 @@ commands:
                 clear-input-variable-mappings: Clear input_variable_mappings value and set to empty list.
                 clear-labels: Clear labels value and set to empty map.
                 clear-output-variable-mappings: Clear output_variable_mappings value and set to empty list.
-                composite-ref-application-template: Full resource name of the Application Design Center composite
-                composite-ref-revision: Revision of the composite application template to use.
-                default-release: ID of the release or fully qualified identifier for the release.
-                dependencies: Set dependencies to new value.
-                input-variable-mappings: Set input_variable_mappings to new value.
-                labels: Set labels to new value.
-                location: For resources [default-release, saas, unit_kind], provides fallback value for resource location attribute.
-                output-variable-mappings: Set output_variable_mappings to new value.
-                remove-dependencies: Remove existing value from dependencies list.
-                remove-input-variable-mappings: Remove existing value from input_variable_mappings list.
-                remove-labels: Remove existing value from map labels.
-                remove-output-variable-mappings: Remove existing value from output_variable_mappings list.
-                saas: ID of the saas or fully qualified identifier for the saas.
-                scope-type: Scope type of the application.
-                update-labels: Update labels value or add key value pair.
+                composite-ref-application-template: |-
+                    Full resource name of the Application Design Center composite
+                    application template.
+                composite-ref-revision: |-
+                    Revision of the composite application template to use. Changes
+                    to the revision trigger manual resynchronization. If empty, the
+                    application template is ignored.
+                default-release: |-
+                    ID of the release or fully qualified identifier for the release.
+                    +
+                    To set the `release` attribute:
+                    * provide the argument `--default-release` on the command line.
+                dependencies: |-
+                    Set dependencies to new value. Other unit kinds that this unit kind depends on. Dependencies are
+                    automatically provisioned if not found. A maximum of 10 dependencies
+                    can be specified. Dependencies cannot be changed after the unit kind is
+                    created.
+                    +
+                    *alias*:::
+                    Alias for the dependency, used for input variable mapping.
+                    +
+                    *unitKind*:::
+                    Unit kind of the dependency.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --dependencies=alias=string,unitKind=string --dependencies=alias=string,unitKind=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --dependencies='[{"alias": "string", "unitKind": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --dependencies=path_to_file.(yaml|json)
+                    +
+                    ```
+                input-variable-mappings: |-
+                    Set input_variable_mappings to new value. Input variables of this unit kind that are either retrieved from the
+                    output variables of a dependency or passed on to the input variables
+                    of a dependency. A maximum of 100 mappings can be specified.
+                    +
+                    *from*:::
+                    Output variable of a dependency from which the variable gets its
+                    value.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency.
+                    +
+                    *outputVariable*::::
+                    Required, Name of the output variable on the dependency.
+                    +
+                    *to*:::
+                    Input variable of a dependency to which the value of the variable is
+                    passed on.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency that the variable passes its value to.
+                    +
+                    *ignoreForLookup*::::
+                    If true, App Lifecycle Manager does not use the input variable as
+                    a lookup key when looking for an existing dependency unit.
+                    +
+                    *inputVariable*::::
+                    Required, Name of the input variable on the dependency.
+                    +
+                    *variable*:::
+                    Required, Name of the variable.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --input-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string --input-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --input-variable-mappings='[{"from": {"dependency": "string", "outputVariable": "string"}, "to": {"dependency": "string", "ignoreForLookup": boolean, "inputVariable": "string"}, "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --input-variable-mappings=path_to_file.(yaml|json)
+                    +
+                    ```
+                labels: |-
+                    Set labels to new value. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: For resources [default-release, saas, unit_kind], provides fallback value for resource location attribute. When the resource's full URI path is not provided, location will fallback to this flag value.
+                no-clear-app-params: Set unitKind.appParams back to default value.
+                no-clear-application-template-component: Set unitKind.applicationTemplateComponent back to default value.
+                no-clear-default-release: Clear default_release value and set to null.
+                no-clear-dependencies: Clear dependencies value and set to empty list.
+                no-clear-input-variable-mappings: Clear input_variable_mappings value and set to empty list.
+                no-clear-labels: Clear labels value and set to empty map.
+                no-clear-output-variable-mappings: Clear output_variable_mappings value and set to empty list.
+                output-variable-mappings: |-
+                    Set output_variable_mappings to new value. Output variables of this unit kind that are passed to the output
+                    variables of the unit. A maximum of 100 mappings can be specified.
+                    +
+                    *from*:::
+                    Output variable of a dependency from which the variable gets its
+                    value.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency.
+                    +
+                    *outputVariable*::::
+                    Required, Name of the output variable on the dependency.
+                    +
+                    *to*:::
+                    Input variable of a dependency to which the value of the variable is
+                    passed on.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency that the variable passes its value to.
+                    +
+                    *ignoreForLookup*::::
+                    If true, App Lifecycle Manager does not use the input variable as
+                    a lookup key when looking for an existing dependency unit.
+                    +
+                    *inputVariable*::::
+                    Required, Name of the input variable on the dependency.
+                    +
+                    *variable*:::
+                    Required, Name of the variable.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --output-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string --output-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --output-variable-mappings='[{"from": {"dependency": "string", "outputVariable": "string"}, "to": {"dependency": "string", "ignoreForLookup": boolean, "inputVariable": "string"}, "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --output-variable-mappings=path_to_file.(yaml|json)
+                    +
+                    ```
+                remove-dependencies: |-
+                    Remove existing value from dependencies list. Other unit kinds that this unit kind depends on. Dependencies are
+                    automatically provisioned if not found. A maximum of 10 dependencies
+                    can be specified. Dependencies cannot be changed after the unit kind is
+                    created.
+                    +
+                    *alias*:::
+                    Alias for the dependency, used for input variable mapping.
+                    +
+                    *unitKind*:::
+                    Unit kind of the dependency.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-dependencies=alias=string,unitKind=string --remove-dependencies=alias=string,unitKind=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-dependencies='[{"alias": "string", "unitKind": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-dependencies=path_to_file.(yaml|json)
+                    +
+                    ```
+                remove-input-variable-mappings: |-
+                    Remove existing value from input_variable_mappings list. Input variables of this unit kind that are either retrieved from the
+                    output variables of a dependency or passed on to the input variables
+                    of a dependency. A maximum of 100 mappings can be specified.
+                    +
+                    *from*:::
+                    Output variable of a dependency from which the variable gets its
+                    value.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency.
+                    +
+                    *outputVariable*::::
+                    Required, Name of the output variable on the dependency.
+                    +
+                    *to*:::
+                    Input variable of a dependency to which the value of the variable is
+                    passed on.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency that the variable passes its value to.
+                    +
+                    *ignoreForLookup*::::
+                    If true, App Lifecycle Manager does not use the input variable as
+                    a lookup key when looking for an existing dependency unit.
+                    +
+                    *inputVariable*::::
+                    Required, Name of the input variable on the dependency.
+                    +
+                    *variable*:::
+                    Required, Name of the variable.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-input-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string --remove-input-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-input-variable-mappings='[{"from": {"dependency": "string", "outputVariable": "string"}, "to": {"dependency": "string", "ignoreForLookup": boolean, "inputVariable": "string"}, "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-input-variable-mappings=path_to_file.(yaml|json)
+                    +
+                    ```
+                remove-labels: |-
+                    Remove existing value from map labels. Sets `remove_labels` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=string,string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=["string"]
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                remove-output-variable-mappings: |-
+                    Remove existing value from output_variable_mappings list. Output variables of this unit kind that are passed to the output
+                    variables of the unit. A maximum of 100 mappings can be specified.
+                    +
+                    *from*:::
+                    Output variable of a dependency from which the variable gets its
+                    value.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency.
+                    +
+                    *outputVariable*::::
+                    Required, Name of the output variable on the dependency.
+                    +
+                    *to*:::
+                    Input variable of a dependency to which the value of the variable is
+                    passed on.
+                    +
+                    *dependency*::::
+                    Required, Alias of the dependency that the variable passes its value to.
+                    +
+                    *ignoreForLookup*::::
+                    If true, App Lifecycle Manager does not use the input variable as
+                    a lookup key when looking for an existing dependency unit.
+                    +
+                    *inputVariable*::::
+                    Required, Name of the input variable on the dependency.
+                    +
+                    *variable*:::
+                    Required, Name of the variable.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-output-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string --remove-output-variable-mappings=from={dependency=string,outputVariable=string},to={dependency=string,ignoreForLookup=boolean,inputVariable=string},variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-output-variable-mappings='[{"from": {"dependency": "string", "outputVariable": "string"}, "to": {"dependency": "string", "ignoreForLookup": boolean, "inputVariable": "string"}, "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-output-variable-mappings=path_to_file.(yaml|json)
+                    +
+                    ```
+                saas: |-
+                    ID of the saas or fully qualified identifier for the saas.
+                    +
+                    To set the `saas` attribute:
+                    * provide the argument `--saas` on the command line.
+                scope-type: |-
+                    Scope type of the application. Corresponds to `scope` in the
+                    Application Design Center composite application template.
+                    Defaults to `type-regional`. _SCOPE_TYPE_ must be one of:
+                    +
+                    *type-global*::: Global scope.
+                    *type-regional*::: Regional scope.
+                    :::
+                    +
+                update-labels: |-
+                    Update labels value or add key value pair. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=path_to_file.(yaml|json)
+                    +
+                    ```
       documentation:
-        command: Manage App Lifecycle Manager unit kinds.
+        command: |4
+            Manage App Lifecycle Manager unit kinds. A unit kind defines a type
+            of managed component (unit) within a SaaS offering. Units of the same
+            unit kind are managed together; for example, they follow the same
+            release model and are typically rolled out together.
     - name: unit-operations
       description: Manage App Lifecycle Manager unit operations.
       commands:
         - name: create
           description: Create a unit operation.
           documentation:
-            command: Create a unit operation.
+            command: |-
+                Create an App Lifecycle Manager unit operation.
+
+                A unit operation encapsulates the intent to change or interact with the
+                service component represented by a specific unit. For example, a unit
+                operation can provision, upgrade, or deprovision the unit. Multiple unit
+                operations can be requested and scheduled, but only one runs at a time.
             flag:
-                cancel: Attempt to cancel the operation.
+                cancel: |-
+                    Attempt to cancel the operation. Cancellation might fail if the
+                    operation is already running.
                 deprovision: Deprovision the unit.
-                labels: Labels on the resource, which can be used for categorization, similar
-                location: For resources [parent-unit-operation, provision-release, rollout, unit, unit_operation, upgrade-release], provides fallback value for resource location attribute.
-                parent-unit-operation: ID of the parentUnitOperation or fully qualified identifier for the parentUnitOperation.
+                labels: |-
+                    Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: For resources [parent-unit-operation, provision-release, rollout, unit, unit_operation, upgrade-release], provides fallback value for resource location attribute. When the resource's full URI path is not provided, location will fallback to this flag value.
+                no-cancel: |-
+                    Attempt to cancel the operation. Cancellation might fail if the
+                    operation is already running.
+                no-deprovision: Deprovision the unit.
+                no-provision: Provision the unit.
+                no-upgrade: Upgrade the unit.
+                parent-unit-operation: |-
+                    ID of the parentUnitOperation or fully qualified identifier for the parentUnitOperation.
+                    +
+                    To set the `unit-operation` attribute:
+                    * provide the argument `--parent-unit-operation` on the command line.
                 provision: Provision the unit.
-                provision-input-variables: Input variables for the provision operation.
-                provision-release: ID of the release or fully qualified identifier for the release.
-                rollout: ID of the rolloutId or fully qualified identifier for the rolloutId.
-                schedule-start-time: Start time of the operation.
-                unit: ID of the unit or fully qualified identifier for the unit.
+                provision-input-variables: |-
+                    Input variables for the provision operation. A maximum of 100
+                    input variables can be specified.
+                    +
+                    *type*:::
+                    Name of a supported variable type. Supported types are
+                    `string`, `int`, `bool`, `struct`, and `list`.
+                    +
+                    *value*:::
+                    String-encoded value for the variable. Values of type
+                    `struct` or `list` must be JSON-encoded strings.
+                    +
+                    *variable*:::
+                    Required, Name of the variable from the actuation configuration.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --provision-input-variables=type=string,value=string,variable=string --provision-input-variables=type=string,value=string,variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --provision-input-variables='[{"type": "string", "value": "string", "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --provision-input-variables=path_to_file.(yaml|json)
+                    +
+                    ```
+                provision-release: |-
+                    ID of the release or fully qualified identifier for the release.
+                    +
+                    To set the `release` attribute:
+                    * provide the argument `--provision-release` on the command line.
+                rollout: |-
+                    ID of the rolloutId or fully qualified identifier for the rolloutId.
+                    +
+                    To set the `rollout` attribute:
+                    * provide the argument `--rollout` on the command line.
+                schedule-start-time: |-
+                    Start time of the operation. If not set, the start of the next
+                    maintenance window is used.
+                unit: |-
+                    ID of the unit or fully qualified identifier for the unit.
+                    +
+                    To set the `unit` attribute:
+                    * provide the argument `--unit` on the command line.
                 upgrade: Upgrade the unit.
-                upgrade-input-variables: Input variables for the upgrade operation.
-                upgrade-release: ID of the release or fully qualified identifier for the release.
+                upgrade-input-variables: |-
+                    Input variables for the upgrade operation. A maximum of 100
+                    input variables can be specified.
+                    +
+                    *type*:::
+                    Name of a supported variable type. Supported types are
+                    `string`, `int`, `bool`, `struct`, and `list`.
+                    +
+                    *value*:::
+                    String-encoded value for the variable. Values of type
+                    `struct` or `list` must be JSON-encoded strings.
+                    +
+                    *variable*:::
+                    Required, Name of the variable from the actuation configuration.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --upgrade-input-variables=type=string,value=string,variable=string --upgrade-input-variables=type=string,value=string,variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --upgrade-input-variables='[{"type": "string", "value": "string", "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --upgrade-input-variables=path_to_file.(yaml|json)
+                    +
+                    ```
+                upgrade-release: |-
+                    ID of the release or fully qualified identifier for the release.
+                    +
+                    To set the `release` attribute:
+                    * provide the argument `--upgrade-release` on the command line.
         - name: delete
           description: Delete a unit operation.
           documentation:
-            command: Delete a unit operation.
+            command: |-
+                Delete an App Lifecycle Manager unit operation.
+
+                The command prompts for confirmation before the unit operation is
+                deleted.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `unit_operation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: describe
           description: Describe a unit operation.
           documentation:
-            command: Describe a unit operation.
+            command: Display the details of an App Lifecycle Manager unit operation.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `unit_operation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: list
           description: List unit operations.
           documentation:
-            command: List unit operations.
+            command: |-
+                List App Lifecycle Manager unit operations.
+
+                If `--location` is not specified, unit operations in all locations are
+                listed.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * if left empty, will use the wildcard '-' to list all locations.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update a unit operation.
           documentation:
-            command: Update a unit operation.
+            command: |-
+                Update an App Lifecycle Manager unit operation.
+
+                Use `--cancel` to request cancellation of a unit operation.
             flag:
-                add-provision-input-variables: Add new value to provision_input_variables list.
-                add-upgrade-input-variables: Add new value to upgrade_input_variables list.
-                cancel: Attempt to cancel the operation.
+                add-provision-input-variables: |-
+                    Add new value to provision_input_variables list. Input variables for the provision operation. A maximum of 100
+                    input variables can be specified.
+                    +
+                    *type*:::
+                    Name of a supported variable type. Supported types are
+                    `string`, `int`, `bool`, `struct`, and `list`.
+                    +
+                    *value*:::
+                    String-encoded value for the variable. Values of type
+                    `struct` or `list` must be JSON-encoded strings.
+                    +
+                    *variable*:::
+                    Required, Name of the variable from the actuation configuration.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-provision-input-variables=type=string,value=string,variable=string --add-provision-input-variables=type=string,value=string,variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-provision-input-variables='[{"type": "string", "value": "string", "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-provision-input-variables=path_to_file.(yaml|json)
+                    +
+                    ```
+                add-upgrade-input-variables: |-
+                    Add new value to upgrade_input_variables list. Input variables for the upgrade operation. A maximum of 100
+                    input variables can be specified.
+                    +
+                    *type*:::
+                    Name of a supported variable type. Supported types are
+                    `string`, `int`, `bool`, `struct`, and `list`.
+                    +
+                    *value*:::
+                    String-encoded value for the variable. Values of type
+                    `struct` or `list` must be JSON-encoded strings.
+                    +
+                    *variable*:::
+                    Required, Name of the variable from the actuation configuration.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --add-upgrade-input-variables=type=string,value=string,variable=string --add-upgrade-input-variables=type=string,value=string,variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --add-upgrade-input-variables='[{"type": "string", "value": "string", "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --add-upgrade-input-variables=path_to_file.(yaml|json)
+                    +
+                    ```
+                cancel: |-
+                    Attempt to cancel the operation. Cancellation might fail if the
+                    operation is already running.
                 clear-labels: Clear labels value and set to empty map.
                 clear-parent-unit-operation: Clear parent_unit_operation value and set to null.
                 clear-provision-input-variables: Clear provision_input_variables value and set to empty list.
@@ -414,79 +2880,578 @@ commands:
                 clear-upgrade-input-variables: Clear upgrade_input_variables value and set to empty list.
                 clear-upgrade-release: Clear upgrade_release value and set to null.
                 deprovision: Deprovision the unit.
-                labels: Set labels to new value.
-                location: For resources [parent-unit-operation, provision-release, rollout, unit_operation, upgrade-release], provides fallback value for resource location attribute.
-                parent-unit-operation: ID of the parentUnitOperation or fully qualified identifier for the parentUnitOperation.
+                labels: |-
+                    Set labels to new value. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: For resources [parent-unit-operation, provision-release, rollout, unit_operation, upgrade-release], provides fallback value for resource location attribute. When the resource's full URI path is not provided, location will fallback to this flag value.
+                no-cancel: |-
+                    Attempt to cancel the operation. Cancellation might fail if the
+                    operation is already running.
+                no-clear-labels: Clear labels value and set to empty map.
+                no-clear-parent-unit-operation: Clear parent_unit_operation value and set to null.
+                no-clear-provision-input-variables: Clear provision_input_variables value and set to empty list.
+                no-clear-provision-release: Clear provision_release value and set to null.
+                no-clear-rollout: Clear rollout value and set to null.
+                no-clear-upgrade-input-variables: Clear upgrade_input_variables value and set to empty list.
+                no-clear-upgrade-release: Clear upgrade_release value and set to null.
+                no-deprovision: Deprovision the unit.
+                no-provision: Provision the unit.
+                no-upgrade: Upgrade the unit.
+                parent-unit-operation: |-
+                    ID of the parentUnitOperation or fully qualified identifier for the parentUnitOperation.
+                    +
+                    To set the `unit-operation` attribute:
+                    * provide the argument `--parent-unit-operation` on the command line.
                 provision: Provision the unit.
-                provision-input-variables: Set provision_input_variables to new value.
-                provision-release: ID of the release or fully qualified identifier for the release.
-                remove-labels: Remove existing value from map labels.
-                remove-provision-input-variables: Remove existing value from provision_input_variables list.
-                remove-upgrade-input-variables: Remove existing value from upgrade_input_variables list.
-                rollout: ID of the rolloutId or fully qualified identifier for the rolloutId.
-                schedule-start-time: Start time of the operation.
-                update-labels: Update labels value or add key value pair.
+                provision-input-variables: |-
+                    Set provision_input_variables to new value. Input variables for the provision operation. A maximum of 100
+                    input variables can be specified.
+                    +
+                    *type*:::
+                    Name of a supported variable type. Supported types are
+                    `string`, `int`, `bool`, `struct`, and `list`.
+                    +
+                    *value*:::
+                    String-encoded value for the variable. Values of type
+                    `struct` or `list` must be JSON-encoded strings.
+                    +
+                    *variable*:::
+                    Required, Name of the variable from the actuation configuration.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --provision-input-variables=type=string,value=string,variable=string --provision-input-variables=type=string,value=string,variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --provision-input-variables='[{"type": "string", "value": "string", "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --provision-input-variables=path_to_file.(yaml|json)
+                    +
+                    ```
+                provision-release: |-
+                    ID of the release or fully qualified identifier for the release.
+                    +
+                    To set the `release` attribute:
+                    * provide the argument `--provision-release` on the command line.
+                remove-labels: |-
+                    Remove existing value from map labels. Sets `remove_labels` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=string,string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=["string"]
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                remove-provision-input-variables: |-
+                    Remove existing value from provision_input_variables list. Input variables for the provision operation. A maximum of 100
+                    input variables can be specified.
+                    +
+                    *type*:::
+                    Name of a supported variable type. Supported types are
+                    `string`, `int`, `bool`, `struct`, and `list`.
+                    +
+                    *value*:::
+                    String-encoded value for the variable. Values of type
+                    `struct` or `list` must be JSON-encoded strings.
+                    +
+                    *variable*:::
+                    Required, Name of the variable from the actuation configuration.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-provision-input-variables=type=string,value=string,variable=string --remove-provision-input-variables=type=string,value=string,variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-provision-input-variables='[{"type": "string", "value": "string", "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-provision-input-variables=path_to_file.(yaml|json)
+                    +
+                    ```
+                remove-upgrade-input-variables: |-
+                    Remove existing value from upgrade_input_variables list. Input variables for the upgrade operation. A maximum of 100
+                    input variables can be specified.
+                    +
+                    *type*:::
+                    Name of a supported variable type. Supported types are
+                    `string`, `int`, `bool`, `struct`, and `list`.
+                    +
+                    *value*:::
+                    String-encoded value for the variable. Values of type
+                    `struct` or `list` must be JSON-encoded strings.
+                    +
+                    *variable*:::
+                    Required, Name of the variable from the actuation configuration.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-upgrade-input-variables=type=string,value=string,variable=string --remove-upgrade-input-variables=type=string,value=string,variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-upgrade-input-variables='[{"type": "string", "value": "string", "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-upgrade-input-variables=path_to_file.(yaml|json)
+                    +
+                    ```
+                rollout: |-
+                    ID of the rolloutId or fully qualified identifier for the rolloutId.
+                    +
+                    To set the `rollout` attribute:
+                    * provide the argument `--rollout` on the command line.
+                schedule-start-time: |-
+                    Start time of the operation. If not set, the start of the next
+                    maintenance window is used.
+                update-labels: |-
+                    Update labels value or add key value pair. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=path_to_file.(yaml|json)
+                    +
+                    ```
                 upgrade: Upgrade the unit.
-                upgrade-input-variables: Set upgrade_input_variables to new value.
-                upgrade-release: ID of the release or fully qualified identifier for the release.
+                upgrade-input-variables: |-
+                    Set upgrade_input_variables to new value. Input variables for the upgrade operation. A maximum of 100
+                    input variables can be specified.
+                    +
+                    *type*:::
+                    Name of a supported variable type. Supported types are
+                    `string`, `int`, `bool`, `struct`, and `list`.
+                    +
+                    *value*:::
+                    String-encoded value for the variable. Values of type
+                    `struct` or `list` must be JSON-encoded strings.
+                    +
+                    *variable*:::
+                    Required, Name of the variable from the actuation configuration.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --upgrade-input-variables=type=string,value=string,variable=string --upgrade-input-variables=type=string,value=string,variable=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --upgrade-input-variables='[{"type": "string", "value": "string", "variable": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --upgrade-input-variables=path_to_file.(yaml|json)
+                    +
+                    ```
+                upgrade-release: |-
+                    ID of the release or fully qualified identifier for the release.
+                    +
+                    To set the `release` attribute:
+                    * provide the argument `--upgrade-release` on the command line.
       documentation:
-        command: Manage App Lifecycle Manager unit operations.
+        command: |4
+            Manage App Lifecycle Manager unit operations. A unit operation
+            encapsulates the intent to change or interact with the service
+            component represented by a specific unit. For example, a unit
+            operation can provision, upgrade, or deprovision the unit. Multiple
+            unit operations can be requested and scheduled, but only one runs at
+            a time.
     - name: units
       description: Manage App Lifecycle Manager units.
       commands:
         - name: create
           description: Create a unit.
           documentation:
-            command: Create a unit.
+            command: |-
+                Create an App Lifecycle Manager unit.
+
+                A unit is an instance of a unit kind whose lifecycle is managed through
+                an actuation engine, for example, one based on Terraform. Units are the
+                building blocks of a tenant. Use unit operations to provision, upgrade,
+                or deprovision a unit.
             flag:
-                application: App Hub application that this unit belongs to.
-                labels: Labels on the resource, which can be used for categorization, similar
-                location: For resources [unit, tenant, unit-kind], provides fallback value for resource location attribute.
-                maintenance-pinned-until-time: Time until which the release of the unit is pinned.
-                management-mode: Management mode of the unit, which indicates whether the lifecycle of
-                tenant: ID of the tenant or fully qualified identifier for the tenant.
-                unit-kind: ID of the unitKind or fully qualified identifier for the unitKind.
+                application: |-
+                    App Hub application that this unit belongs to. All resources deployed
+                    in this unit are associated with the specified application.
+                labels: |-
+                    Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: For resources [unit, tenant, unit-kind], provides fallback value for resource location attribute. When the resource's full URI path is not provided, location will fallback to this flag value.
+                maintenance-pinned-until-time: |-
+                    Time until which the release of the unit is pinned. Until this
+                    time, changes to the release of the unit are rejected, and
+                    rollouts do not request an upgrade of the unit.
+                management-mode: |-
+                    Management mode of the unit, which indicates whether the lifecycle of
+                    the unit is controlled by the user or by the system. The management
+                    mode cannot be changed after the unit is created. _MANAGEMENT_MODE_ must be one of:
+                    +
+                    *system*::: The system decides when to deprovision and delete the unit. The
+                    unit can still be deprovisioned or deleted manually.
+                    *user*::: The user manages the lifecycle of the unit.
+                    :::
+                    +
+                tenant: |-
+                    ID of the tenant or fully qualified identifier for the tenant.
+                    +
+                    To set the `tenant` attribute:
+                    * provide the argument `--tenant` on the command line.
+                unit-kind: |-
+                    ID of the unitKind or fully qualified identifier for the unitKind.
+                    +
+                    To set the `unit-kind` attribute:
+                    * provide the argument `--unit-kind` on the command line.
         - name: delete
           description: Delete a unit.
           documentation:
-            command: Delete a unit.
+            command: |-
+                Delete an App Lifecycle Manager unit.
+
+                The command prompts for confirmation before the unit is deleted.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `unit` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: describe
           description: Describe a unit.
           documentation:
-            command: Describe a unit.
+            command: Display the details of an App Lifecycle Manager unit.
             flag:
-                location: Location ID
+                location: |-
+                    Location ID
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `unit` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: list
           description: List units.
           documentation:
-            command: List units.
+            command: |-
+                List App Lifecycle Manager units.
+
+                If `--location` is not specified, units in all locations are listed.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * if left empty, will use the wildcard '-' to list all locations.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update a unit.
           documentation:
-            command: Update a unit.
+            command: Update an App Lifecycle Manager unit.
             flag:
                 application: Set application to new value.
                 clear-application: Clear application value and set to null.
                 clear-labels: Clear labels value and set to empty map.
                 clear-tenant: Clear tenant value and set to null.
                 clear-unit-kind: Clear unit_kind value and set to null.
-                labels: Set labels to new value.
-                location: For resources [unit, tenant, unit-kind], provides fallback value for resource location attribute.
-                maintenance-pinned-until-time: Time until which the release of the unit is pinned.
-                remove-labels: Remove existing value from map labels.
-                tenant: ID of the tenant or fully qualified identifier for the tenant.
-                unit-kind: ID of the unitKind or fully qualified identifier for the unitKind.
-                update-labels: Update labels value or add key value pair.
+                labels: |-
+                    Set labels to new value. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: For resources [unit, tenant, unit-kind], provides fallback value for resource location attribute. When the resource's full URI path is not provided, location will fallback to this flag value.
+                maintenance-pinned-until-time: |-
+                    Time until which the release of the unit is pinned. Until this
+                    time, changes to the release of the unit are rejected, and
+                    rollouts do not request an upgrade of the unit.
+                no-clear-application: Clear application value and set to null.
+                no-clear-labels: Clear labels value and set to empty map.
+                no-clear-tenant: Clear tenant value and set to null.
+                no-clear-unit-kind: Clear unit_kind value and set to null.
+                remove-labels: |-
+                    Remove existing value from map labels. Sets `remove_labels` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=string,string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=["string"]
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                tenant: |-
+                    ID of the tenant or fully qualified identifier for the tenant.
+                    +
+                    To set the `tenant` attribute:
+                    * provide the argument `--tenant` on the command line.
+                unit-kind: |-
+                    ID of the unitKind or fully qualified identifier for the unitKind.
+                    +
+                    To set the `unit-kind` attribute:
+                    * provide the argument `--unit-kind` on the command line.
+                update-labels: |-
+                    Update labels value or add key value pair. Labels on the resource, which can be used for categorization, similar
+                    to Kubernetes resource labels.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=path_to_file.(yaml|json)
+                    +
+                    ```
       documentation:
-        command: Manage App Lifecycle Manager units.
-documentation:
-    command: Commands for App Lifecycle Manager.
+        command: |4
+            Manage App Lifecycle Manager units. A unit is an instance of a unit
+            kind whose lifecycle is managed through an actuation engine, for
+            example, one based on Terraform. Units are the building blocks of a
+            tenant. Use unit operations to provision, upgrade, or deprovision a
+            unit.

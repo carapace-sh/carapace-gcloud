@@ -10,20 +10,32 @@ commands:
           documentation:
             command: Publish a Knowledge Catalog Data Product or BigLake tables to external partners.
             flag:
-                connection-catalog: ID of the catalog or fully qualified identifier for the catalog.
+                connection-catalog: |-
+                    ID of the catalog or fully qualified identifier for the catalog.
+                    +
+                    To set the `catalog` attribute:
+                    * provide the argument `--connection-catalog` on the command line.
                 data-product: The Knowledge Catalog Data Product to publish.
                 description: The optional detailed description of the published share.
-                iceberg-catalog: ID of the catalog or fully qualified identifier for the catalog.
-                sap-federated-identity-provider: The resource name of the Workload Identity Federation (WIF) provider resource representing the SAP federated identity.
+                iceberg-catalog: |-
+                    ID of the catalog or fully qualified identifier for the catalog.
+                    +
+                    To set the `catalog` attribute:
+                    * provide the argument `--iceberg-catalog` on the command line.
+                sap-federated-identity-provider: The resource name of the Workload Identity Federation (WIF) provider resource representing the SAP federated identity. You must manually grant this identity the necessary IAM permissions (e.g., roles/biglake.viewer) on the underlying catalog.
                 share: The desired name of the Share as it will be published to
-                short-description: The short, concise description of the published share.
-                title: The title of the published share.
+                short-description: The short, concise description of the published share. Required when publishing an Iceberg catalog.
+                title: The title of the published share. Required when publishing an Iceberg catalog.
         - name: unpublish
           description: Unpublish a Knowledge Catalog Data Product or BigLake tables from external partners.
           documentation:
             command: Unpublish a Knowledge Catalog Data Product or BigLake tables from external partners.
             flag:
-                connection-catalog: ID of the catalog or fully qualified identifier for the catalog.
+                connection-catalog: |-
+                    ID of the catalog or fully qualified identifier for the catalog.
+                    +
+                    To set the `catalog` attribute:
+                    * provide the argument `--connection-catalog` on the command line.
                 share: Name of the Share to unpublish from external partners.
       documentation:
         command: Manage sharing of Knowledge Catalog Data Products or BigLake tables.
@@ -36,9 +48,12 @@ commands:
             - name: create
               description: Create a BigLake Delta Sharing catalog.
               documentation:
-                command: Create a BigLake Delta Sharing catalog.
+                command: |
+                    Create a BigLake Delta Sharing catalog.
                 flag:
-                    cross-cloud-cache: Whether to enable caching of remote data on Google Cloud.
+                    cross-cloud-cache: |-
+                        Whether to enable caching of remote data on Google Cloud.
+                        This may result in data being temporarily persisted on Google Cloud. _MODE_ must be one of: *disabled*, *enabled*.
                     kms-key: Cloud KMS key name for encryption of resources in the catalog.
                     location: The location of the catalog.
                     refresh-interval: The interval for refreshing metadata from the remote catalog (e.g. 300s or 5m).
@@ -46,31 +61,55 @@ commands:
             - name: delete
               description: Delete a BigLake Delta Sharing catalog.
               documentation:
-                command: Delete a BigLake Delta Sharing catalog.
+                command: |
+                    Delete a BigLake Delta Sharing catalog.
             - name: describe
               description: Describe a BigLake Delta Sharing catalog.
               documentation:
-                command: Describe a BigLake Delta Sharing catalog.
+                command: |
+                    Describe a BigLake Delta Sharing catalog.
             - name: list
               description: List BigLake Delta Sharing catalogs.
               documentation:
-                command: List BigLake Delta Sharing catalogs.
+                command: |
+                    List BigLake Delta Sharing catalogs.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
             - name: update
               description: Update a BigLake Delta Sharing catalog.
               documentation:
-                command: Update a BigLake Delta Sharing catalog.
+                command: |
+                    Update a BigLake Delta Sharing catalog.
                 flag:
                     clear-kms-key: Clear the Cloud KMS key for the catalog and revert to Google-managed encryption.
                     connector-endpoint: The SAP BDC Connector Endpoint.
-                    cross-cloud-cache: Whether to enable caching of remote data on Google Cloud.
+                    cross-cloud-cache: |-
+                        Whether to enable caching of remote data on Google Cloud.
+                        This may result in data being temporarily persisted on Google Cloud. _MODE_ must be one of: *disabled*, *enabled*.
                     invitation-code: The SAP BDC Invitation Code.
                     invitation-url: The combined invitation URL containing both endpoint and code.
                     kms-key: Cloud KMS key name for encryption of resources in the catalog.
+                    no-clear-kms-key: Clear the Cloud KMS key for the catalog and revert to Google-managed encryption.
                     refresh-interval: The interval for refreshing metadata from the remote catalog (e.g. 300s or 5m).
                     service-directory-name: The service directory resource name for private networking.
           documentation:
@@ -81,14 +120,41 @@ commands:
             - name: list
               description: List BigLake Delta Sharing schemas.
               documentation:
-                command: List BigLake Delta Sharing schemas.
+                command: |
+                    List BigLake Delta Sharing schemas.
                 flag:
-                    catalog: The BigQuery catalog ID.
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    share: ID of the share or fully qualified identifier for the share.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    catalog: |-
+                        The BigQuery catalog ID.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `--share` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    share: |-
+                        ID of the share or fully qualified identifier for the share.
+                        +
+                        To set the `share` attribute:
+                        * provide the argument `--share` on the command line.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
           documentation:
             command: Biglake Delta Sharing Schemas.
         - name: shares
@@ -97,13 +163,35 @@ commands:
             - name: list
               description: List BigLake Delta Sharing shares.
               documentation:
-                command: List BigLake Delta Sharing shares.
+                command: |
+                    List BigLake Delta Sharing shares.
                 flag:
-                    catalog: ID of the catalog or fully qualified identifier for the catalog.
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    catalog: |-
+                        ID of the catalog or fully qualified identifier for the catalog.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `--catalog` on the command line.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
           documentation:
             command: Biglake Delta Sharing Shares.
         - name: tables
@@ -112,15 +200,47 @@ commands:
             - name: list
               description: List BigLake Delta Sharing tables.
               documentation:
-                command: List BigLake Delta Sharing tables.
+                command: |
+                    List BigLake Delta Sharing tables.
                 flag:
-                    catalog: The BigQuery catalog ID.
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    schema: ID of the schema or fully qualified identifier for the schema.
-                    share: The share ID.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    catalog: |-
+                        The BigQuery catalog ID.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `--schema` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    schema: |-
+                        ID of the schema or fully qualified identifier for the schema.
+                        +
+                        To set the `schema` attribute:
+                        * provide the argument `--schema` on the command line.
+                    share: |-
+                        The share ID.
+                        +
+                        To set the `share` attribute:
+                        * provide the argument `--schema` on the command line with a fully specified name;
+                        * provide the argument `--share` on the command line.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
           documentation:
             command: Biglake Delta Sharing Tables.
       documentation:
@@ -134,46 +254,96 @@ commands:
             - name: create
               description: Create a BigLake Hive catalog.
               documentation:
-                command: Create a BigLake Hive catalog.
+                command: |
+                    Creates a BigLake Hive catalog.
                 flag:
                     description: Description of the Hive catalog.
-                    location-uri: The Cloud Storage location path where the catalog data will be stored.
+                    location-uri: |-
+                        The Cloud Storage location path where the catalog data will be stored.
+                        Format: gs://bucket/path/to/catalog
                     primary-location: Google Cloud region that specifies where the catalog metadata is stored, e.g. us-central1.
             - name: delete
               description: Delete a BigLake Hive catalog.
               documentation:
-                command: Delete a BigLake Hive catalog.
+                command: |
+                    Deletes a BigLake Hive catalog.
             - name: describe
               description: Describe a BigLake Hive catalog.
               documentation:
-                command: Describe a BigLake Hive catalog.
+                command: |
+                    Describes a BigLake Hive catalog.
             - name: get-iam-policy
               description: Get the IAM policy for a BigLake Hive catalog.
               documentation:
-                command: Get the IAM policy for a BigLake Hive catalog.
+                command: Gets the IAM policy for a BigLake Hive catalog.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
             - name: list
               description: List BigLake Hive catalogs.
               documentation:
-                command: List BigLake Hive catalogs.
+                command: |
+                    Lists BigLake Hive catalogs.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
             - name: set-iam-policy
               description: Set the IAM policy for a BigLake Hive catalog.
               documentation:
-                command: Set the IAM policy for a BigLake Hive catalog.
+                command: Sets the IAM policy for a BigLake Hive catalog.
             - name: update
               description: Update a BigLake Hive catalog.
               documentation:
-                command: Update a BigLake Hive catalog.
+                command: |
+                    Updates a BigLake Hive catalog.
                 flag:
                     description: Description of the Hive catalog.
           documentation:
@@ -184,59 +354,149 @@ commands:
             - name: create
               description: Creates a BigLake Hive database.
               documentation:
-                command: Creates a BigLake Hive database.
+                command: |
+                    Creates a BigLake Hive database.
                 flag:
-                    catalog: Name of the Hive catalog to use.
+                    catalog: |-
+                        Name of the Hive catalog to use.
+                        +
+
+                        To set the `catalog` attribute:
+                        * provide the argument `database` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
                     description: Description of the Hive database.
-                    location-uri: The Cloud Storage location path where the database data will be stored.
+                    location-uri: |-
+                        The Cloud Storage location path where the database data will be stored.
+                        Format: gs://bucket/path/to/database
                     parameters: Additional parameters associated with the database.
             - name: delete
               description: Deletes a BigLake Hive database.
               documentation:
-                command: Deletes a BigLake Hive database.
+                command: |
+                    Deletes a BigLake Hive database.
                 flag:
-                    catalog: Name of the Hive catalog to use.
+                    catalog: |-
+                        Name of the Hive catalog to use.
+                        +
+
+                        To set the `catalog` attribute:
+                        * provide the argument `database` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
             - name: describe
               description: Describes a BigLake Hive database.
               documentation:
-                command: Describes a BigLake Hive database.
+                command: |
+                    Describes a BigLake Hive database.
                 flag:
-                    catalog: Name of the Hive catalog to use.
+                    catalog: |-
+                        Name of the Hive catalog to use.
+                        +
+
+                        To set the `catalog` attribute:
+                        * provide the argument `database` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
             - name: get-iam-policy
               description: Get the IAM policy for a BigLake Hive catalog database.
               documentation:
-                command: Get the IAM policy for a BigLake Hive catalog database.
+                command: Gets the IAM policy for a BigLake Hive catalog database.
                 flag:
-                    catalog: The Hive Catalog for the resource.
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    catalog: |-
+                        The Hive Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `database` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
             - name: list
               description: List BigLake Hive databases in a catalog.
               documentation:
-                command: List BigLake Hive databases in a catalog.
+                command: |
+                    List BigLake Hive databases in a catalog.
                 flag:
-                    catalog: ID of the hive_catalog or fully qualified identifier for the hive_catalog.
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    catalog: |-
+                        ID of the hive_catalog or fully qualified identifier for the hive_catalog.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `--catalog` on the command line.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
             - name: set-iam-policy
               description: Set the IAM policy for a BigLake Hive catalog database.
               documentation:
-                command: Set the IAM policy for a BigLake Hive catalog database.
+                command: Sets the IAM policy for a BigLake Hive catalog database.
                 flag:
-                    catalog: The Hive Catalog for the resource.
+                    catalog: |-
+                        The Hive Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `database` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
             - name: update
               description: Updates a BigLake Hive database.
               documentation:
-                command: Updates a BigLake Hive database.
+                command: |
+                    Updates a BigLake Hive database.
                 flag:
-                    catalog: Name of the Hive catalog to use.
+                    catalog: |-
+                        Name of the Hive catalog to use.
+                        +
+
+                        To set the `catalog` attribute:
+                        * provide the argument `database` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
                     description: The description of the Hive database.
-                    location-uri: The Cloud Storage location path where the database exists.
+                    location-uri: |-
+                        The Cloud Storage location path where the database exists.
+                        Format: gs://bucket/path/to/database
                     parameters: Additional parameters associated with the Hive database.
           documentation:
             command: Manage BigLake Hive databases.
@@ -248,64 +508,184 @@ commands:
               documentation:
                 command: Create a BigLake Hive table.
                 flag:
-                    catalog: The Hive Catalog for the resource.
-                    database: The Hive Database for the resource.
-                    file: Path to a JSON or YAML file containing the Hive table definition.
+                    catalog: |-
+                        The Hive Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    database: |-
+                        The Hive Database for the resource.
+                        +
+                        To set the `database` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line.
+                    file: Path to a JSON or YAML file containing the Hive table definition. The format must follow the Hive Metastore API specification for `HiveTable`. The field `storageDescriptor` must be specified.
             - name: delete
               description: Deletes a BigLake Hive table.
               documentation:
-                command: Deletes a BigLake Hive table.
+                command: |
+                    Deletes a BigLake Hive table.
                 flag:
-                    catalog: Name of the Hive catalog to use.
-                    database: Name of the Hive database to use.
+                    catalog: |-
+                        Name of the Hive catalog to use.
+                        +
+
+                        To set the `catalog` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    database: |-
+                        Name of the Hive database to use.
+                        +
+
+                        To set the `database` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line.
             - name: describe
               description: Describes a BigLake Hive table.
               documentation:
-                command: Describes a BigLake Hive table.
+                command: |
+                    Describes a BigLake Hive table.
                 flag:
-                    catalog: Name of the Hive catalog to use.
-                    database: Name of the Hive database to use.
+                    catalog: |-
+                        Name of the Hive catalog to use.
+                        +
+
+                        To set the `catalog` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    database: |-
+                        Name of the Hive database to use.
+                        +
+
+                        To set the `database` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line.
             - name: get-iam-policy
               description: Get the IAM policy for a BigLake Hive catalog table.
               documentation:
-                command: Get the IAM policy for a BigLake Hive catalog table.
+                command: Gets the IAM policy for a BigLake Hive catalog table.
                 flag:
-                    catalog: The Hive Catalog for the resource.
-                    database: The Hive Database for the resource.
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    catalog: |-
+                        The Hive Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    database: |-
+                        The Hive Database for the resource.
+                        +
+                        To set the `database` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
             - name: list
               description: List BigLake Hive tables in a database.
               documentation:
-                command: List BigLake Hive tables in a database.
+                command: |
+                    List BigLake Hive tables in a database.
                 flag:
-                    catalog: Name of the Hive catalog to use.
-                    database: ID of the hive_database or fully qualified identifier for the hive_database.
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    catalog: |-
+                        Name of the Hive catalog to use.
+                        +
+
+                        To set the `catalog` attribute:
+                        * provide the argument `--database` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    database: |-
+                        ID of the hive_database or fully qualified identifier for the hive_database.
+                        +
+                        To set the `database` attribute:
+                        * provide the argument `--database` on the command line.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
             - name: set-iam-policy
               description: Set the IAM policy for a BigLake Hive catalog table.
               documentation:
-                command: Set the IAM policy for a BigLake Hive catalog table.
+                command: Sets the IAM policy for a BigLake Hive catalog table.
                 flag:
-                    catalog: The Hive Catalog for the resource.
-                    database: The Hive Database for the resource.
+                    catalog: |-
+                        The Hive Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    database: |-
+                        The Hive Database for the resource.
+                        +
+                        To set the `database` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line.
             - name: update
               description: Update a BigLake Hive table.
               documentation:
                 command: Update a BigLake Hive table.
                 flag:
-                    catalog: The Hive Catalog for the resource.
-                    columns-from-file: Path to a JSON or YAML file containing the new columns list.
-                    database: The Hive Database for the resource.
+                    catalog: |-
+                        The Hive Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    columns-from-file: Path to a JSON or YAML file containing the new columns list. The format must follow the Hive Metastore specification for `FieldSchema` list. The list will replace the existing columns.
+                    database: |-
+                        The Hive Database for the resource.
+                        +
+                        To set the `database` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line.
                     description: Description of the Hive table.
-                    location-uri: The Cloud Storage location path where the table's data will be stored.
-                    parameters: Additional parameters associated with the table.
+                    location-uri: 'The Cloud Storage location path where the table''s data will be stored. Format: gs://bucket/path/to/table'
+                    parameters: Additional parameters associated with the table. Will replace existing parameters.
           documentation:
             command: Manage BigLake Hive catalog tables.
       documentation:
@@ -321,33 +701,73 @@ commands:
               documentation:
                 command: Create a BigLake Iceberg REST catalog.
                 flag:
-                    catalog-type: Catalog type to create the catalog with.
-                    credential-mode: Credential mode to create the catalog with.
-                    cross-cloud-cache: Whether to enable caching of remote data on Google Cloud.
-                    default-location: Can only be used with BigLake catalogs.
+                    catalog-type: |-
+                        Catalog type to create the catalog with. _CATALOG_TYPE_ must be one of:
+                        +
+                        *biglake*::: BigLake Iceberg catalog. Catalog type which allows namespaces and tables within a catalog to be mapped to locations beyond the catalog's designated default. Note: biglake and lakehouse catalog types are the same.
+                        *federated*::: BigLake federated catalog mirroring a remote catalog.
+                        *gcs-bucket*::: A catalog backed by a Cloud Storage bucket.
+                        *lakehouse*::: BigLake Iceberg catalog. Catalog type which allows namespaces and tables within a catalog to be mapped to locations beyond the catalog's designated default. Note: biglake and lakehouse catalog types are the same.
+                        :::
+                        +
+                    credential-mode: |-
+                        Credential mode to create the catalog with. _CREDENTIAL_MODE_ must be one of:
+                        +
+                        *end-user*::: Use end user credentials to access the catalog.
+                        *vended-credentials*::: Use vended credentials to access the catalog.
+                        :::
+                        +
+                    cross-cloud-cache: 'Whether to enable caching of remote data on Google Cloud. This may result in data being temporarily persisted on Google Cloud. _MODE_ must be one of: *enabled*, *disabled*.'
+                    default-location: Can only be used with BigLake catalogs. The default storage location for the catalog, e.g., `gs://my-bucket/...`.
                     description: Description of the resource.
-                    federated-catalog-identity-mode: The identity mode for the federated catalog.
-                    federated-catalog-type: Type of the federated catalog.
+                    federated-catalog-identity-mode: |-
+                        The identity mode for the federated catalog. _FEDERATED_CATALOG_IDENTITY_MODE_ must be one of:
+                        +
+                        *service-identity*::: Queries execute using the BigLake service account.
+                        *user-identity-federation*::: Queries execute using the end user's identity and are propagated to the remote catalog. Identity federation must be configured in the remote catalog.
+                        :::
+                        +
+                    federated-catalog-type: 'Type of the federated catalog. _FEDERATED_CATALOG_TYPE_ must be one of: *unity*, *glue*, *snowflake*, *workday*.'
                     glue-aws-region: The AWS region of the Glue catalog to connect to.
                     glue-aws-role-arn: The AWS role ARN of the Glue catalog that the BigLake federated catalog will assume to access the catalog.
                     glue-warehouse: The warehouse to connect to in AWS Glue Iceberg REST Catalog.
-                    kms-key: ID of the key or fully qualified identifier for the key.
-                    kms-keyring: The KMS keyring of the key.
-                    kms-location: The Google Cloud location for the key.
-                    kms-project: The Google Cloud project for the key.
-                    metadata-service-directory-name: The service directory resource name used to route metadata layer traffic with the remote catalog over a private network connection, in the format `projects/{project_id}/locations/{location}/namespaces/{namespace}/services/{service_name}`.
-                    namespace-filters: Filters to determine which namespaces are included in the refresh process.
-                    primary-location: Primary location for mirroring the remote catalog metadata.
-                    refresh-interval: The interval for refreshing metadata from the remote catalog (e.g., "1hr5m30s").
-                    restricted-locations: Additional Google Cloud Storage buckets and locations (e.g., `gs://my-other-bucket/...`) that are permitted for use by resources within a catalog.
+                    kms-key: |-
+                        ID of the key or fully qualified identifier for the key.
+                        +
+                        To set the `kms-key` attribute:
+                        * provide the argument `--kms-key` on the command line.
+                    kms-keyring: |-
+                        The KMS keyring of the key.
+                        +
+                        To set the `kms-keyring` attribute:
+                        * provide the argument `--kms-key` on the command line with a fully specified name;
+                        * provide the argument `--kms-keyring` on the command line.
+                    kms-location: |-
+                        The Google Cloud location for the key.
+                        +
+                        To set the `kms-location` attribute:
+                        * provide the argument `--kms-key` on the command line with a fully specified name;
+                        * provide the argument `--kms-location` on the command line.
+                    kms-project: |-
+                        The Google Cloud project for the key.
+                        +
+                        To set the `kms-project` attribute:
+                        * provide the argument `--kms-key` on the command line with a fully specified name;
+                        * provide the argument `--kms-project` on the command line;
+                        * set the property `core/project`.
+                    metadata-service-directory-name: The service directory resource name used to route metadata layer traffic with the remote catalog over a private network connection, in the format `projects/{project_id}/locations/{location}/namespaces/{namespace}/services/{service_name}`. This is used to retrieve catalog metadata (such as Iceberg configurations, namespaces, and tables) and to fetch OAuth tokens. See https://docs.cloud.google.com/lakehouse/docs/set-up-cross-cloud-lakehouse#setup-cci.
+                    namespace-filters: Filters to determine which namespaces are included in the refresh process. Empty list means include all namespaces.
+                    primary-location: Primary location for mirroring the remote catalog metadata. It must be a BigLake-supported location, and it should be proximate to the remote catalog's location for better performance and lower cost.
+                    refresh-interval: The interval for refreshing metadata from the remote catalog (e.g., "1hr5m30s"). Defaults to seconds if no unit is specified. If unset, the refresh interval will be set to 0s (background refresh disabled).
+                    restricted-locations: Additional Google Cloud Storage buckets and locations (e.g., `gs://my-other-bucket/...`) that are permitted for use by resources within a catalog. This field is currently only used for BigLake catalogs.If `restricted_locations` is empty and unrestricted catalog creation is enabled, all accessible locations are allowed. Otherwise, only `default_location` and locations in this list are allowed.
                     secret-name: The secret resource name in Secret Manager, in the format `projects/{project_id}/locations/{location}/secrets/{secret_id}` or `projects/{project_id}/locations/{location}/secrets/{secret_id}/versions/{version_id}`.
-                    service-directory-name: The service directory resource name for request routing, in the format `projects/{project_id}/locations/{location}/namespaces/{namespace}/services/{service_name}`.
+                    service-directory-name: The service directory resource name for request routing, in the format `projects/{project_id}/locations/{location}/namespaces/{namespace}/services/{service_name}`. see https://docs.cloud.google.com/lakehouse/docs/set-up-cross-cloud-lakehouse#setup-cci.
                     snowflake-account-identifier: The account identifier of the Snowflake catalog to connect to.
                     snowflake-role: The specific role to request for the Snowflake catalog.
                     snowflake-warehouse: The warehouse to connect to in Snowflake.
                     unity-catalog-name: Name of the catalog in Unity Catalog.
-                    unity-instance-name: The instance name is the first part of the URL when you log into your Databricks deployment.
-                    unity-service-principal-application-id: Optional.
+                    unity-instance-name: The instance name is the first part of the URL when you log into your Databricks deployment. For example, for a Databricks on Google Cloud workspace URL https://1.1.gcp.databricks.com, the instance name is 1.1.gcp.databricks.com.
+                    unity-service-principal-application-id: Optional. The application ID of the Databricks service principal that will be used to access the Unity Catalog in the OIDC authentication flow. With OIDC, the secret-name argument is not used.
                     workday-base-url: The base URL of the Workday instance.
                     workday-tenant: The Workday tenant name.
             - name: delete
@@ -363,56 +783,139 @@ commands:
               documentation:
                 command: Failover a BigLake Iceberg REST catalog.
                 flag:
-                    conditional-failover-replication-time: If not specified, wait for all data from the source region to replicate to the new primary region before completing the failover, with no data loss.
+                    conditional-failover-replication-time: If not specified, wait for all data from the source region to replicate to the new primary region before completing the failover, with no data loss. If specified, the failover will be executed immediately, accepting data loss of any data commited after the specified timestamp. This timestamp must be in UTC format, e.g. "2025-10-09T01:13:34.038262Z". See `$ gcloud topic datetimes` for more information.
+                    no-validate-only: If true, the failover will be validated but not executed.
                     primary-replica: The primary replica region to failover to.
                     validate-only: If true, the failover will be validated but not executed.
             - name: get-iam-policy
               description: Get the IAM policy for a BigLake Iceberg REST catalog.
               documentation:
-                command: Get the IAM policy for a BigLake Iceberg REST catalog.
+                command: Gets the IAM policy for a BigLake Iceberg REST catalog.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
             - name: list
               description: List BigLake Iceberg REST catalogs.
               documentation:
                 command: List BigLake Iceberg REST catalogs.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
             - name: set-iam-policy
               description: Set the IAM policy for a BigLake Iceberg REST catalog.
               documentation:
-                command: Set the IAM policy for a BigLake Iceberg REST catalog.
+                command: Sets the IAM policy for a BigLake Iceberg REST catalog.
             - name: update
               description: Update a BigLake Iceberg REST catalog.
               documentation:
                 command: Update a BigLake Iceberg REST catalog.
                 flag:
-                    catalog-type: Catalog type to update the catalog with.
+                    catalog-type: |-
+                        Catalog type to update the catalog with. Currently only updating to a BigLake or Lakehouse catalog type is supported. _CATALOG_TYPE_ must be one of:
+                        +
+                        *biglake*::: BigLake Iceberg catalog. Catalog type which allows namespaces and tables within a catalog to be mapped to locations beyond the catalog's designated default. Note: biglake and lakehouse catalog types are the same.
+                        *lakehouse*::: BigLake Iceberg catalog. Catalog type which allows namespaces and tables within a catalog to be mapped to locations beyond the catalog's designated default. Note: biglake and lakehouse catalog types are the same.
+                        :::
+                        +
                     clear-kms-key: Clear the Cloud KMS key for the catalog and revert to Google-managed encryption.
-                    credential-mode: Credential mode to create the catalog with.
-                    cross-cloud-cache: Whether to enable caching of remote data on Google Cloud.
+                    credential-mode: |-
+                        Credential mode to create the catalog with. _CREDENTIAL_MODE_ must be one of:
+                        +
+                        *end-user*::: Use end user credentials to access the catalog.
+                        *vended-credentials*::: Use vended credentials to access the catalog.
+                        :::
+                        +
+                    cross-cloud-cache: 'Whether to enable caching of remote data on Google Cloud. This may result in data being temporarily persisted on Google Cloud. _MODE_ must be one of: *enabled*, *disabled*.'
                     description: Description of the resource.
-                    federated-catalog-identity-mode: The identity mode for the federated catalog.
+                    federated-catalog-identity-mode: |-
+                        The identity mode for the federated catalog. _FEDERATED_CATALOG_IDENTITY_MODE_ must be one of:
+                        +
+                        *service-identity*::: Queries execute using the BigLake service account.
+                        *user-identity-federation*::: Queries execute using the end user's identity and are propagated to the remote catalog. Identity federation must be configured in the remote catalog.
+                        :::
+                        +
                     glue-aws-role-arn: The AWS role ARN of the Glue catalog that the BigLake federated catalog will assume to access the catalog.
-                    kms-key: ID of the key or fully qualified identifier for the key.
-                    kms-keyring: The KMS keyring of the key.
-                    kms-location: The Google Cloud location for the key.
-                    kms-project: The Google Cloud project for the key.
-                    metadata-service-directory-name: The service directory resource name used to route metadata layer traffic with the remote catalog over a private network connection, in the format `projects/{project_id}/locations/{location}/namespaces/{namespace}/services/{service_name}`.
-                    namespace-filters: Filters to determine which namespaces are included in the refresh process.
-                    refresh-interval: Interval for refreshing metadata from the remote catalog (e.g., "1hr5m30s").
-                    restricted-locations: Additional Google Cloud Storage buckets and locations (e.g., `gs://my-other-bucket/...`) that are permitted for use by resources within a catalog.
+                    kms-key: |-
+                        ID of the key or fully qualified identifier for the key.
+                        +
+                        To set the `kms-key` attribute:
+                        * provide the argument `--kms-key` on the command line.
+                    kms-keyring: |-
+                        The KMS keyring of the key.
+                        +
+                        To set the `kms-keyring` attribute:
+                        * provide the argument `--kms-key` on the command line with a fully specified name;
+                        * provide the argument `--kms-keyring` on the command line.
+                    kms-location: |-
+                        The Google Cloud location for the key.
+                        +
+                        To set the `kms-location` attribute:
+                        * provide the argument `--kms-key` on the command line with a fully specified name;
+                        * provide the argument `--kms-location` on the command line.
+                    kms-project: |-
+                        The Google Cloud project for the key.
+                        +
+                        To set the `kms-project` attribute:
+                        * provide the argument `--kms-key` on the command line with a fully specified name;
+                        * provide the argument `--kms-project` on the command line;
+                        * set the property `core/project`.
+                    metadata-service-directory-name: The service directory resource name used to route metadata layer traffic with the remote catalog over a private network connection, in the format `projects/{project_id}/locations/{location}/namespaces/{namespace}/services/{service_name}`. This is used to retrieve catalog metadata (such as Iceberg configurations, namespaces, and tables) and to fetch OAuth tokens. See https://docs.cloud.google.com/lakehouse/docs/set-up-cross-cloud-lakehouse#setup-cci.
+                    namespace-filters: Filters to determine which namespaces are included in the refresh process. Empty list means include all namespaces.
+                    no-clear-kms-key: Clear the Cloud KMS key for the catalog and revert to Google-managed encryption.
+                    refresh-interval: Interval for refreshing metadata from the remote catalog (e.g., "1hr5m30s"). Defaults to seconds if no unit is specified. If unset, the refresh interval will be set to 0s (background refresh disabled).
+                    restricted-locations: Additional Google Cloud Storage buckets and locations (e.g., `gs://my-other-bucket/...`) that are permitted for use by resources within a catalog. This field is currently only used for BigLake catalogs.If `restricted_locations` is empty and unrestricted catalog creation is enabled, all accessible locations are allowed. Otherwise, only `default_location` and locations in this list are allowed.
                     secret-name: Resource name of the Secret Manager secret, in the format `projects/{project_id}/locations/{location}/secrets/{secret_id}` or `projects/{project_id}/locations/{location}/secrets/{secret_id}/versions/{version_id}`.
-                    service-directory-name: The service directory resource name for request routing, in the format `projects/{project_id}/locations/{location}/namespaces/{namespace}/services/{service_name}`.
+                    service-directory-name: The service directory resource name for request routing, in the format `projects/{project_id}/locations/{location}/namespaces/{namespace}/services/{service_name}`. see https://docs.cloud.google.com/lakehouse/docs/set-up-cross-cloud-lakehouse#setup-cci.
                     snowflake-role: The specific role to request for the Snowflake catalog.
-                    unity-service-principal-application-id: Optional.
+                    unity-service-principal-application-id: Optional. The application ID of the Databricks service principal that will be used to access the Unity Catalog in the OIDC authentication flow. With OIDC, the secret-name argument is not used.
           documentation:
             command: Manage BigLake Iceberg REST catalogs.
         - name: namespaces
@@ -423,54 +926,132 @@ commands:
               documentation:
                 command: Create a BigLake Iceberg REST namespace.
                 flag:
-                    catalog: The Iceberg Catalog for the resource.
+                    catalog: |-
+                        The Iceberg Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `namespace` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
                     properties: Properties associated with the namespace.
             - name: delete
               description: Delete a BigLake Iceberg REST namespace.
               documentation:
                 command: Delete a BigLake Iceberg REST namespace.
                 flag:
-                    catalog: The Iceberg Catalog for the resource.
+                    catalog: |-
+                        The Iceberg Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `namespace` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
             - name: describe
               description: Describe a BigLake Iceberg REST namespace.
               documentation:
                 command: Describe a BigLake Iceberg REST namespace.
                 flag:
-                    catalog: The Iceberg Catalog for the resource.
+                    catalog: |-
+                        The Iceberg Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `namespace` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
             - name: get-iam-policy
               description: Get the IAM policy for a BigLake Iceberg REST catalog namespace.
               documentation:
-                command: Get the IAM policy for a BigLake Iceberg REST catalog namespace.
+                command: Gets the IAM policy for a BigLake Iceberg REST catalog namespace.
                 flag:
-                    catalog: The Iceberg Catalog for the resource.
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    catalog: |-
+                        The Iceberg Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `namespace` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
             - name: list
               description: List BigLake Iceberg REST namespaces.
               documentation:
                 command: List BigLake Iceberg REST namespaces.
                 flag:
-                    catalog: ID of the catalog or fully qualified identifier for the catalog.
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    catalog: |-
+                        ID of the catalog or fully qualified identifier for the catalog.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `--catalog` on the command line.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
             - name: set-iam-policy
               description: Set the IAM policy for a BigLake Iceberg REST catalog namespace.
               documentation:
-                command: Set the IAM policy for a BigLake Iceberg REST catalog namespace.
+                command: Sets the IAM policy for a BigLake Iceberg REST catalog namespace.
                 flag:
-                    catalog: The Iceberg Catalog for the resource.
+                    catalog: |-
+                        The Iceberg Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `namespace` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
             - name: update
               description: Update a BigLake Iceberg REST namespace.
               documentation:
                 command: Update a BigLake Iceberg REST namespace.
                 flag:
-                    catalog: The Iceberg Catalog for the resource.
+                    catalog: |-
+                        The Iceberg Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `namespace` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
                     clear-properties: Clear all properties from the namespace.
+                    no-clear-properties: Clear all properties from the namespace.
                     remove-properties: List of properties to remove.
                     update-properties: List of properties to update or add.
           documentation:
@@ -483,71 +1064,194 @@ commands:
               documentation:
                 command: Create a BigLake Iceberg table.
                 flag:
-                    catalog: The Iceberg Catalog for the resource.
-                    create-from-file: Path to a JSON file containing the table creation request.
-                    namespace: ID of the namespace or fully qualified identifier for the namespace.
+                    catalog: |-
+                        The Iceberg Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `--namespace` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    create-from-file: Path to a JSON file containing the table creation request. The format must follow the Apache Iceberg REST Catalog Open API specification for `CreateTableRequest`. The fields `name` and `schema` must be specified.
+                    namespace: |-
+                        ID of the namespace or fully qualified identifier for the namespace.
+                        +
+                        To set the `namespace` attribute:
+                        * provide the argument `--namespace` on the command line.
             - name: delete
               description: Delete a BigLake Iceberg table.
               documentation:
                 command: Delete a BigLake Iceberg table.
                 flag:
-                    catalog: The Iceberg Catalog for the resource.
-                    namespace: The Iceberg Namespace for the resource.
+                    catalog: |-
+                        The Iceberg Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    namespace: |-
+                        The Iceberg Namespace for the resource.
+                        +
+                        To set the `namespace` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--namespace` on the command line.
             - name: describe
               description: Describe a BigLake Iceberg table.
               documentation:
                 command: Describe a BigLake Iceberg table.
                 flag:
-                    catalog: The Iceberg Catalog for the resource.
-                    namespace: The Iceberg Namespace for the resource.
+                    catalog: |-
+                        The Iceberg Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    namespace: |-
+                        The Iceberg Namespace for the resource.
+                        +
+                        To set the `namespace` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--namespace` on the command line.
                     snapshots: Snapshot to get.
             - name: get-iam-policy
               description: Get the IAM policy for a BigLake Iceberg REST catalog table.
               documentation:
-                command: Get the IAM policy for a BigLake Iceberg REST catalog table.
+                command: Gets the IAM policy for a BigLake Iceberg REST catalog table.
                 flag:
-                    catalog: The Iceberg Catalog for the resource.
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    namespace: The Iceberg Namespace for the resource.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    catalog: |-
+                        The Iceberg Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    namespace: |-
+                        The Iceberg Namespace for the resource.
+                        +
+                        To set the `namespace` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--namespace` on the command line.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
             - name: list
               description: List BigLake Iceberg REST tables.
               documentation:
                 command: List BigLake Iceberg REST tables.
                 flag:
-                    catalog: The Iceberg Catalog for the resource.
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    namespace: ID of the namespace or fully qualified identifier for the namespace.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    catalog: |-
+                        The Iceberg Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `--namespace` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    namespace: |-
+                        ID of the namespace or fully qualified identifier for the namespace.
+                        +
+                        To set the `namespace` attribute:
+                        * provide the argument `--namespace` on the command line.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
             - name: register
               description: Register a BigLake Iceberg table.
               documentation:
                 command: Register a BigLake Iceberg table.
                 flag:
-                    catalog: The Iceberg Catalog for the resource.
+                    catalog: |-
+                        The Iceberg Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
                     metadata-location: Metadata location of the table.
-                    namespace: The Iceberg Namespace for the resource.
+                    namespace: |-
+                        The Iceberg Namespace for the resource.
+                        +
+                        To set the `namespace` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--namespace` on the command line.
+                    no-overwrite: Overwrite the table if it already exists.
                     overwrite: Overwrite the table if it already exists.
             - name: set-iam-policy
               description: Set the IAM policy for a BigLake Iceberg REST catalog table.
               documentation:
-                command: Set the IAM policy for a BigLake Iceberg REST catalog table.
+                command: Sets the IAM policy for a BigLake Iceberg REST catalog table.
                 flag:
-                    catalog: The Iceberg Catalog for the resource.
-                    namespace: The Iceberg Namespace for the resource.
+                    catalog: |-
+                        The Iceberg Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
+                    namespace: |-
+                        The Iceberg Namespace for the resource.
+                        +
+                        To set the `namespace` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--namespace` on the command line.
             - name: update
               description: Update a BigLake Iceberg table.
               documentation:
                 command: Update a BigLake Iceberg table.
                 flag:
-                    catalog: The Iceberg Catalog for the resource.
+                    catalog: |-
+                        The Iceberg Catalog for the resource.
+                        +
+                        To set the `catalog` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--catalog` on the command line.
                     clear-properties: Clear all properties from the namespace.
-                    namespace: The Iceberg Namespace for the resource.
+                    namespace: |-
+                        The Iceberg Namespace for the resource.
+                        +
+                        To set the `namespace` attribute:
+                        * provide the argument `table` on the command line with a fully specified name;
+                        * provide the argument `--namespace` on the command line.
+                    no-clear-properties: Clear all properties from the namespace.
                     remove-properties: List of properties to remove.
                     update-properties: List of properties to update or add.
           documentation:
@@ -555,4 +1259,5 @@ commands:
       documentation:
         command: Biglake Iceberg REST Catalogs.
 documentation:
-    command: Create and manage Google Cloud BigLake resources.
+    command: |
+        The gcloud biglake command group lets you create and manage Google Cloud BigLake resources.

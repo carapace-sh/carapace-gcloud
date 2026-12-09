@@ -8,27 +8,48 @@ commands:
         - name: create
           description: Create a new connectivity test.
           documentation:
-            command: Create a new connectivity test.
+            command: |
+                Create a new connectivity test with the given name.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 bypass-firewall-checks: This boolean controls whether to skip firewall checking.
                 description: The description of the connectivity test.
                 destination-cloud-sql-instance: A Cloud SQL instance URI as the destination endpoint.
                 destination-forwarding-rule: A forwarding rule URI as the destination endpoint.
-                destination-fqdn: A hostname as the destination endpoint.
+                destination-fqdn: A hostname as the destination endpoint. Only applicable for Google Kubernetes Engine.
                 destination-gke-master-cluster: A cluster URI for Google Kubernetes Engine master as the destination endpoint.
                 destination-gke-pod: A GKE Pod URI as the destination endpoint.
                 destination-instance: A Compute Engine instance URI as the destination endpoint.
                 destination-ip-address: The IP address of the destination which can be an external or internal IP.
-                destination-network: A VPC network URI for the destination endpoint.
-                destination-port: The IP protocol port of the destination.
+                destination-network: |-
+                    A VPC network URI for the destination endpoint. Used only when the source is an external
+                    IP address endpoint, and the destination is an internal IP address endpoint.
+                destination-port: |-
+                    The IP protocol port of the destination. Only applicable when protocol is
+                    TCP or UDP.
                 destination-project: Project ID of the destination endpoint.
                 destination-redis-cluster: A Redis cluster URI as the destination endpoint.
                 destination-redis-instance: A Redis instance URI as the destination endpoint.
                 labels: List of label KEY=VALUE pairs to add.
-                other-projects: IDs of other projects involved in the connectivity test, besides
-                protocol: Type of protocol for the test.
-                round-trip: This boolean controls whether return traces (from the destination to the
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-bypass-firewall-checks: |
+                    This boolean controls whether to skip firewall checking.
+                no-round-trip: |
+                    This boolean controls whether return traces (from the destination to the
+                    source) will be additionally calculated if packet successfully reaches
+                    the destination from the source.
+                other-projects: |-
+                    IDs of other projects involved in the connectivity test, besides
+                    the source and destination project.
+                protocol: Type of protocol for the test. When not provided, "TCP" is assumed.
+                round-trip: |-
+                    This boolean controls whether return traces (from the destination to the
+                    source) will be additionally calculated if packet successfully reaches
+                    the destination from the source.
                 source-app-engine-version: App Engine version URI as the source endpoint.
                 source-cloud-function: A Cloud function URI as the source endpoint.
                 source-cloud-run-job: Cloud Run job URI as the source endpoint.
@@ -40,41 +61,90 @@ commands:
                 source-gke-pod: A GKE Pod URI as the source endpoint.
                 source-instance: A Compute Engine instance URI as the source endpoint.
                 source-ip-address: The IP address of the source which can be an external or internal IP.
-                source-network: A VPC network URI for the source endpoint.
-                source-network-type: Type of the network where the source is located.
+                source-network: |-
+                    A VPC network URI for the source endpoint. Used according to the `source-network-type`
+                    flag.
+                source-network-type: |-
+                    Type of the network where the source is located. _SOURCE_NETWORK_TYPE_ must be one of:
+                    +
+                    *gcp-network*::: A VPC network. Should be used for internal IP addresses in VPC networks. The `source-network` field should be set to the URI of this network. Only endpoints within this network will be considered.
+                    *internet*::: Internet. Should be used for internet-routable external IP addresses or IP addresses for global Google APIs and services.
+                    *non-gcp-network*::: A network outside of Google Cloud (for example, an on-premises network or another cloud provider network). Should be used for internal IP addresses outside of Google Cloud. The `source-network`  field should be set to the URI of the VPC network containing a corresponding Cloud VPN tunnel, Cloud Interconnect VLAN attachment, or a router appliance instance. Only endpoints reachable from the provided VPC network via the routes to networks outside of Google Cloud will be considered.
+                    *unspecified*::: Unspecified. The test will analyze all possible IP address locations. This might take longer and produce inaccurate or ambiguous results, so prefer specifying an explicit network type. The `source-project` field should be set to the project where the Google Cloud endpoint is located, or where the endpoint outside of Google Cloud should be reachable from (via routes to networks outside of Google Cloud). The project might also be inferred from the Connectivity Test project or other projects referenced in the request.
+                    :::
+                    +
                 source-project: Project ID of the source endpoint.
         - name: delete
           description: Delete a connectivity test.
           documentation:
-            command: Delete a connectivity test.
+            command: |
+                Delete the specified connectivity test.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
         - name: describe
           description: Describe a connectivity test.
           documentation:
-            command: Describe a connectivity test.
+            command: |
+                Show details of a connectivity test.
         - name: list
           description: List connectivity tests.
           documentation:
-            command: List connectivity tests.
+            command: |
+                List all connectivity tests in the specified project.
+
+                You can specify the maximum number of connectivity tests to list using the
+                `--limit` flag.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: rerun
           description: Rerun a connectivity test.
           documentation:
-            command: Rerun a connectivity test.
+            command: |
+                Rerun the specified connectivity test.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
         - name: update
           description: Update an existing connectivity test.
           documentation:
-            command: Update an existing connectivity test.
+            command: |
+                Update an existing connectivity test with the given name.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                bypass-firewall-checks: This boolean controls whether to skip firewall checking.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                bypass-firewall-checks: |-
+                    This boolean controls whether to skip firewall checking. Use
+                    --no-bypass-firewall-checks to disable.
                 clear-destination-cloud-sql-instance: Clear existing destination Cloud SQL instance.
                 clear-destination-forwarding-rule: Clear existing destination forwarding rule.
                 clear-destination-gke-master-cluster: Clear existing destination cluster for Google Kubernetes Engine master.
@@ -97,20 +167,76 @@ commands:
                 description: The description of the connectivity test.
                 destination-cloud-sql-instance: A Cloud SQL instance URI as the destination endpoint.
                 destination-forwarding-rule: A forwarding rule URI as the destination endpoint.
-                destination-fqdn: A hostname as the destination endpoint.
+                destination-fqdn: A hostname as the destination endpoint. Only applicable for Google Kubernetes Engine.
                 destination-gke-master-cluster: A cluster URI for Google Kubernetes Engine master as the destination endpoint.
                 destination-gke-pod: A GKE Pod URI as the destination endpoint.
                 destination-instance: A Compute Engine instance URI as the destination endpoint.
                 destination-ip-address: The IP address of the destination which can be an external or internal IP.
-                destination-network: A VPC network URI for the destination endpoint.
-                destination-port: The IP protocol port of the destination.
+                destination-network: |-
+                    A VPC network URI for the destination endpoint. Used only when the source is an external
+                    IP address endpoint, and the destination is an internal IP address endpoint.
+                destination-port: |-
+                    The IP protocol port of the destination. Only applicable when protocol is
+                    TCP or UDP.
                 destination-project: Project ID of the destination endpoint.
                 destination-redis-cluster: A Redis cluster URI as the destination endpoint.
                 destination-redis-instance: A Redis instance URI as the destination endpoint.
                 labels: List of label KEY=VALUE pairs to add.
-                other-projects: IDs of other projects involved in the connectivity test, besides
-                protocol: Type of protocol for the test.
-                round-trip: This boolean controls whether return traces (from the destination to the
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-bypass-firewall-checks: |
+                    This boolean controls whether to skip firewall checking. Use
+                    --no-bypass-firewall-checks to disable.
+                no-clear-destination-cloud-sql-instance: |
+                    Clear existing destination Cloud SQL instance.
+                no-clear-destination-forwarding-rule: |
+                    Clear existing destination forwarding rule.
+                no-clear-destination-gke-master-cluster: |
+                    Clear existing destination cluster for Google Kubernetes Engine master.
+                no-clear-destination-gke-pod: |
+                    Clear existing destination GKE Pod.
+                no-clear-destination-instance: Clear existing destination instance.
+                no-clear-destination-ip-address: |
+                    Clear existing destination IP address.
+                no-clear-destination-redis-cluster: |
+                    Clear existing destination Redis Cluster.
+                no-clear-destination-redis-instance: |
+                    Clear existing destination Redis Instance.
+                no-clear-source-app-engine-version: |
+                    Clear existing source App Engine version.
+                no-clear-source-cloud-function: |
+                    Clear existing source Cloud function.
+                no-clear-source-cloud-run-job: |
+                    Clear existing source Cloud Run job.
+                no-clear-source-cloud-run-revision: |
+                    Clear existing source Cloud Run revision.
+                no-clear-source-cloud-sql-instance: |
+                    Clear existing source Cloud SQL instance.
+                no-clear-source-datastream-private-connection: |
+                    Clear existing source Datastream private connection.
+                no-clear-source-dms-private-connection: |
+                    Clear existing source DMS private connection.
+                no-clear-source-gke-master-cluster: |
+                    Clear existing source cluster for Google Kubernetes Engine master.
+                no-clear-source-gke-pod: |
+                    Clear existing source GKE Pod.
+                no-clear-source-instance: |
+                    Clear existing source instance.
+                no-clear-source-ip-address: |
+                    Clear existing source IP address.
+                no-round-trip: |
+                    This boolean controls whether return traces (from the destination to the
+                    source) will be additionally calculated if packet successfully reaches
+                    the destination from the source. Use --no-round-trip to disable.
+                other-projects: |-
+                    IDs of other projects involved in the connectivity test, besides
+                    the source and destination project.
+                protocol: Type of protocol for the test. When not provided, "TCP" is assumed.
+                round-trip: |-
+                    This boolean controls whether return traces (from the destination to the
+                    source) will be additionally calculated if packet successfully reaches
+                    the destination from the source. Use --no-round-trip to disable.
                 source-app-engine-version: App Engine version URI as the source endpoint.
                 source-cloud-function: A Cloud function URI as the source endpoint.
                 source-cloud-run-job: Cloud Run job URI as the source endpoint.
@@ -122,8 +248,18 @@ commands:
                 source-gke-pod: A GKE Pod URI as the source endpoint.
                 source-instance: A Compute Engine instance URI as the source endpoint.
                 source-ip-address: The IP address of the source which can be an external or internal IP.
-                source-network: A VPC network URI for the source endpoint.
-                source-network-type: Type of the network where the source is located.
+                source-network: |-
+                    A VPC network URI for the source endpoint. Used according to the `source-network-type`
+                    flag.
+                source-network-type: |-
+                    Type of the network where the source is located. _SOURCE_NETWORK_TYPE_ must be one of:
+                    +
+                    *gcp-network*::: A VPC network. Should be used for internal IP addresses in VPC networks. The `source-network` field should be set to the URI of this network. Only endpoints within this network will be considered.
+                    *internet*::: Internet. Should be used for internet-routable external IP addresses or IP addresses for global Google APIs and services.
+                    *non-gcp-network*::: A network outside of Google Cloud (for example, an on-premises network or another cloud provider network). Should be used for internal IP addresses outside of Google Cloud. The `source-network`  field should be set to the URI of the VPC network containing a corresponding Cloud VPN tunnel, Cloud Interconnect VLAN attachment, or a router appliance instance. Only endpoints reachable from the provided VPC network via the routes to networks outside of Google Cloud will be considered.
+                    *unspecified*::: Unspecified. The test will analyze all possible IP address locations. This might take longer and produce inaccurate or ambiguous results, so prefer specifying an explicit network type. The `source-project` field should be set to the project where the Google Cloud endpoint is located, or where the endpoint outside of Google Cloud should be reachable from (via routes to networks outside of Google Cloud). The project might also be inferred from the Connectivity Test project or other projects referenced in the request.
+                    :::
+                    +
                 source-project: Project ID of the source endpoint.
       documentation:
         command: Manage Network Management ConnectivityTests.
@@ -133,84 +269,224 @@ commands:
         - name: create
           description: Create a Network Monitoring Provider.
           documentation:
-            command: Create a Network Monitoring Provider.
+            command: |-
+                Create a new Network Monitoring Provider.
+
+                To create this resource for the first time in a Google Cloud project, you must use the Cloud Console to accept the Broadcom Terms of Service (TOS).
+
+                Note: The only supported location for these resources is `global`.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                location: The location id of the networkMonitoringProvider resource.
-                provider-type: Type of the NetworkMonitoringProvider.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The location id of the networkMonitoringProvider resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `network_monitoring_provider` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                provider-type: |-
+                    Type of the NetworkMonitoringProvider. _PROVIDER_TYPE_ must be (only one value is supported):
+                    +
+                    *external*::: External provider.
+                    :::
+                    +
         - name: delete
           description: Delete a Network Monitoring Provider.
           documentation:
-            command: Delete a Network Monitoring Provider.
+            command: |-
+                Delete a specific Network Monitoring Provider.
+
+                Note: The only supported location for these resources is `global`.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                force: If set to true, any nested [MonitoringPoints][google.cloud.networkmanagement.v1.MonitoringPoint],
-                location: The location id of the networkMonitoringProvider resource.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                force: |-
+                    If set to true, any nested [MonitoringPoints][google.cloud.networkmanagement.v1.MonitoringPoint],
+                    [NetworkPaths][google.cloud.networkmanagement.v1.NetworkPath] and [WebPaths][google.cloud.networkmanagement.v1.WebPath] resources from this
+                    [NetworkMonitoringProvider][google.cloud.networkmanagement.v1.NetworkMonitoringProvider] will also be deleted.
+                    Otherwise, the request will only work if there are no nested resources.
+                location: |-
+                    The location id of the networkMonitoringProvider resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `network_monitoring_provider` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-force: |-
+                    If set to true, any nested [MonitoringPoints][google.cloud.networkmanagement.v1.MonitoringPoint],
+                    [NetworkPaths][google.cloud.networkmanagement.v1.NetworkPath] and [WebPaths][google.cloud.networkmanagement.v1.WebPath] resources from this
+                    [NetworkMonitoringProvider][google.cloud.networkmanagement.v1.NetworkMonitoringProvider] will also be deleted.
+                    Otherwise, the request will only work if there are no nested resources.
         - name: describe
           description: Describe a Network Monitoring Provider.
           documentation:
-            command: Describe a Network Monitoring Provider.
+            command: |-
+                Get details about a specific Network Monitoring Provider.
+
+                Note: The only supported location for these resources is `global`.
             flag:
-                location: The location id of the networkMonitoringProvider resource.
+                location: |-
+                    The location id of the networkMonitoringProvider resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `network_monitoring_provider` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: generate-monitoring-point-config
           description: Generate a monitoring point config.
           documentation:
             command: Generate a monitoring point config.
             flag:
-                location: The location id of the networkMonitoringProvider resource.
+                location: |-
+                    The location id of the networkMonitoringProvider resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `network_monitoring_provider` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: generate-provider-access-token
           description: Generate a provider access token.
           documentation:
-            command: Generate a provider access token.
+            command: |-
+                Exchanges a valid Google Cloud access token for a temporary access token that can be used to authenticate requests to the partner's platform API.
+
+                The generated partner's access token's lifetime is tied to the input Google Cloud access token; it will expire when the Google Cloud token expires. This token is necessary for any direct API interactions with partner's resources.
+
+                Note: The only supported location for these resources is `global`.
             flag:
                 gcp-access-token: Google Cloud access token.
-                location: The location id of the networkMonitoringProvider resource.
+                location: |-
+                    The location id of the networkMonitoringProvider resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `network_monitoring_provider` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: list
           description: List Network Monitoring Providers.
           documentation:
-            command: List Network Monitoring Providers.
+            command: |-
+                List all Network Monitoring Providers for a given project.
+
+                Note: The only supported location for these resources is `global`.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: monitoring-points
           description: A Monitoring Point is an agent within your network or application infrastructure that sends probes and reports the results to AppNeta.
           commands:
             - name: describe
               description: Describe a Monitoring Point.
               documentation:
-                command: Describe a Monitoring Point.
+                command: |-
+                    Get details about a specific Monitoring Point.
+
+                    Note: The only supported location for these resources is `global`.
                 flag:
-                    location: The location id of the monitoringPoint resource.
-                    network-monitoring-provider: The networkMonitoringProvider id of the monitoringPoint resource.
+                    location: |-
+                        The location id of the monitoringPoint resource.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `monitoring_point` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    network-monitoring-provider: |-
+                        The networkMonitoringProvider id of the monitoringPoint resource.
+                        +
+                        To set the `network-monitoring-provider` attribute:
+                        * provide the argument `monitoring_point` on the command line with a fully specified name;
+                        * provide the argument `--network-monitoring-provider` on the command line.
             - name: download-install-script
               description: Download an installation script for a Monitoring Point.
               documentation:
-                command: Download an installation script for a Monitoring Point.
+                command: |
+                    Downloads an installation script for a Monitoring Point for a given
+                    Network Monitoring Provider.
+
+                    The command downloads a tarball for `--monitoring-point-type=container`
+                    or `--monitoring-point-type=helm`, or a zip file for
+                    `--monitoring-point-type=aws-ec2`, `--monitoring-point-type=azure-vm`,
+                    `--monitoring-point-type=gce-vm`, `--monitoring-point-type=kvm` or
+                    `--monitoring-point-type=vmware`.
+
+                    The `--network-monitoring-provider`, `--location`, `--monitoring-point-type`,
+                    and `--hostname` arguments are required for all Monitoring Points.
+                    Additional arguments depend on the value of `--monitoring-point-type`.
+
+                    If `--monitoring-point-type=aws-ec2`,
+                    `--monitoring-point-type=azure-vm`,
+                    `--monitoring-point-type=container`, `--monitoring-point-type=gce-vm`,
+                    or `--monitoring-point-type=helm` is specified, no other flags are
+                    required, and flags like `--password`, `--time-zone`, `--use-dhcp`, and
+                    `--static-ip-address` are not allowed.
+
+                    If `--monitoring-point-type=kvm` or `--monitoring-point-type=vmware`
+                    is specified, `--password` and `--time-zone` are also required.
+                    You must also specify either `--use-dhcp` for DHCP configurations or
+                    `--static-ip-address` for static IP configurations. If using
+                    `--static-ip-address`, `--gateway-address` and `--dns-server-address`
+                    are also required.
                 flag:
-                    dns-server-address: Primary DNS server address.
-                    dns-server-secondary-address: Secondary DNS server address.
-                    domain: Domain name of the Monitoring Point.
-                    gateway-address: Gateway IP address.
+                    dns-server-address: Primary DNS server address. Required if `--static-ip-address` is specified.
+                    dns-server-secondary-address: Secondary DNS server address. Used with `--static-ip-address`.
+                    domain: Domain name of the Monitoring Point. Used with `--static-ip-address`.
+                    gateway-address: Gateway IP address. Required if `--static-ip-address` is specified.
                     hostname: 'The hostname of the Monitoring Point (example: `test-vm`).'
                     location: The location of the Network Monitoring Provider (example:, `global`).
-                    monitoring-point-type: The type of the Monitoring Point.
+                    monitoring-point-type: 'The type of the Monitoring Point. _MONITORING_POINT_TYPE_ must be one of: *aws-ec2*, *azure-vm*, *container*, *gce-vm*, *helm*, *kvm*, *vmware*.'
                     netmask: 'Network mask (example: "255.255.255.0"). Used with `--static-ip-address`.'
                     network-monitoring-provider: The ID of the Network Monitoring Provider.
-                    ntp-server-address: Primary NTP server address (IP address or FQDN).
-                    ntp-server-secondary-address: Secondary NTP server address (IP address or FQDN).
+                    no-use-dhcp: Whether to use DHCP for IP address configuration. Allowed for types KVM and VMWARE only.
+                    ntp-server-address: Primary NTP server address (IP address or FQDN). Allowed for types KVM and VMWARE only.
+                    ntp-server-secondary-address: Secondary NTP server address (IP address or FQDN). Allowed for types KVM and VMWARE only.
                     output-file: The path to save the downloaded install script.
-                    password: Password for logging into the Monitoring Point.
-                    static-ip-address: Static IP address of the Monitoring Point.
-                    time-zone: 'Time zone ID for the Monitoring Point (example:  `America/Los_Angeles`).'
-                    use-dhcp: Whether to use DHCP for IP address configuration.
+                    password: Password for logging into the Monitoring Point. Required for types KVM and VMWARE, not allowed for CONTAINER.
+                    static-ip-address: Static IP address of the Monitoring Point. If specified, `--gateway-address` and `--dns-server-address` are required.
+                    time-zone: 'Time zone ID for the Monitoring Point (example:  `America/Los_Angeles`). Required for types KVM and VMWARE, not allowed for CONTAINER.'
+                    use-dhcp: Whether to use DHCP for IP address configuration. Allowed for types KVM and VMWARE only.
             - name: download-recreate-install-script
               description: Download an installation script for recreating a Monitoring Point.
               documentation:
-                command: Download an installation script for recreating a Monitoring Point.
+                command: |
+                    Downloads an installation script for recreating a specific Container Monitoring Point.
+                    The response is a tarball file.
                 flag:
                     hostname: The hostname of the Monitoring Point, e.g. "test-vm".
                     location: 'The location of the Network Monitoring Provider (example: `global`).'
@@ -220,7 +496,9 @@ commands:
             - name: download-server-connect-config
               description: Download the server connect configuration.
               documentation:
-                command: Download the server connect configuration.
+                command: |
+                    Downloads the server connect configuration for a given Network Monitoring Provider.
+                    The response is a zip file.
                 flag:
                     location: 'The location of the Network Monitoring Provider (example: `global`).'
                     network-monitoring-provider: The ID of the Network Monitoring Provider.
@@ -228,39 +506,128 @@ commands:
             - name: list
               description: List Monitoring Points.
               documentation:
-                command: List Monitoring Points.
+                command: |-
+                    List all Monitoring Points for a given Network Monitoring Provider.
+
+                    Note: The only supported location for these resources is `global`.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    location: The location id of the networkMonitoringProvider resource.
-                    network-monitoring-provider: ID of the networkMonitoringProvider or fully qualified identifier for the networkMonitoringProvider.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The location id of the networkMonitoringProvider resource.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--network-monitoring-provider` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    network-monitoring-provider: |-
+                        ID of the networkMonitoringProvider or fully qualified identifier for the networkMonitoringProvider.
+                        +
+                        To set the `network-monitoring-provider` attribute:
+                        * provide the argument `--network-monitoring-provider` on the command line.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
           documentation:
-            command: A Monitoring Point is an agent within your network or application infrastructure that sends probes and reports the results to AppNeta.
+            command: The Monitoring Point can also be the target.
         - name: network-paths
           description: A Network Path represents the hop-by-hop route and active network delivery quality between a Monitoring Point (source) and a target destination.
           commands:
             - name: describe
               description: Describe a Network Path.
               documentation:
-                command: Describe a Network Path.
+                command: |-
+                    Get details about a specific Network Path.
+
+                    Note: The only supported location for these resources is `global`.
                 flag:
-                    location: The location id of the networkPath resource.
-                    network-monitoring-provider: The networkMonitoringProvider id of the networkPath resource.
+                    location: |-
+                        The location id of the networkPath resource.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `network_path` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    network-monitoring-provider: |-
+                        The networkMonitoringProvider id of the networkPath resource.
+                        +
+                        To set the `network-monitoring-provider` attribute:
+                        * provide the argument `network_path` on the command line with a fully specified name;
+                        * provide the argument `--network-monitoring-provider` on the command line.
             - name: list
               description: List Network Paths.
               documentation:
-                command: List Network Paths.
+                command: |-
+                    List all Network Paths for a given Network Monitoring Provider.
+
+                    Note: The only supported location for these resources is `global`.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    location: The location id of the networkMonitoringProvider resource.
-                    network-monitoring-provider: ID of the networkMonitoringProvider or fully qualified identifier for the networkMonitoringProvider.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The location id of the networkMonitoringProvider resource.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--network-monitoring-provider` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    network-monitoring-provider: |-
+                        ID of the networkMonitoringProvider or fully qualified identifier for the networkMonitoringProvider.
+                        +
+                        To set the `network-monitoring-provider` attribute:
+                        * provide the argument `--network-monitoring-provider` on the command line.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
           documentation:
             command: A Network Path represents the hop-by-hop route and active network delivery quality between a Monitoring Point (source) and a target destination.
         - name: web-paths
@@ -269,42 +636,115 @@ commands:
             - name: describe
               description: Describe a Web Path.
               documentation:
-                command: Describe a Web Path.
+                command: |-
+                    Get details about a specific Web Path.
+
+                    Note: The only supported location for these resources is `global`.
                 flag:
-                    location: The location id of the webPath resource.
-                    network-monitoring-provider: The networkMonitoringProvider id of the webPath resource.
+                    location: |-
+                        The location id of the webPath resource.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `web_path` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    network-monitoring-provider: |-
+                        The networkMonitoringProvider id of the webPath resource.
+                        +
+                        To set the `network-monitoring-provider` attribute:
+                        * provide the argument `web_path` on the command line with a fully specified name;
+                        * provide the argument `--network-monitoring-provider` on the command line.
             - name: list
               description: List Web Paths.
               documentation:
-                command: List Web Paths.
+                command: |-
+                    List all Web Paths for a given Network Monitoring Provider.
+
+                    Note: The only supported location for these resources is `global`.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    location: The location id of the networkMonitoringProvider resource.
-                    network-monitoring-provider: ID of the networkMonitoringProvider or fully qualified identifier for the networkMonitoringProvider.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The location id of the networkMonitoringProvider resource.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--network-monitoring-provider` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    network-monitoring-provider: |-
+                        ID of the networkMonitoringProvider or fully qualified identifier for the networkMonitoringProvider.
+                        +
+                        To set the `network-monitoring-provider` attribute:
+                        * provide the argument `--network-monitoring-provider` on the command line.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
           documentation:
             command: A Web Path represents a monitored web application or URL, assessed from a monitoring point to measure performance and availability.
       documentation:
-        command: A Network Monitoring Provider manages the enablement state of the Network Insights service.
+        command: The service is considered enabled when provider resource is in 'ACTIVE' state.
     - name: operations
       description: Manage Network Management operations.
       commands:
         - name: describe
           description: Describe a Network Management operation.
           documentation:
-            command: Describe a Network Management operation.
+            command: |
+                Describe a Network Management operation given a valid operation name.
         - name: list
           description: List Network Management operations.
           documentation:
-            command: List Network Management operations.
+            command: |
+                List all Network Management operations in the specified project.
+
+                You can specify the maximum number of operations to list using the
+                `--limit` flag.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
       documentation:
         command: Manage Network Management operations.
     - name: vpc-flow-logs-configs
@@ -313,102 +753,504 @@ commands:
         - name: create
           description: Creates a new VPC Flow Logs configuration.
           documentation:
-            command: Creates a new VPC Flow Logs configuration.
+            command: |-
+                Creates a new VPC Flow Logs configuration.
+
+                Project-level configuration: Specify a target resource, either: --subnet, --network, --interconnect-attachment, or --vpn-tunnel
+
+                Organization-level configuration: Specify the --organization flag without a target resource to apply the configuration across an entire organization.
+
+                The --location=global flag is always required.
             flag:
-                aggregation-interval: The aggregation interval for the logs.
-                async: Return immediately, without waiting for the operation in progress to
-                connection-logging: Whether to enable connection logging.
-                cross-project-metadata: Determines whether to include cross project annotations in the logs.
-                description: The user-supplied description of the VPC Flow Logs configuration.
+                aggregation-interval: |-
+                    The aggregation interval for the logs. Default value is INTERVAL_5_SEC. _AGGREGATION_INTERVAL_ must be one of:
+                    +
+                    *interval-1-min*::: Aggregate logs in 1m intervals.
+                    *interval-10-min*::: Aggregate logs in 10m intervals.
+                    *interval-15-min*::: Aggregate logs in 15m intervals.
+                    *interval-30-sec*::: Aggregate logs in 30s intervals.
+                    *interval-5-min*::: Aggregate logs in 5m intervals.
+                    *interval-5-sec*::: Aggregate logs in 5s intervals.
+                    :::
+                    +
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                connection-logging: |-
+                    Whether to enable connection logging. Default value is
+                    CONNECTION_LOGGING_DISABLED when unspecified. Not valid for VPN Tunnel
+                    or Interconnect Attachment targets. _CONNECTION_LOGGING_ must be one of:
+                    +
+                    *connection-logging-disabled*::: When CONNECTION_LOGGING_DISABLED, connection logging is disabled.
+                    *connection-logging-enabled*::: When CONNECTION_LOGGING_ENABLED, connection logs are generated for connection attempts.
+                    *disabled*::: When disabled, connection logging is disabled.
+                    *enabled*::: When enabled, connection logs are generated for connection attempts.
+                    :::
+                    +
+                cross-project-metadata: |-
+                    Determines whether to include cross project annotations in the logs.
+                    This field is available only for organization configurations. If not
+                    specified in org configs will be set to CROSS_PROJECT_METADATA_ENABLED. _CROSS_PROJECT_METADATA_ must be one of:
+                    +
+                    *cross-project-metadata-disabled*::: When CROSS_PROJECT_METADATA_DISABLED, metadata from other projects will
+                    not be included in the logs.
+                    *cross-project-metadata-enabled*::: When CROSS_PROJECT_METADATA_ENABLED, metadata from other projects will be
+                    included in the logs.
+                    :::
+                    +
+                description: |-
+                    The user-supplied description of the VPC Flow Logs configuration.
+                    Maximum of 512 characters.
                 filter-expr: Export filter used to define which VPC Flow Logs should be logged.
-                flow-sampling: The value of the field must be in (0, 1].
-                interconnect-attachment: Traffic will be logged from the Interconnect Attachment.
-                labels: Resource labels to represent user-provided metadata.
-                location: The location id of the vpcFlowLogsConfig resource.
-                metadata: Configures whether all, none or a subset of metadata fields should be
-                metadata-fields: Custom metadata fields to include in the reported VPC flow logs.
-                network: Traffic will be logged from VMs, VPN tunnels and Interconnect Attachments
-                organization: The organization id of the vpcFlowLogsConfig resource.
-                state: The state of the VPC Flow Log configuration.
-                subnet: Traffic will be logged from VMs within the subnetwork.
-                vpn-tunnel: Traffic will be logged from the VPN Tunnel.
+                flow-sampling: |-
+                    The value of the field must be in (0, 1]. The sampling rate of VPC Flow
+                    Logs where 1.0 means all collected logs are reported.
+                    Setting the sampling rate to 0.0 is not allowed. If you want to disable VPC
+                    Flow Logs, use the state field instead.
+                    Default value is 1.0.
+                interconnect-attachment: |-
+                    Traffic will be logged from the Interconnect Attachment.
+                    Format:
+                    projects/{project_id}/regions/{region}/interconnectAttachments/{name}
+                labels: |-
+                    Resource labels to represent user-provided metadata.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: |-
+                    The location id of the vpcFlowLogsConfig resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `vpc_flow_logs_config` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                metadata: |-
+                    Configures whether all, none or a subset of metadata fields should be
+                    added to the reported VPC flow logs.
+                    Default value is INCLUDE_ALL_METADATA. _METADATA_ must be one of:
+                    +
+                    *custom-metadata*::: Include only custom fields (specified in metadata_fields).
+                    *exclude-all-metadata*::: Exclude all metadata fields.
+                    *include-all-metadata*::: Include all metadata fields.
+                    :::
+                    +
+                metadata-fields: |-
+                    Custom metadata fields to include in the reported VPC flow logs.
+                    Can only be specified if "metadata" was set to CUSTOM_METADATA.
+                network: |-
+                    Traffic will be logged from VMs, VPN tunnels and Interconnect Attachments
+                    within the network.
+                    Format: projects/{project_id}/global/networks/{name}
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                organization: |-
+                    The organization id of the vpcFlowLogsConfig resource.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `vpc_flow_logs_config` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line. Must be specified for resource of type [networkmanagement.organizations.locations.vpcFlowLogsConfigs].
+                state: |-
+                    The state of the VPC Flow Log configuration. Default value is ENABLED.
+                    When creating a new configuration, it must be enabled.
+                    Setting state=DISABLED will pause the log generation for this config. _STATE_ must be one of:
+                    +
+                    *disabled*::: When DISABLED, this configuration will not generate logs.
+                    *enabled*::: When ENABLED, this configuration will generate logs.
+                    :::
+                    +
+                subnet: |-
+                    Traffic will be logged from VMs within the subnetwork.
+                    Format: projects/{project_id}/regions/{region}/subnetworks/{name}
+                vpn-tunnel: |-
+                    Traffic will be logged from the VPN Tunnel.
+                    Format: projects/{project_id}/regions/{region}/vpnTunnels/{name}
         - name: delete
           description: Deletes the specified VPC Flow Logs configuration.
           documentation:
             command: Deletes the specified VPC Flow Logs configuration.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                location: The location id of the vpcFlowLogsConfig resource.
-                organization: The organization id of the vpcFlowLogsConfig resource.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The location id of the vpcFlowLogsConfig resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `vpc_flow_logs_config` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                organization: |-
+                    The organization id of the vpcFlowLogsConfig resource.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `vpc_flow_logs_config` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line. Must be specified for resource of type [networkmanagement.organizations.locations.vpcFlowLogsConfigs].
         - name: describe
           description: Describe the details of a specific VPC Flow Logs configuration.
           documentation:
-            command: Describe the details of a specific VPC Flow Logs configuration.
+            command: Describes the details of a specific VPC Flow Logs configuration.
             flag:
-                location: The location id of the vpcFlowLogsConfig resource.
-                organization: The organization id of the vpcFlowLogsConfig resource.
+                location: |-
+                    The location id of the vpcFlowLogsConfig resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `vpc_flow_logs_config` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                organization: |-
+                    The organization id of the vpcFlowLogsConfig resource.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `vpc_flow_logs_config` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line. Must be specified for resource of type [networkmanagement.organizations.locations.vpcFlowLogsConfigs].
         - name: list
           description: List all VPC Flow Logs configurations.
           documentation:
-            command: List all VPC Flow Logs configurations.
+            command: By default, lists all project-level VPC Flow Logs configurations. Use the --organization flag to list all organization-level configurations.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                organization: The organization id of the location resource.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                organization: |-
+                    The organization id of the location resource.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `--location` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line. Must be specified for resource of type [networkmanagement.organizations.locations].
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: query-org-vpc-flow-logs-configs
           description: Fetch all organization-level VPC Flow Logs configurations associated with the project.
           documentation:
-            command: Fetch all organization-level VPC Flow Logs configurations associated with the project.
+            command: |-
+                Fetch all organization-level VPC Flow Logs configurations that the project is associated with.
+                This method allows you to retrieve which organization-level configurations are applied to the current project.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: show-effective-flow-logs-configs
           description: Show all effective VPC Flow Logs configurations for a resource.
           documentation:
-            command: Show all effective VPC Flow Logs configurations for a resource.
+            command: Shows all effective VPC Flow Logs configurations for a resource. The effective configurations include all configurations that apply to the resource, including inherited ones from parent resources.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                resource: The resource to get the effective VPC Flow Logs configuration for.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                resource: |-
+                    The resource to get the effective VPC Flow Logs configuration for.
+                    The resource must belong to the same project as the parent.
+                    The resource must be a network, subnetwork, interconnect attachment,
+                    VPN tunnel, or a project.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: update
           description: Updates one or more fields in an existing VPC Flow Logs configuration.
           documentation:
             command: Updates one or more fields in an existing VPC Flow Logs configuration.
             flag:
                 add-metadata-fields: Add new value to metadata_fields list.
-                aggregation-interval: The aggregation interval for the logs.
-                async: Return immediately, without waiting for the operation in progress to
+                aggregation-interval: |-
+                    The aggregation interval for the logs. Default value is INTERVAL_5_SEC. _AGGREGATION_INTERVAL_ must be one of:
+                    +
+                    *interval-1-min*::: Aggregate logs in 1m intervals.
+                    *interval-10-min*::: Aggregate logs in 10m intervals.
+                    *interval-15-min*::: Aggregate logs in 15m intervals.
+                    *interval-30-sec*::: Aggregate logs in 30s intervals.
+                    *interval-5-min*::: Aggregate logs in 5m intervals.
+                    *interval-5-sec*::: Aggregate logs in 5s intervals.
+                    :::
+                    +
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 clear-labels: Clear labels value and set to empty map.
                 clear-metadata-fields: Clear metadata_fields value and set to empty list.
-                connection-logging: Whether to enable connection logging.
-                cross-project-metadata: Determines whether to include cross project annotations in the logs.
-                description: The user-supplied description of the VPC Flow Logs configuration.
+                connection-logging: |-
+                    Whether to enable connection logging. Default value is
+                    CONNECTION_LOGGING_DISABLED when unspecified. Not valid for VPN Tunnel
+                    or Interconnect Attachment targets. _CONNECTION_LOGGING_ must be one of:
+                    +
+                    *connection-logging-disabled*::: When CONNECTION_LOGGING_DISABLED, connection logging is disabled.
+                    *connection-logging-enabled*::: When CONNECTION_LOGGING_ENABLED, connection logs are generated for connection attempts.
+                    *disabled*::: When disabled, connection logging is disabled.
+                    *enabled*::: When enabled, connection logs are generated for connection attempts.
+                    :::
+                    +
+                cross-project-metadata: |-
+                    Determines whether to include cross project annotations in the logs.
+                    This field is available only for organization configurations. If not
+                    specified in org configs will be set to CROSS_PROJECT_METADATA_ENABLED. _CROSS_PROJECT_METADATA_ must be one of:
+                    +
+                    *cross-project-metadata-disabled*::: When CROSS_PROJECT_METADATA_DISABLED, metadata from other projects will
+                    not be included in the logs.
+                    *cross-project-metadata-enabled*::: When CROSS_PROJECT_METADATA_ENABLED, metadata from other projects will be
+                    included in the logs.
+                    :::
+                    +
+                description: |-
+                    The user-supplied description of the VPC Flow Logs configuration.
+                    Maximum of 512 characters.
                 filter-expr: Export filter used to define which VPC Flow Logs should be logged.
-                flow-sampling: The value of the field must be in (0, 1].
-                interconnect-attachment: Traffic will be logged from the Interconnect Attachment.
-                labels: Set labels to new value.
-                location: The location id of the vpcFlowLogsConfig resource.
-                metadata: Configures whether all, none or a subset of metadata fields should be
+                flow-sampling: |-
+                    The value of the field must be in (0, 1]. The sampling rate of VPC Flow
+                    Logs where 1.0 means all collected logs are reported.
+                    Setting the sampling rate to 0.0 is not allowed. If you want to disable VPC
+                    Flow Logs, use the state field instead.
+                    Default value is 1.0.
+                interconnect-attachment: |-
+                    Traffic will be logged from the Interconnect Attachment.
+                    Format:
+                    projects/{project_id}/regions/{region}/interconnectAttachments/{name}
+                labels: |-
+                    Set labels to new value. Resource labels to represent user-provided metadata.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: |-
+                    The location id of the vpcFlowLogsConfig resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `vpc_flow_logs_config` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                metadata: |-
+                    Configures whether all, none or a subset of metadata fields should be
+                    added to the reported VPC flow logs.
+                    Default value is INCLUDE_ALL_METADATA. _METADATA_ must be one of:
+                    +
+                    *custom-metadata*::: Include only custom fields (specified in metadata_fields).
+                    *exclude-all-metadata*::: Exclude all metadata fields.
+                    *include-all-metadata*::: Include all metadata fields.
+                    :::
+                    +
                 metadata-fields: Set metadata_fields to new value.
-                network: Traffic will be logged from VMs, VPN tunnels and Interconnect Attachments
-                organization: The organization id of the vpcFlowLogsConfig resource.
-                remove-labels: Remove existing value from map labels.
+                network: |-
+                    Traffic will be logged from VMs, VPN tunnels and Interconnect Attachments
+                    within the network.
+                    Format: projects/{project_id}/global/networks/{name}
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-clear-labels: Clear labels value and set to empty map.
+                no-clear-metadata-fields: Clear metadata_fields value and set to empty list.
+                organization: |-
+                    The organization id of the vpcFlowLogsConfig resource.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `vpc_flow_logs_config` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line. Must be specified for resource of type [networkmanagement.organizations.locations.vpcFlowLogsConfigs].
+                remove-labels: |-
+                    Remove existing value from map labels. Sets `remove_labels` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=string,string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=["string"]
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=path_to_file.(yaml|json)
+                    +
+                    ```
                 remove-metadata-fields: Remove existing value from metadata_fields list.
-                state: The state of the VPC Flow Log configuration.
-                subnet: Traffic will be logged from VMs within the subnetwork.
-                update-labels: Update labels value or add key value pair.
-                vpn-tunnel: Traffic will be logged from the VPN Tunnel.
+                state: |-
+                    The state of the VPC Flow Log configuration. Default value is ENABLED.
+                    When creating a new configuration, it must be enabled.
+                    Setting state=DISABLED will pause the log generation for this config. _STATE_ must be one of:
+                    +
+                    *disabled*::: When DISABLED, this configuration will not generate logs.
+                    *enabled*::: When ENABLED, this configuration will generate logs.
+                    :::
+                    +
+                subnet: |-
+                    Traffic will be logged from VMs within the subnetwork.
+                    Format: projects/{project_id}/regions/{region}/subnetworks/{name}
+                update-labels: |-
+                    Update labels value or add key value pair. Resource labels to represent user-provided metadata.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                vpn-tunnel: |-
+                    Traffic will be logged from the VPN Tunnel.
+                    Format: projects/{project_id}/regions/{region}/vpnTunnels/{name}
       documentation:
-        command: Manage the VPC Flow Logs configurations.
+        command: |-
+            The flag --location=global is required for all the commands.
+
+            You can either specify resources for project-level configurations, or use the --organization flag to apply organization-level configurations.
 documentation:
     command: Manage Network Management resources.

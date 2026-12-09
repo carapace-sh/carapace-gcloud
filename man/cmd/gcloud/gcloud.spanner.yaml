@@ -8,101 +8,415 @@ commands:
         - name: add-iam-policy-binding
           description: Add IAM policy binding to a Cloud Spanner backup schedule.
           documentation:
-            command: Add IAM policy binding to a Cloud Spanner backup schedule.
+            command: |
+                Add an IAM policy binding to a Cloud Spanner backup schedule. One binding consists of
+                a member, a role, and an optional condition.
             flag:
-                condition: A condition to include in the binding.
-                condition-from-file: Path to a local JSON or YAML file that defines the condition.
-                database: The name of the Cloud Spanner database.
-                instance: The name of the Cloud Spanner instance.
-                member: The principal to add the binding for.
-                role: Role name to assign to the principal.
+                condition: |-
+                    A condition to include in the binding. When the condition is explicitly
+                    specified as `None` (`--condition=None`), a binding without a condition is
+                    added. When the condition is specified and is not `None`, `--role` cannot be a
+                    basic role. Basic roles are `roles/editor`, `roles/owner`, and `roles/viewer`.
+                    For more on conditions, refer to the conditions overview guide:
+                    https://cloud.google.com/iam/docs/conditions-overview
+                    +
+                    When using the `--condition` flag, include the following key-value pairs:
+                    +
+                    *expression*::: (Required) Condition expression that evaluates to True or False.
+                    This uses a subset of Common Expression Language syntax.
+                    +
+                    If the condition expression includes a comma, use a different delimiter to
+                    separate the key-value pairs. Specify the delimiter before listing the
+                    key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                    following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                    information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                    +
+                    *title*::: (Required) A short string describing the purpose of the expression.
+                    +
+                    *description*::: (Optional) Additional description for the expression.
+                condition-from-file: |-
+                    Path to a local JSON or YAML file that defines the condition.
+                    To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
+                database: |-
+                    The name of the Cloud Spanner database.
+                    +
+
+                    To set the `database` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--database` on the command line.
+                instance: |-
+                    The name of the Cloud Spanner instance.
+                    +
+
+                    To set the `instance` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                member: |-
+                    The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: |-
+                    Role name to assign to the principal. The role name is the complete path of
+                    a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                    custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
         - name: create
           description: Create a Cloud Spanner backup schedule.
           documentation:
             command: Create a Cloud Spanner backup schedule.
             flag:
-                backup-type: Type of backups created by this schedule.
-                cron: Textual representation of the crontab.
-                database: The Cloud Spanner database for the backup-schedule.
-                encryption-type: The encryption type of the backup.
-                instance: The Cloud Spanner instance for the backup-schedule.
-                kms-key: ID of the key or fully qualified identifier for the key.
-                kms-keyring: KMS keyring id of the key.
-                kms-keys: IDs of the keys or fully qualified identifiers for the keys.
-                kms-location: Cloud location for the key.
-                kms-project: Cloud project id for the key.
-                retention-duration: The retention duration of a backup that must be at least 6 hours and at most 366 days.
+                backup-type: |-
+                    Type of backups created by this schedule.
+                    +
+                    Supported backup types:
+                    +
+                    `full-backup`
+                      A full backup stores the entire contents of the database at a given version time.
+                    +
+                    `incremental-backup`
+                      An incremental backup contains only the data that has changed since a previous backup.
+                    +
+                    _BACKUP_TYPE_ must be one of: *full-backup*, *incremental-backup*.
+                cron: 'Textual representation of the crontab. User can customize the backup frequency and the backup version time using the cron expression. The version time must be in UTC timzeone. The backup will contain an externally consistent copy of the database at the version time. Allowed frequencies are 12 hour, 1 day, 1 week and 1 month. Examples of valid cron specifications: * `0 2/12 * * * ` : every 12 hours at (2, 14) hours past midnight in UTC. * `0 2,14 * * * ` : every 12 hours at (2,14) hours past midnight in UTC. * `0 2 * * * ` : once a day at 2 past midnight in UTC. * `0 2 * * 0 ` : once a week every Sunday at 2 past midnight in UTC. * `0 2 8 * * ` : once a month on 8th day at 2 past midnight in UTC.'
+                database: |-
+                    The Cloud Spanner database for the backup-schedule.
+                    +
+                    To set the `database` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--database` on the command line.
+                encryption-type: |-
+                    The encryption type of the backup. _ENCRYPTION_TYPE_ must be one of:
+                    +
+                    *customer-managed-encryption*::: Use the provided Cloud KMS key for encryption. If this option is selected, kms-key must be set.
+                    *google-default-encryption*::: Use Google default encryption.
+                    *use-database-encryption*::: Use the same encryption configuration as the database.
+                    :::
+                    +
+                instance: |-
+                    The Cloud Spanner instance for the backup-schedule.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                kms-key: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                kms-keyring: |-
+                    KMS keyring id of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-keys: |-
+                    IDs of the keys or fully qualified identifiers for the keys.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-keys` on the command line.
+                kms-location: |-
+                    Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    Cloud project id for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line.
+                retention-duration: The retention duration of a backup that must be at least 6 hours and at most 366 days. The backup is eligible to be automatically deleted once the retention period has elapsed.
         - name: delete
           description: Delete a Cloud Spanner backup schedule.
           documentation:
             command: Delete a Cloud Spanner backup schedule.
             flag:
-                database: The Cloud Spanner database for the backup-schedule.
-                instance: The Cloud Spanner instance for the backup-schedule.
+                database: |-
+                    The Cloud Spanner database for the backup-schedule.
+                    +
+                    To set the `database` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--database` on the command line.
+                instance: |-
+                    The Cloud Spanner instance for the backup-schedule.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
         - name: describe
           description: Describe a Cloud Spanner backup schedule.
           documentation:
             command: Describe a Cloud Spanner backup schedule.
             flag:
-                database: The Cloud Spanner database for the backup-schedule.
-                instance: The Cloud Spanner instance for the backup-schedule.
+                database: |-
+                    The Cloud Spanner database for the backup-schedule.
+                    +
+                    To set the `database` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--database` on the command line.
+                instance: |-
+                    The Cloud Spanner instance for the backup-schedule.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
         - name: get-iam-policy
           description: Get the IAM policy for a Cloud Spanner backup schedule.
           documentation:
-            command: Get the IAM policy for a Cloud Spanner backup schedule.
+            command: |
+                *gcloud spanner backup-schedules get-iam-policy* displays the IAM policy associated with a Cloud Spanner
+                backup schedule. If formatted as JSON, the output can be edited and used as
+                a policy file for *set-iam-policy*. The output includes an "etag"
+                field identifying the version emitted and allowing detection of
+                concurrent policy updates; see
+                $ {parent} set-iam-policy for additional details.
             flag:
-                database: The name of the Cloud Spanner database.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                instance: The name of the Cloud Spanner instance.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                database: |-
+                    The name of the Cloud Spanner database.
+                    +
+
+                    To set the `database` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--database` on the command line.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                instance: |-
+                    The name of the Cloud Spanner instance.
+                    +
+
+                    To set the `instance` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: list
           description: List Cloud Spanner backup schedules.
           documentation:
             command: List Cloud Spanner backup schedules.
             flag:
-                database: ID of the database or fully qualified identifier for the database.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                instance: The Cloud Spanner instance for the database.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                database: |-
+                    ID of the database or fully qualified identifier for the database.
+                    +
+                    To set the `database` attribute:
+                    * provide the argument `--database` on the command line.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                instance: |-
+                    The Cloud Spanner instance for the database.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `--database` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: remove-iam-policy-binding
           description: Remove IAM policy binding of a Cloud Spanner backup schedule.
           documentation:
-            command: Remove IAM policy binding of a Cloud Spanner backup schedule.
+            command: |
+                Remove an IAM policy binding of a Cloud Spanner backup schedule. One binding
+                consists of a member, a role, and an optional condition.
             flag:
-                all: Remove all bindings with this role and principal, irrespective of any
-                condition: The condition of the binding that you want to remove.
-                condition-from-file: Path to a local JSON or YAML file that defines the condition.
-                database: The name of the Cloud Spanner database.
-                instance: The name of the Cloud Spanner instance.
-                member: The principal to remove the binding for.
+                all: |-
+                    Remove all bindings with this role and principal, irrespective of any
+                    conditions.
+                condition: |-
+                    The condition of the binding that you want to remove. When the condition is
+                    explicitly specified as `None` (`--condition=None`), a binding without a
+                    condition is removed. Otherwise, only a binding with a condition that exactly
+                    matches the specified condition (including the optional description) is removed.
+                    For more on conditions, refer to the conditions overview guide:
+                    https://cloud.google.com/iam/docs/conditions-overview
+                    +
+                    When using the `--condition` flag, include the following key-value pairs:
+                    +
+                    *expression*::: (Required) Condition expression that evaluates to True or False.
+                    This uses a subset of Common Expression Language syntax.
+                    +
+                    If the condition expression includes a comma, use a different delimiter to
+                    separate the key-value pairs. Specify the delimiter before listing the
+                    key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                    following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                    information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                    +
+                    *title*::: (Required) A short string describing the purpose of the expression.
+                    +
+                    *description*::: (Optional) Additional description for the expression.
+                condition-from-file: |-
+                    Path to a local JSON or YAML file that defines the condition.
+                    To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
+                database: |-
+                    The name of the Cloud Spanner database.
+                    +
+
+                    To set the `database` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--database` on the command line.
+                instance: |-
+                    The name of the Cloud Spanner instance.
+                    +
+
+                    To set the `instance` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                member: |-
+                    The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                    where ``UID'' is a unique identifier for the principal. Example:
+                    `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                no-all: |4-
+                    Remove all bindings with this role and principal, irrespective of any
+                    conditions.
                 role: The role to remove the principal from.
         - name: set-iam-policy
           description: Set the IAM policy for a Cloud Spanner backup schedule.
           documentation:
-            command: Set the IAM policy for a Cloud Spanner backup schedule.
+            command: |
+                Set the IAM policy for a Cloud Spanner backup schedule given a backup schedule ID and
+                a file encoded in JSON or YAML that contains the IAM policy.
             flag:
-                database: The name of the Cloud Spanner database.
-                instance: The name of the Cloud Spanner instance.
+                database: |-
+                    The name of the Cloud Spanner database.
+                    +
+
+                    To set the `database` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--database` on the command line.
+                instance: |-
+                    The name of the Cloud Spanner instance.
+                    +
+
+                    To set the `instance` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
         - name: update
           description: Update a Cloud Spanner backup schedule.
           documentation:
             command: Update a Cloud Spanner backup schedule.
             flag:
-                cron: Textual representation of the crontab.
-                database: The Cloud Spanner database for the backup-schedule.
-                encryption-type: The encryption type of the backup.
-                instance: The Cloud Spanner instance for the backup-schedule.
-                kms-key: ID of the key or fully qualified identifier for the key.
-                kms-keyring: KMS keyring id of the key.
-                kms-keys: IDs of the keys or fully qualified identifiers for the keys.
-                kms-location: Cloud location for the key.
-                kms-project: Cloud project id for the key.
-                retention-duration: The retention duration of a backup that must be at least 6 hours and at most 366 days.
+                cron: 'Textual representation of the crontab. User can customize the backup frequency and the backup version time using the cron expression. The version time must be in UTC timzeone. The backup will contain an externally consistent copy of the database at the version time. Allowed frequencies are 12 hour, 1 day, 1 week and 1 month. Examples of valid cron specifications: * `0 2/12 * * * ` : every 12 hours at (2, 14) hours past midnight in UTC. * `0 2,14 * * * ` : every 12 hours at (2,14) hours past midnight in UTC. * `0 2 * * * ` : once a day at 2 past midnight in UTC. * `0 2 * * 0 ` : once a week every Sunday at 2 past midnight in UTC. * `0 2 8 * * ` : once a month on 8th day at 2 past midnight in UTC.'
+                database: |-
+                    The Cloud Spanner database for the backup-schedule.
+                    +
+                    To set the `database` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--database` on the command line.
+                encryption-type: |-
+                    The encryption type of the backup. _ENCRYPTION_TYPE_ must be one of:
+                    +
+                    *customer-managed-encryption*::: Use the provided Cloud KMS key for encryption. If this option is selected, kms-key must be set.
+                    *google-default-encryption*::: Use Google default encryption.
+                    *use-database-encryption*::: Use the same encryption configuration as the database.
+                    :::
+                    +
+                instance: |-
+                    The Cloud Spanner instance for the backup-schedule.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `backup_schedule` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                kms-key: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                kms-keyring: |-
+                    KMS keyring id of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-keys: |-
+                    IDs of the keys or fully qualified identifiers for the keys.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-keys` on the command line.
+                kms-location: |-
+                    Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    Cloud project id for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line.
+                retention-duration: The retention duration of a backup that must be at least 6 hours and at most 366 days. The backup is eligible to be automatically deleted once the retention period has elapsed.
       documentation:
         command: Manage Cloud Spanner backup schedules.
     - name: backups
@@ -111,106 +425,392 @@ commands:
         - name: add-iam-policy-binding
           description: Add IAM policy binding to a Cloud Spanner backup.
           documentation:
-            command: Add IAM policy binding to a Cloud Spanner backup.
+            command: |
+                Add an IAM policy binding to a Cloud Spanner backup. One binding consists of
+                a member, a role, and an optional condition.
             flag:
-                condition: A condition to include in the binding.
-                condition-from-file: Path to a local JSON or YAML file that defines the condition.
-                instance: The name of the Cloud Spanner instance.
-                member: The principal to add the binding for.
-                role: Role name to assign to the principal.
+                condition: |-
+                    A condition to include in the binding. When the condition is explicitly
+                    specified as `None` (`--condition=None`), a binding without a condition is
+                    added. When the condition is specified and is not `None`, `--role` cannot be a
+                    basic role. Basic roles are `roles/editor`, `roles/owner`, and `roles/viewer`.
+                    For more on conditions, refer to the conditions overview guide:
+                    https://cloud.google.com/iam/docs/conditions-overview
+                    +
+                    When using the `--condition` flag, include the following key-value pairs:
+                    +
+                    *expression*::: (Required) Condition expression that evaluates to True or False.
+                    This uses a subset of Common Expression Language syntax.
+                    +
+                    If the condition expression includes a comma, use a different delimiter to
+                    separate the key-value pairs. Specify the delimiter before listing the
+                    key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                    following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                    information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                    +
+                    *title*::: (Required) A short string describing the purpose of the expression.
+                    +
+                    *description*::: (Optional) Additional description for the expression.
+                condition-from-file: |-
+                    Path to a local JSON or YAML file that defines the condition.
+                    To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
+                instance: |-
+                    The name of the Cloud Spanner instance.
+                    +
+
+                    To set the `instance` attribute:
+                    * provide the argument `backup` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                member: |-
+                    The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: |-
+                    Role name to assign to the principal. The role name is the complete path of
+                    a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                    custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
         - name: copy
           description: Copies a backup of a Cloud Spanner database.
           documentation:
             command: Copies a backup of a Cloud Spanner database.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                destination-backup: ID of the backup or fully qualified identifier for the backup.
-                destination-instance: The Cloud Spanner instance for the backup.
-                encryption-type: The encryption type of the copied backup.
-                expiration-date: Expiration time of the backup, must be at least 6 hours and at most 366 days from the time when the source backup is created.
-                kms-key: ID of the key or fully qualified identifier for the key.
-                kms-keyring: KMS keyring id of the key.
-                kms-keys: IDs of the keys or fully qualified identifiers for the keys.
-                kms-location: Cloud location for the key.
-                kms-project: Cloud project id for the key.
-                retention-period: Retention period of the backup relative from now, must be at least 6 hours and at most 366 days from the time when the source backup is created.
-                source-backup: ID of the backup or fully qualified identifier for the backup.
-                source-instance: The Cloud Spanner instance for the backup.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                destination-backup: |-
+                    ID of the backup or fully qualified identifier for the backup.
+                    +
+                    To set the `backup` attribute:
+                    * provide the argument `--destination-backup` on the command line.
+                destination-instance: |-
+                    The Cloud Spanner instance for the backup.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `--destination-backup` on the command line with a fully specified name;
+                    * provide the argument `--destination-instance` on the command line;
+                    * set the property `spanner/instance`.
+                encryption-type: |-
+                    The encryption type of the copied backup. _ENCRYPTION_TYPE_ must be one of:
+                    +
+                    *customer-managed-encryption*::: Use the provided Cloud KMS key for encryption. If this option is selected, kms-key must be set.
+                    *google-default-encryption*::: Use Google default encryption.
+                    *use-config-default-or-backup-encryption*::: Use the default encryption configuration if one exists. otherwise use the same encryption configuration as the source backup.
+                    :::
+                    +
+                expiration-date: Expiration time of the backup, must be at least 6 hours and at most 366 days from the time when the source backup is created. See `$ gcloud topic datetimes` for information on date/time formats.
+                kms-key: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                kms-keyring: |-
+                    KMS keyring id of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-keys: |-
+                    IDs of the keys or fully qualified identifiers for the keys.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-keys` on the command line.
+                kms-location: |-
+                    Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    Cloud project id for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                retention-period: Retention period of the backup relative from now, must be at least 6 hours and at most 366 days from the time when the source backup is created. See `$ gcloud topic datetimes` for information on duration formats.
+                source-backup: |-
+                    ID of the backup or fully qualified identifier for the backup.
+                    +
+                    To set the `backup` attribute:
+                    * provide the argument `--source-backup` on the command line.
+                source-instance: |-
+                    The Cloud Spanner instance for the backup.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `--source-backup` on the command line with a fully specified name;
+                    * provide the argument `--source-instance` on the command line;
+                    * set the property `spanner/instance`.
         - name: create
           description: Creates a backup of a Cloud Spanner database.
           documentation:
             command: Creates a backup of a Cloud Spanner database.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 database: ID of the database from which the backup will be created.
-                encryption-type: The encryption type of the backup.
-                expiration-date: Expiration time of the backup, must be at least 6 hours and at most 30 days from the time the request is received.
-                instance: The Cloud Spanner instance for the backup.
-                kms-key: ID of the key or fully qualified identifier for the key.
-                kms-keyring: KMS keyring id of the key.
-                kms-keys: IDs of the keys or fully qualified identifiers for the keys.
-                kms-location: Cloud location for the key.
-                kms-project: Cloud project id for the key.
-                retention-period: Retention period of the backup relative from now, must be at least 6 hours and at most 30 days.
-                version-time: The backup will contain an externally consistent copy of the database at the timestamp specified by `--version-time`.
+                encryption-type: |-
+                    The encryption type of the backup. _ENCRYPTION_TYPE_ must be one of:
+                    +
+                    *customer-managed-encryption*::: Use the provided Cloud KMS key for encryption.If this option is selected, kms-key must be set.
+                    *google-default-encryption*::: Use Google default encryption.
+                    *use-database-encryption*::: Use the same encryption configuration as the database.
+                    :::
+                    +
+                expiration-date: Expiration time of the backup, must be at least 6 hours and at most 30 days from the time the request is received. See `$ gcloud topic datetimes` for information on date/time formats.
+                instance: |-
+                    The Cloud Spanner instance for the backup.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `backup` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                kms-key: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                kms-keyring: |-
+                    KMS keyring id of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-keys: |-
+                    IDs of the keys or fully qualified identifiers for the keys.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-keys` on the command line.
+                kms-location: |-
+                    Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    Cloud project id for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                retention-period: Retention period of the backup relative from now, must be at least 6 hours and at most 30 days. See `$ gcloud topic datetimes` for information on duration formats.
+                version-time: The backup will contain an externally consistent copy of the database at the timestamp specified by `--version-time`. If `--version-time` is not specified, the system will use the creation time of the backup.
         - name: delete
           description: Delete an existing backup.
           documentation:
             command: Delete an existing backup.
             flag:
-                instance: The name of the Cloud Spanner instance.
+                instance: |-
+                    The name of the Cloud Spanner instance.
+                    +
+
+                    To set the `instance` attribute:
+                    * provide the argument `backup` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
         - name: describe
           description: Retrieves information about a backup.
           documentation:
             command: Retrieves information about a backup.
             flag:
-                instance: The name of the Cloud Spanner instance.
+                instance: |-
+                    The name of the Cloud Spanner instance.
+                    +
+
+                    To set the `instance` attribute:
+                    * provide the argument `backup` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
         - name: get-iam-policy
           description: Get the IAM policy for a Cloud Spanner backup.
           documentation:
-            command: Get the IAM policy for a Cloud Spanner backup.
+            command: |
+                *gcloud spanner backups get-iam-policy* displays the IAM policy associated with a Cloud Spanner
+                database. If formatted as JSON, the output can be edited and used as
+                a policy file for *set-iam-policy*. The output includes an "etag"
+                field identifying the version emitted and allowing detection of
+                concurrent policy updates; see
+                $ {parent} set-iam-policy for additional details.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                instance: The name of the Cloud Spanner instance.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                instance: |-
+                    The name of the Cloud Spanner instance.
+                    +
+
+                    To set the `instance` attribute:
+                    * provide the argument `backup` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: list
           description: List existing Cloud Spanner Cloud Spanner backups.
           documentation:
             command: List existing Cloud Spanner Cloud Spanner backups.
             flag:
-                database: ID of the source database.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                instance: ID of the instance or fully qualified identifier for the instance.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                database: |-
+                    ID of the source database. The database flag will take precedence over filters added for
+                    database.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                instance: |-
+                    ID of the instance or fully qualified identifier for the instance.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: remove-iam-policy-binding
           description: Remove IAM policy binding of a Cloud Spanner backup.
           documentation:
-            command: Remove IAM policy binding of a Cloud Spanner backup.
+            command: |
+                Remove an IAM policy binding of a Cloud Spanner backup. One binding
+                consists of a member, a role, and an optional condition.
             flag:
-                all: Remove all bindings with this role and principal, irrespective of any
-                condition: The condition of the binding that you want to remove.
-                condition-from-file: Path to a local JSON or YAML file that defines the condition.
-                instance: The name of the Cloud Spanner instance.
-                member: The principal to remove the binding for.
+                all: |-
+                    Remove all bindings with this role and principal, irrespective of any
+                    conditions.
+                condition: |-
+                    The condition of the binding that you want to remove. When the condition is
+                    explicitly specified as `None` (`--condition=None`), a binding without a
+                    condition is removed. Otherwise, only a binding with a condition that exactly
+                    matches the specified condition (including the optional description) is removed.
+                    For more on conditions, refer to the conditions overview guide:
+                    https://cloud.google.com/iam/docs/conditions-overview
+                    +
+                    When using the `--condition` flag, include the following key-value pairs:
+                    +
+                    *expression*::: (Required) Condition expression that evaluates to True or False.
+                    This uses a subset of Common Expression Language syntax.
+                    +
+                    If the condition expression includes a comma, use a different delimiter to
+                    separate the key-value pairs. Specify the delimiter before listing the
+                    key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                    following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                    information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                    +
+                    *title*::: (Required) A short string describing the purpose of the expression.
+                    +
+                    *description*::: (Optional) Additional description for the expression.
+                condition-from-file: |-
+                    Path to a local JSON or YAML file that defines the condition.
+                    To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
+                instance: |-
+                    The name of the Cloud Spanner instance.
+                    +
+
+                    To set the `instance` attribute:
+                    * provide the argument `backup` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                member: |-
+                    The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                    where ``UID'' is a unique identifier for the principal. Example:
+                    `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                no-all: |4-
+                    Remove all bindings with this role and principal, irrespective of any
+                    conditions.
                 role: The role to remove the principal from.
         - name: set-iam-policy
           description: Set the IAM policy for a Cloud Spanner backup.
           documentation:
-            command: Set the IAM policy for a Cloud Spanner backup.
+            command: |
+                Set the IAM policy for a Cloud Spanner backup given a backup ID and
+                a file encoded in JSON or YAML that contains the IAM policy.
             flag:
-                instance: The name of the Cloud Spanner instance.
+                instance: |-
+                    The name of the Cloud Spanner instance.
+                    +
+
+                    To set the `instance` attribute:
+                    * provide the argument `backup` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
         - name: update-metadata
           description: Updates the metadata of a Cloud Spanner a backup.
           documentation:
             command: Updates the metadata of a Cloud Spanner a backup.
             flag:
-                expiration-date: Expiration time of the backup, must be at least 6 hours and at most 366 days from
-                instance: The name of the Cloud Spanner instance.
-                retention-period: Retention period of the backup relative from now, must be at least 6 hours and at most
+                expiration-date: |-
+                    Expiration time of the backup, must be at least 6 hours and at most 366 days from
+                    the time of creation. See `$ gcloud topic datetimes` for information on
+                    date/time formats.
+                instance: |-
+                    The name of the Cloud Spanner instance.
+                    +
+
+                    To set the `instance` attribute:
+                    * provide the argument `backup` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                retention-period: |-
+                    Retention period of the backup relative from now, must be at least 6 hours and at most
+                    a year from the time of creation. See `$ gcloud topic datetimes` for information on
+                    duration formats.
       documentation:
         command: Manage Cloud Spanner backups.
     - name: cli
@@ -220,21 +820,34 @@ commands:
         flag:
             database-role: Database role user used to access the database.
             delimiter: Set the statement delimiter.
-            directed-read: Enables directed reads to provide the flexibility to route read-only transactions and single reads to a specific replica type or region (replica_location:replica_type).
+            directed-read: Enables directed reads to provide the flexibility to route read-only transactions and single reads to a specific replica type or region (replica_location:replica_type). The replica_type is optional and can be either READ_ONLY or READ_WRITE.
             execute: Execute the statement and then exits.
             host: Host on which Spanner server is located.
             html: Show output in HTML format.
-            idle-transaction-timeout: Set the idle transaction timeout.
+            idle-transaction-timeout: Set the idle transaction timeout. The default timeout is 60 seconds.
             init-command: SQL statement to execute after startup.
             init-command-add: Additional SQL statement to execute after startup.
-            instance: The Cloud Spanner instance for the database.
+            instance: |-
+                The Cloud Spanner instance for the database.
+                +
+                To set the `instance` attribute:
+                * provide the argument `database` on the command line with a fully specified name;
+                * provide the argument `--instance` on the command line;
+                * set the property `spanner/instance`.
+            no-html: Show output in HTML format.
+            no-show-exec-error: If true and command fails, print the underlying command that was executed and its exit status.
+            no-skip-column-names: Do not show column names in output.
+            no-skip-system-command: Do not allow system command.
+            no-table: Show output in table format.
+            no-xml: Show output in XML format.
             port: Port number that gcloud uses to connect to Spanner.
             prompt: Set the prompt to the specified format.
             proto-descriptor-file: Path of a file that contains a protobuf-serialized google.protobuf.FileDescriptorSet message to use in this invocation.
+            show-exec-error: If true and command fails, print the underlying command that was executed and its exit status.
             skip-column-names: Do not show column names in output.
             skip-system-command: Do not allow system command.
             source: Execute the statement from a file and then exits.
-            system-command: Enable or disable system commands.
+            system-command: 'Enable or disable system commands. Default: ON. _SYSTEM_COMMAND_ must be one of: *ON*, *OFF*.'
             table: Show output in table format.
             tee: Append a copy of the output to a named file.
             xml: Show output in XML format.
@@ -244,13 +857,60 @@ commands:
         - name: add-iam-policy-binding
           description: Add IAM policy binding to a Cloud Spanner database.
           documentation:
-            command: Add IAM policy binding to a Cloud Spanner database.
+            command: |
+                Add an IAM policy binding to a Cloud Spanner database. One binding consists of a member,
+                  a role, and an optional condition.
             flag:
-                condition: A condition to include in the binding.
-                condition-from-file: Path to a local JSON or YAML file that defines the condition.
-                instance: The name of the Cloud Spanner instance.
-                member: The principal to add the binding for.
-                role: Role name to assign to the principal.
+                condition: |-
+                    A condition to include in the binding. When the condition is explicitly
+                    specified as `None` (`--condition=None`), a binding without a condition is
+                    added. When the condition is specified and is not `None`, `--role` cannot be a
+                    basic role. Basic roles are `roles/editor`, `roles/owner`, and `roles/viewer`.
+                    For more on conditions, refer to the conditions overview guide:
+                    https://cloud.google.com/iam/docs/conditions-overview
+                    +
+                    When using the `--condition` flag, include the following key-value pairs:
+                    +
+                    *expression*::: (Required) Condition expression that evaluates to True or False.
+                    This uses a subset of Common Expression Language syntax.
+                    +
+                    If the condition expression includes a comma, use a different delimiter to
+                    separate the key-value pairs. Specify the delimiter before listing the
+                    key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                    following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                    information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                    +
+                    *title*::: (Required) A short string describing the purpose of the expression.
+                    +
+                    *description*::: (Optional) Additional description for the expression.
+                condition-from-file: |-
+                    Path to a local JSON or YAML file that defines the condition.
+                    To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
+                instance: |-
+                    The name of the Cloud Spanner instance.
+                    +
+
+                    To set the `instance` attribute:
+                    * provide the argument `database` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                member: |-
+                    The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: |-
+                    Role name to assign to the principal. The role name is the complete path of
+                    a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                    custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
         - name: change-quorum
           description: Change quorum of a Cloud Spanner database.
           documentation:
@@ -258,7 +918,15 @@ commands:
             flag:
                 dual-region: Switch to dual-region quorum type.
                 etag: Used for optimistic concurrency control.
-                instance: The Cloud Spanner instance for the database.
+                instance: |-
+                    The Cloud Spanner instance for the database.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `database` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                no-dual-region: Switch to dual-region quorum type.
+                no-single-region: Switch to single-region quorum type.
                 serving-location: The cloud Spanner location.
                 single-region: Switch to single-region quorum type.
         - name: create
@@ -266,17 +934,51 @@ commands:
           documentation:
             command: Create a Cloud Spanner database.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                database-dialect: The SQL dialect of the Cloud Spanner Database.
-                ddl: Semi-colon separated DDL (data definition language) statements to run inside the newly created database.
-                ddl-file: Path of a file that contains semi-colon separated DDL (data definition language) statements to run inside the newly created database.
-                instance: The Cloud Spanner instance for the database.
-                kms-key: ID of the key or fully qualified identifier for the key.
-                kms-keyring: KMS keyring id of the key.
-                kms-keys: IDs of the keys or fully qualified identifiers for the keys.
-                kms-location: Cloud location for the key.
-                kms-project: Cloud project id for the key.
-                proto-descriptors-file: Path of a file that contains a protobuf-serialized google.protobuf.FileDescriptorSet message.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                database-dialect: 'The SQL dialect of the Cloud Spanner Database. GOOGLE_STANDARD_SQL is the default. _DATABASE_DIALECT_ must be one of: *POSTGRESQL*, *GOOGLE_STANDARD_SQL*.'
+                ddl: Semi-colon separated DDL (data definition language) statements to run inside the newly created database. If there is an error in any statement, the database is not created. This option is not supported for the PostgreSQL dialect. Full DDL specification is at https://cloud.google.com/spanner/docs/data-definition-language
+                ddl-file: Path of a file that contains semi-colon separated DDL (data definition language) statements to run inside the newly created database. If there is an error in any statement, the database is not created. This option is not supported for the PostgreSQL dialect. Full DDL specification is at https://cloud.google.com/spanner/docs/data-definition-language. If --ddl_file is set, --ddl is ignored. One line comments starting with -- are ignored.
+                instance: |-
+                    The Cloud Spanner instance for the database.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `database` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                kms-key: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                kms-keyring: |-
+                    KMS keyring id of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-keys: |-
+                    IDs of the keys or fully qualified identifiers for the keys.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-keys` on the command line.
+                kms-location: |-
+                    Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    Cloud project id for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                proto-descriptors-file: Path of a file that contains a protobuf-serialized google.protobuf.FileDescriptorSet message. To generate it, install and run `protoc` with --include_imports and --descriptor_set_out.
         - name: ddl
           description: Manage the DDL for Cloud Spanner databases.
           commands:
@@ -285,37 +987,97 @@ commands:
               documentation:
                 command: Describe the DDL for a Cloud Spanner database.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    include-proto-descriptors: Include debug string of proto bundle descriptors in the output.
-                    instance: The Cloud Spanner instance for the database.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    include-proto-descriptors: Include debug string of proto bundle descriptors in the output. The output is information only and not meant to be parsed.
+                    instance: |-
+                        The Cloud Spanner instance for the database.
+                        +
+                        To set the `instance` attribute:
+                        * provide the argument `database` on the command line with a fully specified name;
+                        * provide the argument `--instance` on the command line;
+                        * set the property `spanner/instance`.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    no-include-proto-descriptors: Include debug string of proto bundle descriptors in the output. The output is information only and not meant to be parsed.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
             - name: update
               description: Update the DDL for a Cloud Spanner database.
               documentation:
                 command: Update the DDL for a Cloud Spanner database.
                 flag:
-                    async: Return immediately, without waiting for the operation in progress to
-                    ddl: Semi-colon separated DDL (data definition language) statements to run inside the database.
-                    ddl-file: Path of a file containing semi-colon separated DDL (data definition language) statements to run inside the database.
-                    instance: The Cloud Spanner instance for the database.
-                    proto-descriptors-file: Path of a file that contains a protobuf-serialized google.protobuf.FileDescriptorSet message.
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    ddl: Semi-colon separated DDL (data definition language) statements to run inside the database. If a statement fails, all subsequent statements in the batch are automatically cancelled.
+                    ddl-file: Path of a file containing semi-colon separated DDL (data definition language) statements to run inside the database. If a statement fails, all subsequent statements in the batch are automatically cancelled. If --ddl_file is set, --ddl is ignored. One line comments starting with -- are ignored.
+                    instance: |-
+                        The Cloud Spanner instance for the database.
+                        +
+                        To set the `instance` attribute:
+                        * provide the argument `database` on the command line with a fully specified name;
+                        * provide the argument `--instance` on the command line;
+                        * set the property `spanner/instance`.
+                    no-async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    proto-descriptors-file: Path of a file that contains a protobuf-serialized google.protobuf.FileDescriptorSet message. To generate it, install and run `protoc` with --include_imports and --descriptor_set_out.
           documentation:
             command: Manage the DDL for Cloud Spanner databases.
         - name: delete
           description: Delete a Cloud Spanner database.
           documentation:
-            command: Delete a Cloud Spanner database.
+            command: |-
+                Delete a Cloud Spanner database.
+
+                Note: Cloud Spanner might continue to accept requests for a few seconds
+                after the database has been deleted.
             flag:
-                instance: The Cloud Spanner instance for the database.
+                instance: |-
+                    The Cloud Spanner instance for the database.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `database` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
         - name: describe
           description: Describe a Cloud Spanner database.
           documentation:
             command: Describe a Cloud Spanner database.
             flag:
-                instance: The Cloud Spanner instance for the database.
+                instance: |-
+                    The Cloud Spanner instance for the database.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `database` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
         - name: execute-sql
           description: Executes a SQL query against a Cloud Spanner database.
           documentation:
@@ -323,61 +1085,240 @@ commands:
             flag:
                 database-role: Database role user assumes while accessing the database.
                 enable-partitioned-dml: Execute DML statement using Partitioned DML
-                instance: The Cloud Spanner instance for the database.
-                priority: The priority for the execute SQL request.
-                query-mode: Mode in which the query must be processed.
+                instance: |-
+                    The Cloud Spanner instance for the database.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `database` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                no-enable-partitioned-dml: Execute DML statement using Partitioned DML
+                no-strong: Perform a strong query.
+                priority: 'The priority for the execute SQL request. _PRIORITY_ must be one of: *high*, *low*, *medium*, *unspecified*.'
+                query-mode: |-
+                    Mode in which the query must be processed. _QUERY_MODE_ must be one of:
+                    +
+                    *NORMAL*::: Returns only the query result, without any information about the query plan.
+                    *PLAN*::: Returns only the query plan, without any result rows or execution statistics information.
+                    *PROFILE*::: Returns the query plan, overall execution statistics, operator-level execution statistics, along with the result rows.
+                    *WITH_PLAN_AND_STATS*::: Returns the query plan, overall (but not operator-level) execution statistics, along with the results.
+                    *WITH_STATS*::: Returns the overall (but not operator-level) execution statistics along with the results.
+                    :::
+                    +
                 read-timestamp: Perform a query at the given timestamp.
-                sql: The SQL query to issue to the database.
+                sql: The SQL query to issue to the database. Cloud Spanner SQL is described at https://cloud.google.com/spanner/docs/query-syntax
                 strong: Perform a strong query.
-                timeout: Maximum time to wait for the SQL query to complete.
+                timeout: Maximum time to wait for the SQL query to complete. See $ gcloud topic datetimes for information on duration formats.
         - name: get-iam-policy
           description: Get the IAM policy for a Cloud Spanner database.
           documentation:
             command: Get the IAM policy for a Cloud Spanner database.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                instance: The Cloud Spanner instance for the database.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                instance: |-
+                    The Cloud Spanner instance for the database.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `database` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: list
           description: List the Cloud Spanner databases contained within the given instance.
           documentation:
             command: List the Cloud Spanner databases contained within the given instance.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                instance: ID of the instance or fully qualified identifier for the instance.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                instance: |-
+                    ID of the instance or fully qualified identifier for the instance.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: remove-iam-policy-binding
           description: Remove IAM policy binding of a Cloud Spanner database.
           documentation:
-            command: Remove IAM policy binding of a Cloud Spanner database.
+            command: |
+                Remove an IAM policy binding of a Cloud Spanner database.
             flag:
-                all: Remove all bindings with this role and principal, irrespective of any
-                condition: The condition of the binding that you want to remove.
-                condition-from-file: Path to a local JSON or YAML file that defines the condition.
-                instance: The name of the Cloud Spanner instance.
-                member: The principal to remove the binding for.
+                all: |-
+                    Remove all bindings with this role and principal, irrespective of any
+                    conditions.
+                condition: |-
+                    The condition of the binding that you want to remove. When the condition is
+                    explicitly specified as `None` (`--condition=None`), a binding without a
+                    condition is removed. Otherwise, only a binding with a condition that exactly
+                    matches the specified condition (including the optional description) is removed.
+                    For more on conditions, refer to the conditions overview guide:
+                    https://cloud.google.com/iam/docs/conditions-overview
+                    +
+                    When using the `--condition` flag, include the following key-value pairs:
+                    +
+                    *expression*::: (Required) Condition expression that evaluates to True or False.
+                    This uses a subset of Common Expression Language syntax.
+                    +
+                    If the condition expression includes a comma, use a different delimiter to
+                    separate the key-value pairs. Specify the delimiter before listing the
+                    key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                    following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                    information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                    +
+                    *title*::: (Required) A short string describing the purpose of the expression.
+                    +
+                    *description*::: (Optional) Additional description for the expression.
+                condition-from-file: |-
+                    Path to a local JSON or YAML file that defines the condition.
+                    To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
+                instance: |-
+                    The name of the Cloud Spanner instance.
+                    +
+
+                    To set the `instance` attribute:
+                    * provide the argument `database` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                member: |-
+                    The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                    where ``UID'' is a unique identifier for the principal. Example:
+                    `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                no-all: |4-
+                    Remove all bindings with this role and principal, irrespective of any
+                    conditions.
                 role: The role to remove the principal from.
         - name: restore
           description: Restore a Cloud Spanner database.
           documentation:
-            command: Restore a Cloud Spanner database.
+            command: |4-
+                Restores from a backup to a new Cloud Spanner database.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                destination-database: ID of the database or fully qualified identifier for the database.
-                destination-instance: The Cloud Spanner instance for the database.
-                encryption-type: The encryption type of the restored database.
-                kms-key: ID of the key or fully qualified identifier for the key.
-                kms-keyring: KMS keyring id of the key.
-                kms-keys: IDs of the keys or fully qualified identifiers for the keys.
-                kms-location: Cloud location for the key.
-                kms-project: Cloud project id for the key.
-                source-backup: ID of the backup or fully qualified identifier for the backup.
-                source-instance: The Cloud Spanner instance for the backup.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                destination-database: |-
+                    ID of the database or fully qualified identifier for the database.
+                    +
+                    To set the `database` attribute:
+                    * provide the argument `--destination-database` on the command line.
+                destination-instance: |-
+                    The Cloud Spanner instance for the database.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `--destination-database` on the command line with a fully specified name;
+                    * provide the argument `--destination-instance` on the command line;
+                    * set the property `spanner/instance`.
+                encryption-type: |-
+                    The encryption type of the restored database. _ENCRYPTION_TYPE_ must be one of:
+                    +
+                    *customer-managed-encryption*::: Use the provided Cloud KMS key for encryption. If this option is selected, kms-key must be set.
+                    *google-default-encryption*::: Use Google default encryption.
+                    *use-config-default-or-backup-encryption*::: Use the default encryption configuration if one exists, otherwise use the same encryption configuration as the backup.
+                    :::
+                    +
+                kms-key: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                kms-keyring: |-
+                    KMS keyring id of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-keys: |-
+                    IDs of the keys or fully qualified identifiers for the keys.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-keys` on the command line.
+                kms-location: |-
+                    Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    Cloud project id for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                source-backup: |-
+                    ID of the backup or fully qualified identifier for the backup.
+                    +
+                    To set the `backup` attribute:
+                    * provide the argument `--source-backup` on the command line.
+                source-instance: |-
+                    The Cloud Spanner instance for the backup.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `--source-backup` on the command line with a fully specified name;
+                    * provide the argument `--source-instance` on the command line;
+                    * set the property `spanner/instance`.
         - name: roles
           description: Manage Cloud Spanner database roles.
           commands:
@@ -386,13 +1327,49 @@ commands:
               documentation:
                 command: List the Cloud Spanner database roles defined in the given database.
                 flag:
-                    database: ID of the database or fully qualified identifier for the database.
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    instance: The Cloud Spanner instance for the database.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    database: |-
+                        ID of the database or fully qualified identifier for the database.
+                        +
+                        To set the `database` attribute:
+                        * provide the argument `--database` on the command line.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    instance: |-
+                        The Cloud Spanner instance for the database.
+                        +
+                        To set the `instance` attribute:
+                        * provide the argument `--database` on the command line with a fully specified name;
+                        * provide the argument `--instance` on the command line;
+                        * set the property `spanner/instance`.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
           documentation:
             command: Manage Cloud Spanner database roles.
         - name: sessions
@@ -403,21 +1380,68 @@ commands:
               documentation:
                 command: Delete a Cloud Spanner session.
                 flag:
-                    database: The Cloud Spanner database for the session.
-                    instance: The Cloud Spanner instance for the session.
+                    database: |-
+                        The Cloud Spanner database for the session.
+                        +
+                        To set the `database` attribute:
+                        * provide the argument `session` on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line.
+                    instance: |-
+                        The Cloud Spanner instance for the session.
+                        +
+                        To set the `instance` attribute:
+                        * provide the argument `session` on the command line with a fully specified name;
+                        * provide the argument `--instance` on the command line;
+                        * set the property `spanner/instance`.
             - name: list
               description: List the Cloud Spanner sessions contained within the given database.
               documentation:
                 command: List the Cloud Spanner sessions contained within the given database.
                 flag:
-                    database: ID of the database or fully qualified identifier for the database.
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    instance: The Cloud Spanner instance for the database.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    server-filter: An expression for filtering the results of the request on the server.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    database: |-
+                        ID of the database or fully qualified identifier for the database.
+                        +
+                        To set the `database` attribute:
+                        * provide the argument `--database` on the command line.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    instance: |-
+                        The Cloud Spanner instance for the database.
+                        +
+                        To set the `instance` attribute:
+                        * provide the argument `--database` on the command line with a fully specified name;
+                        * provide the argument `--instance` on the command line;
+                        * set the property `spanner/instance`.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    server-filter: 'An expression for filtering the results of the request on the server. Filter rules are case insensitive. The fields eligible for filtering are: * labels.key where key is the name of a label.'
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
           documentation:
             command: Manage the sessions for Cloud Spanner databases.
         - name: set-iam-policy
@@ -425,7 +1449,13 @@ commands:
           documentation:
             command: Set the IAM policy for a Cloud Spanner database.
             flag:
-                instance: The Cloud Spanner instance for the database.
+                instance: |-
+                    The Cloud Spanner instance for the database.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `database` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
         - name: splits
           description: Manage the split points for Spanner databases.
           commands:
@@ -435,19 +1465,48 @@ commands:
                 command: Add split points to a  Spanner database.
                 flag:
                     initiator: The tag to identify the initiator of the split points.
-                    instance: The Cloud Spanner instance for the database.
-                    split-expiration-date: The date when the split points become system managed and becomes eligible for merging.
-                    splits-file: The path of a file containing split points to add to the database.
+                    instance: |-
+                        The Cloud Spanner instance for the database.
+                        +
+                        To set the `instance` attribute:
+                        * provide the argument `database` on the command line with a fully specified name;
+                        * provide the argument `--instance` on the command line;
+                        * set the property `spanner/instance`.
+                    split-expiration-date: The date when the split points become system managed and becomes eligible for merging. The default is 10 days from the date of creation. The maximum is 30 days from the date of creation.
+                    splits-file: The path of a file containing split points to add to the database. Separate split points in the file with a new line. The file format is <ObjectType>[space]<ObjectName>[space]<Split Value>, where the ObjectType is one of TABLE or INDEX and the Split Value is the split point key. For index, the split point key is the index key with or without a full table key prefix.
             - name: list
               description: List split points that are added by a user to a Spanner database.
               documentation:
                 command: List split points that are added by a user to a Spanner database.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    instance: The Cloud Spanner instance for the database.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    instance: |-
+                        The Cloud Spanner instance for the database.
+                        +
+                        To set the `instance` attribute:
+                        * provide the argument `database` on the command line with a fully specified name;
+                        * provide the argument `--instance` on the command line;
+                        * set the property `spanner/instance`.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
           documentation:
             command: Manage the split points for Spanner databases.
         - name: update
@@ -455,11 +1514,24 @@ commands:
           documentation:
             command: Update a Cloud Spanner database.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 clear-kms-keys: Removes all KMS key references and reverts the database to Google-managed encryption.
-                enable-drop-protection: Enable database deletion protection on this database.
-                instance: The Cloud Spanner instance for the database.
-                kms-keys: Update KMS key references for this database.
+                enable-drop-protection: Enable database deletion protection on this database. Use *--enable-drop-protection* to enable and *--no-enable-drop-protection* to disable.
+                instance: |-
+                    The Cloud Spanner instance for the database.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `database` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                kms-keys: Update KMS key references for this database. Users should always provide the full set of required KMS key references.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-clear-kms-keys: Removes all KMS key references and reverts the database to Google-managed encryption.
+                no-enable-drop-protection: Enable database deletion protection on this database.
       documentation:
         command: Manage Cloud Spanner databases.
     - name: instance-configs
@@ -471,14 +1543,74 @@ commands:
             command: Create a Cloud Spanner instance configuration.
             flag:
                 add-replicas: Add new replicas while cloning from the source config.
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 base-config: The name of the Google-managed instance configuration, based on which your custom configuration is created.
-                clone-config: The ID of the instance config, based on which this configuration is created.
-                display-name: The name of this instance configuration as it appears in UIs.
+                clone-config: The ID of the instance config, based on which this configuration is created. The clone is an independent copy of this config. Available configurations can be found by running "gcloud spanner instance-configs list"
+                display-name: The name of this instance configuration as it appears in UIs. Must specify this option if creating an instance-config with --replicas.
                 etag: Used for optimistic concurrency control.
-                labels: List of label KEY=VALUE pairs to add.
-                replicas: The geographic placement of nodes in this instance configuration and
-                skip-replicas: Skip replicas from the source config while cloning.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-validate-only: If specified, validate that the creation will succeed without creating the instance configuration.
+                replicas: |-
+                    The geographic placement of nodes in this instance configuration and
+                    their replication types.
+                    +
+                    *location*::: The location of the serving resources, e.g. "us-central1".
+                    +
+                    *type*::: The type of replica.
+                    +
+                    Items in the list are separated by ":". The allowed values and formats
+                    are as follows.
+                    +
+                    *READ_ONLY*::::
+                    +
+                    Read-only replicas only support reads (not writes). Read-only
+                    replicas:
+                    +
+                      * Maintain a full copy of your data.
+                    +
+                      * Serve reads.
+                    +
+                      * Do not participate in voting to commit writes.
+                    +
+                      * Are not eligible to become a leader.
+                    +
+                    *READ_WRITE*::::
+                    +
+                    Read-write replicas support both reads and writes. These
+                    replicas:
+                    +
+                      * Maintain a full copy of your data.
+                    +
+                      * Serve reads.
+                    +
+                      * Can vote whether to commit a write.
+                    +
+                      * Participate in leadership election.
+                    +
+                      * Are eligible to become a leader.
+                    +
+                    *WITNESS*::::
+                    +
+                    Witness replicas don't support reads but do participate in
+                    voting to commit writes. Witness replicas:
+                    +
+                      * Do not maintain a full copy of data.
+                    +
+                      * Do not serve reads.
+                    +
+                      * Vote whether to commit writes.
+                    +
+                      * Participate in leader election but are not eligible to become
+                        leader.
+                skip-replicas: Skip replicas from the source config while cloning. Each replica in the list must exist in the source config replicas list.
                 validate-only: If specified, validate that the creation will succeed without creating the instance configuration.
         - name: delete
           description: Delete a Cloud Spanner instance configuration.
@@ -486,6 +1618,7 @@ commands:
             command: Delete a Cloud Spanner instance configuration.
             flag:
                 etag: Used for optimistic concurrency control as a way to help prevent simultaneous deletes of an instance config from overwriting each other.
+                no-validate-only: If specified, validate that the deletion will succeed without deleting the instance config.
                 validate-only: If specified, validate that the deletion will succeed without deleting the instance config.
         - name: describe
           description: Describe a Cloud Spanner instance configuration.
@@ -496,22 +1629,83 @@ commands:
           documentation:
             command: List the available Cloud Spanner instance configurations.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update a Cloud Spanner instance configuration.
           documentation:
             command: Update a Cloud Spanner instance configuration.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                clear-labels: Remove all labels.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
                 display-name: The name of this instance configuration as it appears in UIs.
                 etag: Used for optimistic concurrency control.
-                remove-labels: List of label keys to remove.
-                update-labels: List of label KEY=VALUE pairs to update.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-clear-labels: |
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+
+                    For example, to remove all labels:
+
+                        $ {command} --clear-labels
+
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                no-validate-only: Use this flag to validate that the request will succeed before executing it.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
                 validate-only: Use this flag to validate that the request will succeed before executing it.
       documentation:
         command: Manage Cloud Spanner instance configs.
@@ -523,7 +1717,9 @@ commands:
           documentation:
             command: Create a Spanner instance partition.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 autoscaling-high-priority-cpu-target: Specifies the target percentage of high-priority CPU the autoscaled instance can utilize.
                 autoscaling-max-nodes: Maximum number of nodes for the autoscaled instance.
                 autoscaling-max-processing-units: Maximum number of processing units for the autoscaled instance.
@@ -531,9 +1727,18 @@ commands:
                 autoscaling-min-processing-units: Minimum number of processing units for the autoscaled instance.
                 autoscaling-storage-target: Specifies the target percentage of storage the autoscaled instance can utilize.
                 autoscaling-total-cpu-target: Specifies the target percentage of total CPU the autoscaled instance can utilize.
-                config: Instance configuration defines the geographic placement and replication used by the instance partition.
+                config: Instance configuration defines the geographic placement and replication used by the instance partition. Available configurations can be found by running "gcloud spanner instance-configs list"
                 description: Description of the instance partition.
-                instance: The Cloud Spanner instance for the instance partition.
+                instance: |-
+                    The Cloud Spanner instance for the instance partition.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `instance_partition` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 nodes: Number of nodes for the instance partition.
                 processing-units: Number of processing units for the instance partition.
         - name: delete
@@ -541,29 +1746,69 @@ commands:
           documentation:
             command: Delete a Spanner instance partition. You can't delete the default instance partition using this command.
             flag:
-                instance: The Cloud Spanner instance for the instance partition.
+                instance: |-
+                    The Cloud Spanner instance for the instance partition.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `instance_partition` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
         - name: describe
           description: Describe a Spanner instance partition.
           documentation:
             command: Describe a Spanner instance partition.
             flag:
-                instance: The Cloud Spanner instance for the instance partition.
+                instance: |-
+                    The Cloud Spanner instance for the instance partition.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `instance_partition` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
         - name: list
           description: List the Spanner instance partitions contained within the given instance.
           documentation:
             command: List the Spanner instance partitions contained within the given instance.
             flag:
-                instance: ID of the instance or fully qualified identifier for the instance.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                instance: |-
+                    ID of the instance or fully qualified identifier for the instance.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update a Spanner instance partition. You can't update the default instance partition using this command.
           documentation:
             command: Update a Spanner instance partition. You can't update the default instance partition using this command.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 autoscaling-high-priority-cpu-target: Specifies the target percentage of high-priority CPU the autoscaled instance can utilize.
                 autoscaling-max-nodes: Maximum number of nodes for the autoscaled instance.
                 autoscaling-max-processing-units: Maximum number of processing units for the autoscaled instance.
@@ -572,7 +1817,16 @@ commands:
                 autoscaling-storage-target: Specifies the target percentage of storage the autoscaled instance can utilize.
                 autoscaling-total-cpu-target: Specifies the target percentage of total CPU the autoscaled instance can utilize.
                 description: Description of the instance partition.
-                instance: The Cloud Spanner instance for the instance partition.
+                instance: |-
+                    The Cloud Spanner instance for the instance partition.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `instance_partition` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 nodes: Number of nodes for the instance partition.
                 processing-units: Number of processing units for the instance partition.
       documentation:
@@ -583,19 +1837,61 @@ commands:
         - name: add-iam-policy-binding
           description: Add IAM policy binding to a Cloud Spanner instance.
           documentation:
-            command: Add IAM policy binding to a Cloud Spanner instance.
+            command: |
+                Add an IAM policy binding to a Cloud Spanner instance. One binding consists of a member,
+                  a role, and an optional condition.
             flag:
-                condition: A condition to include in the binding.
-                condition-from-file: Path to a local JSON or YAML file that defines the condition.
-                member: The principal to add the binding for.
-                role: Role name to assign to the principal.
+                condition: |-
+                    A condition to include in the binding. When the condition is explicitly
+                    specified as `None` (`--condition=None`), a binding without a condition is
+                    added. When the condition is specified and is not `None`, `--role` cannot be a
+                    basic role. Basic roles are `roles/editor`, `roles/owner`, and `roles/viewer`.
+                    For more on conditions, refer to the conditions overview guide:
+                    https://cloud.google.com/iam/docs/conditions-overview
+                    +
+                    When using the `--condition` flag, include the following key-value pairs:
+                    +
+                    *expression*::: (Required) Condition expression that evaluates to True or False.
+                    This uses a subset of Common Expression Language syntax.
+                    +
+                    If the condition expression includes a comma, use a different delimiter to
+                    separate the key-value pairs. Specify the delimiter before listing the
+                    key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                    following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                    information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                    +
+                    *title*::: (Required) A short string describing the purpose of the expression.
+                    +
+                    *description*::: (Optional) Additional description for the expression.
+                condition-from-file: |-
+                    Path to a local JSON or YAML file that defines the condition.
+                    To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
+                member: |-
+                    The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: |-
+                    Role name to assign to the principal. The role name is the complete path of
+                    a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                    custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
         - name: create
           description: Create a Cloud Spanner instance.
           documentation:
             command: Create a Cloud Spanner instance.
             flag:
                 asymmetric-autoscaling-option: Specifies the asymmetric autoscaling option for the instance.
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 autoscaling-high-priority-cpu-target: Specifies the target percentage of high-priority CPU the autoscaled instance can utilize.
                 autoscaling-max-nodes: Maximum number of nodes for the autoscaled instance.
                 autoscaling-max-processing-units: Maximum number of processing units for the autoscaled instance.
@@ -603,16 +1899,60 @@ commands:
                 autoscaling-min-processing-units: Minimum number of processing units for the autoscaled instance.
                 autoscaling-storage-target: Specifies the target percentage of storage the autoscaled instance can utilize.
                 autoscaling-total-cpu-target: Specifies the target percentage of total CPU the autoscaled instance can utilize.
-                config: Instance configuration defines the geographic placement and replication of the databases in that instance.
-                default-backup-schedule-type: The default backup schedule type that is used in the instance.
+                config: Instance configuration defines the geographic placement and replication of the databases in that instance. Available configurations can be found by running "gcloud spanner instance-configs list"
+                default-backup-schedule-type: |-
+                    The default backup schedule type that is used in the instance. _DEFAULT_BACKUP_SCHEDULE_TYPE_ must be one of:
+                    +
+                    *AUTOMATIC*::: A default backup schedule is created automatically when a new database is created in an instance. You can edit or delete the default backup schedule once it's created. The default backup schedule creates a full backup every 24 hours. These full backups are retained for 7 days.
+                    *DEFAULT_BACKUP_SCHEDULE_TYPE_UNSPECIFIED*::: Not specified.
+                    *NONE*::: No default backup schedule is created automatically when a new database is created in an instance.
+                    :::
+                    +
                 description: Description of the instance.
-                disable-downscaling: Set the flag to disable downscaling for the autoscaled instance.
-                edition: Spanner edition.
-                expire-behavior: The expire behavior of a free trial instance.
-                instance-type: Specifies the type for this instance.
-                labels: List of label KEY=VALUE pairs to add.
+                disable-downscaling: Set the flag to disable downscaling for the autoscaled instance. Use *--disable-downscaling* to enable and *--no-disable-downscaling* to disable.
+                edition: |-
+                    Spanner edition. _EDITION_ must be one of:
+                    +
+                    *EDITION_UNSPECIFIED*::: Spanner's legacy pricing model. For more information, see the [Spanner editions overview](https://cloud.google.com/spanner/docs/editions-overview)
+                    *ENTERPRISE*::: Enterprise edition
+                    *ENTERPRISE_PLUS*::: Enterprise Plus edition
+                    *STANDARD*::: Standard edition
+                    :::
+                    +
+                expire-behavior: |-
+                    The expire behavior of a free trial instance. _EXPIRE_BEHAVIOR_ must be one of:
+                    +
+                    *free-to-provisioned*::: When the free trial instance expires, upgrade the instance to a provisioned instance.
+                    *remove-after-grace-period*::: When the free trial instance expires, disable the instance, and delete it after the grace period passes if it has not been upgraded to a provisioned instance.
+                    :::
+                    +
+                instance-type: |-
+                    Specifies the type for this instance. _INSTANCE_TYPE_ must be one of:
+                    +
+                    *free-instance*::: Free trial instances provide no guarantees for dedicated resources, both node_count and processing_units should be 0. They come with stricter usage limits and limited support.
+                    *provisioned*::: Provisioned instances have dedicated resources, standard usage limits, and support.
+                    :::
+                    +
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-disable-downscaling: Set the flag to disable downscaling for the autoscaled instance.
                 nodes: Number of nodes for the instance.
                 processing-units: Number of processing units for the instance.
+                tags: |
+                    List of tags KEY=VALUE pairs to bind.
+                    Each item must be expressed as either
+                    ID: `<tag-key-id>=<tag-value-id>` or
+
+                    Namespaced name: `<tag-key-namespaced-name>=<tag-value-short-name>`.
+
+                    Example: `tagKeys/123=tagValues/223`
+
+                    Example: `123/environment=production,123/costCenter=marketing`
         - name: delete
           description: Delete a Cloud Spanner instance.
           documentation:
@@ -624,56 +1964,188 @@ commands:
         - name: get-iam-policy
           description: Get the IAM policy for a Cloud Spanner instance.
           documentation:
-            command: Get the IAM policy for a Cloud Spanner instance.
+            command: |
+                *gcloud spanner instances get-iam-policy* displays the IAM policy associated with a Cloud Spanner
+                instance. If formatted as JSON, the output can be edited and used as
+                a policy file for *set-iam-policy*. The output includes an "etag"
+                field identifying the version emitted and allowing detection of
+                concurrent policy updates; see
+                $ {parent} set-iam-policy for additional details.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: get-locations
           description: Get the location of every replica in a Cloud Spanner instance.
           documentation:
             command: Get the location of every replica in a Cloud Spanner instance.
             flag:
+                no-verbose: Indicates that both regions and types of replicas be returned.
                 verbose: Indicates that both regions and types of replicas be returned.
         - name: list
           description: List the Cloud Spanner instances in this project.
           documentation:
             command: List the Cloud Spanner instances in this project.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: move
           description: Move the Cloud Spanner instance to the specified instance configuration.
           documentation:
             command: Move the Cloud Spanner instance to the specified instance configuration.
             flag:
                 target-config: Target Instance configuration to move the instances.
-                target-database-move-configs: Database level configurations for each database to be moved.
+                target-database-move-configs: |-
+                    Database level configurations for each database to be moved. Currently only used for CMEK-enabled databases to specificy the target database KMS keys. Sets `target_database_move_configs` value.
+                    +
+                    *database-id*:::
+                    Required, sets `database-id` value.
+                    +
+                    *kms-key-names*:::
+                    Sets `kms-key-names` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --target-database-move-configs=database-id=string,kms-key-names=string --target-database-move-configs=database-id=string,kms-key-names=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --target-database-move-configs='[{"database-id": "string", "kms-key-names": "string"}]'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --target-database-move-configs=path_to_file.(yaml|json)
+                    +
+                    ```
         - name: remove-iam-policy-binding
           description: Remove IAM policy binding of a Cloud Spanner instance.
           documentation:
-            command: Remove IAM policy binding of a Cloud Spanner instance.
+            command: |
+                Remove an IAM policy binding of a Cloud Spanner instance. One binding consists of a member,
+                  a role, and an optional condition.
             flag:
-                all: Remove all bindings with this role and principal, irrespective of any
-                condition: The condition of the binding that you want to remove.
-                condition-from-file: Path to a local JSON or YAML file that defines the condition.
-                member: The principal to remove the binding for.
+                all: |-
+                    Remove all bindings with this role and principal, irrespective of any
+                    conditions.
+                condition: |-
+                    The condition of the binding that you want to remove. When the condition is
+                    explicitly specified as `None` (`--condition=None`), a binding without a
+                    condition is removed. Otherwise, only a binding with a condition that exactly
+                    matches the specified condition (including the optional description) is removed.
+                    For more on conditions, refer to the conditions overview guide:
+                    https://cloud.google.com/iam/docs/conditions-overview
+                    +
+                    When using the `--condition` flag, include the following key-value pairs:
+                    +
+                    *expression*::: (Required) Condition expression that evaluates to True or False.
+                    This uses a subset of Common Expression Language syntax.
+                    +
+                    If the condition expression includes a comma, use a different delimiter to
+                    separate the key-value pairs. Specify the delimiter before listing the
+                    key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                    following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                    information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                    +
+                    *title*::: (Required) A short string describing the purpose of the expression.
+                    +
+                    *description*::: (Optional) Additional description for the expression.
+                condition-from-file: |-
+                    Path to a local JSON or YAML file that defines the condition.
+                    To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
+                member: |-
+                    The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                    where ``UID'' is a unique identifier for the principal. Example:
+                    `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                no-all: |4-
+                    Remove all bindings with this role and principal, irrespective of any
+                    conditions.
                 role: The role to remove the principal from.
         - name: set-iam-policy
           description: Set the IAM policy for a Cloud Spanner instance.
           documentation:
-            command: Set the IAM policy for a Cloud Spanner instance.
+            command: |
+                Set the IAM policy for a Cloud Spanner instance given a instance ID and
+                a file encoded in JSON or YAML that contains the IAM policy.
         - name: update
           description: Update a Cloud Spanner instance.
           documentation:
             command: Update a Cloud Spanner instance.
             flag:
                 asymmetric-autoscaling-option: Specifies the asymmetric autoscaling option for the instance.
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 autoscaling-high-priority-cpu-target: Specifies the target percentage of high-priority CPU the autoscaled instance can utilize.
                 autoscaling-max-nodes: Maximum number of nodes for the autoscaled instance.
                 autoscaling-max-processing-units: Maximum number of processing units for the autoscaled instance.
@@ -682,17 +2154,69 @@ commands:
                 autoscaling-storage-target: Specifies the target percentage of storage the autoscaled instance can utilize.
                 autoscaling-total-cpu-target: Specifies the target percentage of total CPU the autoscaled instance can utilize.
                 clear-asymmetric-autoscaling-option: Specify a comma separated list of locations from which to remove asymmetric autoscaling options
-                clear-labels: Remove all labels.
-                default-backup-schedule-type: The default backup schedule type that is used in the instance.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                default-backup-schedule-type: |-
+                    The default backup schedule type that is used in the instance. _DEFAULT_BACKUP_SCHEDULE_TYPE_ must be one of:
+                    +
+                    *AUTOMATIC*::: A default backup schedule is created automatically when a new database is created in an instance. You can edit or delete the default backup schedule once it's created. The default backup schedule creates a full backup every 24 hours. These full backups are retained for 7 days.
+                    *DEFAULT_BACKUP_SCHEDULE_TYPE_UNSPECIFIED*::: Not specified.
+                    *NONE*::: No default backup schedule is created automatically when a new database is created in an instance.
+                    :::
+                    +
                 description: Description of the instance.
-                disable-downscaling: Set the flag to disable downscaling for the autoscaled instance.
-                edition: Spanner edition.
-                expire-behavior: The expire behavior of a free trial instance.
-                instance-type: Specifies the type for this instance.
+                disable-downscaling: Set the flag to disable downscaling for the autoscaled instance. Use *--disable-downscaling* to enable and *--no-disable-downscaling* to disable.
+                edition: Spanner edition. You can upgrade your Standard edition instance to the `ENTERPRISE` edition or `ENTERPRISE_PLUS` edition. You can also upgrade your Enterprise edition instance to the `ENTERPRISE_PLUS` edition. You can downgrade your `ENTERPRISE_PLUS` edition instance to the `ENTERPRISE` or `STANDARD` edition. You can also downgrade your `ENTERPRISE` edition instance to the `STANDARD` edition. You must stop using the higher-tier edition features in order to downgrade. Otherwise, downgrade fails. For more information, see [Spanner editions overview](https://cloud.google.com/spanner/docs/editions-overview).
+                expire-behavior: |-
+                    The expire behavior of a free trial instance. _EXPIRE_BEHAVIOR_ must be one of:
+                    +
+                    *free-to-provisioned*::: When the free trial instance expires, upgrade the instance to a provisioned instance.
+                    *remove-after-grace-period*::: When the free trial instance expires, disable the instance, and delete it after the grace period passes if it has not been upgraded to a provisioned instance.
+                    :::
+                    +
+                instance-type: |-
+                    Specifies the type for this instance. _INSTANCE_TYPE_ must be one of:
+                    +
+                    *free-instance*::: Free trial instances provide no guarantees for dedicated resources, both node_count and processing_units should be 0. They come with stricter usage limits and limited support.
+                    *provisioned*::: Provisioned instances have dedicated resources, standard usage limits, and support.
+                    :::
+                    +
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-clear-labels: |
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+
+                    For example, to remove all labels:
+
+                        $ {command} --clear-labels
+
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                no-disable-downscaling: Set the flag to disable downscaling for the autoscaled instance.
                 nodes: Number of nodes for the instance.
                 processing-units: Number of processing units for the instance.
-                remove-labels: List of label keys to remove.
-                update-labels: List of label KEY=VALUE pairs to update.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
       documentation:
         command: Manage Cloud Spanner instances.
     - name: operations
@@ -725,15 +2249,41 @@ commands:
             flag:
                 backup: For backup operations, the name of the backup the operations are executing on.
                 database: For database operations, the name of the database the operations are executing on.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
                 instance: The ID of the instance the operation is executing on.
                 instance-config: The ID of the instance configuration the operation is executing on.
                 instance-partition: For instance partition operations, the name of the instance partition the operation is executing on.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                type: (optional) List only the operations of the given type.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                type: "(optional) List only the operations of the given type. _TYPE_ must be one of:\n+\n*BACKUP*::: If only the instance is specified (--instance), returns all backup operations associated with backups in the instance. When a backup is specified (--backup), only the backup operations for the given backup are returned.\n*DATABASE*::: If only the instance is specified (--instance), returns all database operations associated with the databases in the instance. When a database is specified (--database), the command would return database operations for the given database.\n*DATABASE_CHANGE_QUORUM*::: Database change quorum operations are returned for all databases in the given instance (--instance only) or only those associated with the given database (--database).\n*DATABASE_CREATE*::: Database create operations are returned for all databases in the given instance (--instance only) or only those associated with the given database (--database)\n*DATABASE_RESTORE*::: Database restore operations are returned for all databases in the given instance (--instance only) or only those associated with the given database (--database)\n*DATABASE_UPDATE_DDL*::: Database update DDL operations are returned for all databases in the given instance (--instance only) or only those associated with the given database (--database)\n*INSTANCE*::: Returns instance operations for the given instance. Note, type=INSTANCE does not work with --database or --backup.\n*INSTANCE_CONFIG_CREATE*::: Instance configuration create operations are returned for the given instance configuration (--instance-config).\n*INSTANCE_CONFIG_UPDATE*::: Instance configuration update operations are returned for the given instance configuration (--instance-config).\n*INSTANCE_PARTITION*::: If only the instance is specified (--instance), returns all instance partition operations associated with instance partitions in the instance. When an instance partition is specified (--instance-partition), only the instance partition operations for the given instance partition are returned. \n:::\n+"
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
       documentation:
         command: Manage Cloud Spanner operations.
     - name: rows
@@ -742,29 +2292,81 @@ commands:
         - name: delete
           description: Delete a row in a Cloud Spanner database.
           documentation:
-            command: Delete a row in a Cloud Spanner database.
+            command: |-
+                ## EXAMPLES
+
+                To delete a row with primary keys of SingerId=1,SingName=abc in table Singers
+                under my-database and my-instance, run:
+
+                    $ gcloud spanner rows delete --table=Singers --database=my-database --instance=my-instance --keys=1,abc
             flag:
-                database: ID of the database or fully qualified identifier for the database.
-                instance: The Cloud Spanner instance for the database.
+                database: |-
+                    ID of the database or fully qualified identifier for the database.
+                    +
+                    To set the `database` attribute:
+                    * provide the argument `--database` on the command line.
+                instance: |-
+                    The Cloud Spanner instance for the database.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `--database` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
                 keys: The primary key values of the row to delete.
                 table: The Cloud Spanner table name.
         - name: insert
           description: Insert a row in a Cloud Spanner database.
           documentation:
-            command: Insert a row in a Cloud Spanner database.
+            command: |-
+                ## EXAMPLES
+
+                To insert a row with SingerId=1,SingName=abc in table Singers under
+                my-database and my-instance, run:
+
+                  $ gcloud spanner rows insert --table=Singers --database=my-database --instance=my-instance --data=SingerId=1,SingerName=abc
+
+                  $ gcloud spanner rows insert --table=Singers --database=my-database --instance=my-instance --flags-file=path/to/file.yaml
             flag:
-                data: The column names and values for the row being added.
-                database: ID of the database or fully qualified identifier for the database.
-                instance: The Cloud Spanner instance for the database.
+                data: The column names and values for the row being added. For complicated input values, such as arrays, use the `--flags-file` flag. See $ gcloud topic flags-file for more information.
+                database: |-
+                    ID of the database or fully qualified identifier for the database.
+                    +
+                    To set the `database` attribute:
+                    * provide the argument `--database` on the command line.
+                instance: |-
+                    The Cloud Spanner instance for the database.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `--database` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
                 table: The Cloud Spanner table name.
         - name: update
           description: Update a row in a Cloud Spanner database.
           documentation:
-            command: Update a row in a Cloud Spanner database.
+            command: |-
+                ## EXAMPLES
+
+                To update a row with SingerId=1,SingName=abc in table Singers under
+                my-database and my-instance, run:
+
+                  $ gcloud spanner rows update --table=Singers --database=my-database --instance=my-instance --data=SingerId=1,SingerName=abc
+
+                  $ gcloud spanner rows update --table=Singers --database=my-database --instance=my-instance --flags-file=path/to/file.yaml
             flag:
-                data: The column names and values for the row being updated.
-                database: ID of the database or fully qualified identifier for the database.
-                instance: The Cloud Spanner instance for the database.
+                data: The column names and values for the row being updated. For complicated input values, such as arrays, use the `--flags-file` flag. See $ gcloud topic flags-file for more information.
+                database: |-
+                    ID of the database or fully qualified identifier for the database.
+                    +
+                    To set the `database` attribute:
+                    * provide the argument `--database` on the command line.
+                instance: |-
+                    The Cloud Spanner instance for the database.
+                    +
+                    To set the `instance` attribute:
+                    * provide the argument `--database` on the command line with a fully specified name;
+                    * provide the argument `--instance` on the command line;
+                    * set the property `spanner/instance`.
                 table: The Cloud Spanner table name.
       documentation:
         command: Manage the rows in Cloud Spanner databases.
@@ -774,7 +2376,20 @@ commands:
         - name: backend
           description: Run the backend gRPC service for the given Cloud Spanner sample app.
           documentation:
-            command: Run the backend gRPC service for the given Cloud Spanner sample app.
+            command: |-
+                This command starts the backend gRPC service for the given sample
+                application. Before starting the service, create the database and load any
+                initial data with:
+
+                    $ gcloud spanner samples init APPNAME --instance-id=INSTANCE_ID
+
+                After starting the service, generate traffic with:
+
+                    $ gcloud spanner samples workload APPNAME
+
+                To run all three steps together, use:
+
+                    $ gcloud spanner samples run APPNAME --instance-id=INSTANCE_ID
             flag:
                 database-id: The Cloud Spanner database ID for the sample app.
                 duration: Duration of time allowed to run before stopping the service.
@@ -783,7 +2398,9 @@ commands:
         - name: init
           description: Initialize a Cloud Spanner sample app.
           documentation:
-            command: Initialize a Cloud Spanner sample app.
+            command: |-
+                This command creates a Cloud Spanner database in the given instance for the
+                sample app and loads any initial data required by the application.
             flag:
                 database-id: ID of the new Cloud Spanner database to create for the sample app.
                 instance-id: The Cloud Spanner instance ID for the sample app.
@@ -792,30 +2409,88 @@ commands:
           documentation:
             command: List available sample applications.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: run
           description: Run the given Cloud Spanner sample app.
           documentation:
-            command: Run the given Cloud Spanner sample app.
+            command: |-
+                Each Cloud Spanner sample application includes a backend gRPC service
+                backed by a Cloud Spanner database and a workload script that generates
+                service traffic. This command creates and initializes the Cloud Spanner
+                database and runs both the backend service and workload script.
+
+                These sample apps are open source and available at
+                https://github.com/GoogleCloudPlatform/cloud-spanner-samples.
+
+                To see a list of available sample apps, run:
+
+                    $ gcloud spanner samples list
             flag:
-                cleanup: Delete the instance after running the sample app.
+                cleanup: Delete the instance after running the sample app. Enabled by default, use *--no-cleanup* to disable.
                 database-id: ID of the new Cloud Spanner database to create for the sample app.
                 duration: Duration of time allowed to run the sample app before stopping the service.
                 instance-id: The Cloud Spanner instance ID for the sample app.
+                no-cleanup: Delete the instance after running the sample app.
+                no-skip-init: Use an existing database instead of creating a new one.
                 skip-init: Use an existing database instead of creating a new one.
         - name: workload
           description: Generate gRPC traffic for a given sample app's backend service.
           documentation:
-            command: Generate gRPC traffic for a given sample app's backend service.
+            command: |-
+                Before sending traffic to the backend service, create the database and
+                start the service with:
+
+                    $ gcloud spanner samples init APPNAME --instance-id=INSTANCE_ID
+                    $ gcloud spanner samples backend APPNAME --instance-id=INSTANCE_ID
+
+                To run all three steps together, use:
+
+                    $ gcloud spanner samples run APPNAME --instance-id=INSTANCE_ID
             flag:
                 duration: Duration of time allowed to run before stopping the workload.
                 port: Port of the running backend service.
                 target-qps: Target requests per second.
       documentation:
-        command: Cloud Spanner sample apps.
+        command: |-
+            Each Cloud Spanner sample application includes a backend gRPC service
+            backed by a Cloud Spanner database and a workload script that generates
+            service traffic.
+
+            These sample apps are open source and available at
+            https://github.com/GoogleCloudPlatform/cloud-spanner-samples.
+
+            To see a list of available sample apps, run:
+
+                $ gcloud spanner samples list
 documentation:
     command: Command groups for Cloud Spanner.

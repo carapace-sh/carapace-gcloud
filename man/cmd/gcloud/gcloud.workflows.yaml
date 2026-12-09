@@ -5,64 +5,242 @@ commands:
     - name: delete
       description: Delete a workflow.
       documentation:
-        command: Delete a workflow.
+        command: |
+            Delete a workflow and all of its executions.
         flag:
-            async: Return immediately, without waiting for the operation in progress to
-            location: The Cloud location for the workflow.
+            async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            location: |-
+                The Cloud location for the workflow. Alternatively, set the property [workflows/location].
+                +
+
+                To set the `location` attribute:
+                * provide the argument `workflow` on the command line with a fully specified name;
+                * provide the argument `--location` on the command line;
+                * set the property `workflows/location`.
+            no-async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
     - name: deploy
       description: Create or update a workflow.
       documentation:
         command: Create or update a workflow.
         flag:
-            async: Return immediately, without waiting for the operation in progress to
-            call-log-level: Level of call logging to apply by default for the workflow.
-            clear-env-vars: Clears all user-defined environment variables previously set for the
+            async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            call-log-level: |-
+                Level of call logging to apply by default for the workflow. _CALL_LOG_LEVEL_ must be one of:
+                +
+                *log-all-calls*::: Log all calls to subworkflows or library functions and their results.
+                *log-errors-only*::: Log when a call is stopped due to an exception.
+                *log-none*::: Perform no call logging.
+                *none*::: No logging level specified.
+                :::
+                +
+            clear-env-vars: |-
+                Clears all user-defined environment variables previously set for the
+                workflow.
+                +
+                Example:
+                gcloud workflows deploy ${workflow_name} --clear-env-vars
+            clear-kms-key: |
+                Creates the new Workflow Revision and its associated Executions without
+                the KMS key specified on the previous revision.
             description: The description of the workflow to deploy.
-            env-vars-file: Sets environment variables for the workflow to those stored in a local
-            execution-history-level: Level of execution history to apply for the workflow.
-            labels: List of label KEY=VALUE pairs to add.
-            location: Cloud location for the workflow.
-            remove-env-vars: Removes user-defined environment variables from a workflow based
-            service-account: The service account that should be used as the workflow identity.
-            set-env-vars: Sets environment variables for the workflow based on a comma-separated
-            source: Location of a workflow source code to deploy.
-            tags: List of tags KEY=VALUE pairs to bind.
-            update-env-vars: Updates existing or adds new user-defined environment variables based
+            env-vars-file: |-
+                Sets environment variables for the workflow to those stored in a local
+                YAML file at the given path. All existing environment variables are
+                removed before the new environment variables are added.
+                +
+                Example:
+                gcloud workflows deploy ${workflow_name} --env-vars-file=/path/to/env_vars.yaml
+                +
+                Inside env_vars.yaml:
+                +
+                policy: global
+                +
+                retry_count: 5 # Service converts this to string "5"
+            execution-history-level: |-
+                Level of execution history to apply for the workflow. _EXECUTION_HISTORY_LEVEL_ must be one of:
+                +
+                *execution-history-basic*::: Enable basic execution history.
+                *execution-history-detailed*::: Enable detailed execution history, including expected iterations and in-scope variable values.
+                *none*::: No execution history level specified.
+                :::
+                +
+            kms-key: |
+                Sets the user managed KMS crypto key used to encrypt the new Workflow
+                Revision and the Executions associated with it.
+
+                The KMS crypto key name should match the pattern
+                `projects/${PROJECT}/locations/${LOCATION}/keyRings/${KEYRING}/cryptoKeys/${CRYPTOKEY}`
+                where ${PROJECT} is the project, ${LOCATION} is the location of the key
+                ring, and ${KEYRING} is the key ring that contains the ${CRYPTOKEY}
+                crypto key.
+            labels: |-
+                List of label KEY=VALUE pairs to add.
+                +
+                Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+            location: |-
+                Cloud location for the workflow.  Alternatively, set the property [workflows/location].
+                +
+                To set the `location` attribute:
+                * provide the argument `workflow` on the command line with a fully specified name;
+                * provide the argument `--location` on the command line;
+                * set the property `workflows/location`.
+            no-async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            no-clear-env-vars: |
+                Clears all user-defined environment variables previously set for the
+                workflow.
+
+                Example:
+                gcloud workflows deploy ${workflow_name} --clear-env-vars
+            no-clear-kms-key: |
+                Creates the new Workflow Revision and its associated Executions without
+                the KMS key specified on the previous revision.
+            remove-env-vars: |-
+                Removes user-defined environment variables from a workflow based
+                on a list of environment variable keys to be removed.
+                +
+                Example:
+                gcloud workflows deploy ${workflow_name} --remove-env-vars policy,retry_count...
+            service-account: The service account that should be used as the workflow identity. "projects/PROJECT_ID/serviceAccounts/" prefix may be skipped from the full resource name, in that case "projects/-/serviceAccounts/" is prepended to the service account ID.
+            set-env-vars: |-
+                Sets environment variables for the workflow based on a comma-separated
+                list of key-value pairs. Will overwrite a workflow's existing
+                environment variables.
+                +
+                Example:
+                gcloud workflows deploy ${workflow_name} --set-env-vars policy=global,retry_count=5
+            source: Location of a workflow source code to deploy. Required on first deployment. Location needs to be defined as a path to a local file with the source code.
+            tags: |-
+                List of tags KEY=VALUE pairs to bind.
+                Each item must be expressed as
+                "<tag-key-namespaced-name>=<tag-value-short-name>".
+                +
+                Example: 123/environment=production,123/costCenter=marketing
+            update-env-vars: |-
+                Updates existing or adds new user-defined environment variables based
+                on a comma-separated list of key-value pairs.
+                +
+                Example:
+                gcloud workflows deploy ${workflow_name} --update-env-vars policy=regional,retry_count=2
     - name: describe
       description: Show metadata for a workflow.
       documentation:
-        command: Show metadata for a workflow.
+        command: |
+            Display all metadata associated with a workflow of given name and revisionID.
+            If revisionID is not provided, the metadata for the latest revision is retrieved.
         flag:
-            location: The Cloud location for the workflow.
+            location: |-
+                The Cloud location for the workflow. Alternatively, set the property [workflows/location].
+                +
+
+                To set the `location` attribute:
+                * provide the argument `workflow` on the command line with a fully specified name;
+                * provide the argument `--location` on the command line;
+                * set the property `workflows/location`.
             revision-id: The revision ID of the workflow to describe.
     - name: execute
       description: Execute a workflow.
       documentation:
-        command: Execute a workflow.
+        command: |
+            Execute a workflow.
         flag:
-            call-log-level: Level of call logging to apply during execution.
+            call-log-level: |-
+                Level of call logging to apply during execution. _CALL_LOG_LEVEL_ must be one of:
+                +
+                *log-all-calls*::: Log all calls to subworkflows or library functions and their results.
+                +
+                *log-errors-only*::: Log when a call is stopped due to an exception.
+                +
+                *log-none*::: Perform no call logging.
+                +
+                *none*::: No call logging level specified.
+                +
+                :::
+                +
             data: JSON string with data that will be passed to the workflow as an argument.
-            disable-concurrency-quota-overflow-buffering: If set, the execution will not be backlogged when the concurrency quota is exhausted.
-            execution-history-level: Level of execution history to apply during execution.
-            labels: List of label KEY=VALUE pairs to add.
-            location: The Cloud location for the workflow.
+            disable-concurrency-quota-overflow-buffering: |-
+                If set, the execution will not be backlogged when the concurrency quota is exhausted.
+                Backlogged executions start when the concurrency quota becomes available.
+            execution-history-level: |-
+                Level of execution history to apply during execution. _EXECUTION_HISTORY_LEVEL_ must be one of:
+                +
+                *execution-history-basic*::: Enable basic execution history.
+                +
+                *execution-history-detailed*::: Enable detailed execution history, including expected iterations and in-scope variable values.
+                +
+                *none*::: No execution history level specified.
+                +
+                :::
+                +
+            labels: |-
+                List of label KEY=VALUE pairs to add.
+                +
+                Keys must start with a lowercase character and contain only hyphens, underscores,
+                lowercase characters, and numbers. Values must contain only hyphens, underscores,
+                lowercase characters, and numbers.
+            location: |-
+                The Cloud location for the workflow. Alternatively, set the property [workflows/location].
+                +
+
+                To set the `location` attribute:
+                * provide the argument `workflow` on the command line with a fully specified name;
+                * provide the argument `--location` on the command line;
+                * set the property `workflows/location`.
+            no-disable-concurrency-quota-overflow-buffering: |
+                If set, the execution will not be backlogged when the concurrency quota is exhausted.
+                Backlogged executions start when the concurrency quota becomes available.
     - name: executions
       description: Manage your Cloud Workflow execution resources.
       commands:
         - name: cancel
           description: Cancel a workflow execution.
           documentation:
-            command: Cancel a workflow execution.
+            command: |
+                Cancel a workflow execution.
             flag:
-                location: The Cloud location for the execution.
-                workflow: The Cloud Workflow for the execution.
+                location: |-
+                    The Cloud location for the execution. Alternatively, set the property [workflows/location].
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `execution` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `workflows/location`.
+                workflow: |-
+                    The Cloud Workflow for the execution.
+                    +
+
+                    To set the `workflow` attribute:
+                    * provide the argument `execution` on the command line with a fully specified name;
+                    * provide the argument `--workflow` on the command line.
         - name: describe
           description: Show metadata for a workflow execution.
           documentation:
-            command: Show metadata for a workflow execution.
+            command: |
+                Display all metadata associated with a workflow execution of given ID.
             flag:
-                location: The Cloud location for the execution.
-                workflow: The Cloud Workflow for the execution.
+                location: |-
+                    The Cloud location for the execution. Alternatively, set the property [workflows/location].
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `execution` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `workflows/location`.
+                workflow: |-
+                    The Cloud Workflow for the execution.
+                    +
+
+                    To set the `workflow` attribute:
+                    * provide the argument `execution` on the command line with a fully specified name;
+                    * provide the argument `--workflow` on the command line.
         - name: describe-last
           description: Show metadata for the last cached workflow execution.
           documentation:
@@ -70,21 +248,66 @@ commands:
         - name: list
           description: List workflow executions.
           documentation:
-            command: List workflow executions.
+            command: |
+                List workflow executions for a given workflow.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: The Cloud location for the workflow.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    The Cloud location for the workflow. Alternatively, set the property [workflows/location].
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `workflow` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `workflows/location`.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: wait
           description: Wait for an execution to complete.
           documentation:
             command: Wait for an execution to complete.
             flag:
-                location: Cloud location for the execution.
-                workflow: Workflow for the execution.
+                location: |-
+                    Cloud location for the execution.  Alternatively, set the property [workflows/location].
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `execution` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `workflows/location`.
+                workflow: |-
+                    Workflow for the execution.
+                    +
+                    To set the `workflow` attribute:
+                    * provide the argument `execution` on the command line with a fully specified name;
+                    * provide the argument `--workflow` on the command line.
         - name: wait-last
           description: Wait for the last cached workflow execution to complete.
           documentation:
@@ -94,24 +317,81 @@ commands:
     - name: list
       description: List workflows.
       documentation:
-        command: List workflows.
+        command: |
+            List workflows under a project and location.
         flag:
-            filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-            limit: Maximum number of resources to list.
-            location: ID of the location or fully qualified identifier for the location.
-            page-size: Some services group resource list output into pages.
-            sort-by: Comma-separated list of resource field key names to sort by.
-            uri: Print a list of resource URIs instead of the default output, and change the
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            location: |-
+                ID of the location or fully qualified identifier for the location.
+                +
+                To set the `location` attribute:
+                * provide the argument `--location` on the command line;
+                * set the property `workflows/location`.
+            no-uri: |
+                Print a list of resource URIs instead of the default output, and change the
+                command output to a list of URIs. If this flag is used with *--format*,
+                the formatting is applied on this URI list. To display URIs alongside other
+                keys instead, use the *uri()* transform.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is determined by the
+                service if it supports paging, otherwise it is *unlimited* (no paging).
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            uri: |-
+                Print a list of resource URIs instead of the default output, and change the
+                command output to a list of URIs. If this flag is used with *--format*,
+                the formatting is applied on this URI list. To display URIs alongside other
+                keys instead, use the *uri()* transform.
     - name: run
       description: Execute a workflow and wait for the execution to complete.
       documentation:
         command: Execute a workflow and wait for the execution to complete.
         flag:
-            call-log-level: Level of call logging to apply during execution.
+            call-log-level: |-
+                Level of call logging to apply during execution. _CALL_LOG_LEVEL_ must be one of:
+                +
+                *log-all-calls*::: Log all calls to subworkflows or library functions and their results.
+                *log-errors-only*::: Log when a call is stopped due to an exception.
+                *log-none*::: Perform no call logging.
+                *none*::: No logging level specified.
+                :::
+                +
             data: JSON string with data that will be passed to the workflow as an argument.
-            disable-concurrency-quota-overflow-buffering: If set, the execution will not be backlogged when the concurrency quota is exhausted.
-            execution-history-level: Level of execution history to apply during execution.
-            labels: List of label KEY=VALUE pairs to add.
-            location: Cloud location for the workflow.
+            disable-concurrency-quota-overflow-buffering: If set, the execution will not be backlogged when the concurrency quota is exhausted. Backlogged executions start when the concurrency quota becomes available.
+            execution-history-level: |-
+                Level of execution history to apply during execution. _EXECUTION_HISTORY_LEVEL_ must be one of:
+                +
+                *execution-history-basic*::: Enable execution history basic feature.
+                *execution-history-detailed*::: Enable execution history detailed feature.
+                *none*::: No execution history level specified.
+                :::
+                +
+            labels: |-
+                List of label KEY=VALUE pairs to add.
+                +
+                Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+            location: |-
+                Cloud location for the workflow.  Alternatively, set the property [workflows/location].
+                +
+                To set the `location` attribute:
+                * provide the argument `workflow` on the command line with a fully specified name;
+                * provide the argument `--location` on the command line;
+                * set the property `workflows/location`.
+            no-disable-concurrency-quota-overflow-buffering: If set, the execution will not be backlogged when the concurrency quota is exhausted. Backlogged executions start when the concurrency quota becomes available.
 documentation:
     command: Manage your Cloud Workflows resources.

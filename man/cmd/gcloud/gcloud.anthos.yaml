@@ -10,15 +10,19 @@ commands:
           documentation:
             command: Authenticate clusters using the Anthos client.
             flag:
-                cluster: Cluster to authenticate against.
+                cluster: Cluster to authenticate against. If no cluster is specified, the command will print a list of available options.
                 dry-run: Print out the generated kubectl commands but do not execute them.
                 kubeconfig: Specifies the destination kubeconfig file where credentials will be stored.
-                login-config: Specifies the configuration yaml file for login.
+                login-config: Specifies the configuration yaml file for login. Can be a file path or a URL.
                 login-config-cert: Specifies the CA certificate file to be added to trusted pool for making HTTPS connections to a `--login-config` URL.
                 no-browser: Option to indicate login completion on a second device with browser.Used with `server` option.
+                no-dry-run: Print out the generated kubectl commands but do not execute them.
+                no-set-preferred-auth: If set, forces update of preferred authentication for given cluster
+                no-show-exec-error: If true and command fails, print the underlying command that was executed and its exit status.
                 remote-bootstrap: Option to complete login that was started using `no-browser` optionon a remote device that does not have a browser.
                 server: Specifies the URL of API server of the cluster to authenticate against.
                 set-preferred-auth: If set, forces update of preferred authentication for given cluster
+                show-exec-error: If true and command fails, print the underlying command that was executed and its exit status.
                 user: If configuring multiple user accounts in the same kubecconfig file, you can specify a user to differentiate between them.
         - name: token
           description: Creates a token for authentication.
@@ -26,24 +30,32 @@ commands:
             command: Creates a token for authentication.
             flag:
                 access-token: Access Token received from identity provider after authorization flow.
-                access-token-expiry: Expiration time of access token received from identity provider after authorization flow.
+                access-token-expiry: Expiration time of access token received from identity provider after authorization flow. The expected format is the number of seconds elapsed since January 1, 1970 UTC.
                 aws-sts-region: Region for AWS STS endpoint.
                 client-id: ClientID is the id for OIDC client application.
                 client-secret: Client Secret is the shared secret between OIDC client application and OIDC provider.
                 cluster: Name of the cluster for which token is created.
                 id-token: ID Token received from identity provider after authorization flow.
                 idp-certificate-authority-data: PEM-encoded certificate authority certificate for OIDC provider.
-                idp-issuer-url: URI for the OIDC provider.
+                idp-issuer-url: URI for the OIDC provider. This URI should point to the level below .well-known/openid-configuration.
                 kubeconfig-path: Path to the kubeconfig path that would be updated with ID and access token on expiry.
+                no-show-exec-error: If true and command fails, print the underlying command that was executed and its exit status.
                 refresh-token: Refresh Token received from identity provider after authorization flow.
-                type: Type of token to be created.
+                show-exec-error: If true and command fails, print the underlying command that was executed and its exit status.
+                type: 'Type of token to be created. _TYPE_ must be one of: *aws*, *oidc*.'
                 user: User used in kubeconfig.
         - name: version
           description: Get version info for the Anthos Auth client.
           documentation:
             command: Get version info for the Anthos Auth client.
+            flag:
+                no-show-exec-error: If true and command fails, print the underlying command that was executed and its exit status.
+                show-exec-error: If true and command fails, print the underlying command that was executed and its exit status.
       documentation:
-        command: Authenticate clusters using the Anthos client.
+        command: |-
+            Authenticate clusters using the Anthos client.
+
+            For more details on Anthos, see https://cloud.google.com/anthos/.
     - name: config
       description: Anthos configuration command group.
       commands:
@@ -53,44 +65,78 @@ commands:
             - name: create
               description: Create Anthos Config Controller instances.
               documentation:
-                command: Create Anthos Config Controller instances.
+                command: Create an Anthos Config Controller instance.
                 flag:
-                    async: Return immediately, without waiting for the operation in progress to
-                    cluster-ipv4-cidr-block: The IP address range for the cluster pod IPs.
-                    cluster-named-range: The name of the existing secondary range in the clusters subnetwork to use for pod IP addresses.
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    cluster-ipv4-cidr-block: The IP address range for the cluster pod IPs. Can be specified as a netmask size (e.g. '/14') or as in CIDR notation (e.g. '10.100.0.0/20'). Defaults to '/20' if flag is not provided.
+                    cluster-named-range: The name of the existing secondary range in the clusters subnetwork to use for pod IP addresses. Alternatively, `--cluster_cidr_block` can be used to automatically create a GKE-managed one.
                     full-management: Enable full cluster management type.
-                    location: The name of the Config Controller instance location.
-                    man-block: (DEPRECATED) Master Authorized Network.
-                    man-blocks: Master Authorized Network.
-                    master-ipv4-cidr-block: The /28 network that the control plane will use.
-                    network: Existing VPC Network to put the GKE cluster and nodes in.
-                    services-ipv4-cidr-block: The IP address range for the cluster service IPs.
-                    services-named-range: The name of the existing secondary range in the clusters subnetwork to use for service ClusterIPs.
-                    subnet: Specifies the subnet that the VM instances are a part of.
+                    location: |-
+                        The name of the Config Controller instance location. Currently, only ``us-central1'', ``us-east1'', ``us-east4'', ``us-east5'', ``us-west2'', ``northamerica-northeast1'', ``northamerica-northeast2'', ``europe-north1'', ``europe-west1'', ``europe-west3'', ``europe-west6'', ``australia-southeast1'', ``australia-southeast2'', ``asia-northeast1'', ``asia-northeast2'' and ``asia-southeast1'' are supported.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `name` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    man-block: |-
+                        (DEPRECATED) Master Authorized Network. Allows access to the Kubernetes control plane from this block. Defaults to `0.0.0.0/0` if flag is not provided.
+                        +
+                        The --man-block option is deprecated; use --man-blocks instead.
+                    man-blocks: Master Authorized Network. Allows users to specify multiple blocks to access the Kubernetescontrol plane from this block. Defaults to `0.0.0.0/0` if flag is not provided.
+                    master-ipv4-cidr-block: The /28 network that the control plane will use. Defaults to '172.16.0.128/28' if flag is not provided.
+                    network: Existing VPC Network to put the GKE cluster and nodes in. Defaults to 'default' if flag is not provided. If `--subnet=SUBNET` is also specified, subnet must be a subnetwork of the network specified by this `--network=NETWORK` flag.
+                    no-async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    no-use-private-endpoint: Only allow access to the master's private endpoint IP.
+                    services-ipv4-cidr-block: The IP address range for the cluster service IPs. Can be specified as a netmask size (e.g. '/14') or as in CIDR notation (e.g. '10.100.0.0/20'). Defaults to '/24' if flag is not provided.
+                    services-named-range: The name of the existing secondary range in the clusters subnetwork to use for service ClusterIPs. Alternatively, `--services_cidr_block` can be used to automatically create a GKE-managed one.
+                    subnet: Specifies the subnet that the VM instances are a part of. `--network=NETWORK` must also be specified, subnet must be a subnetwork of the network specified by the `--network=NETWORK` flag.
                     use-private-endpoint: Only allow access to the master's private endpoint IP.
             - name: delete
               description: Delete Anthos Config Controller instances.
               documentation:
-                command: Delete Anthos Config Controller instances.
+                command: Delete an Anthos Config Controller instance.
                 flag:
-                    async: Return immediately, without waiting for the operation in progress to
-                    location: The name of the Anthos Config Controller instance location.
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    location: |-
+                        The name of the Anthos Config Controller instance location. Currently, only `us-central1`, `us-east1`, `us-east4`, `us-east5`, `us-west2`, `northamerica-northeast1`, `northamerica-northeast2`, `europe-north1`, `europe-west1`, `europe-west3`, `europe-west6`, `australia-southeast1`, `australia-southeast2`, `asia-northeast1`, `asia-northeast2` and `asia-southeast1` are supported.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `name` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    no-async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
             - name: describe
               description: Describe Anthos Config Controller instances.
               documentation:
-                command: Describe Anthos Config Controller instances.
+                command: Describe an Anthos Config Controller instance.
                 flag:
-                    location: The name of the Anthos Config Controller instance location.
+                    location: |-
+                        The name of the Anthos Config Controller instance location. Currently, only `us-central1`, `us-east1`, `us-east4`, `us-east5`, `us-west2`, `northamerica-northeast1`, `northamerica-northeast2`, `europe-north1`, `europe-west1`, `europe-west3`, `europe-west6`, `australia-southeast1`, `australia-southeast2`, `asia-northeast1`, `asia-northeast2` and `asia-southeast1` are supported.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `name` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
             - name: get-config-connector-identity
               description: Fetch default Config Connector identity.
               documentation:
-                command: Fetch default Config Connector identity.
+                command: |-
+                    gcloud anthos config controller get-config-connector-identity prints the default Config Connector Google Service Account in
+                    a specific Anthos Config Controller.
                 flag:
                     location: The location (region) of the Anthos Config Controller.
             - name: get-credentials
               description: Fetch credentials for a running Anthos Config Controller.
               documentation:
-                command: Fetch credentials for a running Anthos Config Controller.
+                command: |-
+                    gcloud anthos config controller get-credentials updates a `kubeconfig` file with appropriate credentials and
+                    endpoint information to point `kubectl` at a specific
+                    Anthos Config Controller.
                 flag:
                     location: The location (region) of the Anthos Config Controller.
             - name: list
@@ -98,33 +144,84 @@ commands:
               documentation:
                 command: List Anthos Config Controller instances.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
                     full-name: Print the fully specified name of the instance.
-                    limit: Maximum number of resources to list.
-                    location: ID of the instance-list or fully qualified identifier for the instance-list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        ID of the instance-list or fully qualified identifier for the instance-list.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--location` on the command line;
+                        * use global location.
+                    no-full-name: |
+                        Print the fully specified name of the instance.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
           documentation:
-            command: Manage Anthos Config Controller instances.
+            command: Commands for managing Anthos Config Controller Instances.
         - name: operations
           description: Get and list operations for Anthos Config Controller instances.
           commands:
             - name: describe
               description: Describe Anthos Config Controller operations.
               documentation:
-                command: Describe Anthos Config Controller operations.
+                command: Describe an Anthos Config Controller operation.
                 flag:
-                    location: The name of the Anthos Config Controller instance location.
+                    location: |-
+                        The name of the Anthos Config Controller instance location. Currently, only `us-central1`, `us-east1`, `us-east4`, `us-east5`, `us-west2`, `northamerica-northeast1`, `northamerica-northeast2`, `europe-north1`, `europe-west1`, `europe-west3`, `europe-west6`, `australia-southeast1`, `australia-southeast2`, `asia-northeast1`, `asia-northeast2` and `asia-southeast1` are supported.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `operation` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
             - name: list
               description: List Anthos Config Controller operations.
               documentation:
                 command: List Anthos Config Controller operations.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    location: ID of the operation-list or fully qualified identifier for the operation-list.
-                    page-size: Some services group resource list output into pages.
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        ID of the operation-list or fully qualified identifier for the operation-list.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--location` on the command line;
+                        * use global location.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
           documentation:
             command: Get and list operations for Anthos Config Controller instances.
       documentation:
@@ -132,10 +229,14 @@ commands:
     - name: create-login-config
       description: Generates a login configuration file.
       documentation:
-        command: Generates a login configuration file.
+        command: |-
+            Generates the file containing configuration information developers
+            will use to authenticate to an AWS Anthos cluster.
         flag:
             kubeconfig: Specifies the input kubeconfig file to access user cluster for login configuration data.
             merge-from: Specifies the file path of an existing login configuration file to merge with.
-            output: Destination to write login configuration file.
+            no-show-exec-error: If true and command fails, print the underlying command that was executed and its exit status.
+            output: Destination to write login configuration file. Defaults to "kubectl-anthos-config.yaml".
+            show-exec-error: If true and command fails, print the underlying command that was executed and its exit status.
 documentation:
     command: Anthos command Group.

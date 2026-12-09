@@ -8,99 +8,386 @@ commands:
         - name: apply-parameters
           description: Apply parameter update to nodes in a Memorystore Memcached instance.
           documentation:
-            command: Apply parameter update to nodes in a Memorystore Memcached instance.
+            command: |
+                Apply a parameter update to nodes in a Memcached instance from the current configuration
+                parameters staged in the instance metadata.
+
+                Applying a parameter update to a node causes a full cache flush on that node.
             flag:
                 apply-all: Apply the parameter update onto all nodes.
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-apply-all: |
+                    Apply the parameter update onto all nodes.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 node-ids: Nodes on which to apply the parameter update.
-                region: The name of the Memcached region of the instance.
+                region: |-
+                    The name of the Memcached region of the instance. Overrides the default
+                    memcache/region property value for this command invocation.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `instance` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `memcache/region`.
         - name: apply-software-update
           description: Apply software update to nodes in a Memorystore Memcached instance.
           documentation:
-            command: Apply software update to nodes in a Memorystore Memcached instance.
+            command: |
+                Apply a software update to nodes in a Memcached instance to the latest available software
+                version.
+
+                To check if a Memcache instance and its nodes have a new software update available, run:
+
+                  $ gcloud beta memcache instances describe my-memcache-instance --format="table(updateAvailable.yesno(),memcacheNodes:format='table(nodeId,updateAvailable.yesno())')" --region=us-central1
+
+                Applying a software update to a node causes a full cache flush on that node.
             flag:
                 apply-all: Apply the software update onto all nodes.
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-apply-all: |
+                    Apply the software update onto all nodes.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 node-ids: Nodes on which to apply the software update.
-                region: The name of the Memcached region of the instance.
+                region: |-
+                    The name of the Memcached region of the instance. Overrides the default
+                    memcache/region property value for this command invocation.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `instance` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `memcache/region`.
         - name: create
           description: Create a Memorystore Memcached instance.
           documentation:
-            command: Create a Memorystore Memcached instance.
+            command: |
+                Create a new Memorystore Memcached instance.
+
+                This command can fail for the following reasons:
+                  * An instance with the same name already exists.
+                  * The active account does not have the necessary permissions to create instances.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                authorized-network: Full name of the Google Compute Engine network to which the instance
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                authorized-network: |-
+                    Full name of the Google Compute Engine network to which the instance
+                    is connected. If unspecified, the default network will be used.
                 display-name: An arbitrary and optional user provided name for the instance.
                 labels: List of label KEY=VALUE pairs to add.
-                maintenance-window-day: The day of week when the window starts, e.g. `sunday`.
+                maintenance-window-day: 'The day of week when the window starts, e.g. `sunday`. _MAINTENANCE_WINDOW_DAY_ must be one of: *friday*, *monday*, *saturday*, *sunday*, *thursday*, *tuesday*, *wednesday*.'
                 maintenance-window-duration: Duration in integer hours (`3` to `8`) of the maintenance window.
                 maintenance-window-start-time: Hour of day (`0` to `23`) for the start of maintenance window, in UTC time zone.
-                memcached-version: Optional major version of Memcached software to use with the instance.
-                node-count: Number of memcache nodes in this instance.
-                node-cpu: Number of cpus per node in this instance.
-                node-memory: Amount of memory allocated per node in this instance.
-                parameters: User defined parameters to apply to the memcached process on each node.
-                region: The name of the Memcached region of the instance.
-                reserved-ip-range-id: Contains the name of allocated IP address ranges associated with
+                memcached-version: |-
+                    Optional major version of Memcached software to use with the instance.
+                    If not provided, default of "1.5" will be used. _MEMCACHED_VERSION_ must be one of:
+                    +
+                    *1.5*::: Memcached major version 1.5
+                    *1.6.15*::: Memcached version 1.6.15
+                    :::
+                    +
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                node-count: Number of memcache nodes in this instance. Valid values range from 1 to 20.
+                node-cpu: |-
+                    Number of cpus per node in this instance. Valid values are 1 or even
+                    number between 2-32. Value of 1 is not supported in all regions.
+                node-memory: |-
+                    Amount of memory allocated per node in this instance. The value must be a whole number
+                    followed by a size unit of 'MB' for megabyte, or 'GB' for gigabyte, ie '3072MB' or '9GB'.
+                    The value must be between 1024MB and 307200MB.
+                parameters: |-
+                    User defined parameters to apply to the memcached process on each node. Possible attributes include:
+                    +
+                    *listen-backlog*::: The backlog queue limit for the instance.
+                    +
+                    *disable-flush-all*::: If enabled, flush_all command will be disabled. Applicable to
+                    1.4.24 and higher.
+                    +
+                    *max-item-size*::: Max bytes of the instance. Must at least be equal to slab_chunk_max
+                    (which defaults to 524288 bytes) and less than 134217728 bytes. Additionally it must
+                    be a multiple of slab_chunk_max.
+                    +
+                    *slab-min-size*::: This is an integer in the range [1, 1024].
+                    +
+                    *slab-growth-factor*::: This is a float in the range [1.01, 100].
+                    +
+                    *protocol*::: This is an enum with acceptable values of ["ascii", "auto"].
+                    +
+                    *disable-cas*::: This is a boolean value.
+                    +
+                    *disable-evictions*::: This is a boolean value.
+                    +
+                    *max-reqs-per-event*::: This is an integer in the range [1, 1000].
+                    +
+                    *track-sizes*::: This is a boolean value.
+                    +
+                    *worker-logbuf-size*::: This is an integer in the range [48, 524288].
+                    +
+                    *watcher-logbuf-size*::: This is an integer in the range [0, 2097151].
+                    +
+                    *lru-crawler*::: This is a boolean value.
+                    +
+                    *idle-timeout*::: This is an integer in the range [1,86400].
+                    +
+                    *lru-maintainer*::: This is a boolean value.
+                    +
+                    *maxconns-fast*::: This is a boolean value.
+                    +
+                    *hash-algorithm*::: This is an enum with accepted values of ["jenkins", "murmur3"].
+                region: |-
+                    The name of the Memcached region of the instance. Overrides the default
+                    memcache/region property value for this command invocation.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `instance` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `memcache/region`.
+                reserved-ip-range-id: |-
+                    Contains the name of allocated IP address ranges associated with
+                    the private service access connection for example, "test-default"
+                    associated with IP range 10.0.0.0/29.
                 tags: List of tag KEY=VALUE pairs to add.
-                zones: List of zones for the memcache nodes.
+                zones: |-
+                    List of zones for the memcache nodes. The nodes will be divided
+                    equally across the given zones up to --node-count value. If not
+                    provided, the service will by default create nodes in all zones in the
+                    region specified by --region flag.
         - name: delete
           description: Delete a Memorystore Memcached instance.
           documentation:
-            command: Delete a Memorystore Memcached instance.
+            command: |
+                Delete a Memorystore Memcached instance.
+
+                This command can fail for the following reasons:
+                  * The instance specified does not exist.
+                  * The active account does not have permission to access the given
+                    instance.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                region: The name of the Memcached region of the instance.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                region: |-
+                    The name of the Memcached region of the instance. Overrides the default
+                    memcache/region property value for this command invocation.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `instance` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `memcache/region`.
         - name: describe
           description: Display metadata for a Memorystore Memcached instance.
           documentation:
-            command: Display metadata for a Memorystore Memcached instance.
+            command: |
+                Displays all metadata associated with a Memcached instance given a valid instance name.
+
+                This command can fail for the following reasons:
+                  * The instance specified does not exist.
+                  * The active account does not have permission to access the given instance.
             flag:
-                region: The name of the Memcached region of the instance.
+                region: |-
+                    The name of the Memcached region of the instance. Overrides the default
+                    memcache/region property value for this command invocation.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `instance` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `memcache/region`.
         - name: list
           description: List Memorystore Memcached instances.
           documentation:
-            command: List Memorystore Memcached instances.
+            command: |
+                List all Memcached instances under the specified project and region.
+
+                Specify the maximum number of instances to list using the `--limit` flag.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                region: ID of the region or fully qualified identifier for the region.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `memcache/region`.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: reschedule-maintenance
           description: Reschedule maintenance window for a Memcache instance.
           documentation:
-            command: Reschedule maintenance window for a Memcache instance.
+            command: |
+                Reschedule maintenance window for a Memcache instance.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                region: The name of the Memcached region of the instance.
-                reschedule-type: Reschedule type to use for the reschedule maintenance window.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                region: |-
+                    The name of the Memcached region of the instance. Overrides the default
+                    memcache/region property value for this command invocation.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `instance` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `memcache/region`.
+                reschedule-type: |-
+                    Reschedule type to use for the reschedule maintenance window. _RESCHEDULE_TYPE_ must be one of:
+                    +
+                    *immediate*::: Reschedule the maintenance to perform now.
+                    *next-available-window*::: Reschedule the maintenance to the next available window.
+                    *specific-time*::: Reschedule the maintenance to a specific time.
+                    :::
+                    +
                 schedule-time: 'Time in RFC3339 format, for example: 2012-11-15T16:19:00.094Z'
         - name: update
           description: Update a Memorystore Memcached instance.
           documentation:
-            command: Update a Memorystore Memcached instance.
+            command: |
+                Update a Memcached instance with one or more of the following actions:
+                  * Scale up or down the number of nodes in the instance.
+                  * Stage an update to instance configuration parameters.
+                  * Update the instance metadata (display name, labels).
+
+                Updating parameters cannot be combined with any other update actions in the same call.
+                All other update actions can be combined in the same call.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 display-name: An arbitrary and optional user provided name for the instance.
                 labels: List of label KEY=VALUE pairs to add.
                 maintenance-version: The maintenance version to update to.
                 maintenance-window-any: Removes the user-specified maintenance window.
-                maintenance-window-day: The day of week when the window starts, e.g. 'sunday'.
+                maintenance-window-day: 'The day of week when the window starts, e.g. ''sunday''. _MAINTENANCE_WINDOW_DAY_ must be one of: *friday*, *monday*, *saturday*, *sunday*, *thursday*, *tuesday*, *wednesday*.'
                 maintenance-window-duration: Duration in integer hours (`3` to `8`) of the maintenance window.
                 maintenance-window-start-time: Hour of day (0 to 23) for the start of maintenance window, in UTC time zone.
-                node-count: Number of memcache nodes in this instance.
-                parameters: User defined parameters to apply to the memcached process on each node.
-                region: The name of the Memcached region of the instance.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-maintenance-window-any: |
+                    Removes the user-specified maintenance window.
+                node-count: Number of memcache nodes in this instance. Valid values range from 1 to 20.
+                parameters: |-
+                    User defined parameters to apply to the memcached process on each node. Possible attributes include:
+                    +
+                    *listen-backlog*::: The backlog queue limit for the instance.
+                    +
+                    *disable-flush-all*::: If enabled, flush_all command will be disabled. Applicable to
+                    1.4.24 and higher.
+                    +
+                    *max-item-size*::: Max bytes of the instance. Must at least be equal to slab_chunk_max
+                    (which defaults to 524288 bytes) and less than 134217728 bytes. Additionally it must
+                    be a multiple of slab_chunk_max.
+                    +
+                    *slab-min-size*::: This is an integer in the range [1, 1024].
+                    +
+                    *slab-growth-factor*::: This is a float in the range [1.01, 100].
+                    +
+                    *protocol*::: This is an enum with acceptable values of ["ascii", "auto"].
+                    +
+                    *disable-cas*::: This is a boolean value.
+                    +
+                    *disable-evictions*::: This is a boolean value.
+                    +
+                    *max-reqs-per-event*::: This is an integer in the range [1, 1000].
+                    +
+                    *track-sizes*::: This is a boolean value.
+                    +
+                    *worker-logbuf-size*::: This is an integer in the range [48, 524288].
+                    +
+                    *watcher-logbuf-size*::: This is an integer in the range [0, 2097151].
+                    +
+                    *lru-crawler*::: This is a boolean value.
+                    +
+                    *idle-timeout*::: This is an integer in the range [1,86400].
+                    +
+                    *lru-maintainer*::: This is a boolean value.
+                    +
+                    *maxconns-fast*::: This is a boolean value.
+                    +
+                    *hash-algorithm*::: This is an enum with accepted values of ["jenkins", "murmur3"].
+                region: |-
+                    The name of the Memcached region of the instance. Overrides the default
+                    memcache/region property value for this command invocation.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `instance` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `memcache/region`.
+                tags: |
+                    List of tag KEY=VALUE pairs to add.
         - name: upgrade
           description: Upgrade memcache instance to a newer memcached version.
           documentation:
-            command: Upgrade memcache instance to a newer memcached version.
+            command: |
+                Upgrade memcahce instance to a newer memcached version.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                memcached-version: Memcached engine version to which instance should be upgraded to.
-                region: The name of the Memcached region of the instance.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                memcached-version: |-
+                    Memcached engine version to which instance should be upgraded to. _MEMCACHED_VERSION_ must be (only one value is supported):
+                    +
+                    *1.6.15*::: Memcached engine version 1.6.15
+                    :::
+                    +
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                region: |-
+                    The name of the Memcached region of the instance. Overrides the default
+                    memcache/region property value for this command invocation.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `instance` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `memcache/region`.
       documentation:
         command: Manage Cloud Memorystore Memcached instances.
     - name: operations
@@ -109,26 +396,87 @@ commands:
         - name: delete
           description: Delete a Memorystore Memcached operation.
           documentation:
-            command: Delete a Memorystore Memcached operation.
+            command: |
+                Delete a Memorystore Memcached operation given a valid operation name.
+
+                This command can fail for the following reasons:
+                  * The operation specified does not exist.
+                  * The active account does not have permission to access the given operation.
             flag:
-                region: The name of the Memcached region of the operation.
+                region: |-
+                    The name of the Memcached region of the operation. Overrides the default
+                    memcache/region property value for this command invocation.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `operation` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `memcache/region`.
         - name: describe
           description: Display metadata for a Memorystore Memcached operation.
           documentation:
-            command: Display metadata for a Memorystore Memcached operation.
+            command: |
+                Display all metadata associated with a Memorystore Memcached operation given a
+                valid operation name.
+
+                This command can fail for the following reasons:
+                  * The operation specified does not exist.
+                  * The active account does not have permission to access the given operation.
             flag:
-                region: The name of the Memcached region of the operation.
+                region: |-
+                    The name of the Memcached region of the operation. Overrides the default
+                    memcache/region property value for this command invocation.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `operation` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `memcache/region`.
         - name: list
           description: List Memorystore Memcached operations.
           documentation:
-            command: List Memorystore Memcached operations.
+            command: |
+                List all Memorystore Memcached operations under the specified project and region.
+
+                Specify the maximum number of operations to list using the `--limit` flag.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                region: ID of the region or fully qualified identifier for the region.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `memcache/region`.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
       documentation:
         command: Manage Cloud Memorystore Memcached operations.
     - name: regions
@@ -137,17 +485,51 @@ commands:
         - name: describe
           description: Display metadata for a Memorystore Memcached region.
           documentation:
-            command: Display metadata for a Memorystore Memcached region.
+            command: |
+                Display all metadata associated with a Memorystore Memcached region given a valid
+                region name.
+
+                This command can fail for the following reasons:
+                  * The region specified does not exist.
+                  * The active account does not have permission to access the given
+                    region.
         - name: list
           description: List Memorystore Memcached regions.
           documentation:
-            command: List Memorystore Memcached regions.
+            command: |
+                List all regions where Memorystore Memcached API is available.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
       documentation:
         command: Manage Cloud Memorystore Memcached regions.
 documentation:

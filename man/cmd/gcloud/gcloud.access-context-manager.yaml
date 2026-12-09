@@ -8,106 +8,508 @@ commands:
         - name: create
           description: Create a new authorized organizations description.
           documentation:
-            command: Create a new authorized organizations description.
+            command: |
+                Create a new authorized organizations description in a given access policy.
             flag:
-                asset-type: The asset type of this authorized organizations description.
-                async: Return immediately, without waiting for the operation in progress to
-                authorization-direction: Authorization direction of this authorization relationship.
-                authorization-type: The authorization type of the authorized organizations description.
+                asset-type: 'The asset type of this authorized organizations description. For example, device, or credential strength. _ASSET_TYPE_ must be one of: *asset-type-credential-strength*, *asset-type-device*, *asset-type-unspecified*.'
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                authorization-direction: 'Authorization direction of this authorization relationship. Specifies whether to allow specified organizations to evaluate this organization''s traffic, or allow specified organizations traffic to be evaluated by this org. _AUTHORIZATION_DIRECTION_ must be one of: *authorization-direction-from*, *authorization-direction-to*, *authorization-direction-unspecified*.'
+                authorization-type: 'The authorization type of the authorized organizations description. For example, trust, troubleshooting or logging. _AUTHORIZATION_TYPE_ must be one of: *authorization-type-trust*, *authorization-type-unspecified*.'
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 orgs: 'Comma-separated list of organizations (in the following format: `organizations/<organizationnumber>`).'
-                policy: The ID of the access policy.
+                policy: |-
+                    The ID of the access policy.
+                    +
+
+                    To set the `policy` attribute:
+                    * provide the argument `authorized_orgs_desc` on the command line with a fully specified name;
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`;
+                    * automatically, if the current account belongs to an organization with exactly one access policy..
         - name: delete
           description: Delete an authorized organizations description.
           documentation:
-            command: Delete an authorized organizations description.
+            command: |
+                Delete an authorized organizations description in a given access policy.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                policy: The ID of the access policy.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                policy: |-
+                    The ID of the access policy.
+                    +
+
+                    To set the `policy` attribute:
+                    * provide the argument `authorized_orgs_desc` on the command line with a fully specified name;
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`;
+                    * automatically, if the current account belongs to an organization with exactly one access policy..
         - name: describe
           description: Show details about an authorized organizations description.
           documentation:
-            command: Show details about an authorized organizations description.
+            command: |
+                Show details about an existing authorized organizations description.
             flag:
-                policy: The ID of the access policy.
+                policy: |-
+                    The ID of the access policy.
+                    +
+
+                    To set the `policy` attribute:
+                    * provide the argument `authorized_orgs_desc` on the command line with a fully specified name;
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`;
+                    * automatically, if the current account belongs to an organization with exactly one access policy..
         - name: list
           description: List authorized organizations descriptions.
           documentation:
-            command: List authorized organizations descriptions.
+            command: List all authorized organizations descriptions in an access policy object.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                policy: ID of the policy or fully qualified identifier for the policy.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                policy: |-
+                    ID of the policy or fully qualified identifier for the policy.
+                    +
+                    To set the `policy` attribute:
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`;
+                    * automatically, if the current account belongs to an organization with exactly one access policy..
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: update
           description: Update the organizations for an existing authorized organizations description.
           documentation:
-            command: Update the organizations for an existing authorized organizations description.
+            command: This command updates an authorized organizations description.
             flag:
                 add-orgs: Append the given values to the current orgs.
                 clear-orgs: Empty the current orgs.
-                policy: The ID of the access policy.
+                no-clear-orgs: Empty the current orgs.
+                policy: |-
+                    The ID of the access policy.
+                    +
+                    To set the `policy` attribute:
+                    * provide the argument `authorized_orgs_desc` on the command line with a fully specified name;
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`.
                 remove-orgs: Remove the given values from the current orgs.
                 set-orgs: Completely replace the current orgs with the given values.
       documentation:
-        command: Manage Access Context Manager authorized organizations descriptions.
+        command: |-
+            An authorized organizations description describes a list of organizations (1)
+            that have been authorized to use certain asset (for example, device) data
+            owned by different organizations at the enforcement points, or (2) with
+            certain asset (for example, device) have been authorized to access the
+            resources in another organization at the enforcement points.
     - name: cloud-bindings
       description: Manage Access Context Manager cloud access bindings.
       commands:
         - name: create
           description: Create cloud access bindings for a specific group.
           documentation:
-            command: Create cloud access bindings for a specific group.
+            command: |
+                Create a new cloud access binding.
+
+                For Google Group bindings (`--group-key`), the access level, the session settings, or both
+                can apply globally across the group or be scoped to specific applications using
+                `--binding-file`. To apply an access level or session settings to a specific application,
+                specify `restrictedClientApplication` in the `--binding-file`. In this case, the settings
+                specified in the binding file apply to the group for those restricted applications.
+
+                The access level can also be bound to a specific service account or all service accounts
+                in a specified project.
+
+                To apply session settings to all workforce pools in an organization, specify the
+                `restrictedProject` or `restrictedClientApplication` scope in the `--binding-file` with
+                `--federated-principal` set to
+                `principalSet://cloudresourcemanager.googleapis.com/organizations/{organization_id}/type/WorkforcePool`.
+                Bindings created for all workforce pools in an organization support only `scopedAccessSettings`
+                with the `restrictedProject` or `restrictedClientApplication` client scope and active
+                `sessionSettings`. Top-level session settings, access levels, dry run access levels, and dry
+                run session settings are not allowed for this principal type.
+
+                Binding session settings to other principal types isn't supported, and those requests are
+                rejected. You can bind session settings only to the following principal types:
+
+                * Google Groups: specify the group by using the `--group-key` flag.
+                * All workforce pools in an organization: specify the organization's workforce pools by
+                  using the `--federated-principal` flag. Binding session settings to other federated
+                  principals isn't supported.
             flag:
-                binding-file: Path to the file that contains a Google Cloud user access binding.
-                dry-run-level: The dry run access level that binds to the given group.
-                federated-principal: The IAM principal identifier of the federated workforce or workload to assign the policy to.
-                group-key: Google Group ID whose members are subject to the restrictions of this
-                level: The access level that binds to the given group.
+                binding-file: |-
+                    Path to the file that contains a Google Cloud user access binding.
+                    +
+                    This file contains a YAML-compliant object representing a GcpUserAccessBinding that
+                    contains `scopedAccessSettings` only. No other binding fields are allowed.
+                    +
+                    For details about the object, see the API reference:
+                    https://docs.cloud.google.com/access-context-manager/docs/apply-policies-to-user-groups#define_configurations_for_specific_applications
+                    +
+                    For Google Group bindings (`--group-key`), `scopedAccessSettings` can specify
+                    `restrictedClientApplication` (using `clientId` or `name`) with `accessLevels`,
+                    `dryRunAccessLevels`, and `sessionSettings` (session length up to 24 hours).
+                    The `restrictedProject` scope is not supported for Google Group bindings.
+                    +
+                    For bindings tied to all workforce pools in an organization
+                    (`principalSet://cloudresourcemanager.googleapis.com/organizations/{organization_id}/type/WorkforcePool`),
+                    `scopedAccessSettings` can contain `restrictedProject` (format: `name: projects/{project_number}`)
+                    or `restrictedClientApplication` within `scope.clientScope`, and `sessionSettings` within
+                    `activeSettings`.
+                    For this configuration, the following requirements apply:
+                    * `sessionLength` must be set and must be between 1 hour and 90 days (for example, `7776000s`).
+                    * `sessionReauthMethod` must be `LOGIN` or omitted (defaults to `LOGIN`).
+                    * `sessionLengthEnabled` must be set to `true`.
+                    * `maxInactivity` must be set to 0 or omitted.
+                    * `useOidcMaxAge` must be set to `false` or omitted.
+                    * For project scopes (`restrictedProject`), the session settings apply to all OAuth apps
+                      owned by the specified project.
+                    * For application scopes (`restrictedClientApplication`), only supported Google Cloud
+                      applications are allowed. `name` must be set to one of the following case-sensitive
+                      values: `"Gemini Enterprise mobile Android"`, `"Gemini Enterprise mobile IOS"`, or
+                      `"Gemini Enterprise Desktop"`. Identifying applications by OAuth client ID (`clientId`)
+                      is not supported for workforce pools.
+                    * Access levels, dry run access levels, and dry run session settings are not allowed.
+                    +
+                    The `restrictedProject` scope is usable only with bindings tied to all workforce pools in
+                    an organization.
+                dry-run-level: |-
+                    The dry run access level that binds to the given group. The dry run access level will be
+                    evaluated but won't be enforced. Denial on dry run access level will be logged. The input
+                    must be the full identifier of an access level, such as
+                    `accessPolicies/123/accessLevels/new-def`.
+                federated-principal: |-
+                    The IAM principal identifier of the federated workforce or workload to assign the policy to.
+                    Examples include the following:
+                    +
+                    * Single principal:
+                      `principal://iam.googleapis.com/projects/{project_number}/locations/global/workloadIdentityPools/{pool_id}/subject/{subject_attribute_value}`
+                    * All workloads in a workload identity pool:
+                      `principalSet://iam.googleapis.com/projects/{project_number}/locations/global/workloadIdentityPools/{pool_id}/*`
+                    * All Workforce Pools in a Google Cloud organization:
+                      `principalSet://cloudresourcemanager.googleapis.com/organizations/{organization_id}/type/WorkforcePool`
+                    +
+                    Bindings created for all Workforce Pools in an organization support only `scopedAccessSettings`
+                    with the `restrictedProject` or `restrictedClientApplication` client scope and active
+                    `sessionSettings`. No other configurations (such as top-level session settings, access
+                    levels, dry run access levels, or dry run session settings) are allowed.
+                    +
+                    Session settings cannot be configured for individual federated principals or workload identity pools.
+                    At most one of `--group-key`, `--federated-principal`, `--service-account`, or
+                    `--service-account-project-number` can be specified.
+                group-key: |-
+                    Google Group ID whose members are subject to the restrictions of this
+                    binding. At most one of `--group-key`, `--federated-principal`,
+                    `--service-account`, or `--service-account-project-number` can be
+                    specified.
+                level: |-
+                    The access level that binds to the given group. The input must be the full identifier
+                    of an access level, such as `accessPolicies/123/accessLevels/abc`.
                 organization: Parent organization for this binding.
-                service-account: Service account email that this binding applies to.
-                service-account-project-number: Project number of the project that contains the service accounts
-                session-length: The maximum lifetime of a user session provided as an ISO 8601 duration string.
-                session-reauth-method: Specifies the type of re-authentication challenge given to the user when their session
+                policy: The access policy that the access level belongs to.
+                service-account: |-
+                    Service account email that this binding applies to. Used to assign
+                    policies to a single first-party service account. At most one of
+                    `--group-key`, `--federated-principal`, `--service-account`, or
+                    `--service-account-project-number` can be specified.
+                service-account-project-number: |-
+                    Project number of the project that contains the service accounts
+                    that are subject to the restrictions of this binding. Used to assign policies to all service
+                    accounts in a Google Cloud project. At most one of `--group-key`,
+                    `--federated-principal`, `--service-account`, or
+                    `--service-account-project-number` can be specified.
+                session-length: |-
+                    The maximum lifetime of a user session provided as an ISO 8601 duration string.
+                    Must be at least one hour or zero seconds, and no more than twenty-four hours. Granularity
+                    is limited to seconds.
+                    +
+                    When `--session-length=0`, users in the group attached to this binding have infinite
+                    session length, which effectively disables session settings.
+                    +
+                    A session begins when a user signs in successfully. If a user signs out before the end of
+                    the session lifetime, a new login creates a new session with a fresh lifetime. When a
+                    session expires, the user is asked to re-authenticate in accordance with `--session-reauth-method`.
+                    +
+                    Setting `--session-reauth-method` when `--session-length` is empty raises an error.
+                    +
+                    The session length applies only to Google Group bindings (`--group-key`). It isn't
+                    supported for bindings tied to all workforce pools in an organization, or for any other
+                    principal type. For bindings tied to all workforce pools in an organization, configure
+                    session settings through `--binding-file`, under `scopedAccessSettings`.
+                session-reauth-method: |-
+                    Specifies the type of re-authentication challenge given to the user when their session
+                    expires. Defaults to `--session-reauth-method=login` if unspecified and `--session-length` is
+                    set. Cannot be used when `--session-length` is empty or 0. This parameter is supported only
+                    for Google Group bindings. It isn't supported for bindings tied to all workforce pools in an
+                    organization; for those bindings, configure session settings through `--binding-file`. _SESSION_REAUTH_METHOD_ must be one of:
+                    +
+                    *login*::: The user will be prompted to perform regular login. Users who are enrolled for two-step
+                    verification and haven't chosen to "Remember this computer" will be prompted for their second factor.
+                    +
+                    *password*::: The user will only be required to enter their password.
+                    +
+                    *security-key*::: The user will be prompted to authenticate using their security key. If no security key has
+                    been configured, authentication will fall back to LOGIN. For help configuring
+                    your security key, see
+                    https://support.google.com/a/answer/2537800?hl=en#zippy=%2Cview-add-or-remove-security-keys
+                    +
+                    :::
+                    +
         - name: delete
           description: Delete a cloud access binding.
           documentation:
-            command: Delete a cloud access binding.
+            command: |
+                Delete an existing cloud access binding.
+
+                ## EXAMPLES
+
+                To delete an existing cloud access binding, run:
+
+                  $ gcloud access-context-manager cloud-bindings delete --binding=binding-id
             flag:
-                binding: ID of the cloud-access-binding or fully qualified identifier for the cloud-access-binding.
-                organization: The ID of the organization.
+                binding: |-
+                    ID of the cloud-access-binding or fully qualified identifier for the cloud-access-binding.
+                    +
+                    To set the `binding` attribute:
+                    * provide the argument `--binding` on the command line.
+                organization: |-
+                    The ID of the organization.
+                    +
+
+                    To set the `organization` attribute:
+                    * provide the argument `--binding` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property `access_context_manager/organization`.
         - name: describe
           description: Show details about a cloud access binding.
           documentation:
-            command: Show details about a cloud access binding.
+            command: |
+                Show details about an existing cloud access binding.
+
+                ## EXAMPLES
+
+                To get details about an existing cloud access binding, run:
+
+                  $ gcloud access-context-manager cloud-bindings describe --binding=binding-id
             flag:
-                binding: ID of the cloud-access-binding or fully qualified identifier for the cloud-access-binding.
-                organization: The ID of the organization.
+                binding: |-
+                    ID of the cloud-access-binding or fully qualified identifier for the cloud-access-binding.
+                    +
+                    To set the `binding` attribute:
+                    * provide the argument `--binding` on the command line.
+                organization: |-
+                    The ID of the organization.
+                    +
+
+                    To set the `organization` attribute:
+                    * provide the argument `--binding` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property `access_context_manager/organization`.
         - name: list
           description: List cloud access bindings under an organization.
           documentation:
-            command: List cloud access bindings under an organization.
+            command: |
+                List cloud access bindings.
+
+                By default, this command returns only user bindings (Google Groups).
+
+                The `--filter` value is sent to the server, which supports only the
+                following filters:
+
+                - `principal:groupKey`: bindings for Google Groups. This is the default.
+                - `principal:serviceAccount OR principal:serviceAccountProjectNumber`:
+                  bindings for service accounts.
+                - `principal:federatedPrincipal`: bindings for federated principals
+                  (workforce or workload identities).
+
+                Values can also be written in snake_case, such as
+                `principal:federated_principal`. Any other filter returns an error.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                organization: ID of the organization or fully qualified identifier for the organization.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                organization: |-
+                    ID of the organization or fully qualified identifier for the organization.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `--organization` on the command line;
+                    * set the property `access_context_manager/organization`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: update
           description: Update an existing cloud access binding under an organization.
           documentation:
-            command: Update an existing cloud access binding under an organization.
+            command: |
+                Update an existing cloud access binding. You can update the level, dry run level, session
+                settings, and scoped access settings. They cannot all be empty.
+
+                For Google Group bindings (`--group-key`), you can update any combination of the access
+                level, dry run level, top-level session settings (1 hour to 24 hours, or 0 to disable), and
+                scoped access settings for specific applications (`restrictedClientApplication`).
+
+                For bindings tied to all workforce pools in an organization
+                (`principalSet://cloudresourcemanager.googleapis.com/organizations/{organization_id}/type/WorkforcePool`),
+                you can update or append scoped access settings with `restrictedProject` or
+                `restrictedClientApplication` and active `sessionSettings` using `--binding-file`.
+                Top-level session settings, top-level access levels, dry run access levels, and dry run
+                session settings are not supported for this principal type.
+
+                Session settings are supported only for Google Groups and bindings tied to all workforce
+                pools in an organization. No other bindings allow session settings, and requests containing
+                session settings for other principal types are rejected.
             flag:
-                append: When true, append the `ScopedAccessSettings` in `--binding-file` to the existing
-                binding: ID of the cloud-access-binding or fully qualified identifier for the cloud-access-binding.
-                binding-file: Path to the file that contains a Google Cloud user access binding.
-                dry-run-level: The dry run access level that replaces the existing dry run level for the given binding.
-                level: The access level that replaces the existing level for the given binding.
-                organization: The ID of the organization.
-                session-length: The maximum lifetime of a user session provided as an ISO 8601 duration string.
-                session-reauth-method: Specifies the security check a user must undergo when their session expires.
+                append: |-
+                    When true, append the `ScopedAccessSettings` in `--binding-file` to the existing
+                    `ScopedAccessSettings` on the binding. When false, the existing binding's `ScopedAccessSettings`
+                    will be overwritten. Defaults to false. You may only append `ScopedAccessSettings` that
+                    exclusively hold session settings (that is, no access levels).
+                binding: |-
+                    ID of the cloud-access-binding or fully qualified identifier for the cloud-access-binding.
+                    +
+                    To set the `binding` attribute:
+                    * provide the argument `--binding` on the command line.
+                binding-file: |-
+                    Path to the file that contains a Google Cloud user access binding.
+                    +
+                    This file contains a YAML-compliant object representing a GcpUserAccessBinding that
+                    contains `scopedAccessSettings` only. No other binding fields are allowed.
+                    +
+                    For details about the object, see the API reference:
+                    https://docs.cloud.google.com/access-context-manager/docs/apply-policies-to-user-groups#define_configurations_for_specific_applications
+                    +
+                    For Google Group bindings, `scopedAccessSettings` can specify `restrictedClientApplication`
+                    (using `clientId` or `name`) with `accessLevels`, `dryRunAccessLevels`,
+                    and `sessionSettings` (session length up to 24 hours). The `restrictedProject`
+                    scope is not supported for Google Group bindings.
+                    +
+                    For bindings tied to all workforce pools in an organization
+                    (`principalSet://cloudresourcemanager.googleapis.com/organizations/{organization_id}/type/WorkforcePool`),
+                    `scopedAccessSettings` can contain `restrictedProject` (format: `name: projects/{project_number}`)
+                    or `restrictedClientApplication` within `scope.clientScope`, and `sessionSettings` within
+                    `activeSettings`.
+                    For this configuration, the following requirements apply:
+                    * `sessionLength` must be set and must be between 1 hour and 90 days (for example, `7776000s`).
+                    * `sessionReauthMethod` must be `LOGIN` or omitted (defaults to `LOGIN`).
+                    * `sessionLengthEnabled` must be set to `true`.
+                    * `maxInactivity` must be set to 0 or omitted.
+                    * `useOidcMaxAge` must be set to `false` or omitted.
+                    * For project scopes (`restrictedProject`), the session settings apply to all OAuth apps
+                      owned by the specified project.
+                    * For application scopes (`restrictedClientApplication`), only supported Google Cloud
+                      applications are allowed. `name` must be set to one of the following case-sensitive
+                      values: `"Gemini Enterprise mobile Android"`, `"Gemini Enterprise mobile IOS"`, or
+                      `"Gemini Enterprise Desktop"`. Identifying applications by OAuth client ID (`clientId`)
+                      is not supported for workforce pools.
+                    * Access levels, dry run access levels, and dry run session settings are not allowed.
+                    +
+                    The `restrictedProject` scope is usable only with bindings tied to all workforce pools in
+                    an organization.
+                    +
+                    The file content replaces the corresponding fields in the existing binding, unless `--append`
+                    is specified. See `--append` help text for more details.
+                dry-run-level: |-
+                    The dry run access level that replaces the existing dry run level for the given binding.
+                    The input must be the full identifier of an access level, such as
+                    `accessPolicies/123/accessLevels/new-def`. This parameter is not supported for
+                    bindings tied to all workforce pools in an organization.
+                level: |-
+                    The access level that replaces the existing level for the given binding. The input must
+                    be the full identifier of an access level, such as
+                    `accessPolicies/123/accessLevels/new-abc`. This parameter is not supported for
+                    bindings tied to all workforce pools in an organization.
+                no-append: |
+                    When true, append the `ScopedAccessSettings` in `--binding-file` to the existing
+                    `ScopedAccessSettings` on the binding. When false, the existing binding's `ScopedAccessSettings`
+                    will be overwritten. Defaults to false. You may only append `ScopedAccessSettings` that
+                    exclusively hold session settings (that is, no access levels).
+                organization: |-
+                    The ID of the organization.
+                    +
+
+                    To set the `organization` attribute:
+                    * provide the argument `--binding` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line;
+                    * set the property `access_context_manager/organization`.
+                policy: The access policy that the access level belongs to.
+                session-length: |-
+                    The maximum lifetime of a user session provided as an ISO 8601 duration string.
+                    Must be at least one hour or zero seconds, and no more than twenty-four hours. Granularity
+                    is limited to seconds.
+                    +
+                    When `--session-length=0`, users in the group attached to this binding have infinite
+                    session length, which effectively disables session settings.
+                    +
+                    A session begins after a user signs in successfully. If a user signs out before the end of
+                    the session lifetime, a new login creates a new session with a fresh lifetime. When a
+                    session expires, the user is asked to re-authenticate in accordance with
+                    `--session-reauth-method`.
+                    +
+                    Setting `--session-reauth-method` when `--session-length` is empty raises an error.
+                    +
+                    The session length is supported only for Google Group bindings. It isn't supported for
+                    bindings tied to all workforce pools in an organization, or for any other principal type.
+                    For bindings tied to all workforce pools in an organization, update or append session
+                    settings through `--binding-file`.
+                session-reauth-method: |-
+                    Specifies the security check a user must undergo when their session expires. Defaults to
+                    `--session-reauth-method=LOGIN` if unspecified and `--session-length` is set. Cannot be used when
+                    `--session-length` is empty or 0. This parameter is supported only for Google Group bindings.
+                    It isn't supported for bindings tied to all workforce pools in an organization; for those
+                    bindings, configure session settings through `--binding-file`. _SESSION_REAUTH_METHOD_ must be one of:
+                    +
+                    *login*::: The user will be prompted to perform regular login. Users who are enrolled for two-step
+                    verification and haven't chosen to "Remember this computer" will be prompted for their second factor.
+                    +
+                    *password*::: The user will only be required to enter their password.
+                    +
+                    *security-key*::: The user will be prompted to authenticate using their security key. If no security key has
+                    been configured, authentication will fall back to LOGIN. For help configuring
+                    your security key, see
+                    https://support.google.com/a/answer/2537800?hl=en#zippy=%2Cview-add-or-remove-security-keys
+                    +
+                    :::
+                    +
       documentation:
-        command: Manage Access Context Manager cloud access bindings.
+        command: |-
+            An access binding assigns an access level to a group, enforcing the policy
+            when a user in the group accesses the Cloud Console or API.
     - name: levels
       description: Manage Access Context Manager levels.
       commands:
@@ -117,190 +519,627 @@ commands:
             - name: list
               description: List conditions for an access level.
               documentation:
-                command: List conditions for an access level.
+                command: List conditions for a basic access level.
                 flag:
-                    level: ID of the level or fully qualified identifier for the level.
-                    policy: The ID of the access policy.
+                    level: |-
+                        ID of the level or fully qualified identifier for the level.
+                        +
+                        To set the `level` attribute:
+                        * provide the argument `--level` on the command line.
+                    policy: |-
+                        The ID of the access policy.
+                        +
+
+                        To set the `policy` attribute:
+                        * provide the argument `--level` on the command line with a fully specified name;
+                        * provide the argument `--policy` on the command line;
+                        * set the property `access_context_manager/policy`;
+                        * automatically, if the current account belongs to an organization with exactly one access policy..
           documentation:
-            command: Manage Access Context Manager level conditions.
+            command: |-
+                An access level is a classification of requests based on raw attributes of
+                that request (e.g. IP address, device identity, time of day, etc.). These
+                individual attributes are called conditions.
         - name: create
           description: Create a new access level.
           documentation:
-            command: Create a new access level.
+            command: Create a new access level in a given access policy.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                basic-level-spec: Path to a file containing a list of basic access level conditions.
-                combine-function: For a basic level, determines how conditions are combined.
-                custom-level-spec: Path to a file representing an expression that represents an access level.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                basic-level-spec: |-
+                    Path to a file containing a list of basic access level conditions.
+                    +
+                    An access level condition file is a YAML-formatted list of
+                    conditions, which are YAML objects representing a Condition as
+                    described in the API reference. For example:
+                    +
+                        ```
+                         - ipSubnetworks:
+                           - 162.222.181.197/24
+                           - 2001:db8::/48
+                         - members:
+                           - user:user@example.com
+                        ```
+                combine-function: 'For a basic level, determines how conditions are combined. _COMBINE_FUNCTION_ must be one of: *and*, *or*.'
+                custom-level-spec: |-
+                    Path to a file representing an expression that represents an access level.
+                    +
+                    The expression is in the Common Expression Language (CEL) format. For example:
+                    +
+                        ```
+                          expression: "origin.region_code in ['US', 'CA']"
+                        ```
                 description: Long-form description of access level.
-                policy: The ID of the access policy.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                policy: |-
+                    The ID of the access policy.
+                    +
+
+                    To set the `policy` attribute:
+                    * provide the argument `level` on the command line with a fully specified name;
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`;
+                    * automatically, if the current account belongs to an organization with exactly one access policy..
                 title: Short human-readable title of the access level.
         - name: delete
           description: Delete an access level.
           documentation:
-            command: Delete an access level.
+            command: Delete an access level in a given access policy.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                policy: The ID of the access policy.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                policy: |-
+                    The ID of the access policy.
+                    +
+
+                    To set the `policy` attribute:
+                    * provide the argument `level` on the command line with a fully specified name;
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`;
+                    * automatically, if the current account belongs to an organization with exactly one access policy..
         - name: describe
           description: Show details about an access level.
           documentation:
-            command: Show details about an access level.
+            command: Show details about an access level in a given access policy.
             flag:
-                policy: The ID of the access policy.
+                level-format: The format in which to display the access level.
+                policy: |-
+                    The ID of the access policy.
+                    +
+
+                    To set the `policy` attribute:
+                    * provide the argument `level` on the command line with a fully specified name;
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`;
+                    * automatically, if the current account belongs to an organization with exactly one access policy..
         - name: list
           description: List access levels.
           documentation:
             command: List access levels.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                policy: ID of the policy or fully qualified identifier for the policy.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                policy: |-
+                    ID of the policy or fully qualified identifier for the policy.
+                    +
+                    To set the `policy` attribute:
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`;
+                    * automatically, if the current account belongs to an organization with exactly one access policy..
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: replace-all
           description: Replace all existing access levels.
           documentation:
-            command: Replace all existing access levels.
+            command: |
+                Replace all existing access level in specified access policy with access levels specified in a
+                file.
+
+                ## EXAMPLES
+
+                To replace all levels within a policy, using etag:
+
+                  $ gcloud access-context-manager levels replace-all my-policy-number --source-file=path-to-file-containing-all-replacement-access-levels.yaml --etag=optional-latest-etag-of-policy
+
+                To replace all levels within a policy, without using etag:
+
+                  $ gcloud access-context-manager levels replace-all my-policy-number --source-file=path-to-file-containing-all-replacement-access-levels.yaml
             flag:
-                etag: An etag which specifies the version of the Access Policy.
-                source-file: Path to a file containing a list of access levels.
+                etag: |-
+                    An etag which specifies the version of the Access Policy. Only etags
+                    that represent the latest version of the Access Policy will be accepted.
+                source-file: |-
+                    Path to a file containing a list of access levels.
+                    +
+                    An access level file is a YAML-formatted list of access levels,
+                    which are YAML objects representing a Basic or Custom level as described in
+                    the API reference. For example:
+                    +
+                    ```
+                    - name: accessPolicies/my_policy/accessLevels/my_level
+                      title: My Basic Level
+                      description: Basic level for foo.
+                      basic:
+                        combiningFunction: AND
+                        conditions:
+                        - ipSubnetworks:
+                          - 192.168.100.14/24
+                          - 2001:db8::/48
+                        - members
+                          - user1:user1@example.com
+                    - name: accessPolicies/my_policy/accessLevels/my_other_level
+                      title: My Other Custom Level
+                      description: Custom level for bar.
+                      custom:
+                        expr:
+                          expression: "origin.region_code in ['US', 'CA']"
+                    ```
+                    +
+                    For more information about the alpha version, see:
+                    https://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.accessLevels
+                    For other versions, see:
+                    https://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.accessLevels
         - name: update
           description: Update an existing access level.
           documentation:
             command: Update an existing access level.
             flag:
-                basic-level-spec: Path to a file containing a list of basic access level conditions.
-                combine-function: For a basic level, determines how conditions are combined.
-                custom-level-spec: Path to a file representing an expression for an access level.
+                basic-level-spec: |-
+                    Path to a file containing a list of basic access level conditions.
+                    +
+                    An access level condition file is a YAML-formatted list of conditions,which are YAML objects representing a Condition as described in the API reference. For example:
+                    +
+                        ```
+                         - ipSubnetworks:
+                           - 162.222.181.197/24
+                           - 2001:db8::/48
+                         - members:
+                           - user:user@example.com
+                        ```
+                combine-function: 'For a basic level, determines how conditions are combined. _COMBINE_FUNCTION_ must be one of: *and*, *or*.'
+                custom-level-spec: |-
+                    Path to a file representing an expression for an access level.
+                    +
+                    The expression is in the Common Expression Langague (CEL) format.For example:
+                    +
+                        ```
+                         expression: "origin.region_code in ['US', 'CA']"
+                        ```
                 description: Long-form description of access level.
-                policy: The ID of the access policy.
+                policy: |-
+                    The ID of the access policy.
+                    +
+                    To set the `policy` attribute:
+                    * provide the argument `level` on the command line with a fully specified name;
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`.
                 title: Short human-readable title of the access level.
       documentation:
-        command: Manage Access Context Manager levels.
+        command: |-
+            An access level is a classification of requests based on raw attributes of
+            that request (e.g. IP address, device identity, time of day, etc.).
     - name: lookup-configured-perimeter
       description: Look up the configured VPC Service Controls service perimeter for a resource.
       documentation:
-        command: Look up the configured VPC Service Controls service perimeter for a resource.
+        command: |
+            Looks up the configured VPC Service Controls service perimeter
+            (both enforced and dry-run) that applies to the specified project or folder
+            based on resource hierarchy ancestry.
         flag:
-            resource: The resource to look up effective service perimeters for.
+            resource: 'The resource to look up effective service perimeters for. Format: `projects/{project_number}` or `folders/{folder_number}`.'
     - name: perimeters
       description: Manage Access Context Manager service perimeters.
       commands:
         - name: create
           description: Create a new service perimeter.
           documentation:
-            command: Create a new service perimeter.
+            command: |
+                Create a new service perimeter in a given access policy.
             flag:
-                access-levels: Comma-separated list of IDs for access levels (in the same policy)
-                async: Return immediately, without waiting for the operation in progress to
+                access-levels: |-
+                    Comma-separated list of IDs for access levels (in the same policy)
+                    that an intra-perimeter request must satisfy to be allowed.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 description: Long-form description of service perimeter.
-                egress-policies: Path to a file containing a list of Engress Policies.
-                enable-vpc-accessible-services: Whether to restrict API calls within the perimeter to those in the
-                ingress-policies: Path to a file containing a list of Ingress Policies.
-                perimeter-type: Type of the perimeter.
-                policy: The ID of the access policy.
-                resources: Comma-separated list of resources (currently only projects, in the
-                restricted-services: Comma-separated list of services to which the perimeter boundary
+                egress-policies: |-
+                    Path to a file containing a list of Engress Policies.
+                    +
+                    This file contains a list of YAML-compliant objects representing
+                    Engress Policies described in the API reference.
+                    +
+                    For more information about the alpha version, see:
+                    https://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.servicePerimeters
+                    For more information about non-alpha versions, see:
+                    https://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.servicePerimeters
+                enable-vpc-accessible-services: |-
+                    Whether to restrict API calls within the perimeter to those in the
+                    vpc-allowed-services list.
+                ingress-policies: |-
+                    Path to a file containing a list of Ingress Policies.
+                    +
+                    This file contains a list of YAML-compliant objects representing
+                    Ingress Policies described in the API reference.
+                    +
+                    For more information about the alpha version, see:
+                    https://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.servicePerimeters
+                    For more information about non-alpha versions, see:
+                    https://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.servicePerimeters
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-enable-vpc-accessible-services: |
+                    Whether to restrict API calls within the perimeter to those in the
+                    vpc-allowed-services list.
+                perimeter-type: |-
+                    Type of the perimeter. _PERIMETER_TYPE_ must be one of:
+                    +
+                    *bridge*::: Allows resources in different regular service perimeters to import
+                    and export data between each other.
+                    +
+                    A project may belong to multiple bridge service perimeters (only if
+                    it also belongs to a regular service perimeter). Both restricted and
+                    unrestricted service lists, as well as access level lists,
+                    must be empty.
+                    +
+                    *regular*::: Allows resources within this service perimeter to import and export
+                    data amongst themselves.
+                    +
+                    A project may belong to at most one regular service perimeter.
+                    +
+                    :::
+                    +
+                policy: |-
+                    The ID of the access policy.
+                    +
+
+                    To set the `policy` attribute:
+                    * provide the argument `perimeter` on the command line with a fully specified name;
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`;
+                    * automatically, if the current account belongs to an organization with exactly one access policy..
+                resources: |-
+                    Comma-separated list of resources (currently only projects, in the
+                    form `projects/<projectnumber>`) in this perimeter.
+                restricted-services: |-
+                    Comma-separated list of services to which the perimeter boundary
+                    *does* apply (for example, `storage.googleapis.com`).
                 title: Short human-readable title for the service perimeter.
-                vpc-accessible-services: Path to a YAML file containing the full VPC Accessible Services configuration.
-                vpc-allowed-services: Comma-separated list of APIs accessible from within the Service
+                vpc-accessible-services: |-
+                    Path to a YAML file containing the full VPC Accessible Services configuration.
+                    This file should contain a single YAML object representing a VpcAccessibleServices
+                    message as described in the API reference. This cannot be used with
+                    `--vpc-allowed-services` or `--enable-vpc-accessible-services`.
+                    +
+                    For more information about the alpha version, see:
+                    https://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.servicePerimeters
+                    For more information about non-alpha versions, see:
+                    https://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.servicePerimeters
+                vpc-allowed-services: |-
+                    Comma-separated list of APIs accessible from within the Service
+                    Perimeter. In order to include all restricted services, use
+                    reference "RESTRICTED-SERVICES".
+                    Requires vpc-accessible-services be enabled.
         - name: delete
           description: Delete a service perimeter.
           documentation:
-            command: Delete a service perimeter.
+            command: Delete a service perimeter in a given access policy.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                policy: The ID of the access policy.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                policy: |-
+                    The ID of the access policy.
+                    +
+
+                    To set the `policy` attribute:
+                    * provide the argument `perimeter` on the command line with a fully specified name;
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`;
+                    * automatically, if the current account belongs to an organization with exactly one access policy..
         - name: describe
           description: Show details about a service perimeter.
           documentation:
-            command: Show details about a service perimeter.
+            command: Show details about an service perimeter in a given access policy.
             flag:
-                policy: The ID of the access policy.
+                policy: |-
+                    The ID of the access policy.
+                    +
+
+                    To set the `policy` attribute:
+                    * provide the argument `perimeter` on the command line with a fully specified name;
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`;
+                    * automatically, if the current account belongs to an organization with exactly one access policy..
         - name: dry-run
           description: Enable management of dry-run mode configuration for Service Perimeters.
           commands:
             - name: create
               description: Create a dry-run mode configuration for a new or existing Service         Perimeter.
               documentation:
-                command: Create a dry-run mode configuration for a new or existing Service         Perimeter.
+                command: |-
+                    When a Service Perimeter with the specified name does not exist, a new Service Perimeter will be created. In this case, the newly created Service Perimeter will not have any enforcement mode configuration, and, therefore, all policy violations will be logged.
+
+                    When a perimeter with the specified name does exist, a dry-run mode configuration will be created for it. The behavior of the enforcement mode configuration, if present, will not be impacted in this case. Requests that violate the existing enforcement mode configuration of the Service Perimeter will continue being denied. Requests that only violate the policy in the dry-run mode configuration will be logged but will not be denied.
                 flag:
-                    access-levels: Comma-separated list of IDs for access levels (in the same policy)
-                    async: Return immediately, without waiting for the operation in
-                    egress-policies: Path to a file containing a list of Egress Policies.
-                    enable-vpc-accessible-services: Whether to restrict API calls within the perimeter to those in the
-                    ingress-policies: Path to a file containing a list of Ingress Policies.
-                    perimeter-access-levels: Comma-separated list of IDs for access levels (in the same policy)
+                    access-levels: |-
+                        Comma-separated list of IDs for access levels (in the same policy)
+                                      that an intra-perimeter request must satisfy to be allowed.
+                    async: |-
+                        Return immediately, without waiting for the operation in
+                                        progress to complete.
+                    egress-policies: |-
+                        Path to a file containing a list of Egress Policies.
+                                      This file contains a list of YAML-compliant objects representing
+                                      Egress Policies described in the API reference.
+                                      For more information about the alpha version, see:
+                                      https://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.servicePerimeters
+                                      For more information about non-alpha versions, see:
+                                      https://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.servicePerimeters
+                    enable-vpc-accessible-services: |-
+                        Whether to restrict API calls within the perimeter to those in the
+                                      `vpc-allowed-services` list.
+                    ingress-policies: |-
+                        Path to a file containing a list of Ingress Policies.
+                                      This file contains a list of YAML-compliant objects representing
+                                      Ingress Policies described in the API reference.
+                                      For more information about the alpha version, see:
+                                      https://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.servicePerimeters
+                                      For more information about non-alpha versions, see:
+                                      https://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.servicePerimeters
+                    no-async: |-
+                        Return immediately, without waiting for the operation in
+                                        progress to complete.
+                    no-enable-vpc-accessible-services: |-
+                        Whether to restrict API calls within the perimeter to those in the
+                                      `vpc-allowed-services` list.
+                    no-perimeter-enable-vpc-accessible-services: |-
+                        Whether to restrict API calls within the perimeter to those in the
+                                      `vpc-allowed-services` list.
+                    perimeter-access-levels: |-
+                        Comma-separated list of IDs for access levels (in the same policy)
+                                      that an intra-perimeter request must satisfy to be allowed.
                     perimeter-description: Long-form description of Service Perimeter.
-                    perimeter-egress-policies: Path to a file containing a list of Egress Policies.
-                    perimeter-enable-vpc-accessible-services: Whether to restrict API calls within the perimeter to those in the
-                    perimeter-ingress-policies: Path to a file containing a list of Ingress Policies.
-                    perimeter-resources: Comma-separated list of resources (currently only projects, in the
-                    perimeter-restricted-services: Comma-separated list of services to which the perimeter boundary
+                    perimeter-egress-policies: |-
+                        Path to a file containing a list of Egress Policies.
+                                      This file contains a list of YAML-compliant objects representing
+                                      Egress Policies described in the API reference.
+                                      For more information about the alpha version, see:
+                                      https://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.servicePerimeters
+                                      For more information about non-alpha versions, see:
+                                      https://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.servicePerimeters
+                    perimeter-enable-vpc-accessible-services: |-
+                        Whether to restrict API calls within the perimeter to those in the
+                                      `vpc-allowed-services` list.
+                    perimeter-ingress-policies: |-
+                        Path to a file containing a list of Ingress Policies.
+                                      This file contains a list of YAML-compliant objects representing
+                                      Ingress Policies described in the API reference.
+                                      For more information about the alpha version, see:
+                                      https://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.servicePerimeters
+                                      For more information about non-alpha versions, see:
+                                      https://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.servicePerimeters
+                    perimeter-resources: |-
+                        Comma-separated list of resources (currently only projects, in the
+                                      form `projects/<projectnumber>`) in this perimeter.
+                    perimeter-restricted-services: |-
+                        Comma-separated list of services to which the perimeter boundary
+                                      *does* apply (for example, `storage.googleapis.com`).
                     perimeter-title: Short human-readable title for the Service Perimeter.
-                    perimeter-type: Type of the perimeter.
+                    perimeter-type: |-
+                        Type of the perimeter.
+                        +
+                                    A *regular* perimeter allows resources within this service perimeter
+                                    to import and export data amongst themselves. A project may belong
+                                    to at most one regular service perimeter.
+                        +
+                                    A *bridge* perimeter allows resources in different regular service
+                                    perimeters to import and export data between each other. A project
+                                    may belong to multiple bridge service perimeters (only if it also
+                                    belongs to a regular service perimeter). Both restricted and
+                                    unrestricted service lists, as well as access level lists, must be
+                                    empty.
                     perimeter-vpc-accessible-services: Path to a YAML file containing a VpcAccessibleServices object.
-                    perimeter-vpc-allowed-services: Comma-separated list of APIs accessible from within the Service
-                    policy: The ID of the access policy.
-                    resources: Comma-separated list of resources (currently only projects, in the
-                    restricted-services: Comma-separated list of services to which the perimeter boundary
+                    perimeter-vpc-allowed-services: |-
+                        Comma-separated list of APIs accessible from within the Service
+                                      Perimeter. In order to include all restricted services, use
+                                      reference "RESTRICTED-SERVICES". Requires vpc-accessible-services
+                                      be enabled.
+                    policy: |-
+                        The ID of the access policy.
+                        +
+                        To set the `policy` attribute:
+                        * provide the argument `perimeter` on the command line with a fully specified name;
+                        * provide the argument `--policy` on the command line;
+                        * set the property `access_context_manager/policy`.
+                    resources: |-
+                        Comma-separated list of resources (currently only projects, in the
+                                      form `projects/<projectnumber>`) in this perimeter.
+                    restricted-services: |-
+                        Comma-separated list of services to which the perimeter boundary
+                                      *does* apply (for example, `storage.googleapis.com`).
                     vpc-accessible-services: Path to a YAML file containing a VpcAccessibleServices object.
-                    vpc-allowed-services: Comma-separated list of APIs accessible from within the Service
+                    vpc-allowed-services: |-
+                        Comma-separated list of APIs accessible from within the Service
+                                      Perimeter. In order to include all restricted services, use
+                                      reference "RESTRICTED-SERVICES". Requires vpc-accessible-services
+                                      be enabled.
             - name: delete
               description: Mark the Service Perimeter as deleted in the dry-run mode.
               documentation:
-                command: Mark the Service Perimeter as deleted in the dry-run mode.
+                command: When this command completed successfully, the affected Service Perimeter will be considered to have been deleted in the dry-run mode, but the enforcement mode configuration will be left untouched.
                 flag:
-                    async: Return immediately, without waiting for the operation in
-                    policy: The ID of the access policy.
+                    async: |-
+                        Return immediately, without waiting for the operation in
+                                        progress to complete.
+                    no-async: |-
+                        Return immediately, without waiting for the operation in
+                                        progress to complete.
+                    policy: |-
+                        The ID of the access policy.
+                        +
+                        To set the `policy` attribute:
+                        * provide the argument `perimeter` on the command line with a fully specified name;
+                        * provide the argument `--policy` on the command line;
+                        * set the property `access_context_manager/policy`.
             - name: describe
               description: Display the dry-run mode configuration for a Service Perimeter.
               documentation:
-                command: Display the dry-run mode configuration for a Service Perimeter.
+                command: |-
+                    The dry-run mode configuration is presented as a diff against the enforcement mode configuration. '+' indicates additions in `spec`,'-' indicates removals from `status` and entries without either of those indicate that they are the same across the dry-run and the enforcement mode configurations. When a particular field is completely empty, it will not be displayed.
+
+                    Note: When this command is executed on a Service Perimeter with no explicit dry-run mode configuration, the effective dry-run mode configuration is inherited from the enforcement mode configuration, and thus, the enforcement mode configuration is displayed in such cases.
                 flag:
-                    policy: The ID of the access policy.
+                    policy: |-
+                        The ID of the access policy.
+                        +
+                        To set the `policy` attribute:
+                        * provide the argument `perimeter` on the command line with a fully specified name;
+                        * provide the argument `--policy` on the command line;
+                        * set the property `access_context_manager/policy`.
             - name: drop
               description: Reset the dry-run mode configuration of a Service Perimeter.
               documentation:
-                command: Reset the dry-run mode configuration of a Service Perimeter.
+                command: Removes the explicit dry-run mode configuration for a Service Perimeter. After this operation, the effective dry-run mode configuration is implicitly inherited from the enforcement mode configuration. No audit logs will be generated in this state.
                 flag:
-                    async: Return immediately, without waiting for the operation in
-                    policy: The ID of the access policy.
+                    async: |-
+                        Return immediately, without waiting for the operation in
+                                    progress to complete.
+                    no-async: |-
+                        Return immediately, without waiting for the operation in
+                                    progress to complete.
+                    policy: |-
+                        The ID of the access policy.
+                        +
+                        To set the `policy` attribute:
+                        * provide the argument `perimeter` on the command line with a fully specified name;
+                        * provide the argument `--policy` on the command line;
+                        * set the property `access_context_manager/policy`.
             - name: enforce
               description: Enforces a Service Perimeter's dry-run configuration.
               documentation:
-                command: Enforces a Service Perimeter's dry-run configuration.
+                command: |-
+                    Copies a Service Perimeter's dry-run mode configuration to its
+                    enforcement mode configuration and unsets the explicit dry-run spec.
+                    After this operation succeeds, the Service Perimeter will not have
+                    an explicit dry-run mode configuration, and, instead, the previous
+                    dry-run mode configuration will become the enforcement mode
+                    configuration. The operation will not be performed if there is no
+                    explicit dry-run mode configuration or if the dry-run mode
+                    configuration is incompatible with the overall enforcement mode VPC
+                    Service Controls policy.
                 flag:
-                    async: Return immediately, without waiting for the operation in
-                    policy: The ID of the access policy.
+                    async: |-
+                        Return immediately, without waiting for the operation in
+                                    progress to complete.
+                    no-async: |-
+                        Return immediately, without waiting for the operation in
+                                    progress to complete.
+                    policy: |-
+                        The ID of the access policy.
+                        +
+                        To set the `policy` attribute:
+                        * provide the argument `perimeter` on the command line with a fully specified name;
+                        * provide the argument `--policy` on the command line;
+                        * set the property `access_context_manager/policy`.
             - name: enforce-all
               description: Enforces the dry-run mode configuration for all Service Perimeters.
               documentation:
-                command: Enforces the dry-run mode configuration for all Service Perimeters.
+                command: |-
+                    An enforce operation on a Service Perimeter involves copying its dry-run mode configuration (`spec`) to that Service Perimeter's enforcement mode configration (`status`). This command performs this operation for *all* Service Perimeters in the user's Access Policy.
+
+                    Note: Only Service Perimeters with an explicit dry-run mode configuration are affected by this operation. The overall operation succeeds once the dry-run configurations of all such Service Perimeters have been enforced. If the operation fails for any given Service Perimeter, it will cause the entire operation to be aborted.
                 flag:
-                    etag: The etag for the version of the Access Policy that this
-                    policy: The parent Access Policy which owns all Service Perimeters in
+                    etag: |-
+                        The etag for the version of the Access Policy that this
+                                        operation is to be performed on. If, at the time of the
+                                        operation, the etag for the Access Policy stored in Access
+                                        Context Manager is different from the specified etag, then the
+                                        commit operation will not be performed and the call will fail.
+                                        If etag is not provided, the operation will be performed as if a
+                                        valid etag is provided.
+                    policy: |-
+                        The parent Access Policy which owns all Service Perimeters in
+                                        scope for the commit operation.
             - name: list
               description: List the effective dry-run configuration across all Service Perimeters.
               documentation:
-                command: List the effective dry-run configuration across all Service Perimeters.
+                command: |-
+                    By default, only the Service Perimeter name, title, type and the dry-run mode configuration (as `spec`) is displayed.
+
+                    Note: For Service Perimeters without an explicit dry-run mode configuration, the enforcement mode configuration is used as the dry-run mode configuration, resulting in no audit logs being generated.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    page-size: Some services group resource list output into pages.
-                    policy: Policy resource - The access policy you want to list the
-                    sort-by: Comma-separated list of resource field key names to sort by.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    policy: |-
+                        Policy resource - The access policy you want to list the
+                                        effective dry-run configuration for. This represents a Cloud
+                                        resource.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
             - name: update
               description: Update the dry-run mode configuration for a Service Perimeter.
               documentation:
-                command: Update the dry-run mode configuration for a Service Perimeter.
+                command: |-
+                    This command updates the dry-run mode configuration (`spec`) for a Service Perimeter.
+
+                    For Service Perimeters with an explicitly defined dry-run mode configuration (i.e. an explicit `spec`), this operation updates that configuration directly, ignoring enforcement mode configuration.
+
+                    Service Perimeters that do not have explict dry-run mode configuration will inherit the enforcement mode configuration in the dry-run mode. Therefore, this command effectively clones the enforcement mode configuration, then applies the update on that configuration, and uses that as the explicit dry-run mode configuration.
                 flag:
                     add-access-levels: Append the given values to the current Access Level.
                     add-resources: Append the given values to the current Resources.
                     add-restricted-services: Append the given values to the current Restricted Services.
                     add-vpc-allowed-services: Append the given values to the current vpc allowed services.
-                    async: Return immediately, without waiting for the operation in
+                    async: |-
+                        Return immediately, without waiting for the operation in
+                                        progress to complete.
                     clear-access-levels: Empty the current Access Level.
                     clear-egress-policies: Empties existing enforced Egress Policies.
                     clear-ingress-policies: Empties existing enforced Ingress Policies.
@@ -308,39 +1147,136 @@ commands:
                     clear-restricted-services: Empty the current Restricted Services.
                     clear-vpc-accessible-services: Empties existing enforced VpcAccessibleServices.
                     clear-vpc-allowed-services: Empty the current vpc allowed services.
-                    enable-vpc-accessible-services: When specified restrict API calls within the Service Perimeter to the set of vpc allowed services.
-                    etag: The etag for the version of the Access Policy that this
-                    policy: The ID of the access policy.
+                    enable-vpc-accessible-services: When specified restrict API calls within the Service Perimeter to the set of vpc allowed services. To disable use '--no-enable-vpc-accessible-services'.
+                    etag: |-
+                        The etag for the version of the Access Policy that this
+                                      operation is to be performed on. If, at the time of the
+                                      operation, the etag for the Access Policy stored in Access
+                                      Context Manager is different from the specified etag, then the
+                                      commit operation will not be performed and the call will fail.
+                                      If etag is not provided, the operation will be performed as if a
+                                      valid etag is provided.
+                    no-async: |-
+                        Return immediately, without waiting for the operation in
+                                        progress to complete.
+                    no-clear-access-levels: Empty the current Access Level.
+                    no-clear-egress-policies: Empties existing enforced Egress Policies.
+                    no-clear-ingress-policies: Empties existing enforced Ingress Policies.
+                    no-clear-resources: Empty the current Resources.
+                    no-clear-restricted-services: Empty the current Restricted Services.
+                    no-clear-vpc-accessible-services: Empties existing enforced VpcAccessibleServices.
+                    no-clear-vpc-allowed-services: Empty the current vpc allowed services.
+                    no-enable-vpc-accessible-services: When specified restrict API calls within the Service Perimeter to the set of vpc allowed services. To disable use '--no-enable-vpc-accessible-services'.
+                    policy: |-
+                        The ID of the access policy.
+                        +
+                        To set the `policy` attribute:
+                        * provide the argument `perimeter` on the command line with a fully specified name;
+                        * provide the argument `--policy` on the command line;
+                        * set the property `access_context_manager/policy`.
                     remove-access-levels: Remove the given values from the current Access Level.
                     remove-resources: Remove the given values from the current Resources.
                     remove-restricted-services: Remove the given values from the current Restricted Services.
                     remove-vpc-allowed-services: Remove the given values from the current vpc allowed services.
-                    set-egress-policies: Path to a file containing a list of Egress Policies.
-                    set-ingress-policies: Path to a file containing a list of Ingress Policies.
-                    set-vpc-accessible-services: Path to a file containing a VpcAccessibleServices object.
+                    set-egress-policies: "Path to a file containing a list of Egress Policies.\n+\nThis file contains a list of YAML-compliant objects representing Egress Policies described in the API reference.\n+\nFor more information about the alpha version, see:\nhttps://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.servicePerimeters\nFor more information about non-alpha versions, see: \nhttps://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.servicePerimeters"
+                    set-ingress-policies: "Path to a file containing a list of Ingress Policies.\n+\nThis file contains a list of YAML-compliant objects representing Ingress Policies described in the API reference.\n+\nFor more information about the alpha version, see:\nhttps://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.servicePerimeters\nFor more information about non-alpha versions, see: \nhttps://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.servicePerimeters"
+                    set-vpc-accessible-services: "Path to a file containing a VpcAccessibleServices object.\n+\nThis file contains a YAML-compliant object representing VpcAccessibleServices described in the API reference.\n+\nFor more information about the alpha version, see:\nhttps://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.servicePerimeters\nFor more information about non-alpha versions, see: \nhttps://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.servicePerimeters"
           documentation:
-            command: Enable management of dry-run mode configuration for Service Perimeters.
+            command: |-
+                A Service Perimeter describes a set of Google Cloud Platform
+                        resources which can freely import and export data amongst themselves,
+                        but not externally, by default.
+
+                        A dry-run mode configuration (also known as the Service Perimeter
+                        `spec`) makes it possible to understand the impact of any changes to a
+                        VPC Service Controls policy change before committing the change to the
+                        enforcement mode configuration.
+
+                        Note: For Service Perimeters without an explicit dry-run mode
+                        configuration, the enforcement mode configuration is used as the dry-run
+                        mode configuration, resulting in no audit logs being generated.
         - name: list
           description: List service perimeters.
           documentation:
-            command: List service perimeters.
+            command: List all service access zones in an access policy object.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                policy: ID of the policy or fully qualified identifier for the policy.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                policy: |-
+                    ID of the policy or fully qualified identifier for the policy.
+                    +
+                    To set the `policy` attribute:
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`;
+                    * automatically, if the current account belongs to an organization with exactly one access policy..
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: replace-all
           description: Replace all existing service perimeters.
           documentation:
-            command: Replace all existing service perimeters.
+            command: |
+                Replace all existing service perimeter in specified access policy with service perimeters
+                specified in a file.
+
+                ## EXAMPLES
+
+                To replace all perimeters within a policy, using etag:
+
+                  $ gcloud access-context-manager perimeters replace-all my-policy-number --source-file=path-to-file-containing-all-replacement-service-perimeters.yaml --etag=optional-latest-etag-of-policy
+
+                To replace all perimeters within a policy, without using etag:
+
+                  $ gcloud access-context-manager perimeters replace-all my-policy-number --source-file=path-to-file-containing-all-replacement-service-perimeters.yaml
             flag:
-                etag: An etag which specifies the version of the Access Policy.
-                source-file: Path to a file containing a list of service perimeters.
+                etag: |-
+                    An etag which specifies the version of the Access Policy. Only etags
+                    that represent the latest version of the Access Policy will be accepted.
+                source-file: |-
+                    Path to a file containing a list of service perimeters.
+                    +
+                    An service perimeter file is a YAML-formatted list of service perimeters,
+                    which are YAML objects representing a Condition as described in
+                    the API reference. For example:
+                    +
+                    ```
+                    - name: my_perimeter
+                      title: My Perimeter
+                      description: Perimeter for foo.
+                      perimeterType: PERIMETER_TYPE_REGULAR
+                      status:
+                        resources:
+                        - projects/0123456789
+                        accessLevels:
+                        - accessPolicies/my_policy/accessLevels/my_level
+                        restrictedServices:
+                        - storage.googleapis.com
+                    ```
+                    +
+                    For more information about the alpha version, see:
+                    https://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.servicePerimeters
+                    For other versions, see:
+                    https://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.servicePerimeters
         - name: update
           description: Update the enforced configuration for an existing Service Perimeter.
           documentation:
-            command: Update the enforced configuration for an existing Service Perimeter.
+            command: This command updates the enforced configuration (`status`) of a Service Perimeter.
             flag:
                 add-access-levels: Append the given values to the current access levels.
                 add-resources: Append the given values to the current resources.
@@ -354,85 +1290,287 @@ commands:
                 clear-vpc-accessible-services: Empties existing enforced VpcAccessibleServices.
                 clear-vpc-allowed-services: Empty the current vpc allowed services.
                 description: Long-form description of service perimeter.
-                enable-vpc-accessible-services: When specified restrict API calls within the Service Perimeter to the set of vpc allowed services.
-                etag: The etag for the version of the Access Policy that this
-                policy: The ID of the access policy.
+                enable-vpc-accessible-services: When specified restrict API calls within the Service Perimeter to the set of vpc allowed services. To disable use '--no-enable-vpc-accessible-services'.
+                etag: |-
+                    The etag for the version of the Access Policy that this
+                                  operation is to be performed on. If, at the time of the
+                                  operation, the etag for the Access Policy stored in Access
+                                  Context Manager is different from the specified etag, then the
+                                  commit operation will not be performed and the call will fail.
+                                  If etag is not provided, the operation will be performed as if a
+                                  valid etag is provided.
+                no-clear-access-levels: Empty the current access levels.
+                no-clear-egress-policies: Empties existing enforced Egress Policies.
+                no-clear-ingress-policies: Empties existing enforced Ingress Policies.
+                no-clear-resources: Empty the current resources.
+                no-clear-restricted-services: Empty the current restricted services.
+                no-clear-vpc-accessible-services: Empties existing enforced VpcAccessibleServices.
+                no-clear-vpc-allowed-services: Empty the current vpc allowed services.
+                no-enable-vpc-accessible-services: When specified restrict API calls within the Service Perimeter to the set of vpc allowed services. To disable use '--no-enable-vpc-accessible-services'.
+                policy: |-
+                    The ID of the access policy.
+                    +
+                    To set the `policy` attribute:
+                    * provide the argument `perimeter` on the command line with a fully specified name;
+                    * provide the argument `--policy` on the command line;
+                    * set the property `access_context_manager/policy`.
                 remove-access-levels: Remove the given values from the current access levels.
                 remove-resources: Remove the given values from the current resources.
                 remove-restricted-services: Remove the given values from the current restricted services.
                 remove-vpc-allowed-services: Remove the given values from the current vpc allowed services.
                 set-access-levels: Completely replace the current access levels with the given values.
-                set-egress-policies: Path to a file containing a list of Egress Policies.
-                set-ingress-policies: Path to a file containing a list of Ingress Policies.
+                set-egress-policies: "Path to a file containing a list of Egress Policies.\n+\nThis file contains a list of YAML-compliant objects representing Egress Policies described in the API reference.\n+\nFor more information about the alpha version, see:\nhttps://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.servicePerimeters\nFor more information about non-alpha versions, see: \nhttps://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.servicePerimeters"
+                set-ingress-policies: "Path to a file containing a list of Ingress Policies.\n+\nThis file contains a list of YAML-compliant objects representing Ingress Policies described in the API reference.\n+\nFor more information about the alpha version, see:\nhttps://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.servicePerimeters\nFor more information about non-alpha versions, see: \nhttps://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.servicePerimeters"
                 set-resources: Completely replace the current resources with the given values.
                 set-restricted-services: Completely replace the current restricted services with the given values.
-                set-vpc-accessible-services: Path to a file containing a VpcAccessibleServices object.
+                set-vpc-accessible-services: "Path to a file containing a VpcAccessibleServices object.\n+\nThis file contains a YAML-compliant object representing VpcAccessibleServices described in the API reference.\n+\nFor more information about the alpha version, see:\nhttps://cloud.google.com/access-context-manager/docs/reference/rest/v1alpha/accessPolicies.servicePerimeters\nFor more information about non-alpha versions, see: \nhttps://cloud.google.com/access-context-manager/docs/reference/rest/v1/accessPolicies.servicePerimeters"
                 title: Short human-readable title of the service perimeter.
-                type: Type of the perimeter.
+                type: |-
+                    Type of the perimeter.
+                    +
+                    A *regular* perimeter allows resources within this service perimeter
+                    to import and export data amongst themselves. A project may belong to
+                    at most one regular service perimeter.
+                    +
+                    A *bridge* perimeter allows resources in different regular service
+                    perimeters to import and export data between each other. A project may
+                    belong to multiple bridge service perimeters (only if it also belongs to a
+                    regular service perimeter). Both restricted and unrestricted service lists,
+                    as well as access level lists, must be empty.
+                    +
+                    _TYPE_ must be one of: *bridge*, *regular*.
       documentation:
-        command: Manage Access Context Manager service perimeters.
+        command: |-
+            A service perimeter describes a set of Google Cloud Platform resources which
+            can freely import and export data amongst themselves, but not externally.
+
+            Currently, the only allowed members of a service perimeter are projects.
     - name: policies
       description: Manage Access Context Manager policies.
       commands:
         - name: add-iam-policy-binding
           description: Add IAM policy binding for an access policy.
           documentation:
-            command: Add IAM policy binding for an access policy.
+            command: |
+                Adds a policy binding to the IAM policy of an access policy. The binding consists of a role,
+                identity, and access policy.
             flag:
-                condition: A condition to include in the binding.
-                condition-from-file: Path to a local JSON or YAML file that defines the condition.
-                member: The principal to add the binding for.
-                role: Role name to assign to the principal.
+                condition: |-
+                    A condition to include in the binding. When the condition is explicitly
+                    specified as `None` (`--condition=None`), a binding without a condition is
+                    added. When the condition is specified and is not `None`, `--role` cannot be a
+                    basic role. Basic roles are `roles/editor`, `roles/owner`, and `roles/viewer`.
+                    For more on conditions, refer to the conditions overview guide:
+                    https://cloud.google.com/iam/docs/conditions-overview
+                    +
+                    When using the `--condition` flag, include the following key-value pairs:
+                    +
+                    *expression*::: (Required) Condition expression that evaluates to True or False.
+                    This uses a subset of Common Expression Language syntax.
+                    +
+                    If the condition expression includes a comma, use a different delimiter to
+                    separate the key-value pairs. Specify the delimiter before listing the
+                    key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                    following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                    information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                    +
+                    *title*::: (Required) A short string describing the purpose of the expression.
+                    +
+                    *description*::: (Optional) Additional description for the expression.
+                condition-from-file: |-
+                    Path to a local JSON or YAML file that defines the condition.
+                    To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
+                member: |-
+                    The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: |-
+                    Role name to assign to the principal. The role name is the complete path of
+                    a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                    custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
         - name: create
           description: Create a new access policy.
           documentation:
-            command: Create a new access policy.
+            command: |
+                Create a new Access Context Manager policy. An Access Context Manager policy, also known as
+                an access policy, is a container for access levels and VPC Service Controls service
+                perimeters.
+
+                You can optionally specify either a folder or a project as a scope of an access policy. A
+                scoped policy only allows projects under that scope to be restricted by any service perimeters
+                defined with that policy. The scope must be within the organization that this policy is
+                associated with. You can specify only one folder or project as the scope for an access
+                policy. If you don't specify a scope, then the scope extends to the entire organization and
+                any projects within the organization can be added to service perimeters in this policy.
+
+                This command only creates an access policy. Access levels and service perimeters need to be
+                created explicitly.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 organization: Parent organization for the access policies.
-                scopes: Folder or project on which this policy is applicable.
+                scopes: |-
+                    Folder or project on which this policy is applicable. You can specify only one folder or
+                    project as the scope and the scope must exist within the specified organization. If you
+                    don't specify a scope, the policy applies to the entire organization.
                 title: Short human-readable title of the access policy.
         - name: delete
           description: Delete an access policy.
           documentation:
-            command: Delete an access policy.
+            command: Delete a given access policy.
         - name: describe
           description: Show details about an access policy.
           documentation:
-            command: Show details about an access policy.
+            command: Show details about a given access policy.
         - name: get-iam-policy
           description: Get the IAM policy for an access policy.
           documentation:
-            command: Get the IAM policy for an access policy.
+            command: |
+                *gcloud access-context-manager policies get-iam-policy* Displays the IAM policy associated with an access policy.
+                If formatted as JSON, the output can be edited and used as
+                a policy file for *set-iam-policy*. The output includes an "etag"
+                field identifying the version emitted and allowing detection of
+                concurrent policy updates; see
+                $ {parent} set-iam-policy for additional details.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: list
           description: List access policies.
           documentation:
-            command: List access policies.
+            command: |
+                List access policies.
+
+                ## EXAMPLES
+
+                To list access policies, run the following command:
+
+                  $ gcloud access-context-manager policies list
+
+                This command prints a list of Access Policies in a tabular form:
+
+                  NAME      ORGANIZATION SCOPE        TITLE      ETAG
+                  MY_POLICY 12345        projects/123 My Policy  123abcdef
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                organization: ID of the organization or fully qualified identifier for the organization.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                organization: |-
+                    ID of the organization or fully qualified identifier for the organization.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `--organization` on the command line.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: remove-iam-policy-binding
           description: Remove IAM policy binding for an access policy.
           documentation:
-            command: Remove IAM policy binding for an access policy.
+            command: |
+                Removes a policy binding to the IAM policy of an access policy, given an access policy ID and the binding.
             flag:
-                all: Remove all bindings with this role and principal, irrespective of any
-                condition: The condition of the binding that you want to remove.
-                condition-from-file: Path to a local JSON or YAML file that defines the condition.
-                member: The principal to remove the binding for.
+                all: |-
+                    Remove all bindings with this role and principal, irrespective of any
+                    conditions.
+                condition: |-
+                    The condition of the binding that you want to remove. When the condition is
+                    explicitly specified as `None` (`--condition=None`), a binding without a
+                    condition is removed. Otherwise, only a binding with a condition that exactly
+                    matches the specified condition (including the optional description) is removed.
+                    For more on conditions, refer to the conditions overview guide:
+                    https://cloud.google.com/iam/docs/conditions-overview
+                    +
+                    When using the `--condition` flag, include the following key-value pairs:
+                    +
+                    *expression*::: (Required) Condition expression that evaluates to True or False.
+                    This uses a subset of Common Expression Language syntax.
+                    +
+                    If the condition expression includes a comma, use a different delimiter to
+                    separate the key-value pairs. Specify the delimiter before listing the
+                    key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                    following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                    information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                    +
+                    *title*::: (Required) A short string describing the purpose of the expression.
+                    +
+                    *description*::: (Optional) Additional description for the expression.
+                condition-from-file: |-
+                    Path to a local JSON or YAML file that defines the condition.
+                    To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
+                member: |-
+                    The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                    where ``UID'' is a unique identifier for the principal. Example:
+                    `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                no-all: |4-
+                    Remove all bindings with this role and principal, irrespective of any
+                    conditions.
                 role: The role to remove the principal from.
         - name: set-iam-policy
           description: Set IAM policy for an access policy.
           documentation:
-            command: Set IAM policy for an access policy.
+            command: |
+                Sets the IAM policy for a access policy, given access policy ID and a file
+                encoded in JSON or YAML that contains the IAM policy.
         - name: update
           description: Update an existing access policy.
           documentation:
@@ -440,7 +1578,7 @@ commands:
             flag:
                 title: Short human-readable title of the access policy.
       documentation:
-        command: Manage Access Context Manager policies.
+        command: An access policy is a container for access levels and access zones.
     - name: supported-permissions
       description: Retrieve VPC Service Controls Supported Permissions.
       commands:
@@ -453,31 +1591,91 @@ commands:
         - name: list
           description: Lists all VPC Service Controls supported permissions.
           documentation:
-            command: Lists all VPC Service Controls supported permissions.
+            command: Lists the permissions that VPC Service Controls supports.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
       documentation:
-        command: Retrieve VPC Service Controls Supported Permissions.
+        command: |-
+            The gcloud access-context-manager supported-permissions command group lets you list VPC Service Controls supported
+            permissions. It also lets you describe which permissions in a provided role
+            are supported by VPC Service Controls.
+
+            ## EXAMPLES
+
+            To see all VPC Service Controls supported permissions:
+
+              $ gcloud access-context-manager supported-permissions list
+
+            To see which permissions in a provided role are supported by VPC Service
+              Controls:
+
+              $ gcloud access-context-manager supported-permissions describe roles/example.role.name
     - name: supported-services
       description: Retrieve VPC Service Controls Supported Services.
       commands:
         - name: describe
           description: Gets information about a VPC Service Controls Supported Service.
           documentation:
-            command: Gets information about a VPC Service Controls Supported Service.
+            command: Get service information allowed in an access policy object.
         - name: list
           description: Lists all VPC Service Controls supported services.
           documentation:
-            command: Lists all VPC Service Controls supported services.
+            command: Lists the services that VPC Service Controls supports. The services that are in this list fully support VPC Service Controls or the integration of this service with VPC Service Controls is in [Preview stage](https://cloud.google.com/products#product-launch-stages), or the service integration is scheduled to be shut down and removed which is in [Deprecation stage] (https://cloud.google.com/products#product-launch-stages). Services that aren't in this list don't support VPC Service Controls and aren't guaranteed to function properly in a VPC Service Controls environment.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
       documentation:
-        command: Retrieve VPC Service Controls Supported Services.
+        command: |-
+            The gcloud access-context-manager supported-services command group lets you list VPC Service Controls supported
+            services and its properties.
+
+            ## EXAMPLES
+
+            To see all VPC Service Controls supported services:
+
+              $ gcloud access-context-manager supported-services list
+
+            To see support information about VPC Service Controls supported services:
+
+              $ gcloud access-context-manager supported-services describe SERVICE_NAME
 documentation:
-    command: Manage Access Context Manager resources.
+    command: Policy API for configuring context aware access features and access zones.

@@ -8,59 +8,239 @@ commands:
         - name: create
           description: Create a workstation cluster.
           documentation:
-            command: Create a workstation cluster.
+            command: |
+                Create a workstation cluster.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 domain: Domain used by Workstations for HTTP ingress.
                 enable-http2: Whether HTTP/2 is enabled for the workstation cluster.
-                enable-private-endpoint: Default is false.
-                endpoint-mode: Specifies endpoint mode for a given command.
-                labels: Labels that are applied to the cluster and propagated to the underlying Compute Engine
+                enable-private-endpoint: |-
+                    Default is false.
+                    If specified, the cluster will be assigned an internal IP address to the Cluster Gateway.
+                    This isolates the cluster's workstations from public networks, but requires additional
+                    configuration. Learn more: https://cloud.google.com/workstations/docs.
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                labels: |-
+                    Labels that are applied to the cluster and propagated to the underlying Compute Engine
+                    resources.
                 network: Fully specified network path for instances created in this cluster.
-                region: The name of the region of the cluster.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-enable-http2: |
+                    Whether HTTP/2 is enabled for the workstation cluster.
+                no-enable-private-endpoint: |
+                    Default is false.
+                    If specified, the cluster will be assigned an internal IP address to the Cluster Gateway.
+                    This isolates the cluster's workstations from public networks, but requires additional
+                    configuration. Learn more: https://cloud.google.com/workstations/docs.
+                region: |-
+                    The name of the region of the cluster.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `cluster` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `workstations/region`.
                 subnetwork: Fully specified subnetwork path for instances created in this cluster.
-                tags: Resource manager tags to be bound to this cluster.
-                workstation-authorization-url: The redirect URL for unauthorized requests.
-                workstation-launch-url: The launch URL for workstations.
+                tags: |-
+                    Resource manager tags to be bound to this cluster.
+                    For example:
+                     "123/environment=production"
+                     "123/costCenter=marketing"
+                workstation-authorization-url: |-
+                    The redirect URL for unauthorized requests. Redirects to this endpoint
+                    send a base64 encoded 'state' query param with the workstation name and
+                    original request hostname.
+                workstation-launch-url: |-
+                    The launch URL for workstations. Requests sent to unstarted workstations
+                    will be redirected to this URL with 'workstation' and 'project' query params.
         - name: delete
           description: Delete a workstation cluster.
           documentation:
-            command: Delete a workstation cluster.
+            command: |
+                Delete a workstation cluster.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                endpoint-mode: Specifies endpoint mode for a given command.
-                region: The name of the region of the cluster.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                region: |-
+                    The name of the region of the cluster.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `cluster` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `workstations/region`.
         - name: describe
           description: Describe a cluster.
           documentation:
-            command: Describe a cluster.
+            command: |
+                Describe a cluster.
             flag:
-                endpoint-mode: Specifies endpoint mode for a given command.
-                region: The name of the region of the cluster.
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                region: |-
+                    The name of the region of the cluster.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `cluster` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `workstations/region`.
         - name: list
           description: List workstation clusters.
           documentation:
-            command: List workstation clusters.
+            command: |
+                List all workstation clusters under the specified project and region.
             flag:
-                endpoint-mode: Specifies endpoint mode for a given command.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                region: ID of the region or fully qualified identifier for the region.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `workstations/region`;
+                    * default is all regions
+                    .
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: update
           description: Update a workstation cluster.
           documentation:
-            command: Update a workstation cluster.
+            command: |
+                Update a workstation cluster.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                clear-labels: Remove all labels.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
                 display-name: Human-readable name for this workstation cluster.
                 enable-http2: Enable or disable HTTP/2 for the workstation cluster.
-                endpoint-mode: Specifies endpoint mode for a given command.
-                region: The name of the region of the cluster.
-                remove-labels: List of label keys to remove.
-                update-labels: List of label KEY=VALUE pairs to update.
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-clear-labels: |
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+
+                    For example, to remove all labels:
+
+                        $ {command} --clear-labels
+
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                no-enable-http2: |
+                    Enable or disable HTTP/2 for the workstation cluster.
+                region: |-
+                    The name of the region of the cluster.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `cluster` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `workstations/region`.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
                 workstation-authorization-url: The redirect URL for unauthorized requests.
                 workstation-launch-url: The launch URL for workstations.
       documentation:
@@ -71,302 +251,1552 @@ commands:
         - name: create
           description: Create a workstation configuration.
           documentation:
-            command: Create a workstation configuration.
+            command: |-
+                Create a workstation configuration.
+
+                ## EXAMPLES
+
+                  To create a configuration with the 'e2-standard-8' machine type and a
+                  IntelliJ image, run:
+
+                    $ gcloud workstations configs create CONFIG --machine-type=e2-standard-8
+                      --container-predefined-image=intellij
+
+                  To create a configuration with a Shielded VM instance that enables Secure
+                  Boot, virtual trusted platform module (vTPM) and integrity monitoring, run:
+
+                    $ gcloud workstations configs create CONFIG --machine-type=e2-standard-4 --shielded-secure-boot
+                      --shielded-vtpm --shielded-integrity-monitoring
+
+                  To create a configuration with a non-default persistent disk containing 10GB
+                  of PD SSD storage, run:
+                    $ gcloud workstations configs create CONFIG --machine-type=e2-standard-4 --pd-disk-type=pd-ssd
+                      --pd-disk-size=10
             flag:
                 accelerator-count: The number of accelerator cards exposed to the instance.
-                accelerator-type: The type of accelerator resource to attach to the instance, for example,
-                allowed-ports: A Single or Range of ports externally accessible in the workstation.
-                async: Return immediately, without waiting for the operation in progress to
+                accelerator-type: |-
+                    The type of accelerator resource to attach to the instance, for example,
+                    "nvidia-tesla-p100".
+                allowed-ports: |-
+                    A Single or Range of ports externally accessible in the workstation.
+                    If not specified defaults to ports 22, 80 and ports 1024-65535.
+                    +
+                    To specify a single port, both first and last should be same.
+                    +
+                    Example:
+                    +
+                      $ {command} --allowed-ports=first=9000,last=9090
+                      $ {command} --allowed-ports=first=80,last=80
+                    +
+                    Sets `allowed_ports` value.
+                    +
+                    *first*:::
+                    Required, sets `first` value.
+                    +
+                    *last*:::
+                    Required, sets `last` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --allowed-ports=first=int,last=int
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --allowed-ports='{"first": int, "last": int}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --allowed-ports=path_to_file.(yaml|json)
+                    +
+                    ```
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 boot-disk-size: Size of the boot disk in GB.
-                cluster: The cluster for the config.
-                container-args: Arguments passed to the entrypoint.
-                container-command: If set, overrides the default ENTRYPOINT specified by the image.
-                container-custom-image: A docker image for the workstation.
-                container-env: Environment variables passed to the container.
-                container-predefined-image: Code editor on base images.
-                container-run-as-user: If set, overrides the USER specified in the image with the given
+                cluster: |-
+                    The cluster for the config.
+                    +
+                    To set the `cluster` attribute:
+                    * provide the argument `config` on the command line with a fully specified name;
+                    * provide the argument `--cluster` on the command line;
+                    * set the property `workstations/cluster`.
+                container-args: |-
+                    Arguments passed to the entrypoint.
+                    +
+                    Example:
+                    +
+                      $ {command} --container-args=arg_1,arg_2
+                container-command: |-
+                    If set, overrides the default ENTRYPOINT specified by the image.
+                    +
+                    Example:
+                    +
+                      $ {command} --container-command=executable,parameter_1,parameter_2
+                container-custom-image: |-
+                    A docker image for the workstation. This image must be accessible by the
+                    service account configured in this configuration (--service-account). If no
+                    service account is defined, this image must be public.
+                container-env: |-
+                    Environment variables passed to the container.
+                    +
+                    Example:
+                    +
+                      $ {command} --container-env=key1=value1,key2=value2
+                container-predefined-image: |-
+                    Code editor on base images. _CONTAINER_PREDEFINED_IMAGE_ must be one of:
+                    +
+                    *base-image*::: Base image - no IDE
+                    *clion*::: CLion
+                    *codeoss*::: Code OSS
+                    *codeoss-cuda*::: Code OSS + CUDA toolkit
+                    *goland*::: GoLand
+                    *intellij*::: IntelliJ IDEA Ultimate
+                    *phpstorm*::: PhpStorm
+                    *pycharm*::: PyCharm Professional
+                    *rider*::: Rider
+                    *rubymine*::: RubyMine
+                    *webstorm*::: WebStorm
+                    :::
+                    +
+                container-run-as-user: |-
+                    If set, overrides the USER specified in the image with the given
+                    uid.
                 container-working-dir: If set, overrides the default DIR specified by the image.
-                disable-public-ip-addresses: Default value is false.
-                disable-ssh-to-vm: (DEPRECATED)   Default value is False.
-                disable-tcp-connections: Default value is false.
-                disk-archive-timeout: Number of seconds to wait after initially creating or subsequently
-                disk-provisioned-iops: Number of I/O operations per second that the disk can handle.
-                disk-provisioned-throughput: Throughput in MB per second that the disk can handle.
-                disk-reclaim-policy: What should happen to the disk after the Workstation is deleted.
-                disk-size: Size of the persistent directory in GB.
+                disable-public-ip-addresses: |-
+                    Default value is false.
+                    If set, instances will have no public IP address.
+                disable-ssh-to-vm: |-
+                    (DEPRECATED)   Default value is False.
+                      If set, workstations disable SSH connections to the root VM.
+                    +
+                    The --disable-ssh-to-vm option is deprecated; use --enable-ssh-to-vm instead.
+                disable-tcp-connections: |-
+                    Default value is false.
+                    If set, workstations don't allow plain TCP connections.
+                disk-archive-timeout: |-
+                    Number of seconds to wait after initially creating or subsequently
+                    shutting down the workstation before converting its disk into a
+                    snapshot to save costs. A value of 0 indicates that the disk will never be
+                    archived.
+                disk-provisioned-iops: |-
+                    Number of I/O operations per second that the disk can handle. Values
+                    must be between 3000 and 100,000.
+                disk-provisioned-throughput: |-
+                    Throughput in MB per second that the disk can handle. Values must be
+                    between 1 and 2,400.
+                disk-reclaim-policy: |-
+                    What should happen to the disk after the Workstation is deleted. _DISK_RECLAIM_POLICY_ must be one of:
+                    +
+                    *delete*::: The persistent disk will be deleted with the Workstation.
+                    *retain*::: The persistent disk will be remain after the workstation is deleted and the administrator must manually delete the disk.
+                    :::
+                    +
+                disk-size: 'Size of the persistent directory in GB. _DISK_SIZE_ must be one of: *10*, *50*, *100*, *200*, *500*, *1000*.'
                 disk-source-snapshot: Name of the snapshot to use as the source for the home disk.
-                disk-type: Type of the persistent directory.
-                enable-audit-agent: Whether to enable Linux `auditd` logging on the workstation.
-                enable-confidential-compute: Default value is false.
-                enable-nested-virtualization: Default value is false.
-                enable-ssh-to-vm: Default value is False.
-                endpoint-mode: Specifies endpoint mode for a given command.
-                ephemeral-directory: Ephemeral directory which won't persist across workstation sessions.
-                grant-workstation-admin-role-on-create: Default value is false.
-                idle-timeout: How long (in seconds) to wait before automatically stopping an instance that
-                instance-metadata: Custom metadata to apply to Compute Engine instances.
-                kms-key: The customer-managed encryption key to use for this config.
-                kms-key-service-account: The service account associated with the provided customer-managed encryption
-                labels: Labels that are applied to the configuration and propagated to the underlying
-                machine-type: Machine type determines the specifications of the Compute Engine machines
-                max-usable-workstations-count: Maximum number of workstations under this configuration a user can have
-                network-tags: Network tags to add to the Google Compute Engine machines backing the
+                disk-type: 'Type of the persistent directory. _DISK_TYPE_ must be one of: *pd-standard*, *pd-balanced*, *pd-ssd*, *hyperdisk-balanced-ha*.'
+                enable-audit-agent: |-
+                    Whether to enable Linux `auditd` logging on the workstation. When enabled,
+                    a service account must also be specified that has `logging.buckets.write`
+                    permission on the project.
+                enable-confidential-compute: |-
+                    Default value is false.
+                    If set, instances will have confidential compute enabled.
+                enable-nested-virtualization: |-
+                    Default value is false.
+                    If set, instances will have nested virtualization enabled.
+                enable-ssh-to-vm: |-
+                    Default value is False.
+                    If set, workstations enable SSH connections to the root VM.
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                ephemeral-directory: |-
+                    Ephemeral directory which won't persist across workstation sessions. An ephemeral directory is backed by a Compute Engine persistent disk whose mount-path, source-snapshot, source-image, and read-only are configurable.
+                    +
+                    *mount-path*::: Location of this directory in the running workstation.
+                    +
+                    *source-snapshot:: Name of the snapshot to use as the source for the disk. Must be empty if [source_image][] is set. Must be empty if [read_only][] is false. Updating [source_snapshot][] will update content in the ephemeral directory after the workstation is restarted.
+                    +
+                    *source-image::: Name of the disk image to use as the source for the disk. Must be empty if [source_snapshot][] is set. Updating [source_image][] will update content in the ephemeral directory after the workstation is restarted.
+                    +
+                    *read-only::: Whether the disk is read only. If true, the disk may be shared by multiple VMs and [source_snapshot][] must be set. Set to false when not specified and true when specified.
+                    +
+                    Example:
+                    +
+                      $ {command} --ephemeral-directory="mount-path=/home2,disk-type=pd-balanced,source-snapshot=projects/my-project/global/snapshots/snapshot,read-only=true"
+                grant-workstation-admin-role-on-create: |-
+                    Default value is false.
+                    If set, creator of a workstation will get `roles/workstations.policyAdmin`
+                    role along with `roles/workstations.user` role on the workstation created by
+                    them.
+                idle-timeout: |-
+                    How long (in seconds) to wait before automatically stopping an instance that
+                    hasn't received any user traffic. A value of 0 indicates that this instance
+                    should never time out due to idleness.
+                instance-metadata: |-
+                    Custom metadata to apply to Compute Engine instances.
+                    +
+                    Example:
+                    +
+                    $ {command} --instance-metadata=key1=value1,key2=value2
+                kms-key: |-
+                    The customer-managed encryption key to use for this config. If not specified,
+                    a Google-managed encryption key is used.
+                kms-key-service-account: |-
+                    The service account associated with the provided customer-managed encryption
+                    key.
+                labels: |-
+                    Labels that are applied to the configuration and propagated to the underlying
+                    Compute Engine resources.
+                    +
+                    Example:
+                    +
+                      $ {command} --labels=label1=value1,label2=value2
+                machine-type: |-
+                    Machine type determines the specifications of the Compute Engine machines
+                    that the workstations created under this configuration will run on.
+                max-usable-workstations-count: |-
+                    Maximum number of workstations under this configuration a user can have
+                    `workstations.workstation.use` permission on.
+                    +
+                    If not specified, defaults to `0`, which indicates a user can have unlimited
+                    number of workstations under this configuration.
+                network-tags: |-
+                    Network tags to add to the Google Compute Engine machines backing the
+                    Workstations.
+                    +
+                    Example:
+                    +
+                      $ {command} --network-tags=tag_1,tag_2
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-disable-public-ip-addresses: |-
+                    Default value is false.
+                    If set, instances will have no public IP address.
+                no-disable-ssh-to-vm: |-
+                    (DEPRECATED)   Default value is False.
+                      If set, workstations disable SSH connections to the root VM.
+                    +
+                    The --disable-ssh-to-vm option is deprecated; use --enable-ssh-to-vm instead.
+                no-disable-tcp-connections: |-
+                    Default value is false.
+                    If set, workstations don't allow plain TCP connections.
+                no-enable-audit-agent: |-
+                    Whether to enable Linux `auditd` logging on the workstation. When enabled,
+                    a service account must also be specified that has `logging.buckets.write`
+                    permission on the project.
+                no-enable-confidential-compute: |-
+                    Default value is false.
+                    If set, instances will have confidential compute enabled.
+                no-enable-nested-virtualization: |-
+                    Default value is false.
+                    If set, instances will have nested virtualization enabled.
+                no-enable-ssh-to-vm: |-
+                    Default value is False.
+                    If set, workstations enable SSH connections to the root VM.
+                no-grant-workstation-admin-role-on-create: |-
+                    Default value is false.
+                    If set, creator of a workstation will get `roles/workstations.policyAdmin`
+                    role along with `roles/workstations.user` role on the workstation created by
+                    them.
                 no-persistent-storage: If set, workstations under this configuration will not have a persistent directory.
-                pd-disk-size: Size of the persistent directory in GB.
-                pd-disk-type: Type of the persistent directory.
-                pd-reclaim-policy: What should happen to the disk after the Workstation is deleted.
+                no-shielded-integrity-monitoring: |-
+                    Default value is false.
+                    If set, instances will have integrity monitoring enabled.
+                no-shielded-secure-boot: |-
+                    Default value is false.
+                    If set, instances will have Secure Boot enabled.
+                no-shielded-vtpm: |-
+                    Default value is false.
+                    If set, instances will have vTPM enabled.
+                pd-disk-size: 'Size of the persistent directory in GB. _PD_DISK_SIZE_ must be one of: *10*, *50*, *100*, *200*, *500*, *1000*.'
+                pd-disk-type: 'Type of the persistent directory. _PD_DISK_TYPE_ must be one of: *pd-standard*, *pd-balanced*, *pd-ssd*.'
+                pd-reclaim-policy: |-
+                    What should happen to the disk after the Workstation is deleted. _PD_RECLAIM_POLICY_ must be one of:
+                    +
+                    *delete*::: The persistent disk will be deleted with the Workstation.
+                    *retain*::: The persistent disk will be remain after the workstation is deleted and the administrator must manually delete the disk.
+                    :::
+                    +
                 pd-source-snapshot: Name of the snapshot to use as the source for the home disk.
                 pool-size: Number of instances to pool for faster Workstation startup.
-                region: The region for the config.
-                replica-zones: Specifies the zones the VM and disk resources will be
-                running-timeout: How long (in seconds) to wait before automatically stopping a workstation
-                service-account: Email address of the service account that will be used on VM instances used to
-                service-account-scopes: Scopes to grant to the service_account.
-                shielded-integrity-monitoring: Default value is false.
-                shielded-secure-boot: Default value is false.
-                shielded-vtpm: Default value is false.
-                startup-script-uri: Link to the startup script stored in Cloud Storage.
-                vm-tags: Resource manager tags to be bound to the instance.
+                region: |-
+                    The region for the config.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `config` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `workstations/region`.
+                replica-zones: |-
+                    Specifies the zones the VM and disk resources will be
+                    replicated within the region. If set, exactly two zones within the
+                    workstation cluster's region must be specified.
+                    +
+                    Example:
+                    +
+                      $ {command} --replica-zones=us-central1-a,us-central1-f
+                running-timeout: |-
+                    How long (in seconds) to wait before automatically stopping a workstation
+                    after it started. A value of 0 indicates that workstations using this config
+                    should never time out.
+                service-account: |-
+                    Email address of the service account that will be used on VM instances used to
+                    support this config. This service account must have permission to pull the
+                    specified container image. If not set, VMs will run without a service account,
+                    in which case the image must be publicly accessible.
+                service-account-scopes: |-
+                    Scopes to grant to the service_account. Various scopes are
+                    automatically added based on feature usage. When specified, users of
+                    workstations under this configuration must have
+                    iam.serviceAccounts.actAs` on the service account.
+                shielded-integrity-monitoring: |-
+                    Default value is false.
+                    If set, instances will have integrity monitoring enabled.
+                shielded-secure-boot: |-
+                    Default value is false.
+                    If set, instances will have Secure Boot enabled.
+                shielded-vtpm: |-
+                    Default value is false.
+                    If set, instances will have vTPM enabled.
+                startup-script-uri: |-
+                    Link to the startup script stored in Cloud Storage. The script is executed
+                    on the workstation VM after it is booted.
+                    +
+                    Example:
+                    +
+                      $ {command} --startup-script-uri=gs://{bucket-name}/{object-name}
+                vm-tags: |-
+                    Resource manager tags to be bound to the instance.
+                    Tag keys and values have the same definition as
+                    https://cloud.google.com/resource-manager/docs/tags/tags-overview
+                    +
+                    Example:
+                    +
+                      $ {command} --vm-tags=tagKeys/key1=tagValues/value1,tagKeys/key2=tagValues/value2
         - name: delete
           description: Delete a workstation configuration.
           documentation:
-            command: Delete a workstation configuration.
+            command: |
+                Delete a workstation configuration.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
-                cluster: The name of the cluster containing the config.
-                endpoint-mode: Specifies endpoint mode for a given command.
-                region: The name of the region of the config.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                cluster: |-
+                    The name of the cluster containing the config.
+                    +
+
+                    To set the `cluster` attribute:
+                    * provide the argument `config` on the command line with a fully specified name;
+                    * provide the argument `--cluster` on the command line;
+                    * set the property `workstations/cluster`.
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                region: |-
+                    The name of the region of the config.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `config` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `workstations/region`.
         - name: describe
           description: Describe a config.
           documentation:
-            command: Describe a config.
+            command: |
+                Describe a config.
             flag:
-                cluster: The name of the cluster containing the config.
-                endpoint-mode: Specifies endpoint mode for a given command.
-                region: The name of the region of the config.
+                cluster: |-
+                    The name of the cluster containing the config.
+                    +
+
+                    To set the `cluster` attribute:
+                    * provide the argument `config` on the command line with a fully specified name;
+                    * provide the argument `--cluster` on the command line;
+                    * set the property `workstations/cluster`.
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                region: |-
+                    The name of the region of the config.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `config` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `workstations/region`.
         - name: get-iam-policy
           description: Get the IAM policy for a configuration..
           documentation:
-            command: Get the IAM policy for a configuration..
+            command: |
+                *gcloud workstations configs get-iam-policy* displays the IAM policy associated with a given configuration. If formatted as
+                JSON, the output can be edited and used as a policy file for set-iam-policy. The output
+                includes an "etag" field identifying the version emitted and allowing detection of concurrent
+                policy updates; see
+                $ {parent} set-iam-policy for additional details.
             flag:
-                cluster: The name of the cluster containing the config.
-                endpoint-mode: Specifies endpoint mode for a given command.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                region: The name of the region of the config.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                cluster: |-
+                    The name of the cluster containing the config.
+                    +
+
+                    To set the `cluster` attribute:
+                    * provide the argument `config` on the command line with a fully specified name;
+                    * provide the argument `--cluster` on the command line;
+                    * set the property `workstations/cluster`.
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    The name of the region of the config.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `config` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `workstations/region`.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: list
           description: List workstation configurations.
           documentation:
-            command: List workstation configurations.
+            command: |
+                List all workstation configurations under the specified cluster.
             flag:
-                cluster: ID of the cluster or fully qualified identifier for the cluster.
-                endpoint-mode: Specifies endpoint mode for a given command.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                page-size: Some services group resource list output into pages.
-                region: The name of the region of the cluster.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                cluster: |-
+                    ID of the cluster or fully qualified identifier for the cluster.
+                    +
+                    To set the `cluster` attribute:
+                    * provide the argument `--cluster` on the command line;
+                    * set the property `workstations/cluster`;
+                    * default is all clusters
+                    .
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    The name of the region of the cluster.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `--cluster` on the command line with a fully specified name;
+                    * set the property `workstations/cluster` with a fully specified name;
+                    * default is all clusters
+                     with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `workstations/region`;
+                    * default is all regions
+                    .
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: set-iam-policy
           description: Set the IAM policy for a configuration.
           documentation:
-            command: Set the IAM policy for a configuration.
+            command: |
+                Sets the IAM policy for the given configuration as defined in a JSON or YAML file.
             flag:
-                cluster: The name of the cluster containing the config.
-                endpoint-mode: Specifies endpoint mode for a given command.
-                region: The name of the region of the config.
+                cluster: |-
+                    The name of the cluster containing the config.
+                    +
+
+                    To set the `cluster` attribute:
+                    * provide the argument `config` on the command line with a fully specified name;
+                    * provide the argument `--cluster` on the command line;
+                    * set the property `workstations/cluster`.
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                region: |-
+                    The name of the region of the config.
+                    +
+
+                    To set the `region` attribute:
+                    * provide the argument `config` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `workstations/region`.
         - name: update
           description: Updates a workstation configuration.
           documentation:
-            command: Updates a workstation configuration.
+            command: |-
+                Updates a workstation configuration.
+
+                ## EXAMPLES
+
+                  To update a configuration with the 'e2-standard-8' machine type and a
+                  IntelliJ image, run:
+
+                    $ gcloud workstations configs update CONFIG --machine-type=e2-standard-8
+                      --container-predefined-image=intellij
+
+                  To update a configuration to disable Secure Boot, virtual trusted platform
+                  module (vTPM) and integrity monitoring, run:
+
+                    $ gcloud workstations configs update CONFIG --no-shielded-secure-boot --no-shielded-vtpm
+                    --no-shielded-integrity-monitoring
             flag:
                 accelerator-count: The number of accelerator cards exposed to the instance.
-                accelerator-type: The type of accelerator resource to attach to the instance, for example,
-                allowed-ports: A Single or Range of ports externally accessible in the workstation.
-                async: Return immediately, without waiting for the operation in progress to
+                accelerator-type: |-
+                    The type of accelerator resource to attach to the instance, for example,
+                    "nvidia-tesla-p100".
+                allowed-ports: |-
+                    A Single or Range of ports externally accessible in the workstation.
+                    If not specified defaults to ports 22, 80 and ports 1024-65535.
+                    +
+                    To specify a single port, both first and last should be same.
+                    +
+                    Example:
+                    +
+                      $ {command} --allowed-ports=first=9000,last=9090
+                      $ {command} --allowed-ports=first=80,last=80
+                    +
+                    Sets `allowed_ports` value.
+                    +
+                    *first*:::
+                    Required, sets `first` value.
+                    +
+                    *last*:::
+                    Required, sets `last` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --allowed-ports=first=int,last=int
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --allowed-ports='{"first": int, "last": int}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --allowed-ports=path_to_file.(yaml|json)
+                    +
+                    ```
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 boot-disk-size: Size of the boot disk in GB.
-                cluster: The cluster for the config.
-                container-args: Arguments passed to the entrypoint.
-                container-command: If set, overrides the default ENTRYPOINT specified by the image.
-                container-custom-image: A docker image for the workstation.
-                container-env: Environment variables passed to the container.
-                container-predefined-image: Code editor on base images.
-                container-run-as-user: If set, overrides the USER specified in the image with the given
+                cluster: |-
+                    The cluster for the config.
+                    +
+                    To set the `cluster` attribute:
+                    * provide the argument `config` on the command line with a fully specified name;
+                    * provide the argument `--cluster` on the command line;
+                    * set the property `workstations/cluster`.
+                container-args: |-
+                    Arguments passed to the entrypoint.
+                    +
+                    Example:
+                    +
+                      $ {command} --container-args=arg_1,arg_2
+                container-command: |-
+                    If set, overrides the default ENTRYPOINT specified by the image.
+                    +
+                    Example:
+                    +
+                      $ {command} --container-command=executable,parameter_1,parameter_2
+                container-custom-image: |-
+                    A docker image for the workstation. This image must be accessible by the
+                    service account configured in this configuration (--service-account). If no
+                    service account is defined, this image must be public.
+                container-env: |-
+                    Environment variables passed to the container.
+                    +
+                    Example:
+                    +
+                      $ {command} --container-env=key1=value1,key2=value2
+                container-predefined-image: |-
+                    Code editor on base images. _CONTAINER_PREDEFINED_IMAGE_ must be one of:
+                    +
+                    *base-image*::: Base image - no IDE
+                    *clion*::: CLion
+                    *codeoss*::: Code OSS
+                    *codeoss-cuda*::: Code OSS + CUDA toolkit
+                    *goland*::: GoLand
+                    *intellij*::: IntelliJ IDEA Ultimate
+                    *phpstorm*::: PhpStorm
+                    *pycharm*::: PyCharm Professional
+                    *rider*::: Rider
+                    *rubymine*::: RubyMine
+                    *webstorm*::: WebStorm
+                    :::
+                    +
+                container-run-as-user: |-
+                    If set, overrides the USER specified in the image with the given
+                    uid.
                 container-working-dir: If set, overrides the default DIR specified by the image.
-                disable-public-ip-addresses: Default value is false.
+                disable-public-ip-addresses: |-
+                    Default value is false.
+                    If set, instances will have no public IP address.
                 disable-ssh-to-vm: If set, workstations disable SSH connections to the root VM.
                 disable-tcp-connections: If set, workstations don't allow plain TCP connections.
-                disk-archive-timeout: Number of seconds to wait after initially creating or subsequently
-                disk-provisioned-iops: Number of I/O operations per second that the disk can handle.
-                disk-provisioned-throughput: Throughput in MB per second that the disk can handle.
-                disk-size: Size of the persistent directory in GB.
+                disk-archive-timeout: |-
+                    Number of seconds to wait after initially creating or subsequently
+                    shutting down the workstation before converting its disk into a
+                    snapshot to save costs. A value of 0 indicates that the disk will never be
+                    archived.
+                disk-provisioned-iops: |-
+                    Number of I/O operations per second that the disk can handle. Values
+                    must be between 3000 and 100,000.
+                disk-provisioned-throughput: |-
+                    Throughput in MB per second that the disk can handle. Values must be
+                    between 1 and 2,400.
+                disk-size: 'Size of the persistent directory in GB. _DISK_SIZE_ must be one of: *10*, *50*, *100*, *200*, *500*, *1000*.'
                 disk-source-snapshot: Name of the snapshot to use as the source for the home disk.
-                disk-type: Type of the persistent directory.
-                enable-audit-agent: Whether to enable Linux `auditd` logging on the workstation.
-                enable-confidential-compute: Default value is false.
-                enable-nested-virtualization: Default value is false.
+                disk-type: 'Type of the persistent directory. _DISK_TYPE_ must be one of: *pd-standard*, *pd-balanced*, *pd-ssd*, *hyperdisk-balanced-ha*.'
+                enable-audit-agent: |-
+                    Whether to enable Linux `auditd` logging on the workstation. When enabled,
+                    a service account must also be specified that has `logging.buckets.write`
+                    permission on the project.
+                enable-confidential-compute: |-
+                    Default value is false.
+                    If set, instances will have confidential compute enabled.
+                enable-nested-virtualization: |-
+                    Default value is false.
+                    If set, instances will have nested virtualization enabled.
                 enable-ssh-to-vm: If set, workstations enable SSH connections to the root VM.
                 enable-tcp-connections: If set, workstations allow plain TCP connections.
-                endpoint-mode: Specifies endpoint mode for a given command.
-                grant-workstation-admin-role-on-create: Default value is false.
-                idle-timeout: How long (in seconds) to wait before automatically stopping an instance that
-                instance-metadata: Custom metadata to apply to Compute Engine instances.
-                labels: Labels that are applied to the configuration and propagated to the underlying
-                machine-type: Machine type determines the specifications of the Compute Engine machines
-                max-usable-workstations-count: Maximum number of workstations under this configuration a user can have
-                network-tags: Network tags to add to the Google Compute Engine machines backing the
-                pd-disk-size: Size of the persistent directory in GB.
-                pd-disk-type: Type of the persistent directory.
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                grant-workstation-admin-role-on-create: |-
+                    Default value is false.
+                    If set, creator of a workstation will get `roles/workstations.policyAdmin`
+                    role along with `roles/workstations.user` role on the workstation created by
+                    them.
+                idle-timeout: |-
+                    How long (in seconds) to wait before automatically stopping an instance that
+                    hasn't received any user traffic. A value of 0 indicates that this instance
+                    should never time out due to idleness.
+                instance-metadata: |-
+                    Custom metadata to apply to Compute Engine instances.
+                    +
+                    Example:
+                    +
+                    $ {command} --instance-metadata=key1=value1,key2=value2
+                labels: |-
+                    Labels that are applied to the configuration and propagated to the underlying
+                    Compute Engine resources.
+                    +
+                    Example:
+                    +
+                      $ {command} --labels=label1=value1,label2=value2
+                machine-type: |-
+                    Machine type determines the specifications of the Compute Engine machines
+                    that the workstations created under this configuration will run on.
+                max-usable-workstations-count: |-
+                    Maximum number of workstations under this configuration a user can have
+                    `workstations.workstation.use` permission on.
+                    +
+                    If not specified, defaults to `0`, which indicates a user can have unlimited
+                    number of workstations under this configuration.
+                network-tags: |-
+                    Network tags to add to the Google Compute Engine machines backing the
+                    Workstations.
+                    +
+                    Example:
+                    +
+                      $ {command} --network-tags=tag_1,tag_2
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-disable-public-ip-addresses: |-
+                    Default value is false.
+                    If set, instances will have no public IP address.
+                no-disable-ssh-to-vm: If set, workstations disable SSH connections to the root VM.
+                no-disable-tcp-connections: If set, workstations don't allow plain TCP connections.
+                no-enable-audit-agent: |-
+                    Whether to enable Linux `auditd` logging on the workstation. When enabled,
+                    a service account must also be specified that has `logging.buckets.write`
+                    permission on the project.
+                no-enable-confidential-compute: |-
+                    Default value is false.
+                    If set, instances will have confidential compute enabled.
+                no-enable-nested-virtualization: |-
+                    Default value is false.
+                    If set, instances will have nested virtualization enabled.
+                no-enable-ssh-to-vm: If set, workstations enable SSH connections to the root VM.
+                no-enable-tcp-connections: If set, workstations allow plain TCP connections.
+                no-grant-workstation-admin-role-on-create: |-
+                    Default value is false.
+                    If set, creator of a workstation will get `roles/workstations.policyAdmin`
+                    role along with `roles/workstations.user` role on the workstation created by
+                    them.
+                no-shielded-integrity-monitoring: |-
+                    Default value is false.
+                    If set, instances will have integrity monitoring enabled.
+                no-shielded-secure-boot: |-
+                    Default value is false.
+                    If set, instances will have Secure Boot enabled.
+                no-shielded-vtpm: |-
+                    Default value is false.
+                    If set, instances will have vTPM enabled.
+                pd-disk-size: 'Size of the persistent directory in GB. _PD_DISK_SIZE_ must be one of: *10*, *50*, *100*, *200*, *500*, *1000*.'
+                pd-disk-type: 'Type of the persistent directory. _PD_DISK_TYPE_ must be one of: *pd-standard*, *pd-balanced*, *pd-ssd*.'
                 pd-source-snapshot: Name of the snapshot to use as the source for the persistent directory.
                 pool-size: Number of instances to pool for faster Workstation startup.
-                region: The region for the config.
-                running-timeout: How long (in seconds) to wait before automatically stopping a workstation
-                service-account: Email address of the service account that will be used on VM instances used to
-                service-account-scopes: Scopes to grant to the service_account.
-                shielded-integrity-monitoring: Default value is false.
-                shielded-secure-boot: Default value is false.
-                shielded-vtpm: Default value is false.
-                startup-script-uri: Link to the startup script stored in Cloud Storage.
-                vm-tags: Resource manager tags to be bound to the instance.
+                region: |-
+                    The region for the config.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `config` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `workstations/region`.
+                running-timeout: |-
+                    How long (in seconds) to wait before automatically stopping a workstation
+                    after it started. A value of 0 indicates that workstations using this config
+                    should never time out.
+                service-account: |-
+                    Email address of the service account that will be used on VM instances used to
+                    support this config. This service account must have permission to pull the
+                    specified container image. If not set, VMs will run without a service account,
+                    in which case the image must be publicly accessible.
+                service-account-scopes: |-
+                    Scopes to grant to the service_account. Various scopes are
+                    automatically added based on feature usage. When specified, users of
+                    workstations under this configuration must have
+                    iam.serviceAccounts.actAs` on the service account.
+                shielded-integrity-monitoring: |-
+                    Default value is false.
+                    If set, instances will have integrity monitoring enabled.
+                shielded-secure-boot: |-
+                    Default value is false.
+                    If set, instances will have Secure Boot enabled.
+                shielded-vtpm: |-
+                    Default value is false.
+                    If set, instances will have vTPM enabled.
+                startup-script-uri: |-
+                    Link to the startup script stored in Cloud Storage. The script is executed
+                    on the workstation VM after it is booted.
+                    +
+                    Example:
+                    +
+                      $ {command} --startup-script-uri=gs://{bucket-name}/{object-name}
+                vm-tags: |-
+                    Resource manager tags to be bound to the instance.
+                    Tag keys and values have the same definition as
+                    https://cloud.google.com/resource-manager/docs/tags/tags-overview
+                    +
+                    Example:
+                    +
+                      $ {command} --vm-tags=tagKeys/key1=tagValues/value1,tagKeys/key2=tagValues/value2
       documentation:
         command: Manage Cloud Workstations configuration resources.
     - name: create
       description: Create a workstation.
       documentation:
-        command: Create a workstation.
+        command: |
+            Create a workstation.
         flag:
-            async: Return immediately, without waiting for the operation in progress to
-            cluster: The name of the cluster containing the workstation.
-            config: The name of the config containing the workstation.
-            endpoint-mode: Specifies endpoint mode for a given command.
+            async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            cluster: |-
+                The name of the cluster containing the workstation.
+                +
+
+                To set the `cluster` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--cluster` on the command line;
+                * set the property `workstations/cluster`.
+            config: |-
+                The name of the config containing the workstation.
+                +
+
+                To set the `config` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--config` on the command line;
+                * set the property `workstations/config`.
+            endpoint-mode: |-
+                Specifies endpoint mode for a given command. Regional endpoints
+                provide enhanced data residency and reliability by ensuring your
+                request is handled entirely within the specified Google Cloud region.
+                This differs from global endpoints, which may process parts of the
+                request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                +
+                *global*::: (Default) Use global rather than regional endpoints.
+                *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                :::
+                +
             env: Environment variables passed to the Workstation.
-            labels: Labels that are applied to the workstation and propagated to the underlying Compute Engine
-            region: The name of the region of the workstation.
-            source-workstation: Source workstation from which this workstations persistent directories are cloned on
+            labels: |-
+                Labels that are applied to the workstation and propagated to the underlying Compute Engine
+                resources.
+            no-async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            region: |-
+                The name of the region of the workstation.
+                +
+
+                To set the `region` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `workstations/region`.
+            source-workstation: |-
+                Source workstation from which this workstations persistent directories are cloned on
+                creation. When specified, the workstations service agent must have
+                `compute.disks.createSnapshot` and `compute.snapshots.useReadOnly` permissions on the source
+                workstation's host project.
     - name: delete
       description: Delete a workstation.
       documentation:
-        command: Delete a workstation.
+        command: |
+            Delete a workstation.
         flag:
-            async: Return immediately, without waiting for the operation in progress to
-            cluster: The name of the cluster containing the workstation.
-            config: The name of the config containing the workstation.
-            endpoint-mode: Specifies endpoint mode for a given command.
-            region: The name of the region of the workstation.
+            async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            cluster: |-
+                The name of the cluster containing the workstation.
+                +
+
+                To set the `cluster` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--cluster` on the command line;
+                * set the property `workstations/cluster`.
+            config: |-
+                The name of the config containing the workstation.
+                +
+
+                To set the `config` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--config` on the command line;
+                * set the property `workstations/config`.
+            endpoint-mode: |-
+                Specifies endpoint mode for a given command. Regional endpoints
+                provide enhanced data residency and reliability by ensuring your
+                request is handled entirely within the specified Google Cloud region.
+                This differs from global endpoints, which may process parts of the
+                request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                +
+                *global*::: (Default) Use global rather than regional endpoints.
+                *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                :::
+                +
+            no-async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            region: |-
+                The name of the region of the workstation.
+                +
+
+                To set the `region` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `workstations/region`.
     - name: describe
       description: Describe a workstation.
       documentation:
-        command: Describe a workstation.
+        command: |
+            Describe a workstation.
         flag:
-            cluster: The name of the cluster containing the workstation.
-            config: The name of the config containing the workstation.
-            endpoint-mode: Specifies endpoint mode for a given command.
-            region: The name of the region of the workstation.
+            cluster: |-
+                The name of the cluster containing the workstation.
+                +
+
+                To set the `cluster` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--cluster` on the command line;
+                * set the property `workstations/cluster`.
+            config: |-
+                The name of the config containing the workstation.
+                +
+
+                To set the `config` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--config` on the command line;
+                * set the property `workstations/config`.
+            endpoint-mode: |-
+                Specifies endpoint mode for a given command. Regional endpoints
+                provide enhanced data residency and reliability by ensuring your
+                request is handled entirely within the specified Google Cloud region.
+                This differs from global endpoints, which may process parts of the
+                request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                +
+                *global*::: (Default) Use global rather than regional endpoints.
+                *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                :::
+                +
+            region: |-
+                The name of the region of the workstation.
+                +
+
+                To set the `region` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `workstations/region`.
     - name: get-iam-policy
       description: Get the IAM policy for a workstation.
       documentation:
-        command: Get the IAM policy for a workstation.
+        command: |
+            *gcloud workstations get-iam-policy* displays the IAM policy associated with a given workstation. If formatted as
+            JSON, the output can be edited and used as a policy file for set-iam-policy. The output
+            includes an "etag" field identifying the version emitted and allowing detection of concurrent
+            policy updates; see
+            $ {parent} set-iam-policy for additional details.
         flag:
-            cluster: The name of the cluster containing the workstation.
-            config: The name of the config containing the workstation.
-            endpoint-mode: Specifies endpoint mode for a given command.
-            filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-            limit: Maximum number of resources to list.
-            page-size: Some services group resource list output into pages.
-            region: The name of the region of the workstation.
-            sort-by: Comma-separated list of resource field key names to sort by.
+            cluster: |-
+                The name of the cluster containing the workstation.
+                +
+
+                To set the `cluster` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--cluster` on the command line;
+                * set the property `workstations/cluster`.
+            config: |-
+                The name of the config containing the workstation.
+                +
+
+                To set the `config` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--config` on the command line;
+                * set the property `workstations/config`.
+            endpoint-mode: |-
+                Specifies endpoint mode for a given command. Regional endpoints
+                provide enhanced data residency and reliability by ensuring your
+                request is handled entirely within the specified Google Cloud region.
+                This differs from global endpoints, which may process parts of the
+                request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                +
+                *global*::: (Default) Use global rather than regional endpoints.
+                *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                :::
+                +
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is determined by the
+                service if it supports paging, otherwise it is *unlimited* (no paging).
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            region: |-
+                The name of the region of the workstation.
+                +
+
+                To set the `region` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `workstations/region`.
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
     - name: list
       description: List workstations.
       documentation:
-        command: List workstations.
+        command: |
+            List all workstations under the specified configuration.
         flag:
-            cluster: The name of the cluster containing the config.
-            config: ID of the config or fully qualified identifier for the config.
-            endpoint-mode: Specifies endpoint mode for a given command.
-            filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-            limit: Maximum number of resources to list.
-            page-size: Some services group resource list output into pages.
-            region: The name of the region of the config.
-            sort-by: Comma-separated list of resource field key names to sort by.
+            cluster: |-
+                The name of the cluster containing the config.
+                +
+
+                To set the `cluster` attribute:
+                * provide the argument `--config` on the command line with a fully specified name;
+                * set the property `workstations/config` with a fully specified name;
+                * default is all configs
+                 with a fully specified name;
+                * provide the argument `--cluster` on the command line;
+                * set the property `workstations/cluster`;
+                * default is all clusters
+                .
+            config: |-
+                ID of the config or fully qualified identifier for the config.
+                +
+                To set the `config` attribute:
+                * provide the argument `--config` on the command line;
+                * set the property `workstations/config`;
+                * default is all configs
+                .
+            endpoint-mode: |-
+                Specifies endpoint mode for a given command. Regional endpoints
+                provide enhanced data residency and reliability by ensuring your
+                request is handled entirely within the specified Google Cloud region.
+                This differs from global endpoints, which may process parts of the
+                request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                +
+                *global*::: (Default) Use global rather than regional endpoints.
+                *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                :::
+                +
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is determined by the
+                service if it supports paging, otherwise it is *unlimited* (no paging).
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            region: |-
+                The name of the region of the config.
+                +
+
+                To set the `region` attribute:
+                * provide the argument `--config` on the command line with a fully specified name;
+                * set the property `workstations/config` with a fully specified name;
+                * default is all configs
+                 with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `workstations/region`;
+                * default is all regions
+                .
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
     - name: list-usable
       description: List usable workstations.
       documentation:
-        command: List usable workstations.
+        command: |-
+            List all usable workstations under the specified configuration.
+
+            ## EXAMPLES
+
+              To list usable workstations, run
+
+                $ gcloud workstations list-usable
         flag:
-            cluster: The cluster for the config.
-            config: ID of the config or fully qualified identifier for the config.
-            endpoint-mode: Specifies endpoint mode for a given command.
-            filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-            limit: Maximum number of resources to list.
-            page-size: Some services group resource list output into pages.
-            region: The region for the config.
-            sort-by: Comma-separated list of resource field key names to sort by.
+            cluster: |-
+                The cluster for the config.
+                +
+                To set the `cluster` attribute:
+                * provide the argument `--config` on the command line with a fully specified name;
+                * default is all configs with a fully specified name;
+                * provide the argument `--cluster` on the command line;
+                * set the property `workstations/cluster`;
+                * default is all clusters.
+            config: |-
+                ID of the config or fully qualified identifier for the config.
+                +
+                To set the `config` attribute:
+                * provide the argument `--config` on the command line;
+                * default is all configs.
+            endpoint-mode: |-
+                Specifies endpoint mode for a given command. Regional endpoints
+                provide enhanced data residency and reliability by ensuring your
+                request is handled entirely within the specified Google Cloud region.
+                This differs from global endpoints, which may process parts of the
+                request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                +
+                *global*::: (Default) Use global rather than regional endpoints.
+                *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                :::
+                +
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is determined by the
+                service if it supports paging, otherwise it is *unlimited* (no paging).
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            region: |-
+                The region for the config.
+                +
+                To set the `region` attribute:
+                * provide the argument `--config` on the command line with a fully specified name;
+                * default is all configs with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `workstations/region`;
+                * default is all regions.
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
     - name: set-iam-policy
       description: Set the IAM policy for a workstation.
       documentation:
-        command: Set the IAM policy for a workstation.
+        command: |
+            Sets the IAM policy for the given workstation as defined in a JSON or YAML file.
         flag:
-            cluster: The name of the cluster containing the workstation.
-            config: The name of the config containing the workstation.
-            endpoint-mode: Specifies endpoint mode for a given command.
-            region: The name of the region of the workstation.
+            cluster: |-
+                The name of the cluster containing the workstation.
+                +
+
+                To set the `cluster` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--cluster` on the command line;
+                * set the property `workstations/cluster`.
+            config: |-
+                The name of the config containing the workstation.
+                +
+
+                To set the `config` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--config` on the command line;
+                * set the property `workstations/config`.
+            endpoint-mode: |-
+                Specifies endpoint mode for a given command. Regional endpoints
+                provide enhanced data residency and reliability by ensuring your
+                request is handled entirely within the specified Google Cloud region.
+                This differs from global endpoints, which may process parts of the
+                request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                +
+                *global*::: (Default) Use global rather than regional endpoints.
+                *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                :::
+                +
+            region: |-
+                The name of the region of the workstation.
+                +
+
+                To set the `region` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `workstations/region`.
     - name: ssh
       description: SSH into a running workstation.
       documentation:
-        command: SSH into a running workstation.
+        command: |-
+            SSH into a running workstation.
+
+            Note that arguments for the `NO_PROXY` environment variable must be FQDNs.
+
+            ## EXAMPLES
+
+              To ssh into a running workstation, run:
+
+                $ gcloud workstations ssh WORKSTATION
+
+              To specify the workstation port, run:
+
+                $ gcloud workstations ssh WORKSTATION --port=22
+
+              To ssh into a running workstation with a username, run:
+
+                $ gcloud workstations ssh WORKSTATION --user=my-user
+
+              To run a command on the workstation, such as getting a snapshot of the
+              guest's process tree, run:
+                $ gcloud workstations ssh WORKSTATION --command="ps -ejH"
         flag:
-            cluster: The cluster for the workstation.
-            command: A command to run on the workstation.
-            config: The config for the workstation.
-            endpoint-mode: Specifies endpoint mode for a given command.
-            local-host-port: '`LOCAL_HOST:LOCAL_PORT` on which gcloud should bind and listen for connections'
+            cluster: |-
+                The cluster for the workstation.
+                +
+                To set the `cluster` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--cluster` on the command line;
+                * set the property `workstations/cluster`.
+            command: |-
+                A command to run on the workstation.
+                +
+                Runs the command on the target workstation and then exits.
+            config: |-
+                The config for the workstation.
+                +
+                To set the `config` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--config` on the command line;
+                * set the property `workstations/config`.
+            endpoint-mode: |-
+                Specifies endpoint mode for a given command. Regional endpoints
+                provide enhanced data residency and reliability by ensuring your
+                request is handled entirely within the specified Google Cloud region.
+                This differs from global endpoints, which may process parts of the
+                request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                +
+                *global*::: (Default) Use global rather than regional endpoints.
+                *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                :::
+                +
+            local-host-port: |-
+                `LOCAL_HOST:LOCAL_PORT` on which gcloud should bind and listen for connections
+                that should be tunneled.
+                +
+                `LOCAL_PORT` may be omitted, in which case it is treated as 0 and an arbitrary
+                unused local port is chosen. The colon also may be omitted in that case.
+                +
+                If `LOCAL_PORT` is 0, an arbitrary unused local port is chosen.
+            no-start-workstation: If set, automatically starts the workstation if it is currently stopped.
             port: The port on the workstation to which traffic should be sent.
-            region: The region for the workstation.
-            ssh-flag: Additional flags to be passed to *ssh(1)*.
+            region: |-
+                The region for the workstation.
+                +
+                To set the `region` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `workstations/region`.
+            ssh-flag: |-
+                Additional flags to be passed to *ssh(1)*. It is recommended that flags
+                be passed using an assignment operator and quotes. Example:
+                +
+                  $ {command} --ssh-flag="-vvv" --ssh-flag="-L 80:localhost:80"
             start-workstation: If set, automatically starts the workstation if it is currently stopped.
             user: The username with which to SSH.
     - name: start
       description: Start a workstation.
       documentation:
-        command: Start a workstation.
+        command: |-
+            Start a workstation.
+
+            ## EXAMPLES
+
+              To start (or resume) a workstation, run
+
+                $ gcloud workstations start WORKSTATION
         flag:
-            async: Return immediately, without waiting for the operation in progress to
-            cluster: The cluster for the workstation.
-            config: The config for the workstation.
-            endpoint-mode: Specifies endpoint mode for a given command.
-            region: The region for the workstation.
+            async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            cluster: |-
+                The cluster for the workstation.
+                +
+                To set the `cluster` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--cluster` on the command line;
+                * set the property `workstations/cluster`.
+            config: |-
+                The config for the workstation.
+                +
+                To set the `config` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--config` on the command line;
+                * set the property `workstations/config`.
+            endpoint-mode: |-
+                Specifies endpoint mode for a given command. Regional endpoints
+                provide enhanced data residency and reliability by ensuring your
+                request is handled entirely within the specified Google Cloud region.
+                This differs from global endpoints, which may process parts of the
+                request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                +
+                *global*::: (Default) Use global rather than regional endpoints.
+                *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                :::
+                +
+            no-async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            region: |-
+                The region for the workstation.
+                +
+                To set the `region` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `workstations/region`.
     - name: start-tcp-tunnel
       description: Start a tunnel through which a local process can forward TCP traffic to the workstation.
       documentation:
-        command: Start a tunnel through which a local process can forward TCP traffic to the workstation.
+        command: |-
+            Start a tunnel through which a local process can forward TCP traffic to the
+            workstation.
+
+            Note that arguments for the `NO_PROXY` environment variable must be FQDNs.
+
+            ## EXAMPLES
+
+              To start a tunnel to port 22 on a workstation, run:
+
+              $ gcloud workstations start-tcp-tunnel --project=my-project --region=us-central1 --cluster=my-cluster
+              --config=my-config my-workstation 22
         flag:
-            cluster: The cluster for the workstation.
-            config: The config for the workstation.
-            endpoint-mode: Specifies endpoint mode for a given command.
-            local-host-port: '`LOCAL_HOST:LOCAL_PORT` on which gcloud should bind and listen for connections'
-            region: The region for the workstation.
+            cluster: |-
+                The cluster for the workstation.
+                +
+                To set the `cluster` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--cluster` on the command line;
+                * set the property `workstations/cluster`.
+            config: |-
+                The config for the workstation.
+                +
+                To set the `config` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--config` on the command line;
+                * set the property `workstations/config`.
+            endpoint-mode: |-
+                Specifies endpoint mode for a given command. Regional endpoints
+                provide enhanced data residency and reliability by ensuring your
+                request is handled entirely within the specified Google Cloud region.
+                This differs from global endpoints, which may process parts of the
+                request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                +
+                *global*::: (Default) Use global rather than regional endpoints.
+                *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                :::
+                +
+            local-host-port: |-
+                `LOCAL_HOST:LOCAL_PORT` on which gcloud should bind and listen for connections
+                that should be tunneled.
+                +
+                `LOCAL_PORT` may be omitted, in which case it is treated as 0 and an arbitrary
+                unused local port is chosen. The colon also may be omitted in that case.
+                +
+                If `LOCAL_PORT` is 0, an arbitrary unused local port is chosen.
+            no-start-workstation: If set, automatically starts the workstation if it is currently stopped.
+            region: |-
+                The region for the workstation.
+                +
+                To set the `region` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `workstations/region`.
             start-workstation: If set, automatically starts the workstation if it is currently stopped.
     - name: stop
       description: Stop a workstation.
       documentation:
-        command: Stop a workstation.
+        command: |-
+            Stop a workstation.
+
+            ## EXAMPLES
+
+              To stop a workstation, run
+
+                $ gcloud workstations stop WORKSTATION
         flag:
-            async: Return immediately, without waiting for the operation in progress to
-            cluster: The cluster for the workstation.
-            config: The config for the workstation.
-            endpoint-mode: Specifies endpoint mode for a given command.
-            region: The region for the workstation.
+            async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            cluster: |-
+                The cluster for the workstation.
+                +
+                To set the `cluster` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--cluster` on the command line;
+                * set the property `workstations/cluster`.
+            config: |-
+                The config for the workstation.
+                +
+                To set the `config` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--config` on the command line;
+                * set the property `workstations/config`.
+            endpoint-mode: |-
+                Specifies endpoint mode for a given command. Regional endpoints
+                provide enhanced data residency and reliability by ensuring your
+                request is handled entirely within the specified Google Cloud region.
+                This differs from global endpoints, which may process parts of the
+                request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                +
+                *global*::: (Default) Use global rather than regional endpoints.
+                *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                :::
+                +
+            no-async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            region: |-
+                The region for the workstation.
+                +
+                To set the `region` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `workstations/region`.
     - name: update
       description: Update a workstation.
       documentation:
-        command: Update a workstation.
+        command: |-
+            Update a workstation's properties, such as its persistent directory disk size.
+
+            ## EXAMPLES
+
+              To update the persistent directory disk size to 500GB, run:
+
+                $ gcloud workstations update WORKSTATION --pd-disk-size=500
         flag:
-            async: Return immediately, without waiting for the operation in progress to
-            cluster: The cluster for the workstation.
-            config: The config for the workstation.
-            endpoint-mode: Specifies endpoint mode for a given command.
+            async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            cluster: |-
+                The cluster for the workstation.
+                +
+                To set the `cluster` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--cluster` on the command line;
+                * set the property `workstations/cluster`.
+            config: |-
+                The config for the workstation.
+                +
+                To set the `config` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--config` on the command line;
+                * set the property `workstations/config`.
+            endpoint-mode: |-
+                Specifies endpoint mode for a given command. Regional endpoints
+                provide enhanced data residency and reliability by ensuring your
+                request is handled entirely within the specified Google Cloud region.
+                This differs from global endpoints, which may process parts of the
+                request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                +
+                *global*::: (Default) Use global rather than regional endpoints.
+                *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                :::
+                +
+            no-async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
             pd-disk-size: Specifies the desired size in GB of the persistent directory mounted at /home.
-            region: The region for the workstation.
+            region: |-
+                The region for the workstation.
+                +
+                To set the `region` attribute:
+                * provide the argument `workstation` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `workstations/region`.
 documentation:
     command: Manage Cloud Workstations resources.

@@ -8,111 +8,517 @@ commands:
         - name: create
           description: Creates a Parameter Manager parameter.
           documentation:
-            command: Creates a Parameter Manager parameter.
+            command: |
+                Creates a parameter resource with the specified name and properties. If a parameter of the given
+                name already exists, this command will return an error.
             flag:
-                key-ring: The keyRing id of the cryptoKey resource.
-                kms-key: ID of the cryptoKey or fully qualified identifier for the cryptoKey.
-                labels: Labels as key value pairs.
-                location: For resources [parameter, kms-key], provides fallback value for resource location attribute.
-                parameter-format: Specifies the format of a Parameter.
-                request-id: An optional request ID to identify requests.
+                key-ring: |-
+                    The keyRing id of the cryptoKey resource.
+                    +
+                    To set the `key-ring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--key-ring` on the command line.
+                kms-key: |-
+                    ID of the cryptoKey or fully qualified identifier for the cryptoKey.
+                    +
+                    To set the `crypto-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                labels: |-
+                    Labels as key value pairs.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: For resources [parameter, kms-key], provides fallback value for resource location attribute. When the resource's full URI path is not provided, location will fallback to this flag value.
+                parameter-format: |-
+                    Specifies the format of a Parameter. _PARAMETER_FORMAT_ must be one of:
+                    +
+                    *json*::: JSON format.
+                    *unformatted*::: Unformatted.
+                    *yaml*::: YAML format.
+                    :::
+                    +
+                request-id: |-
+                    An optional request ID to identify requests. Specify a unique request ID
+                    so that if you must retry your request, the server will know to ignore
+                    the request if it has already been completed. The server will guarantee
+                    that for at least 60 minutes since the first request.
+                    +
+                    For example, consider a situation where you make an initial request and the
+                    request times out. If you make the request again with the same request
+                    ID, the server can check if original operation with the same request ID
+                    was received, and if so, will ignore the second request. This prevents
+                    clients from accidentally creating duplicate commitments.
+                    +
+                    The request ID must be a valid UUID with the exception that zero UUID is
+                    not supported (00000000-0000-0000-0000-000000000000).
         - name: delete
           description: Deletes a single Parameter Manager parameter resource.
           documentation:
-            command: Deletes a single Parameter Manager parameter resource.
+            command: |
+                Deletes a parameter. This action is irreversible.
             flag:
-                location: The location id of the parameter resource.
-                request-id: An optional request ID to identify requests.
+                location: |-
+                    The location id of the parameter resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `parameter` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                request-id: |-
+                    An optional request ID to identify requests. Specify a unique request ID
+                    so that if you must retry your request, the server will know to ignore
+                    the request if it has already been completed. The server will guarantee
+                    that for at least 60 minutes after the first request.
+                    +
+                    For example, consider a situation where you make an initial request and the
+                    request times out. If you make the request again with the same request
+                    ID, the server can check if original operation with the same request ID
+                    was received, and if so, will ignore the second request. This prevents
+                    clients from accidentally creating duplicate commitments.
+                    +
+                    The request ID must be a valid UUID with the exception that zero UUID is
+                    not supported (00000000-0000-0000-0000-000000000000).
         - name: describe
           description: Gets a single Parameter Manager parameter.
           documentation:
-            command: Gets a single Parameter Manager parameter.
+            command: |
+                Gets a single parameter resource.
             flag:
-                location: The location id of the parameter resource.
+                location: |-
+                    The location id of the parameter resource.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `parameter` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
         - name: list
           description: Lists Parameter Manager parameters.
           documentation:
-            command: Lists Parameter Manager parameters.
+            command: |
+                List all parameter names belonging to a location within a project.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                location: ID of the location or fully qualified identifier for the location.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Updates the metadata of an Parameter Manager parameter resource.
           documentation:
-            command: Updates the metadata of an Parameter Manager parameter resource.
+            command: |
+                Update the metadata of a parameter (e.g. labels). This command will return an error
+                if you specify a parameter that does not exist.
             flag:
                 clear-kms-key: Clear kms_key value and set to null.
                 clear-labels: Clear labels value and set to empty map.
-                key-ring: The keyRing id of the cryptoKey resource.
-                kms-key: ID of the cryptoKey or fully qualified identifier for the cryptoKey.
-                labels: Set labels to new value.
-                location: For resources [parameter, kms-key], provides fallback value for resource location attribute.
-                parameter-format: Specifies the format of a Parameter.
-                remove-labels: Remove existing value from map labels.
-                request-id: An optional request ID to identify requests.
-                update-labels: Update labels value or add key value pair.
+                key-ring: |-
+                    The keyRing id of the cryptoKey resource.
+                    +
+                    To set the `key-ring` attribute:
+                    * provide the argument `--current` on the command line with a fully specified name;
+                    * provide the argument `--key-ring` on the command line.
+                kms-key: |-
+                    ID of the cryptoKey or fully qualified identifier for the cryptoKey.
+                    +
+                    To set the `crypto-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                labels: |-
+                    Set labels to new value. Labels as key value pairs.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                location: For resources [parameter, kms-key], provides fallback value for resource location attribute. When the resource's full URI path is not provided, location will fallback to this flag value.
+                no-clear-kms-key: Clear kms_key value and set to null.
+                no-clear-labels: Clear labels value and set to empty map.
+                parameter-format: |-
+                    Specifies the format of a Parameter. _PARAMETER_FORMAT_ must be one of:
+                    +
+                    *json*::: JSON format.
+                    *unformatted*::: Unformatted.
+                    *yaml*::: YAML format.
+                    :::
+                    +
+                remove-labels: |-
+                    Remove existing value from map labels. Sets `remove_labels` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=string,string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=["string"]
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --remove-labels=path_to_file.(yaml|json)
+                    +
+                    ```
+                request-id: |-
+                    An optional request ID to identify requests. Specify a unique request ID
+                    so that if you must retry your request, the server will know to ignore
+                    the request if it has already been completed. The server will guarantee
+                    that for at least 60 minutes since the first request.
+                    +
+                    For example, consider a situation where you make an initial request and the
+                    request times out. If you make the request again with the same request
+                    ID, the server can check if original operation with the same request ID
+                    was received, and if so, will ignore the second request. This prevents
+                    clients from accidentally creating duplicate commitments.
+                    +
+                    The request ID must be a valid UUID with the exception that zero UUID is
+                    not supported (00000000-0000-0000-0000-000000000000).
+                update-labels: |-
+                    Update labels value or add key value pair. Labels as key value pairs.
+                    +
+                    *KEY*:::
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    *VALUE*:::
+                    Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=string=string
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --update-labels='{"string": "string"}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --update-labels=path_to_file.(yaml|json)
+                    +
+                    ```
         - name: versions
           description: Manage Parameter Manager parameter version resources.
           commands:
             - name: create
               description: Creates an Parameter Manager parameter version.
               documentation:
-                command: Creates an Parameter Manager parameter version.
+                command: |
+                    Creates a new parameter version using the provided parameter data.
                 flag:
-                    disabled: Disabled boolean to determine if a ParameterVersion acts as a metadata only
-                    location: The location id of the parameterVersion resource.
-                    parameter: The parameter id of the parameterVersion resource.
+                    disabled: |-
+                        Disabled boolean to determine if a ParameterVersion acts as a metadata only
+                        resource (payload is never returned if disabled is true). If true any calls
+                        will always default to BASIC view even if the user explicitly passes FULL
+                        view as part of the request. A render call on a disabled resource fails
+                        with an error. Default value is False.
+                    location: |-
+                        The location id of the parameterVersion resource.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `parameter_version` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    no-disabled: |-
+                        Disabled boolean to determine if a ParameterVersion acts as a metadata only
+                        resource (payload is never returned if disabled is true). If true any calls
+                        will always default to BASIC view even if the user explicitly passes FULL
+                        view as part of the request. A render call on a disabled resource fails
+                        with an error. Default value is False.
+                    parameter: |-
+                        The parameter id of the parameterVersion resource.
+                        +
+                        To set the `parameter` attribute:
+                        * provide the argument `parameter_version` on the command line with a fully specified name;
+                        * provide the argument `--parameter` on the command line.
                     payload-data: bytes data for storing payload.
-                    payload-data-from-file: bytes data for storing payload.
-                    request-id: An optional request ID to identify requests.
+                    payload-data-from-file: bytes data for storing payload. Use a full or relative path to a local file containing the value of payload_data.
+                    request-id: |-
+                        An optional request ID to identify requests. Specify a unique request ID
+                        so that if you must retry your request, the server will know to ignore
+                        the request if it has already been completed. The server will guarantee
+                        that for at least 60 minutes since the first request.
+                        +
+                        For example, consider a situation where you make an initial request and the
+                        request times out. If you make the request again with the same request
+                        ID, the server can check if original operation with the same request ID
+                        was received, and if so, will ignore the second request. This prevents
+                        clients from accidentally creating duplicate commitments.
+                        +
+                        The request ID must be a valid UUID with the exception that zero UUID is
+                        not supported (00000000-0000-0000-0000-000000000000).
             - name: delete
               description: Deletes a single Parameter Manager parameter version.
               documentation:
-                command: Deletes a single Parameter Manager parameter version.
+                command: |
+                    Deletes a single parameter version along with its metadata. This action is irreversible.
                 flag:
-                    location: The location id of the parameterVersion resource.
-                    parameter: The parameter id of the parameterVersion resource.
-                    request-id: An optional request ID to identify requests.
+                    location: |-
+                        The location id of the parameterVersion resource.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `parameter_version` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    parameter: |-
+                        The parameter id of the parameterVersion resource.
+                        +
+                        To set the `parameter` attribute:
+                        * provide the argument `parameter_version` on the command line with a fully specified name;
+                        * provide the argument `--parameter` on the command line.
+                    request-id: |-
+                        An optional request ID to identify requests. Specify a unique request ID
+                        so that if you must retry your request, the server will know to ignore
+                        the request if it has already been completed. The server will guarantee
+                        that for at least 60 minutes after the first request.
+                        +
+                        For example, consider a situation where you make an initial request and the
+                        request times out. If you make the request again with the same request
+                        ID, the server can check if original operation with the same request ID
+                        was received, and if so, will ignore the second request. This prevents
+                        clients from accidentally creating duplicate commitments.
+                        +
+                        The request ID must be a valid UUID with the exception that zero UUID is
+                        not supported (00000000-0000-0000-0000-000000000000).
             - name: describe
               description: Gets a single Parameter Manager parameter version.
               documentation:
-                command: Gets a single Parameter Manager parameter version.
+                command: |
+                    Gets a single parameter version, along with payload supplied by the user at the
+                    time of creation. If the payload contains any references to secrets, these will not be
+                    rendered in the output.
                 flag:
-                    location: The location id of the parameterVersion resource.
-                    parameter: The parameter id of the parameterVersion resource.
-                    view: View of the ParameterVersion.
+                    location: |-
+                        The location id of the parameterVersion resource.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `parameter_version` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    parameter: |-
+                        The parameter id of the parameterVersion resource.
+                        +
+                        To set the `parameter` attribute:
+                        * provide the argument `parameter_version` on the command line with a fully specified name;
+                        * provide the argument `--parameter` on the command line.
+                    view: |-
+                        View of the ParameterVersion.
+                        In the default FULL view, all metadata & payload associated with the
+                        ParameterVersion will be returned. _VIEW_ must be one of:
+                        +
+                        *basic*::: Include only the metadata for the resource.
+                        *full*::: Include metadata & other relevant payload data as well.
+                        This is the default view.
+                        :::
+                        +
             - name: list
               description: List Parameter Manager parameter versions.
               documentation:
-                command: List Parameter Manager parameter versions.
+                command: |
+                    List all parameter versions belonging to a parameter and their status.
                 flag:
-                    filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                    limit: Maximum number of resources to list.
-                    location: The location id of the parameter resource.
-                    page-size: Some services group resource list output into pages.
-                    parameter: ID of the parameter or fully qualified identifier for the parameter.
-                    sort-by: Comma-separated list of resource field key names to sort by.
-                    uri: Print a list of resource URIs instead of the default output, and change the
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The location id of the parameter resource.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--parameter` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    no-uri: |
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    parameter: |-
+                        ID of the parameter or fully qualified identifier for the parameter.
+                        +
+                        To set the `parameter` attribute:
+                        * provide the argument `--parameter` on the command line.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
             - name: render
               description: Gets a single Parameter Manager parameter version render.
               documentation:
-                command: Gets a single Parameter Manager parameter version render.
+                command: |
+                    Gets a single parameter version render resource.
                 flag:
-                    location: The location id of the parameterVersion resource.
-                    parameter: The parameter id of the parameterVersion resource.
+                    location: |-
+                        The location id of the parameterVersion resource.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `parameter_version` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    parameter: |-
+                        The parameter id of the parameterVersion resource.
+                        +
+                        To set the `parameter` attribute:
+                        * provide the argument `parameter_version` on the command line with a fully specified name;
+                        * provide the argument `--parameter` on the command line.
             - name: update
               description: Updates the properties of a single Parameter Manager parameter version.
               documentation:
-                command: Updates the properties of a single Parameter Manager parameter version.
+                command: |
+                    Updates the properties of a single parameter version, including status of the parameter version
+                    (enabled/disabled).
                 flag:
-                    disabled: Disabled boolean to determine if a ParameterVersion acts as a metadata only
-                    location: The location id of the parameterVersion resource.
-                    parameter: The parameter id of the parameterVersion resource.
-                    request-id: An optional request ID to identify requests.
+                    disabled: |-
+                        Disabled boolean to determine if a ParameterVersion acts as a metadata only
+                        resource (payload is never returned if disabled is true). If true any calls
+                        will always default to BASIC view even if the user explicitly passes FULL
+                        view as part of the request. A render call on a disabled resource fails
+                        with an error. Default value is False. Use *--disabled* to enable and *--no-disabled* to disable.
+                    location: |-
+                        The location id of the parameterVersion resource.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `parameter_version` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    no-disabled: |-
+                        Disabled boolean to determine if a ParameterVersion acts as a metadata only
+                        resource (payload is never returned if disabled is true). If true any calls
+                        will always default to BASIC view even if the user explicitly passes FULL
+                        view as part of the request. A render call on a disabled resource fails
+                        with an error. Default value is False.
+                    parameter: |-
+                        The parameter id of the parameterVersion resource.
+                        +
+                        To set the `parameter` attribute:
+                        * provide the argument `parameter_version` on the command line with a fully specified name;
+                        * provide the argument `--parameter` on the command line.
+                    request-id: |-
+                        An optional request ID to identify requests. Specify a unique request ID
+                        so that if you must retry your request, the server will know to ignore
+                        the request if it has already been completed. The server will guarantee
+                        that for at least 60 minutes since the first request.
+                        +
+                        For example, consider a situation where you make an initial request and the
+                        request times out. If you make the request again with the same request
+                        ID, the server can check if original operation with the same request ID
+                        was received, and if so, will ignore the second request. This prevents
+                        clients from accidentally creating duplicate commitments.
+                        +
+                        The request ID must be a valid UUID with the exception that zero UUID is
+                        not supported (00000000-0000-0000-0000-000000000000).
           documentation:
             command: Manage Parameter Manager parameter version resources.
       documentation:
@@ -127,4 +533,8 @@ commands:
       documentation:
         command: Manage Parameter Manager template resources.
 documentation:
-    command: Parameter Manager is a single source of truth for your parameters.
+    command: |-
+        Parameter Manager stores, accesses, and manages the lifecycle of
+        your application parameters. It aims to make management of
+        sensitive application parameters effortless for customers without
+        diminishing focus on security.

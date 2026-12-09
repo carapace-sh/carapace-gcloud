@@ -8,20 +8,71 @@ commands:
         - name: create
           description: Create a bucket.
           documentation:
-            command: Create a bucket.
+            command: |-
+                After creating a bucket, use a log sink to route logs into the bucket.
+
+                ## EXAMPLES
+
+                To create a bucket 'my-bucket' in location 'global', run:
+
+                  $ gcloud logging buckets create my-bucket --location=global --description="my custom bucket"
+
+                To create a bucket with extended retention, run:
+
+                  $ gcloud logging buckets create my-bucket --location=global --retention-days=365
+
+                To create a bucket in cloud region 'us-central1', run:
+
+                  $ gcloud logging buckets create my-bucket --location=us-central1
+
+                To create a bucket with custom index of 'jsonPayload.foo', run:
+
+                  $ gcloud logging buckets create my-bucket
+                    --index=fieldPath=jsonPayload.foo,type=INDEX_TYPE_STRING
+
+                To create a bucket with custom CMEK, run:
+
+                  $ gcloud logging buckets create my-bucket --location=us-central1
+                    --cmek-kms-key-name=CMEK_KMS_KEY_NAME
+
+                To asynchronously create a bucket enrolled into Log Analytics, run:
+
+                  $ gcloud logging buckets create my-bucket --location=global --async --enable-analytics
             flag:
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 cmek-kms-key-name: A valid `kms_key_name` will enable CMEK for the bucket.
                 description: A textual description for the bucket.
-                enable-analytics: Whether to opt the bucket into Log Analytics.
-                index: Specify an index to be added to the log bucket.
-                location: Location in which to create the bucket.
-                restricted-fields: Comma-separated list of field paths that require permission checks in this bucket.
-                retention-days: The period logs will be retained, after which logs will automatically be deleted.
+                enable-analytics: Whether to opt the bucket into Log Analytics. Once opted in, the bucket cannot be opted out of Log Analytics.
+                index: |-
+                    Specify an index to be added to the log bucket. This flag can be repeated. The ``fieldPath'' and ``type'' attributes are required. For example:  --index=fieldPath=jsonPayload.foo,type=INDEX_TYPE_STRING. The following keys are accepted:
+                    +
+                    *fieldPath*::: The LogEntry field path to index. For example: jsonPayload.request.status. Paths are limited to 800 characters and can include only letters, digits, underscores, hyphens, and periods.
+                    +
+                    *type*::: The type of data in this index. For example: INDEX_TYPE_STRING Supported types are INDEX_TYPE_STRING and INDEX_TYPE_INTEGER.
+                location: Location in which to create the bucket. Once the bucket is created, the location cannot be changed.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-enable-analytics: Whether to opt the bucket into Log Analytics. Once opted in, the bucket cannot be opted out of Log Analytics.
+                restricted-fields: 'Comma-separated list of field paths that require permission checks in this bucket. The following fields and their children are eligible: textPayload, jsonPayload, protoPayload, httpRequest, labels, sourceLocation.'
+                retention-days: The period logs will be retained, after which logs will automatically be deleted. The default is 30 days.
+                tags: |
+                    List of tags KEY=VALUE pairs to bind.
+                    Each item must be expressed as
+                    `<tag-key-namespaced-name>=<tag-value-short-name>`.
+
+                    Example: `123/environment=production,123/costCenter=marketing`
         - name: delete
           description: Delete a bucket.
           documentation:
-            command: Delete a bucket.
+            command: |-
+                ## EXAMPLES
+
+                To delete bucket 'my-bucket' in location 'global', run:
+
+                  $ gcloud logging buckets delete my-bucket --location=global
             flag:
                 billing-account: Billing account of the bucket to delete.
                 folder: Folder of the bucket to delete.
@@ -30,7 +81,8 @@ commands:
         - name: describe
           description: Display information about a bucket.
           documentation:
-            command: Display information about a bucket.
+            command: |4
+                Display information about a bucket.
             flag:
                 billing-account: Billing account of the bucket to describe.
                 folder: Folder of the bucket to describe.
@@ -39,21 +91,59 @@ commands:
         - name: list
           description: List the defined buckets.
           documentation:
-            command: List the defined buckets.
+            command: |4
+                List the buckets for a project.
             flag:
                 billing-account: Billing account of the buckets to list.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
                 folder: Folder of the buckets to list.
-                limit: Maximum number of resources to list.
-                location: Location from which to list buckets.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: Location from which to list buckets. By default, buckets in all locations will be listed
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
                 organization: Organization of the buckets to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: move
           description: Move a bucket.
           documentation:
-            command: Move a bucket.
+            command: |-
+                In order to be movable, a bucket must satisfy the following restrictions:
+
+                 - Be a ```_Default``` or ```_Required``` bucket
+                 - Have a location of global
+                 - Have a non-project parent when it is a ```_Default``` bucket
+
+                ## EXAMPLES
+
+                To move the ```_Required``` bucket from `global` to another location, run:
+
+                  $ gcloud logging buckets move _Required --location=global --new-location=us-central1
             flag:
                 billing-account: Billing account of the bucket to move.
                 folder: Folder of the bucket to move.
@@ -63,7 +153,12 @@ commands:
         - name: undelete
           description: Undelete a bucket.
           documentation:
-            command: Undelete a bucket.
+            command: |-
+                ## EXAMPLES
+
+                To undelete bucket 'my-bucket' in location 'global', run:
+
+                  $ gcloud logging buckets undelete my-bucket --location=global
             flag:
                 billing-account: Billing account of the bucket to undelete.
                 folder: Folder of the bucket to undelete.
@@ -72,32 +167,72 @@ commands:
         - name: update
           description: Update a bucket.
           documentation:
-            command: Update a bucket.
+            command: |4
+                Update the properties of a bucket.
             flag:
-                add-index: Add an index to be added to the log bucket.
-                async: Return immediately, without waiting for the operation in progress to
+                add-index: |-
+                    Add an index to be added to the log bucket. This flag can be repeated. The ``fieldPath'' and ``type'' attributes are required. For example:  --index=fieldPath=jsonPayload.foo,type=INDEX_TYPE_STRING. The following keys are accepted:
+                    +
+                    *fieldPath*::: The LogEntry field path to index. For example: jsonPayload.request.status. Paths are limited to 800 characters and can include only letters, digits, underscores, hyphens, and periods.
+                    +
+                    *type*::: The type of data in this index. For example: INDEX_TYPE_STRING Supported types are strings and integers.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 billing-account: Billing account of the bucket to update.
                 clear-indexes: Remove all logging indexes from the bucket.
                 cmek-kms-key-name: A valid `kms_key_name` will enable CMEK for the bucket.
                 description: A new description for the bucket.
-                enable-analytics: Whether to opt the bucket into Log Analytics.
+                enable-analytics: Whether to opt the bucket into Log Analytics. Once opted in, the bucket cannot be opted out of Log Analytics.
                 folder: Folder of the bucket to update.
                 location: Location of the bucket.
                 locked: Lock the bucket and prevent it from being modified or deleted.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                no-clear-indexes: Remove all logging indexes from the bucket.
+                no-enable-analytics: Whether to opt the bucket into Log Analytics. Once opted in, the bucket cannot be opted out of Log Analytics.
+                no-locked: Lock the bucket and prevent it from being modified or deleted.
                 organization: Organization of the bucket to update.
                 remove-indexes: Specify the field path of the logging index(es) to delete.
                 restricted-fields: A new set of restricted fields for the bucket.
                 retention-days: A new retention period for the bucket.
-                update-index: Update an index to be added to the log bucket.
+                update-index: |-
+                    Update an index to be added to the log bucket. This will update the type of the index, and also update its createTime to the new update time. This flag can be repeated. The ``fieldPath'' and ``type'' attributes are required. For example:  --index=fieldPath=jsonPayload.foo,type=INDEX_TYPE_STRING. The following keys are accepted:
+                    +
+                    *fieldPath*::: The LogEntry field path to index. For example: jsonPayload.request.status. Paths are limited to 800 characters and can include only letters, digits, underscores, hyphens, and periods.
+                    +
+                    *type*::: The type of data in this index. For example: INDEX_TYPE_STRING Supported types are strings and integers.
       documentation:
-        command: Manage Cloud Logging buckets.
+        command: |-
+            Commands for managing Cloud Logging buckets. A bucket is a container of logs
+            that can be managed as a unit, for example by setting the retention period.
     - name: cmek-settings
       description: Manages the customer-managed encryption key (CMEK) settings for the Cloud Logging Logs Router.
       commands:
         - name: describe
           description: Display the CMEK settings for the Cloud Logging Logs Router.
           documentation:
-            command: Display the CMEK settings for the Cloud Logging Logs Router.
+            command: |-
+                If *kmsKeyName* is present in the output, then CMEK is enabled for your
+                project, folder, organization or billing-account. You can also find the Logs
+                Router service account using this command.
+
+                ## EXAMPLE
+
+                To describe the Logs Router CMEK settings for a project, run:
+
+                  $ gcloud logging cmek-settings describe --project=[PROJECT_ID]
+
+                To describe the Logs Router CMEK settings for an organization, run:
+
+                  $ gcloud logging cmek-settings describe --organization=[ORGANIZATION_ID]
+
+                  kmsKeyName:
+                  'projects/my-project/locations/my-location/keyRings/my-keyring/cryptoKeys/key'
+                  name: 'organizations/[ORGANIZATION_ID]/cmekSettings'
+                  serviceAccountId:
+                  '[SERVICE_ACCOUNT_ID]@gcp-sa-logging.iam.gserviceaccount.com'
             flag:
                 billing-account: Billing account of the CMEK settings to describe.
                 folder: Folder of the CMEK settings to describe.
@@ -105,25 +240,67 @@ commands:
         - name: update
           description: Update the CMEK settings for the Cloud Logging Logs Router.
           documentation:
-            command: Update the CMEK settings for the Cloud Logging Logs Router.
+            command: |-
+                Use this command to update the *--kms-key-name* associated with the
+                Cloud Logging Logs Router.
+
+                The Cloud KMS key must already exist and Cloud Logging must have
+                permission to access it.
+
+                Customer-managed encryption keys (CMEK) for the Logs Router can currently
+                only be configured at the organization-level and will apply to all projects
+                in the organization.
+
+                ## EXAMPLES
+
+                To enable CMEK for the Logs Router for an organization, run:
+
+                  $ gcloud logging cmek-settings update --organization=[ORGANIZATION_ID]
+                  --kms-key-name='projects/my-project/locations/my-location/keyRings/my-keyring/cryptoKeys/key'
+
+                To disable CMEK for the Logs Router for an organization, run:
+
+                  $ gcloud logging cmek-settings update --organization=[ORGANIZATION_ID] --clear-kms-key
             flag:
                 clear-kms-key: Disable CMEK for the Logs Router by clearing out Cloud KMS cryptokey in the organization's CMEK settings.
-                kms-key-name: ID of the key or fully qualified identifier for the key.
-                kms-keyring: The KMS keyring of the key.
-                kms-location: The Google Cloud location for the key.
-                kms-project: The Google Cloud project for the key.
+                kms-key-name: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key-name` on the command line.
+                kms-keyring: |-
+                    The KMS keyring of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key-name` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-location: |-
+                    The Google Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key-name` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    The Google Cloud project for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key-name` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line;
+                    * set the property `core/project`.
+                no-clear-kms-key: Disable CMEK for the Logs Router by clearing out Cloud KMS cryptokey in the organization's CMEK settings.
                 organization: Organization to update Logs Router CMEK settings for.
       documentation:
         command: Manages the customer-managed encryption key (CMEK) settings for the Cloud Logging Logs Router.
     - name: copy
       description: Copy log entries.
       documentation:
-        command: Copy log entries.
+        command: |
+            gcloud logging copy starts the process to copy log entries from a log bucket to a destination.
         flag:
             billing-account: Billing account of the log entries to copy.
             folder: Folder of the log entries to copy.
             location: Location of the log bucket.
-            log-filter: A filter specifying which log entries to copy.
+            log-filter: A filter specifying which log entries to copy. The filter must be no more than 20k characters. An empty filter matches all log entries.
             organization: Organization of the log entries to copy.
     - name: links
       description: Manage linked datasets.
@@ -131,30 +308,43 @@ commands:
         - name: create
           description: Create a linked dataset on an analytics log bucket.
           documentation:
-            command: Create a linked dataset on an analytics log bucket.
+            command: |4
+                Create a linked dataset for a log bucket.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 billing-account: Billing account of the linked dataset to create.
                 bucket: ID of the bucket that will hold the linked dataset
                 description: A textual description for the linked dataset.
                 folder: Folder of the linked dataset to create.
                 location: Location of the bucket that will hold the linked datasert.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 organization: Organization of the linked dataset to create.
         - name: delete
           description: Delete a linked dataset.
           documentation:
-            command: Delete a linked dataset.
+            command: |4
+                Delete a bucket's linked dataset.
             flag:
-                async: Return immediately, without waiting for the operation in progress to
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 billing-account: Billing account of the linked dataset to delete.
                 bucket: ID of bucket
                 folder: Folder of the linked dataset to delete.
                 location: Location of the bucket.
+                no-async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
                 organization: Organization of the linked dataset to delete.
         - name: describe
           description: Display information about a linked dataset.
           documentation:
-            command: Display information about a linked dataset.
+            command: |4
+                Display information about a linked dataset.
             flag:
                 billing-account: Billing account of the linked dataset to describe.
                 bucket: ID of bucket
@@ -164,27 +354,57 @@ commands:
         - name: list
           description: List created linked datasets on the specified bucket.
           documentation:
-            command: List created linked datasets on the specified bucket.
+            command: |4
+                List the linked datasets created for a bucket.
             flag:
                 billing-account: Billing account of the linked datasets to list.
                 bucket: ID of bucket
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
                 folder: Folder of the linked datasets to list.
-                limit: Maximum number of resources to list.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 location: Location of the specified bucket
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
                 organization: Organization of the linked datasets to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
       documentation:
-        command: Manage linked datasets.
+        command: |-
+            Commands for managing linked datasets. A linked BigQuery dataset contains log
+            data for the linked dataset's parent log bucket.
     - name: locations
       description: Query Cloud Logging locations.
       commands:
         - name: describe
           description: Display information about a location.
           documentation:
-            command: Display information about a location.
+            command: |4
+                Displays information about a location.
             flag:
                 billing-account: Billing account of the location to describe.
                 folder: Folder of the location to describe.
@@ -192,35 +412,90 @@ commands:
         - name: list
           description: List the availables location.
           documentation:
-            command: List the availables location.
+            command: |4
+                Lists the available locations for Cloud Logging.
             flag:
                 billing-account: Billing account of the locations to list.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
                 folder: Folder of the locations to list.
-                limit: Maximum number of resources to list.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
                 organization: Organization of the locations to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
       documentation:
-        command: Query Cloud Logging locations.
+        command: |-
+            Commands for querying Cloud Logging locations. Cloud Logging log buckets may
+            be created in these locations.
     - name: logs
       description: Manages your project's logs.
       commands:
         - name: delete
           description: Delete all entries from a log in the global ```_Default``` log bucket.
           documentation:
-            command: Delete all entries from a log in the global ```_Default``` log bucket.
+            command: |4
+                Delete all entries from a log in the global ```_Default``` log bucket.
+                With no entries, the log will not appear in the list of your
+                project's logs. However, you can write new entries to the log.
         - name: list
           description: List your project's logs.
           documentation:
-            command: List your project's logs.
+            command: |-
+                Only logs that contain log entries are listed.
+
+                ## EXAMPLES
+
+                To list all logs in current project:
+
+                  $ gcloud logging logs list
+
+                To list all logs for a view:
+
+                  $ gcloud logging logs list --bucket=[BUCKET_ID] --location=[LOCATION] --view=[VIEW_ID]
             flag:
                 bucket: Id of the log bucket.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 location: Location of the log bucket.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 view: Id of the view.
       documentation:
         command: Manages your project's logs.
@@ -230,37 +505,63 @@ commands:
         - name: create
           description: Create a logs-based metric.
           documentation:
-            command: Create a logs-based metric.
+            command: |
+                Create a logs-based metric to count the number of log entries that
+                match a filter expression. Logs-based metrics can also be used to
+                extract values from logs and create a distribution of the values.
+
+                For more information, see the logs-based metrics overview at:
+                [](https://cloud.google.com/logging/docs/logs-based-metrics).
             flag:
                 bucket-name: The Log Bucket name which owns the log-based metric.
-                config-from-file: A path to a YAML or JSON file specifying the logs-based metric to create.
+                config-from-file: A path to a YAML or JSON file specifying the logs-based metric to create. For an example of the file structure, see https://cloud.google.com/logging/docs/logs-based-metrics/distribution-metrics#example. Use a full or relative path to a local file containing the value of config.
                 description: The metric's description.
                 log-filter: The metric's filter expression.
         - name: delete
           description: Delete a logs-based metric.
           documentation:
-            command: Delete a logs-based metric.
+            command: |
+                Delete a logs-based metric called high_severity_count.
         - name: describe
           description: Display the definition of a logs-based metric.
           documentation:
-            command: Display the definition of a logs-based metric.
+            command: |
+                Show the definition of a logs-based metric.
         - name: list
           description: Display all logs-based metrics.
           documentation:
-            command: Display all logs-based metrics.
+            command: |
+                List all logs-based metrics.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: update
           description: Update the definition of a logs-based metric.
           documentation:
-            command: Update the definition of a logs-based metric.
+            command: |
+                Update the description or the filter expression of an existing
+                logs-based metric.
+
+                For more information, see the logs-based metrics overview at:
+                [](https://cloud.google.com/logging/docs/logs-based-metrics).
             flag:
                 bucket-name: The Log Bucket name which owns the log-based metric.
-                config-from-file: A path to a YAML file specifying the updates to be made to the logs-based metric.
-                description: A new description for the metric.
-                log-filter: A new filter string for the metric.
+                config-from-file: A path to a YAML file specifying the updates to be made to the logs-based metric. For an example of the file structure, see https://cloud.google.com/logging/docs/logs-based-metrics/distribution-metrics#example. Use a full or relative path to a local file containing the value of config.
+                description: A new description for the metric. If omitted, the description is not changed.
+                log-filter: A new filter string for the metric. If omitted, the filter is not changed.
       documentation:
         command: Manages logs-based metrics.
     - name: operations
@@ -269,7 +570,15 @@ commands:
         - name: cancel
           description: Cancel a long running operation.
           documentation:
-            command: Cancel a long running operation.
+            command: |-
+                Cancel a long running operation with given OPERATION_ID in given LOCATION.
+                This operation can be a copy_log_entries operation which is scheduled before.
+
+                ## EXAMPLES
+
+                To cancel an operation, run:
+
+                  $ gcloud logging operations cancel OPERATION_ID --location=LOCATION
             flag:
                 billing-account: Billing account of the operation to cancel.
                 folder: Folder of the operation to cancel.
@@ -278,7 +587,17 @@ commands:
         - name: describe
           description: Display the information about a long running operation.
           documentation:
-            command: Display the information about a long running operation.
+            command: |-
+                Display the information about a long running operation which was scheduled
+                before. For example, a copy_log_entries operation scheduled by command:
+                "gcloud alpha logging copy BUCKET_ID DESTINATION --location=LOCATION"
+                OPERATION_ID and LOCATION are required to locate such operation.
+
+                ## EXAMPLES
+
+                To describe an operation, run:
+
+                  $ gcloud logging operations describe OPERATION_ID --location=LOCATION
             flag:
                 billing-account: Billing account of the operation to describe.
                 folder: Folder of the operation to describe.
@@ -287,75 +606,172 @@ commands:
         - name: list
           description: List long running operations.
           documentation:
-            command: List long running operations.
+            command: |4
+                Return a list of long running operations in the given LOCATION. The
+                operations were scheduled by other gcloud commands.
+
+                For example, a CopyLogEntries operation may be scheduled by the command:
+                `gcloud logging copy BUCKET_ID DESTINATION --location=LOCATION`.
+
+                The `--operation-filter` flag is required and must specify the
+                `request_type`. Supported request types are: `CopyLogEntries`,
+                `CreateBucket`, `UpdateBucket`, `MoveBucket`, `CreateLink`,
+                `DeleteLink`, and `SelectiveRedaction`.
+
+                Additional supported filter expressions include: `operation_start_time`,
+                `operation_finish_time` and `operation_state`. These can be combined
+                with the case-sensitive keyword `AND` between them.
+
+                For `operation_start_time` and `operation_end_time`, the operators >=,
+                >, <=, and < are supported.
+
+                Timestamps must be in either RFC3339 or ISO8601 formats. If the
+                timestamp contains a time value, then it must be quoted. For examples:
+                "YYYY-MM-DDTHH:MM:SSZ", "YYYY-MM-DDTHH:MM:SS.mmmZ", "YY-MM-DD",
+                "YYYY-MM-DDTHH:MM:SS-0000", "YYYY-MM-DDTHH:MM+0000", "YYYY-MM-DD",
+                YYYY-MM-DD, YY-MM-DD, etc.
+
+                The `operation_state` filter expression can be used to filter for
+                operations that are in a specific state. The value can be one of the
+                following: `SCHEDULED`, `WAITING_FOR_PRECONDITIONS`, `RUNNING`,
+                `SUCCESS`, `FAILURE`, `CANCELLED`, `PENDING`.
+
+                For `operation_state`, the operators = and != are supported.
+
+                Other filter options are not supported.
             flag:
                 billing-account: Billing account of the operations to list.
                 folder: Folder of the operations to list.
-                limit: Maximum number of resources to list.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 location: Location of the operations.
                 operation-filter: Filter expression that specifies the operations to return.
                 organization: Organization of the operations to list.
-                page-size: Some services group resource list output into pages.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
                 page-token: The next_page_token value returned from a previous List request, if any.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
       documentation:
         command: Manage long running operations.
     - name: read
       description: Read log entries.
       documentation:
-        command: Read log entries.
+        command: |
+            gcloud logging read reads log entries.  Log entries matching *log-filter* are
+            returned in order of decreasing timestamps, most-recent entries first.
+            If the log entries come from multiple logs, then entries from different
+            logs might be intermingled in the results.
         flag:
             billing-account: Billing account of the log entries to read.
-            bucket: Id of the log bucket.
+            bucket: Id of the log bucket. If this argument is provided then `--location` and `--view` must also be specified.
             folder: Folder of the log entries to read.
-            freshness: Return entries that are not older than this value.
-            limit: Maximum number of resources to list.
-            location: Location of the log bucket.
-            order: Ordering of returned log entries based on timestamp field.
+            freshness: Return entries that are not older than this value. Works only with DESC ordering and filters without a timestamp. See $ gcloud topic datetimes for information on duration formats.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            location: Location of the log bucket. If this argument is provided then `--bucket` and `--view` must also be specified.
+            order: 'Ordering of returned log entries based on timestamp field. _ORDER_ must be one of: *desc*, *asc*.'
             organization: Organization of the log entries to read.
-            resource-names: Resource name(s) to read logs from.
-            view: Id of the view.
+            resource-names: Resource name(s) to read logs from. A resource can either be an top-level resource (e.g., "projects/my-project") or a full log view resource path (e.g., "projects/my-project/locations/my-location/buckets/my-bucket/views/my-view"). Multiple resources can be specified, separated by a comma.
+            view: Id of the view. If this argument is provided then `--location` and `--bucket` must also be specified.
     - name: recent-queries
       description: Manage Cloud Logging recent queries.
       commands:
         - name: list
           description: List Logging recent queries.
           documentation:
-            command: List Logging recent queries.
+            command: |
+                List recent queries for a parent resource (project, billing account, folder, or organization).
             flag:
                 billing-account: Billing account of the parent resource for recent queries to list.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
                 folder: Folder of the parent resource for recent queries to list.
-                limit: Maximum number of resources to list.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 location: Location of the recent queries to list.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
                 organization: Organization of the parent resource for recent queries to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
       documentation:
-        command: Manage Cloud Logging recent queries.
+        command: |-
+            Commands for managing Cloud Logging recent queries. A recent query describes a
+            query executed on the Logs Explorer or Log Analytics page within the last ~ 30
+            days.
     - name: redact
       description: Redact log entries.
       documentation:
-        command: Redact log entries.
+        command: |
+            gcloud logging redact starts the process to redact log entries from a log bucket.
         flag:
             billing-account: Billing account of the log entries to redact.
             folder: Folder of the log entries to redact.
             location: Location of the bucket.
-            log-filter: A filter specifying which log entries to Redact.
+            log-filter: A filter specifying which log entries to Redact. The filter must be no more than 20k characters. An empty filter matches all log entries.
             organization: Organization of the log entries to redact.
-            reason: The reason for the redaction.
+            reason: The reason for the redaction. This field will be recorded in redacted log entries and should omit sensitive information. Required to be less than 1024 characters.
     - name: resource-descriptors
       description: Get information about resource descriptors.
       commands:
         - name: list
           description: List all available resource descriptors.
           documentation:
-            command: List all available resource descriptors.
+            command: |4
+                List all available resource descriptors that are used by Cloud
+                Logging. Each log entry must be associated with a valid resource
+                descriptor.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-                limit: Maximum number of resources to list.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
       documentation:
         command: Get information about resource descriptors.
     - name: saved-queries
@@ -364,7 +780,8 @@ commands:
         - name: create
           description: Create a Logging saved query.
           documentation:
-            command: Create a Logging saved query.
+            command: |4
+                Create a saved query.
             flag:
                 billing-account: Billing account of the saved query to create.
                 description: A textual description for the saved query.
@@ -375,14 +792,15 @@ commands:
                 log-filter: Filter expression for the log-based query.
                 organization: Organization of the saved query to create.
                 sql-query-text: SQL query text.
-                summary-field-end: 'Setting for number of characters to display for each summary field: characters will be counted from the end of the string.'
-                summary-field-start: 'Setting for number of characters to display for each summary field: characters will be counted from the start of the string.'
-                summary-fields: Comma-separated list of fields to include in the summary.
-                visibility: Visibility of the saved query.
+                summary-field-end: 'Setting for number of characters to display for each summary field: characters will be counted from the end of the string. Requires the --summary-fields flag to be specified as well.'
+                summary-field-start: 'Setting for number of characters to display for each summary field: characters will be counted from the start of the string. Requires the --summary-fields flag to be specified as well.'
+                summary-fields: Comma-separated list of fields to include in the summary. This flag must be specified if --summary-field-start or --summary-field-end are provided.
+                visibility: 'Visibility of the saved query. _VISIBILITY_ must be one of: *private*, *shared*.'
         - name: delete
           description: Delete a Logging saved query.
           documentation:
-            command: Delete a Logging saved query.
+            command: |
+                Delete a saved query.
             flag:
                 billing-account: Billing account of the saved query to delete.
                 folder: Folder of the saved query to delete.
@@ -391,7 +809,8 @@ commands:
         - name: describe
           description: A command that describes a Logging saved query.
           documentation:
-            command: A command that describes a Logging saved query.
+            command: |
+                Describe a saved query.
             flag:
                 billing-account: Billing account of the saved query to describe.
                 folder: Folder of the saved query to describe.
@@ -400,21 +819,49 @@ commands:
         - name: list
           description: List Logging saved queries.
           documentation:
-            command: List Logging saved queries.
+            command: |
+                List saved queries for a parent resource. (project, billing account, folder, or organization)
             flag:
                 billing-account: Billing account of the parent resource for saved queries to list.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
                 folder: Folder of the parent resource for saved queries to list.
-                limit: Maximum number of resources to list.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 location: Location of the saved queries to list.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
                 organization: Organization of the parent resource for saved queries to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update Logging saved queries.
           documentation:
-            command: Update Logging saved queries.
+            command: |
+                Update a saved query.
             flag:
                 add-summary-field: Add a summary field.
                 billing-account: Billing account of the saved query to update.
@@ -423,70 +870,149 @@ commands:
                 display-name: The display name of the saved query.
                 folder: Folder of the saved query to update.
                 location: Location of the saved query.
-                log-filter: The logging filter.
+                log-filter: The logging filter. If this argument is specified, --sql-query-text may not be specified.
                 name: The resource name of the saved query.
+                no-clear-summary-fields: Clear all summary fields.
                 organization: Organization of the saved query to update.
                 remove-summary-field: Remove a summary field.
-                sql-query-text: The SQL query text.
+                sql-query-text: The SQL query text. If this argument is specified, no LoggingQuery arguments (--log-filter, --add-summary-field, etc.) may be specified.
                 summary-field-end: Summary field end.
                 summary-field-start: Summary field start.
                 visibility: The visibility of the saved query.
       documentation:
-        command: Manage Cloud Logging saved queries.
+        command: |-
+            Commands for managing Cloud Logging saved queries. A saved query describes a
+            query that has been saved by a user.
     - name: scopes
       description: Manages Cloud Logging log scopes.
       commands:
         - name: create
           description: Create a log scope.
           documentation:
-            command: Create a log scope.
+            command: |-
+                After creating a log scope, you can use it to view logs in 1 or more
+                resources.
+
+                ## EXAMPLES
+
+                To create a log scope in a project, run:
+
+                  $ gcloud logging scopes create my-scope --resource-names=projects/my-project
+
+                To create a log scope in a project with a description, run:
+
+                  $ gcloud logging scopes create my-scope --resource-names=projects/my-project --description="my
+                  custom log scope"
+
+                To create a log scope that contains more than 1 resource, such as projects and
+                views, run:
+
+                  $ gcloud logging scopes create my-scope
+                  --resource-names=projects/my-project,projects/my-project2,
+                  projects/my-project/locations/global/buckets/my-bucket/views/my-view1,
+                  projects/my-project/locations/global/buckets/my-bucket/views/my-view2,
             flag:
                 description: A textual description for the log scope.
                 folder: Folder of the log scope to create.
                 organization: Organization of the log scope to create.
-                resource-names: Comma-separated list of resource names in this log scope.
+                resource-names: Comma-separated list of resource names in this log scope. It could be one or more parent resources or one or more views.  A log scope can include a maximum of 50 projects and a maximum of 100 resources in total. For example, projects/[PROJECT_ID], projects/[PROJECT_ID]/locations/[LOCATION_ID]/buckets/[BUCKET_ID]/views/[VIEW_ID]`
         - name: delete
           description: Delete a log scope.
           documentation:
-            command: Delete a log scope.
+            command: |-
+                ## EXAMPLES
+
+                To delete a log scope, run:
+
+                  $ gcloud logging scopes delete my-scope
             flag:
                 folder: Folder of the log scope to delete.
                 organization: Organization of the log scope to delete.
         - name: describe
           description: Display information about a log scope.
           documentation:
-            command: Display information about a log scope.
+            command: |4
+                Display information about a log scope.
             flag:
                 folder: Folder of the log scope to describe.
                 organization: Organization of the log scope to describe.
         - name: list
           description: List the defined log scopes.
           documentation:
-            command: List the defined log scopes.
+            command: |4
+                List the log scopes for a project.
             flag:
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
                 folder: Folder of the log scopes to list.
-                limit: Maximum number of resources to list.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
                 organization: Organization of the log scopes to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: update
           description: Update a log scope.
           documentation:
-            command: Update a log scope.
+            command: |4
+                Update the properties of a log scope.
             flag:
                 description: A new description for the log scope.
                 resource-names: A new set of resource names for the log scope.
       documentation:
-        command: Manages Cloud Logging log scopes.
+        command: |-
+            Commands for managing Cloud Logging log scopes. A scope is used to describe a
+            group of resources to read log entries from.
     - name: settings
       description: Manages the org settings for the Cloud Logging Logs Router.
       commands:
         - name: describe
           description: Display the settings for the Cloud Logging Logs Router.
           documentation:
-            command: Display the settings for the Cloud Logging Logs Router.
+            command: |-
+                If *kmsKeyName* is present in the output, then CMEK is enabled for your
+                project, folder, organization or billing-account. You can also find the Logs
+                Router service account using this command.
+
+                ## EXAMPLES
+
+                To describe the Logs Router settings for a project, run:
+
+                  $ gcloud logging settings describe --project=[PROJECT_ID]
+
+                To describe the Logs Router settings for an organization, run:
+
+                  $ gcloud logging settings describe --organization=[ORGANIZATION_ID]
+
+                  kmsKeyName:
+                  'projects/my-project/locations/my-location/keyRings/my-keyring/cryptoKeys/key'
+                  name: 'organizations/[ORGANIZATION_ID]/settings'
+                  serviceAccountId:
+                  '[SERVICE_ACCOUNT_ID]@gcp-sa-logging.iam.gserviceaccount.com'
             flag:
                 billing-account: Billing account of the settings to describe.
                 folder: Folder of the settings to describe.
@@ -494,17 +1020,85 @@ commands:
         - name: update
           description: Update the settings for the Cloud Logging Logs Router.
           documentation:
-            command: Update the settings for the Cloud Logging Logs Router.
+            command: |-
+                Use this command to update the *--kms-key-name, --storage-location,
+                --disable-default-sink* and --analytics-mode associated with the Cloud Logging
+                Logs Router.
+
+                The Cloud KMS key must already exist and Cloud Logging must have
+                permission to access it.
+
+                The storage location must be allowed by Org Policy.
+
+                Customer-managed encryption keys (CMEK) for the Logs Router can currently
+                only be configured at the organization-level and will apply to all projects
+                in the organization.
+
+                ## EXAMPLES
+
+                To enable CMEK for the Logs Router for an organization, run:
+
+                  $ gcloud logging settings update --organization=[ORGANIZATION_ID]
+                  --kms-key-name='projects/my-project/locations/my-location/keyRings/my-keyring/cryptoKeys/key'
+
+                To disable CMEK for the Logs Router for an organization, run:
+
+                  $ gcloud logging settings update --organization=[ORGANIZATION_ID] --clear-kms-key
+
+                To update storage location for the Logs Router for an organization, run:
+
+                  $ gcloud logging settings update --organization=[ORGANIZATION_ID]
+                  --storage-location=[LOCATION_ID]
+
+                To update storage location for the Logs Router for a folder, run:
+
+                  $ gcloud logging settings update --folder=[FOLDER_ID] --storage-location=[LOCATION_ID]
+
+                To disable default sink for the Logs Router for an organization, run:
+
+                  $ gcloud logging settings update --organization=[ORGANIZATION_ID] --disable-default-sink=true
+
+                To enable default sink for the Logs Router for an organization, run:
+
+                  $ gcloud logging settings update --organization=[ORGANIZATION_ID] --disable-default-sink=false
+
+                To enable analytics for the log buckets under an organization, run:
+
+                  $ gcloud logging settings update --organization=[ORGANIZATION_ID] --disable-default-sink=false
+                  --analytics-mode=required
             flag:
+                analytics-mode: Update the analytics mode for newly-created project buckets. Changing this setting does not modify any existing buckets.
                 clear-kms-key: Disable CMEK for the Logs Router by clearing out Cloud KMS cryptokey in the organization's CMEK settings.
-                disable-default-sink: Enable or disable ```_Default``` sink for the ```_Default``` bucket.
+                disable-default-sink: 'Enable or disable ```_Default``` sink for the ```_Default``` bucket. Specify --no-disable-default-sink to enable a disabled ```_Default``` sink. Note: It only applies to the newly created projects and will not affect the projects created before.'
                 folder: Folder to update Logs Router settings for.
-                kms-key-name: ID of the key or fully qualified identifier for the key.
-                kms-keyring: The KMS keyring of the key.
-                kms-location: The Google Cloud location for the key.
-                kms-project: The Google Cloud project for the key.
+                kms-key-name: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key-name` on the command line.
+                kms-keyring: |-
+                    The KMS keyring of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key-name` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-location: |-
+                    The Google Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key-name` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    The Google Cloud project for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key-name` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line;
+                    * set the property `core/project`.
+                no-clear-kms-key: Disable CMEK for the Logs Router by clearing out Cloud KMS cryptokey in the organization's CMEK settings.
+                no-disable-default-sink: 'Enable or disable ```_Default``` sink for the ```_Default``` bucket. Specify --no-disable-default-sink to enable a disabled ```_Default``` sink. Note: It only applies to the newly created projects and will not affect the projects created before.'
                 organization: Organization to update Logs Router settings for.
-                storage-location: Update the storage location for ```_Default``` bucket and ```_Required``` bucket.
+                storage-location: 'Update the storage location for ```_Default``` bucket and ```_Required``` bucket. Note: It only applies to the newly created projects and will not affect the projects created before.'
       documentation:
         command: Manages the org settings for the Cloud Logging Logs Router.
     - name: sinks
@@ -513,23 +1107,95 @@ commands:
         - name: create
           description: Create a log sink.
           documentation:
-            command: Create a log sink.
+            command: |-
+                Create a log sink used to route log entries to a destination. The sink routes
+                all log entries that match its *--log-filter* flag.
+
+                An empty filter matches all logs.
+
+                Detailed information about filters can be found at:
+                [](https://cloud.google.com/logging/docs/view/logging-query-language)
+
+                The sink's destination can be a Cloud Logging log bucket, a Cloud Storage
+                bucket, a BigQuery dataset, a Cloud Pub/Sub topic, or a Google Cloud project.
+
+                The destination must already exist.
+
+                If creating a log sink to route logs to a destination outside of Cloud Logging
+                or to a Cloud Logging log bucket in another project, the log sink's service
+                account must be granted permission to write to the destination.
+
+                For more information about destination permissions, see:
+                https://cloud.google.com/logging/docs/export/configure_export_v2#dest-auth
+
+                Matching log entries are routed to the destination after the sink is created.
+
+                ## EXAMPLES
+
+                To route all Google Compute Engine logs to BigQuery, run:
+
+                  $ gcloud logging sinks create my-bq-sink
+                  bigquery.googleapis.com/projects/my-project/datasets/my_dataset --log-filter='resource.type="gce_instance"'
+
+                To route "syslog" from App Engine Flexible to a Cloud Storage bucket, run:
+
+                  $ gcloud logging sinks create my-gcs-sink storage.googleapis.com/my-bucket --log-filter='logName="projects/my-project/appengine.googleapis.com%2Fsyslog"'
+
+                To route Google App Engine logs with ERROR severity, run:
+
+                  $ gcloud logging sinks create my-error-logs
+                  bigquery.googleapis.com/projects/my-project/datasets/my_dataset --log-filter='resource.type="gae_app" AND severity=ERROR'
+
+                To route all logs to a log bucket in a different project, run:
+
+                  $ gcloud logging sinks create my-sink
+                  logging.googleapis.com/projects/my-central-project/locations/global/buckets/my-central-bucket
+
+                To route all logs to another project, run:
+
+                  $ gcloud logging sinks create my-sink
+                  logging.googleapis.com/projects/my-destination-project
             flag:
                 billing-account: Billing account of the sink to create.
-                custom-writer-identity: Writer identity for the sink.
+                custom-writer-identity: Writer identity for the sink. This flag can only be used if the destination is a log bucket in a different project. The writer identity is automatically generated when it is not provided for a sink.
                 description: Description of the sink.
-                disabled: Sink will be disabled.
-                exclusion: Specify an exclusion filter for a log entry that is not to be exported.
+                disabled: Sink will be disabled. Disabled sinks do not export logs.
+                exclusion: |-
+                    Specify an exclusion filter for a log entry that is not to be exported. This flag can be repeated.
+                    +
+                    The ``name'' and ``filter'' attributes are required. The following keys are accepted:
+                    +
+                    *name*::: An identifier, such as ``load-balancer-exclusion''. Identifiers are limited to 100 characters and can include only letters, digits, underscores, hyphens, and periods.
+                    +
+                    *description*::: A description of this exclusion.
+                    +
+                    *filter*::: An advanced log filter that matches the log entries to be excluded.
+                    +
+                    *disabled*::: If this exclusion should be disabled and not exclude the log entries.
                 folder: Folder of the sink to create.
-                include-children: Whether to export logs from all child projects and folders.
-                intercept-children: Whether to intercept logs from all child projects and folders.
-                log-filter: A filter expression for the sink.
+                include-children: Whether to export logs from all child projects and folders. Only applies to sinks for organizations and folders.
+                intercept-children: Whether to intercept logs from all child projects and folders. Only applies to sinks for organizations and folders.
+                log-filter: A filter expression for the sink. If present, the filter specifies which log entries to export.
+                no-disabled: Sink will be disabled. Disabled sinks do not export logs.
+                no-include-children: Whether to export logs from all child projects and folders. Only applies to sinks for organizations and folders.
+                no-intercept-children: Whether to intercept logs from all child projects and folders. Only applies to sinks for organizations and folders.
+                no-use-partitioned-tables: If specified, use BigQuery's partitioned tables. By default, Logging creates dated tables based on the log entries' timestamps, e.g. 'syslog_20170523'. Partitioned tables remove the suffix and special query syntax (https://cloud.google.com/bigquery/docs/querying-partitioned-tables) must be used.
                 organization: Organization of the sink to create.
-                use-partitioned-tables: If specified, use BigQuery's partitioned tables.
+                use-partitioned-tables: If specified, use BigQuery's partitioned tables. By default, Logging creates dated tables based on the log entries' timestamps, e.g. 'syslog_20170523'. Partitioned tables remove the suffix and special query syntax (https://cloud.google.com/bigquery/docs/querying-partitioned-tables) must be used.
         - name: delete
           description: Delete a sink.
           documentation:
-            command: Delete a sink.
+            command: |-
+                Delete a sink and halt the export of log entries associated with that sink.
+                Deleting a sink does not affect log entries already exported through
+                the deleted sink, and will not affect other sinks that are exporting
+                the same log(s).
+
+                ## EXAMPLES
+
+                To delete a sync 'my-bq-sync':
+
+                  $ gcloud logging sinks delete my-bq-sink
             flag:
                 billing-account: Billing account of the sink to delete.
                 folder: Folder of the sink to delete.
@@ -537,7 +1203,14 @@ commands:
         - name: describe
           description: Display information about a sink.
           documentation:
-            command: Display information about a sink.
+            command: |-
+                Display information about a sink.
+
+                ## EXAMPLES
+
+                To describe a sync 'my-bq-sync':
+
+                  $ gcloud logging sinks describe my-bq-sink
             flag:
                 billing-account: Billing account of the sink to describe.
                 folder: Folder of the sink to describe.
@@ -545,34 +1218,94 @@ commands:
         - name: list
           description: List the defined sinks.
           documentation:
-            command: List the defined sinks.
+            command: |-
+                List the defined sinks.
+
+                ## EXAMPLES
+
+                To list all defined sinks:
+
+                  $ gcloud logging sinks list --limit=10
             flag:
                 billing-account: Billing account of the sinks to list.
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
                 folder: Folder of the sinks to list.
-                limit: Maximum number of resources to list.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 organization: Organization of the sinks to list.
-                sink-filter: A filter expression passed to the Logging API to constrain the sinks returned.
-                sort-by: Comma-separated list of resource field key names to sort by.
+                sink-filter: A filter expression passed to the Logging API to constrain the sinks returned. For information on accepted values, see https://cloud.google.com/logging/docs/reference/v2/rpc/google.logging.v2#listsinksrequest
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
         - name: update
           description: Update a sink.
           documentation:
-            command: Update a sink.
+            command: |-
+                Change the *[DESTINATION]* or *--log-filter* associated with a sink.
+                The new destination must already exist and Cloud Logging must have
+                permission to write to it.
+
+                Log entries are exported to the new destination immediately.
+
+                ## EXAMPLES
+
+                To only update a sink filter, run:
+
+                  $ gcloud logging sinks update my-sink --log-filter='severity>=ERROR'
+
+                Detailed information about filters can be found at:
+                [](https://cloud.google.com/logging/docs/view/logging-query-language)
             flag:
-                add-exclusion: Add an exclusion filter for log entries that are not to be routed to the sink' destination.
+                add-exclusion: |-
+                    Add an exclusion filter for log entries that are not to be routed to the sink' destination. This flag can be repeated.
+                    +
+                    The ``name'' and ``filter'' attributes are required. The following keys are accepted:
+                    +
+                    *name*::: Required. An identifier, such as ``load-balancer-exclusion''. Identifiers are limited to 100 characters and can include only letters, digits, underscores, hyphens, and periods.
+                    +
+                    *description*::: Optional. A description of this exclusion.
+                    +
+                    *filter*::: Required. Entries that match this advanced log filter will be excluded. Filter cannot be empty.
+                    +
+                    *disabled*::: Optional. By default, an exclusion is not disabled. To disable an exclusion, include this key and specify any value.
                 billing-account: Billing account of the sink to update.
                 clear-exclusions: Remove all logging exclusions from the sink.
-                custom-writer-identity: Writer identity for the sink.
+                custom-writer-identity: Writer identity for the sink. This flag can only be used if the destination is a log bucket in a different project. The writer identity is automatically generated when it is not provided for a sink.
                 description: Description of the sink.
-                disabled: Disable the sink.
+                disabled: Disable the sink. Disabled sinks do not route logs to the sink destination. Specify --no-disabled to enable a disabled sink. If this flag is not specified, the value will not be updated.
                 folder: Folder of the sink to update.
-                include-children: Whether to export logs from all child projects and folders.
-                intercept-children: Whether to intercept logs from all child projects and folders.
-                log-filter: A new filter expression for the sink.
+                include-children: Whether to export logs from all child projects and folders. Only applies to sinks for organizations and folders.
+                intercept-children: Whether to intercept logs from all child projects and folders. Only applies to sinks for organizations and folders.
+                log-filter: A new filter expression for the sink. If omitted, the sink's existing filter (if any) is unchanged.
+                no-clear-exclusions: Remove all logging exclusions from the sink.
+                no-disabled: Disable the sink. Disabled sinks do not route logs to the sink destination. Specify --no-disabled to enable a disabled sink. If this flag is not specified, the value will not be updated.
+                no-include-children: Whether to export logs from all child projects and folders. Only applies to sinks for organizations and folders.
+                no-intercept-children: Whether to intercept logs from all child projects and folders. Only applies to sinks for organizations and folders.
+                no-use-partitioned-tables: If specified, use BigQuery's partitioned tables. By default, Logging creates dated tables based on the log entries' timestamps, e.g. 'syslog_20170523'. Partitioned tables remove the suffix and special query syntax (https://cloud.google.com/bigquery/docs/querying-partitioned-tables) must be used.
                 organization: Organization of the sink to update.
                 remove-exclusions: Specify the name of the Logging exclusion(s) to delete.
-                update-exclusion: Update an exclusion filter for a log entry that is not to be exported.
-                use-partitioned-tables: If specified, use BigQuery's partitioned tables.
+                update-exclusion: |-
+                    Update an exclusion filter for a log entry that is not to be exported. This flag can be repeated.
+                    +
+                    The ``name'' attribute is required. The following keys are accepted:
+                    +
+                    *name*::: Required. An identifier, such as ``load-balancer-exclusion''. Identifiers are limited to 100 characters and can include only letters, digits, underscores, hyphens, and periods.
+                    +
+                    *description*::: Optional. A description of this exclusion.
+                    +
+                    *filter*::: Optional. Entries that match this advanced log filter will be excluded. Filter cannot be empty.
+                    +
+                    *disabled*::: Optional. To disable an exclusion, include this key and specify any value. To enable a disabled exclusion, include this key, but do not specify any value. Do not include this key unless you want to change its value.
+                use-partitioned-tables: If specified, use BigQuery's partitioned tables. By default, Logging creates dated tables based on the log entries' timestamps, e.g. 'syslog_20170523'. Partitioned tables remove the suffix and special query syntax (https://cloud.google.com/bigquery/docs/querying-partitioned-tables) must be used.
       documentation:
         command: Manages sinks used to route logs to storage or export destinations.
     - name: views
@@ -585,17 +1318,61 @@ commands:
             flag:
                 billing-account: Billing account of the view that contains the IAM policy.
                 bucket: ID of the bucket that contains the view.
-                condition: A condition to include in the binding.
-                condition-from-file: Path to a local JSON or YAML file that defines the condition.
+                condition: |-
+                    A condition to include in the binding. When the condition is explicitly
+                    specified as `None` (`--condition=None`), a binding without a condition is
+                    added. When the condition is specified and is not `None`, `--role` cannot be a
+                    basic role. Basic roles are `roles/editor`, `roles/owner`, and `roles/viewer`.
+                    For more on conditions, refer to the conditions overview guide:
+                    https://cloud.google.com/iam/docs/conditions-overview
+                    +
+                    When using the `--condition` flag, include the following key-value pairs:
+                    +
+                    *expression*::: (Required) Condition expression that evaluates to True or False.
+                    This uses a subset of Common Expression Language syntax.
+                    +
+                    If the condition expression includes a comma, use a different delimiter to
+                    separate the key-value pairs. Specify the delimiter before listing the
+                    key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                    following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                    information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                    +
+                    *title*::: (Required) A short string describing the purpose of the expression.
+                    +
+                    *description*::: (Optional) Additional description for the expression.
+                condition-from-file: |-
+                    Path to a local JSON or YAML file that defines the condition.
+                    To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
                 folder: Folder of the view that contains the IAM policy.
                 location: Location of the bucket that contains the view.
-                member: The principal to add the binding for.
+                member: |-
+                    The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
                 organization: Organization of the view that contains the IAM policy.
-                role: Role name to assign to the principal.
+                role: |-
+                    Role name to assign to the principal. The role name is the complete path of
+                    a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                    custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
         - name: create
           description: Create a log view on a log bucket.
           documentation:
-            command: Create a log view on a log bucket.
+            command: |-
+                ## EXAMPLES
+
+                To create a view that matches all Google Compute Engine logs in a bucket, run:
+
+                  $ gcloud logging views create my-view --bucket=my-bucket --location=global
+                  --log-filter='resource.type="gce_instance"'
             flag:
                 billing-account: Billing account of the view to create.
                 bucket: ID of the bucket that will hold the view
@@ -607,7 +1384,8 @@ commands:
         - name: delete
           description: Delete a view.
           documentation:
-            command: Delete a view.
+            command: |4
+                Deletes a view on a bucket.
             flag:
                 billing-account: Billing account of the view to delete.
                 bucket: ID of bucket
@@ -617,7 +1395,8 @@ commands:
         - name: describe
           description: Display information about a view.
           documentation:
-            command: Display information about a view.
+            command: |4
+                Displays information about a log view.
             flag:
                 billing-account: Billing account of the view to describe.
                 bucket: ID of bucket
@@ -627,7 +1406,8 @@ commands:
         - name: get-iam-policy
           description: Display the IAM policy for a view.
           documentation:
-            command: Display the IAM policy for a view.
+            command: |4
+                Get the IAM policy for a view.
             flag:
                 billing-account: Billing account of the view to fetch IAM policy.
                 bucket: ID of the bucket that holds the view.
@@ -637,37 +1417,109 @@ commands:
         - name: list
           description: List the defined views.
           documentation:
-            command: List the defined views.
+            command: |4
+                Lists the views defined on a bucket.
             flag:
                 billing-account: Billing account of the views to list.
                 bucket: ID of bucket
-                filter: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
                 folder: Folder of the views to list.
-                limit: Maximum number of resources to list.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 location: Location of the specified bucket
+                no-uri: |
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
                 organization: Organization of the views to list.
-                page-size: Some services group resource list output into pages.
-                sort-by: Comma-separated list of resource field key names to sort by.
-                uri: Print a list of resource URIs instead of the default output, and change the
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
         - name: remove-iam-policy-binding
           description: Remove IAM policy binding to a log view.
           documentation:
             command: Remove IAM policy binding to a log view.
             flag:
-                all: Remove all bindings with this role and principal, irrespective of any
+                all: |-
+                    Remove all bindings with this role and principal, irrespective of any
+                    conditions.
                 billing-account: Billing account of the view that contains the IAM policy.
                 bucket: ID of the bucket that contains the view.
-                condition: The condition of the binding that you want to remove.
-                condition-from-file: Path to a local JSON or YAML file that defines the condition.
+                condition: |-
+                    The condition of the binding that you want to remove. When the condition is
+                    explicitly specified as `None` (`--condition=None`), a binding without a
+                    condition is removed. Otherwise, only a binding with a condition that exactly
+                    matches the specified condition (including the optional description) is removed.
+                    For more on conditions, refer to the conditions overview guide:
+                    https://cloud.google.com/iam/docs/conditions-overview
+                    +
+                    When using the `--condition` flag, include the following key-value pairs:
+                    +
+                    *expression*::: (Required) Condition expression that evaluates to True or False.
+                    This uses a subset of Common Expression Language syntax.
+                    +
+                    If the condition expression includes a comma, use a different delimiter to
+                    separate the key-value pairs. Specify the delimiter before listing the
+                    key-value pairs. For example, to specify a colon (`:`) as the delimiter, do the
+                    following: `--condition=^:^title=TITLE:expression=EXPRESSION`. For more
+                    information, see https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+                    +
+                    *title*::: (Required) A short string describing the purpose of the expression.
+                    +
+                    *description*::: (Optional) Additional description for the expression.
+                condition-from-file: |-
+                    Path to a local JSON or YAML file that defines the condition.
+                    To see available fields, see the help for `--condition`. Use a full or relative path to a local file containing the value of condition.
                 folder: Folder of the view that contains the IAM policy.
                 location: Location of the bucket that contains the view.
-                member: The principal to remove the binding for.
+                member: |-
+                    The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                    where ``UID'' is a unique identifier for the principal. Example:
+                    `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                no-all: |4-
+                    Remove all bindings with this role and principal, irrespective of any
+                    conditions.
                 organization: Organization of the view that contains the IAM policy.
                 role: The role to remove the principal from.
         - name: set-iam-policy
           description: Set IAM policy for a view.
           documentation:
-            command: Set IAM policy for a view.
+            command: |4
+                Set an IAM policy for a view.
             flag:
                 billing-account: Billing account of the view to set IAM policy.
                 bucket: ID of the bucket that contains the view.
@@ -677,7 +1529,8 @@ commands:
         - name: update
           description: Update a view.
           documentation:
-            command: Update a view.
+            command: |4
+                Updates the properties of a view.
             flag:
                 billing-account: Billing account of the view to update.
                 bucket: ID of the bucket that holds the view
@@ -687,18 +1540,28 @@ commands:
                 log-filter: New filter for the view.
                 organization: Organization of the view to update.
       documentation:
-        command: Manage log views.
+        command: |-
+            Commands for managing views. A log view represents a subset of the log entries
+            in a Cloud Logging log bucket.
     - name: write
       description: Write a log entry.
       documentation:
-        command: Write a log entry.
+        command: |
+            Write a log entry.
+            If the destination log does not exist, it will be created.
+            By default, all log entries written with this command are written with
+            the "global" resource type.
+
+            gcloud logging write should be used for simple testing purposes.
+            Check Cloud Logging agent for a proper way to send log entries:
+            [](https://cloud.google.com/logging/docs/agent/)
         flag:
             billing-account: Billing account of the log entries to write.
             folder: Folder of the log entries to write.
             monitored-resource-labels: Monitored Resource labels to add to the payload
             monitored-resource-type: Monitored Resource type to add to the payload
             organization: Organization of the log entries to write.
-            payload-type: Type of the log entry payload.
-            severity: Severity level of the log entry.
+            payload-type: 'Type of the log entry payload. _PAYLOAD_TYPE_ must be one of: *text*, *json*.'
+            severity: 'Severity level of the log entry. _SEVERITY_ must be one of: *DEFAULT*, *DEBUG*, *INFO*, *NOTICE*, *WARNING*, *ERROR*, *CRITICAL*, *ALERT*, *EMERGENCY*.'
 documentation:
     command: Manage Cloud Logging.
