@@ -47,8 +47,6 @@ commands:
                 clear-bandwidth-limit: Remove the agent pool's bandwidth limit, which enables the pool's agents to use all bandwidth available to them.
                 clear-display-name: Remove the display name from the agent pool.
                 display-name: A modifiable name to help you identify this pool. You can include details that might not fit in the pool's unique full resource name.
-                no-clear-bandwidth-limit: Remove the agent pool's bandwidth limit, which enables the pool's agents to use all bandwidth available to them.
-                no-clear-display-name: Remove the display name from the agent pool.
       documentation:
         command: Manage on-premise transfer agent pools.
     - name: agents
@@ -62,8 +60,6 @@ commands:
             flag:
                 all: Delete all agents running on your machine.
                 ids: The IDs of the agents you want to delete. Separate multiple agent IDs with commas, with no spaces following the commas.
-                no-all: Delete all agents running on your machine.
-                no-uninstall: Fully uninstall the agent container image in addition to deleting the agents. Uninstalling the container image will free up space, but you'll need to reinstall it to run agents on this machine in the future.
                 uninstall: Fully uninstall the agent container image in addition to deleting the agents. Uninstalling the container image will free up space, but you'll need to reinstall it to run agents on this machine in the future.
         - name: install
           description: Install Transfer Service agents.
@@ -119,8 +115,6 @@ commands:
                     It is strongly recommended that you use this flag. If this flag isn't specified,
                     gcloud transfer will mount your entire filesystem to the agent container and
                     give the agent root access.
-                no-enable-multipart: Split up files and transfer the resulting chunks in parallel before merging them at the destination. Can be used make transfers of large files faster as long as the network and disk speed are not limiting factors. If unset, agent decides when to use the feature.
-                no-s3-compatible-mode: "(DEPRECATED) \nAllow the agent to work with S3-compatible sources. This flag blocks the\nagent's ability to work with other source types (e.g., file systems).\n\nWhen using this flag, you must provide source credentials either as\nenvironment variables `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` or\nas default credentials in your system's configuration files.\n\nTo provide credentials as environment variables, run:\n\n```\nAWS_ACCESS_KEY_ID=\"id\" AWS_SECRET_ACCESS_KEY=\"secret\" gcloud transfer agents install --s3-compatible-mode\n```\n+\nThe --s3-compatible-mode flag is deprecated and no longer needed. The agent will automatically use S3-compatible mode if the transfer job is configured for it."
                 pool: The agent pool to associate with the newly installed agent. When creating transfer jobs, the agent pool parameter will determine which agents are activated.
                 proxy: |-
                     Specify the HTTP URL and port of a proxy server if you want to use a forward
@@ -130,7 +124,6 @@ commands:
                     Ensure that you specify the HTTP URL and not an HTTPS URL to avoid
                     double-wrapping requests in TLS encryption. Double-wrapped requests prevent the
                     proxy server from sending valid outbound requests.
-                s3-compatible-mode: "(DEPRECATED) \nAllow the agent to work with S3-compatible sources. This flag blocks the\nagent's ability to work with other source types (e.g., file systems).\n\nWhen using this flag, you must provide source credentials either as\nenvironment variables `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` or\nas default credentials in your system's configuration files.\n\nTo provide credentials as environment variables, run:\n\n```\nAWS_ACCESS_KEY_ID=\"id\" AWS_SECRET_ACCESS_KEY=\"secret\" gcloud transfer agents install --s3-compatible-mode\n```\n+\nThe --s3-compatible-mode flag is deprecated and no longer needed. The agent will automatically use S3-compatible mode if the transfer job is configured for it."
       documentation:
         command: |-
             Manage agents. Agents are lightweight applications that enable Transfer
@@ -152,7 +145,6 @@ commands:
         flag:
             add-missing: Add IAM roles necessary to use all Transfer Service features to the specified account. By default, this command just prints missing roles.
             creds-file: The path to the creds file for an account to authorize. The file should be in JSON format and contain a "type" and "client_email", which are automatically generated for most creds files downloaded from Google (e.g. service account tokens). If this flag is not present, the command authorizes the user currently logged into gcloud.
-            no-add-missing: Add IAM roles necessary to use all Transfer Service features to the specified account. By default, this command just prints missing roles.
     - name: jobs
       description: Manage transfer jobs.
       commands:
@@ -201,9 +193,6 @@ commands:
                 match-glob: Include only objects that match the specified glob pattern. For more information about glob patterns, see https://docs.cloud.google.com/storage-transfer/docs/filter-by-glob-pattern
                 name: A unique identifier for the job. Referring to your source and destination is recommended. If left blank, the name is auto-generated upon submission of the job.
                 no-async: For jobs set to run upon creation, this flag blocks other tasks in your terminal until the job's initial, immediate transfer operation has completed. If not included, tasks will run asynchronously.
-                no-do-not-run: Disable default Transfer Service behavior of running job upon creation if no schedule is set. If this flag is specified, the job won't run until an operation is manually started or a schedule is added.
-                no-enable-posix-transfer-logs: Sets whether to generate logs for transfers with a POSIX filesystem source. This setting will later be merged with other log configurations.
-                no-replication: Enable replication to automatically copy all new and existing objects from one Cloud Storage bucket to another. Objects deleted from the source bucket will not be deleted from the destination bucket. See https://docs.cloud.google.com/storage-transfer/docs/cross-bucket-replication for details.
                 notification-event-types: 'Define which change of transfer operation status will trigger Pub/Sub notifications. Choices include ''success'', ''failed'', ''aborted''. To trigger notifications for all three status changes, you can leave this flag unspecified as long as you''ve specified a topic for the --notification-pubsub-topic flag. _EVENT_TYPES_ must be one of: *success*, *failed*, *aborted*.'
                 notification-payload-format: 'If ''none'', no transfer operation details are included with notifications. If ''json'', a json representation of the relevant transfer operation is included in notification messages (e.g., to see errors after an operation fails). _NOTIFICATION_PAYLOAD_FORMAT_ must be one of: *json*, *none*.'
                 notification-pubsub-topic: Pub/Sub topic used for notifications.
@@ -262,7 +251,6 @@ commands:
                 job-statuses: List only jobs with the statuses you specify. Options include 'enabled', 'disabled', 'deleted' (case insensitive). Separate multiple statuses with commas (e.g., --job-statuses=enabled,deleted). If not specified, all jobs will be listed.
                 job-type: 'The type of the job you want to list. _JOB_TYPE_ must be one of: *transfer*, *replication*.'
                 limit: Return the first items from the API up to this limit.
-                no-expand-table: 'Include additional table columns (job name, source, destination, frequency, lastest operation name, job status) in command output. Tip: increase the size of your terminal before running the command.'
                 page-size: Retrieve batches of this many items from the API.
         - name: monitor
           description: Track progress in real time for a transfer job's latest operation.
@@ -356,36 +344,6 @@ commands:
                 log-actions: 'Define the transfer operation actions to report in logs. Separate multiple actions with commas, omitting spaces after the commas (e.g., --log-actions=find,copy). _LOG_ACTIONS_ must be one of: *copy*, *delete*, *find*.'
                 manifest-file: Path to a .csv file containing a list of files to transfer from your source. For manifest files in Cloud Storage, specify the absolute path (e.g., `gs://mybucket/manifest.csv`). For manifest files stored in a source or destination POSIX file system, provide the relative path (e.g., `source://path/to/manfest.csv` or `destination://path/to/manifest.csv`). For manifest file formatting, see https://cloud.google.com/storage-transfer/docs/manifest.
                 match-glob: Include only objects that match the specified glob pattern. For more information about glob patterns, see https://docs.cloud.google.com/storage-transfer/docs/filter-by-glob-pattern
-                no-clear-custom-storage-class: Reverts to using destination default storage class.
-                no-clear-delete-from: Remove a specified deletion option from the transfer job. If  this flag is specified, the transfer job won't delete any data from your source or destination.
-                no-clear-description: Remove the description from the transfer job.
-                no-clear-destination-agent-pool: Remove the destination agent pool from the transfer job.
-                no-clear-event-stream: Remove the job's entire event stream configuration by clearing all event stream flags. The job will no longer listen for events unless a new configuration is specified.
-                no-clear-exclude-prefixes: Remove the list of object prefixes to exclude from the object conditions.
-                no-clear-include-modified-after-absolute: Remove the minimum modification datetime from the object conditions.
-                no-clear-include-modified-after-relative: Remove the minimum duration since modification from the object conditions.
-                no-clear-include-modified-before-absolute: Remove the maximum modification datetime from the object conditions.
-                no-clear-include-modified-before-relative: Remove the maximum duration since modification from the object conditions.
-                no-clear-include-prefixes: Remove the list of object prefixes to include from the object conditions.
-                no-clear-include-storage-classes: Remove the storage class filter from the object conditions.
-                no-clear-intermediate-storage-path: Remove the intermediate storage path from the transfer job.
-                no-clear-log-config: Remove the job's full logging config.
-                no-clear-manifest-file: Remove the manifest file from the transfer job.
-                no-clear-match-glob: Remove the glob pattern from the object conditions.
-                no-clear-notification-config: Remove the job's full notification configuration to no longer receive notifications via Cloud Pub/Sub.
-                no-clear-notification-event-types: Remove the event types from the notification config.
-                no-clear-preserve-metadata: Skips preserving optional metadata fields of objects being transferred.
-                no-clear-s3-cloudfront-domain: Removes S3 CloudFront domain.
-                no-clear-schedule: Remove the job's entire schedule by clearing all scheduling flags. The job will no longer run unless an operation is manually started or a new schedule is specified.
-                no-clear-source-agent-pool: Remove the source agent pool from the transfer job.
-                no-clear-source-auth-method: Removes source auth method.
-                no-clear-source-creds-file: Remove the source creds file from the transfer job.
-                no-clear-source-endpoint: Removes source endpoint.
-                no-clear-source-list-api: Removes source list API.
-                no-clear-source-network-protocol: Removes source network protocol.
-                no-clear-source-request-model: Removes source request model.
-                no-clear-source-signing-region: Removes source signing region.
-                no-enable-posix-transfer-logs: Sets whether to generate logs for transfers with a POSIX filesystem source. This setting will later be merged with other log configurations.
                 notification-event-types: 'Define which change of transfer operation status will trigger Pub/Sub notifications. Choices include ''success'', ''failed'', ''aborted''. To trigger notifications for all three status changes, you can leave this flag unspecified as long as you''ve specified a topic for the --notification-pubsub-topic flag. _EVENT_TYPES_ must be one of: *success*, *failed*, *aborted*.'
                 notification-payload-format: 'If ''none'', no transfer operation details are included with notifications. If ''json'', a json representation of the relevant transfer operation is included in notification messages (e.g., to see errors after an operation fails). _NOTIFICATION_PAYLOAD_FORMAT_ must be one of: *json*, *none*.'
                 notification-pubsub-topic: Pub/Sub topic used for notifications.
@@ -468,7 +426,6 @@ commands:
                 expand-table: 'Include additional table columns (operation name, start time, status, data copied, status, has errors, job name) in command output. Tip: increase the size of your terminal before running the command.'
                 job-names: The names of the jobs whose operations you want to list. Separate multiple job names with commas (e.g., --job-names=foo,bar). If not specified, operations for all jobs are listed.
                 limit: Return the first items from the API up to this limit.
-                no-expand-table: 'Include additional table columns (operation name, start time, status, data copied, status, has errors, job name) in command output. Tip: increase the size of your terminal before running the command.'
                 operation-names: The names of operations you want to list. Separate multiple operation names with commas (e.g., --operation-names-name=foo,bar). If not specified, all operations are listed.
                 operation-statuses: List only transfer operations with the statuses you specify. Options include 'in_progress', 'paused', 'success','failed', 'aborted'. Separate multiple statuses with commas (e.g., --operation-statuses=failed,aborted).
                 page-size: Retrieve batches of this many items from the API.

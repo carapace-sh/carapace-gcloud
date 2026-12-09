@@ -75,7 +75,9 @@ func (c Command) ToSpecCommand(args []Arg, root bool) command.Command {
 			}
 			specCommand.Completion.Flag[f.Name()] = choices
 		}
-		specCommand.Documentation.Flag[f.Name()] = arg.Description
+		if !arg.IsHidden {
+			specCommand.Documentation.Flag[f.Name()] = arg.Description
+		}
 	}
 
 	// TODO Documentation

@@ -108,15 +108,9 @@ commands:
                 name-permitted-email: One or more comma-separated email addresses which are permitted to be issued certificates. The value can be a particular email address, a hostname to indicate all email addresses on that host or a domain with a leading period (e.g. `.example.com`) to indicate all email addresses in that domain.
                 name-permitted-ip: One or more comma-separated IP ranges which are permitted to be issued certificates. For IPv4 addresses, the ranges are expressed using CIDR notation as specified in RFC 4632. For IPv6 addresses, the ranges are expressed in similar encoding as IPv4
                 name-permitted-uri: One or more comma-separated URIs which are permitted to be issued certificates. The value can be a hostname or a domain with a leading period (like `.example.com`)
-                no-is-ca-cert: Whether this certificate is for a CertificateAuthority or not. Indicates the Certificate Authority field in the x509 basic constraints extension.
-                no-name-constraints-critical: Indicates whether or not name constraints are marked as critical. Name constraints are considered critical unless explicitly set to false.
-                no-rdn-sequence-subject: If this value is set then the issued certificate will use the subject found in the CSR preserving the exact RDN sequence.
-                no-unconstrained-chain-length: If set, allows an unbounded number of subordinate CAs under this newly issued CA certificate. This can only be provided if neither `--use-preset-profile` nor `--max-chain-length` are provided.
-                no-validate-only: If this flag is set, the certificate resource will not be persisted and the returned certificate will not contain the pem_certificate field.
                 rdn-sequence-subject: If this value is set then the issued certificate will use the subject found in the CSR preserving the exact RDN sequence.
                 requested-not-before-time: The requested not before time for the certificate, in ISO 8601 format (e.g., 2026-04-29T23:18:06Z).
                 subject: 'X.501 name of the certificate subject. Example: --subject "C=US,ST=California,L=Mountain View,O=Google LLC,CN=google.com"'
-                subject-file: A yaml file containing the RDN sequence for the Subject field.
                 subject-key-id: Optional field to specify subject key ID for certificate. DO NOT USE except to maintain a previously established identifier for a public key, whose SKI was not generated using method (1) described in RFC 5280 section 4.2.1.2.
                 template: |-
                     ID of the certificate_template or fully qualified identifier for the certificate_template.
@@ -202,7 +196,6 @@ commands:
                     To set the `issuer-pool` attribute:
                     * provide the argument `CERTIFICATE` on the command line with a fully specified name;
                     * provide the argument `--issuer-pool` on the command line.
-                no-include-chain: Whether to include the certificate's issuer chain in the exported file. If this is set, the resulting file will contain the pem-encoded certificate and its issuing chain, ordered from leaf to root.
                 output-file: The path where the resulting PEM-encoded certificate will be written.
         - name: list
           description: List certificates within a project.
@@ -260,11 +253,6 @@ commands:
                     * defaults to all CA pools in the given location with a fully specified name;
                     * provide the argument `--location` on the command line;
                     * set the property `privateca/location`.
-                no-uri: |
-                    Print a list of resource URIs instead of the default output, and change the
-                    command output to a list of URIs. If this flag is used with *--format*,
-                    the formatting is applied on this URI list. To display URIs alongside other
-                    keys instead, use the *uri()* transform.
                 page-size: |-
                     Some services group resource list output into pages. This flag specifies
                     the maximum number of resources per page. The default is *100*.
@@ -359,18 +347,6 @@ commands:
                     To set the `issuer-pool` attribute:
                     * provide the argument `CERTIFICATE` on the command line with a fully specified name;
                     * provide the argument `--issuer-pool` on the command line.
-                no-clear-labels: |
-                    Remove all labels. If `--update-labels` is also specified then
-                    `--clear-labels` is applied first.
-
-                    For example, to remove all labels:
-
-                        $ {command} --clear-labels
-
-                    To remove all existing labels and create two new labels,
-                    ``foo'' and ``baz'':
-
-                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
                 remove-labels: |-
                     List of label keys to remove. If a label does not exist it is
                     silently ignored. If `--update-labels` is also specified then
@@ -401,11 +377,6 @@ commands:
                     Maximum number of resources to list. The default is *unlimited*.
                     This flag interacts with other flags that are applied in this order:
                     *--flatten*, *--sort-by*, *--filter*, *--limit*.
-                no-uri: |
-                    Print a list of resource URIs instead of the default output, and change the
-                    command output to a list of URIs. If this flag is used with *--format*,
-                    the formatting is applied on this URI list. To display URIs alongside other
-                    keys instead, use the *uri()* transform.
                 page-size: |-
                     Some services group resource list output into pages. This flag specifies
                     the maximum number of resources per page. The default is determined by the
@@ -461,11 +432,6 @@ commands:
                     +
                     To set the `location` attribute:
                     * provide the argument `--location` on the command line.
-                no-uri: |
-                    Print a list of resource URIs instead of the default output, and change the
-                    command output to a list of URIs. If this flag is used with *--format*,
-                    the formatting is applied on this URI list. To display URIs alongside other
-                    keys instead, use the *uri()* transform.
                 page-size: |-
                     Some services group resource list output into pages. This flag specifies
                     the maximum number of resources per page. The default is *100*.
@@ -581,20 +547,6 @@ commands:
                     * provide the argument `CA_POOL` on the command line with a fully specified name;
                     * provide the argument `--location` on the command line;
                     * set the property `privateca/location`.
-                no-publish-ca-cert: |4
-                    If this is enabled, the following will happen:
-                    1) The CA certificates will be written to a known location within the CA distribution point.
-                    2) The AIA extension in all issued certificates will point to the CA cert URL in that distribition point.
-
-                    Note that the same bucket may be used for the CRLs if --publish-crl is set.
-                no-publish-crl: |4
-                    If this gets enabled, the following will happen:
-                    1) CRLs will be written to a known location within the CA distribution point.
-                    2) The CDP extension in all future issued certificates will point to the CRL URL in that distribution point.
-
-                    Note that the same bucket may be used for the CA cert if --publish-ca-cert is set.
-
-                    CRL publication is not supported for CAs in the DevOps tier.
                 publish-ca-cert: |-
                     If this is enabled, the following will happen:
                     1) The CA certificates will be written to a known location within the CA distribution point.
@@ -640,7 +592,6 @@ commands:
                     * provide the argument `CA_POOL` on the command line with a fully specified name;
                     * provide the argument `--location` on the command line;
                     * set the property `privateca/location`.
-                no-ignore-dependent-resources: This field skips the integrity check that would normally prevent breaking a CA Pool if it is used by another cloud resource and allows the CA Pool to be in a state where it is not able to issue certificates. Doing so may result in unintended and unrecoverable effects on any dependent resource(s) since the CA Pool would not be able to issue certificates.
         - name: describe
           description: Get metadata for a CA pool.
           documentation:
@@ -736,11 +687,6 @@ commands:
                     This flag interacts with other flags that are applied in this order:
                     *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 location: Location of the CA pools. If this is not specified, CA pools across all locations will be listed.
-                no-uri: |
-                    Print a list of resource URIs instead of the default output, and change the
-                    command output to a list of URIs. If this flag is used with *--format*,
-                    the formatting is applied on this URI list. To display URIs alongside other
-                    keys instead, use the *uri()* transform.
                 page-size: |-
                     Some services group resource list output into pages. This flag specifies
                     the maximum number of resources per page. The default is *100*.
@@ -818,9 +764,6 @@ commands:
                        with or without a Google account.
                     * `allAuthenticatedUsers` - Special identifier that represents anyone who is
                        authenticated with a Google account or a service account.
-                no-all: |4-
-                    Remove all bindings with this role and principal, irrespective of any
-                    conditions.
                 role: The role to remove the principal from.
         - name: set-iam-policy
           description: Set the IAM policy for a CA pool.
@@ -876,41 +819,6 @@ commands:
                     * provide the argument `CA_POOL` on the command line with a fully specified name;
                     * provide the argument `--location` on the command line;
                     * set the property `privateca/location`.
-                no-clear-labels: |
-                    Remove all labels. If `--update-labels` is also specified then
-                    `--clear-labels` is applied first.
-
-                    For example, to remove all labels:
-
-                        $ {command} --clear-labels
-
-                    To remove all existing labels and create two new labels,
-                    ``foo'' and ``baz'':
-
-                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
-                no-publish-ca-cert: |4
-                    If this is enabled, the following will happen:
-                    1) The CA certificates will be written to a known location within the CA distribution point.
-                    2) The AIA extension in all issued certificates will point to the CA cert URL in that distribution point.
-
-                    If this gets disabled, the AIA extension will not be written to any future certificates issued
-                    by this CA. However, an existing bucket will not be deleted, and the CA certificates will not
-                    be removed from that bucket.
-
-                    Note that the same bucket may be used for the CRLs if --publish-crl is set.
-                no-publish-crl: |4
-                    If this gets enabled, the following will happen:
-                    1) CRLs will be written to a known location within the CA distribution point.
-                    2) The CDP extension in all future issued certificates will point to the CRL URL in that distribution point.
-
-                    If this gets disabled, the CDP extension will not be written to any future certificates issued
-                    by CAs in this pool, and new CRLs will not be published to that bucket (which affects existing certs).
-                    However, an existing bucket will not be deleted, and any existing CRLs will not be removed
-                    from that bucket.
-
-                    Note that the same bucket may be used for the CA cert if --publish-ca-cert is set.
-
-                    CRL publication is not supported for CAs in the DevOps tier.
                 publish-ca-cert: |-
                     If this is enabled, the following will happen:
                     1) The CA certificates will be written to a known location within the CA distribution point.
@@ -1044,9 +952,6 @@ commands:
                 name-permitted-email: One or more comma-separated email addresses which are permitted to be issued certificates. The value can be a particular email address, a hostname to indicate all email addresses on that host or a domain with a leading period (e.g. `.example.com`) to indicate all email addresses in that domain.
                 name-permitted-ip: One or more comma-separated IP ranges which are permitted to be issued certificates. For IPv4 addresses, the ranges are expressed using CIDR notation as specified in RFC 4632. For IPv6 addresses, the ranges are expressed in similar encoding as IPv4
                 name-permitted-uri: One or more comma-separated URIs which are permitted to be issued certificates. The value can be a hostname or a domain with a leading period (like `.example.com`)
-                no-auto-enable: If this flag is set, the Certificate Authority will be automatically enabled upon creation.
-                no-name-constraints-critical: Indicates whether or not name constraints are marked as critical. Name constraints are considered critical unless explicitly set to false.
-                no-unconstrained-chain-length: If set, allows an unbounded number of subordinate CAs under this newly issued CA certificate. This can only be provided if neither `--use-preset-profile` nor `--max-chain-length` are provided.
                 pool: |-
                     The parent CA Pool of the Certificate Authority.
                     +
@@ -1054,7 +959,6 @@ commands:
                     * provide the argument `CERTIFICATE_AUTHORITY` on the command line with a fully specified name;
                     * provide the argument `--pool` on the command line.
                 subject: 'X.501 name of the certificate subject. Example: --subject "C=US,ST=California,L=Mountain View,O=Google LLC,CN=google.com"'
-                subject-file: A yaml file containing the RDN sequence for the Subject field.
                 subject-key-id: Optional field to specify subject key ID for certificate. DO NOT USE except to maintain a previously established identifier for a public key, whose SKI was not generated using method (1) described in RFC 5280 section 4.2.1.2.
                 unconstrained-chain-length: If set, allows an unbounded number of subordinate CAs under this newly issued CA certificate. This can only be provided if neither `--use-preset-profile` nor `--max-chain-length` are provided.
                 uri-san: One or more comma-separated URI Subject Alternative Names.
@@ -1111,9 +1015,6 @@ commands:
                     * provide the argument `CERTIFICATE_AUTHORITY` on the command line with a fully specified name;
                     * provide the argument `--location` on the command line;
                     * set the property `privateca/location`.
-                no-ignore-active-certificates: If this flag is set, the Certificate Authority will be deleted even if the Certificate Authority has un-revoked or un-expired certificates after the grace period.
-                no-ignore-dependent-resources: This field skips the integrity check that would normally prevent breaking a CA Pool if it is used by another cloud resource and allows the CA Pool to be in a state where it is not able to issue certificates. Doing so may result in unintended and unrecoverable effects on any dependent resource(s) since the CA Pool would not be able to issue certificates.
-                no-skip-grace-period: If this flag is set, the Certificate Authority will be deleted as soon as possible without a 30-day grace period where undeletion would have been allowed. If you proceed, there will be no way to recover this CA.
                 pool: |-
                     The parent CA Pool of the CERTIFICATE_AUTHORITY.
                     +
@@ -1163,7 +1064,6 @@ commands:
                     * provide the argument `CERTIFICATE_AUTHORITY` on the command line with a fully specified name;
                     * provide the argument `--location` on the command line;
                     * set the property `privateca/location`.
-                no-ignore-dependent-resources: This field skips the integrity check that would normally prevent breaking a CA Pool if it is used by another cloud resource and allows the CA Pool to be in a state where it is not able to issue certificates. Doing so may result in unintended and unrecoverable effects on any dependent resource(s) since the CA Pool would not be able to issue certificates.
                 pool: |-
                     The parent CA Pool of the CERTIFICATE_AUTHORITY.
                     +
@@ -1229,11 +1129,6 @@ commands:
                     This flag interacts with other flags that are applied in this order:
                     *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 location: Location of the certificate authorities. If omitted, root CAs across all regions will be listed.
-                no-uri: |
-                    Print a list of resource URIs instead of the default output, and change the
-                    command output to a list of URIs. If this flag is used with *--format*,
-                    the formatting is applied on this URI list. To display URIs alongside other
-                    keys instead, use the *uri()* transform.
                 page-size: |-
                     Some services group resource list output into pages. This flag specifies
                     the maximum number of resources per page. The default is *100*.
@@ -1308,18 +1203,6 @@ commands:
                     * provide the argument `CERTIFICATE_AUTHORITY` on the command line with a fully specified name;
                     * provide the argument `--location` on the command line;
                     * set the property `privateca/location`.
-                no-clear-labels: |
-                    Remove all labels. If `--update-labels` is also specified then
-                    `--clear-labels` is applied first.
-
-                    For example, to remove all labels:
-
-                        $ {command} --clear-labels
-
-                    To remove all existing labels and create two new labels,
-                    ``foo'' and ``baz'':
-
-                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
                 pool: |-
                     The parent CA Pool of the CERTIFICATE_AUTHORITY.
                     +
@@ -1399,7 +1282,6 @@ commands:
                     * provide the argument `CERTIFICATE_AUTHORITY` on the command line with a fully specified name;
                     * provide the argument `--location` on the command line;
                     * set the property `privateca/location`.
-                no-auto-enable: If this flag is set, the Certificate Authority will be automatically enabled upon creation.
                 pem-chain: A file containing a list of PEM-encoded certificates, starting with the current CA certificate and ending with the root CA certificate.
                 pool: |-
                     The parent CA Pool of the CERTIFICATE_AUTHORITY.
@@ -1524,9 +1406,6 @@ commands:
                 name-permitted-email: One or more comma-separated email addresses which are permitted to be issued certificates. The value can be a particular email address, a hostname to indicate all email addresses on that host or a domain with a leading period (e.g. `.example.com`) to indicate all email addresses in that domain.
                 name-permitted-ip: One or more comma-separated IP ranges which are permitted to be issued certificates. For IPv4 addresses, the ranges are expressed using CIDR notation as specified in RFC 4632. For IPv6 addresses, the ranges are expressed in similar encoding as IPv4
                 name-permitted-uri: One or more comma-separated URIs which are permitted to be issued certificates. The value can be a hostname or a domain with a leading period (like `.example.com`)
-                no-auto-enable: If this flag is set, the Certificate Authority will be automatically enabled upon creation.
-                no-name-constraints-critical: Indicates whether or not name constraints are marked as critical. Name constraints are considered critical unless explicitly set to false.
-                no-unconstrained-chain-length: If set, allows an unbounded number of subordinate CAs under this newly issued CA certificate. This can only be provided if neither `--use-preset-profile` nor `--max-chain-length` are provided.
                 pool: |-
                     The parent CA Pool of the Certificate Authority.
                     +
@@ -1534,7 +1413,6 @@ commands:
                     * provide the argument `CERTIFICATE_AUTHORITY` on the command line with a fully specified name;
                     * provide the argument `--pool` on the command line.
                 subject: 'X.501 name of the certificate subject. Example: --subject "C=US,ST=California,L=Mountain View,O=Google LLC,CN=google.com"'
-                subject-file: A yaml file containing the RDN sequence for the Subject field.
                 subject-key-id: Optional field to specify subject key ID for certificate. DO NOT USE except to maintain a previously established identifier for a public key, whose SKI was not generated using method (1) described in RFC 5280 section 4.2.1.2.
                 unconstrained-chain-length: If set, allows an unbounded number of subordinate CAs under this newly issued CA certificate. This can only be provided if neither `--use-preset-profile` nor `--max-chain-length` are provided.
                 uri-san: One or more comma-separated URI Subject Alternative Names.
@@ -1591,9 +1469,6 @@ commands:
                     * provide the argument `CERTIFICATE_AUTHORITY` on the command line with a fully specified name;
                     * provide the argument `--location` on the command line;
                     * set the property `privateca/location`.
-                no-ignore-active-certificates: If this flag is set, the Certificate Authority will be deleted even if the Certificate Authority has un-revoked or un-expired certificates after the grace period.
-                no-ignore-dependent-resources: This field skips the integrity check that would normally prevent breaking a CA Pool if it is used by another cloud resource and allows the CA Pool to be in a state where it is not able to issue certificates. Doing so may result in unintended and unrecoverable effects on any dependent resource(s) since the CA Pool would not be able to issue certificates.
-                no-skip-grace-period: If this flag is set, the Certificate Authority will be deleted as soon as possible without a 30-day grace period where undeletion would have been allowed. If you proceed, there will be no way to recover this CA.
                 pool: |-
                     The parent CA Pool of the CERTIFICATE_AUTHORITY.
                     +
@@ -1642,7 +1517,6 @@ commands:
                     * provide the argument `CERTIFICATE_AUTHORITY` on the command line with a fully specified name;
                     * provide the argument `--location` on the command line;
                     * set the property `privateca/location`.
-                no-ignore-dependent-resources: This field skips the integrity check that would normally prevent breaking a CA Pool if it is used by another cloud resource and allows the CA Pool to be in a state where it is not able to issue certificates. Doing so may result in unintended and unrecoverable effects on any dependent resource(s) since the CA Pool would not be able to issue certificates.
                 pool: |-
                     The parent CA Pool of the CERTIFICATE_AUTHORITY.
                     +
@@ -1737,11 +1611,6 @@ commands:
                     This flag interacts with other flags that are applied in this order:
                     *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 location: Location of the certificate authorities. If omitted, subordinate CAs across all regions will be listed. Note that, if it is populated, the privateca/location property will be used if this flag is not specified. To ignore this property, specify "-" as the location.
-                no-uri: |
-                    Print a list of resource URIs instead of the default output, and change the
-                    command output to a list of URIs. If this flag is used with *--format*,
-                    the formatting is applied on this URI list. To display URIs alongside other
-                    keys instead, use the *uri()* transform.
                 page-size: |-
                     Some services group resource list output into pages. This flag specifies
                     the maximum number of resources per page. The default is *100*.
@@ -1824,18 +1693,6 @@ commands:
                     * provide the argument `CERTIFICATE_AUTHORITY` on the command line with a fully specified name;
                     * provide the argument `--location` on the command line;
                     * set the property `privateca/location`.
-                no-clear-labels: |
-                    Remove all labels. If `--update-labels` is also specified then
-                    `--clear-labels` is applied first.
-
-                    For example, to remove all labels:
-
-                        $ {command} --clear-labels
-
-                    To remove all existing labels and create two new labels,
-                    ``foo'' and ``baz'':
-
-                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
                 pem-chain: A file containing a list of PEM-encoded certificates that represent the issuing chain of this CA. Please note that the certificate corresponding to this specific CA should be excluded.
                 pool: |-
                     The parent CA Pool of the CERTIFICATE_AUTHORITY.
@@ -1949,8 +1806,6 @@ commands:
                     * provide the argument `--location` on the command line;
                     * set the property `privateca/location`.
                 maximum-lifetime: If this is set, then issued certificate's lifetime will be truncated to the value provided. If the issuing CaPool's IssuancePolicy specifies a maximum lifetime the minimum of the two durations will be the maximum lifetime for the issued certificate. Note that if the issuing CertificateAuthority expires before a Certificate's requested maximum_lifetime, the effective lifetime will be explicitly truncated to match it.
-                no-copy-sans: If this is specified, the Subject Alternative Name extension from the certificate request will be copied into the signed certificate. Specify --no-copy-sans to drop any caller-specified SANs in the certificate request.
-                no-copy-subject: If this is specified, the Subject from the certificate request will be copied into the signed certificate. Specify --no-copy-subject to drop any caller-specified subjects from the certificate request.
                 predefined-values-file: 'A YAML file describing any predefined X.509 values set by this template. The provided extensions will be copied over to any certificate requests that use this template, taking precedent over any allowed extensions in the certificate request. The format of this file should be a YAML representation of the X509Parameters message, which is defined here: https://cloud.google.com/certificate-authority-service/docs/reference/rest/v1/X509Parameters. Some examples can be found here: https://cloud.google.com/certificate-authority-service/docs/creating-certificate-template'
         - name: delete
           description: Delete a certificate template.
@@ -2038,11 +1893,6 @@ commands:
                     This flag interacts with other flags that are applied in this order:
                     *--flatten*, *--sort-by*, *--filter*, *--limit*.
                 location: The location you want to list the certificate templates for. Set this to "-" to list certificate templates across all locations.
-                no-uri: |
-                    Print a list of resource URIs instead of the default output, and change the
-                    command output to a list of URIs. If this flag is used with *--format*,
-                    the formatting is applied on this URI list. To display URIs alongside other
-                    keys instead, use the *uri()* transform.
                 page-size: |-
                     Some services group resource list output into pages. This flag specifies
                     the maximum number of resources per page. The default is *100*.
@@ -2121,9 +1971,6 @@ commands:
                        with or without a Google account.
                     * `allAuthenticatedUsers` - Special identifier that represents anyone who is
                        authenticated with a Google account or a service account.
-                no-all: |4-
-                    Remove all bindings with this role and principal, irrespective of any
-                    conditions.
                 role: The role to remove the principal from.
         - name: replicate
           description: Replicate a certificate template to multiple locations.
@@ -2190,20 +2037,6 @@ commands:
                     * provide the argument `CERTIFICATE_TEMPLATE` on the command line with a fully specified name;
                     * provide the argument `--location` on the command line;
                     * set the property `privateca/location`.
-                no-clear-labels: |
-                    Remove all labels. If `--update-labels` is also specified then
-                    `--clear-labels` is applied first.
-
-                    For example, to remove all labels:
-
-                        $ {command} --clear-labels
-
-                    To remove all existing labels and create two new labels,
-                    ``foo'' and ``baz'':
-
-                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
-                no-copy-sans: If this is specified, the Subject Alternative Name extension from the certificate request will be copied into the signed certificate. Specify --no-copy-sans to drop any caller-specified SANs in the certificate request.
-                no-copy-subject: If this is specified, the Subject from the certificate request will be copied into the signed certificate. Specify --no-copy-subject to drop any caller-specified subjects from the certificate request.
                 predefined-values-file: 'A YAML file describing any predefined X.509 values set by this template. The provided extensions will be copied over to any certificate requests that use this template, taking precedent over any allowed extensions in the certificate request. The format of this file should be a YAML representation of the X509Parameters message, which is defined here: https://cloud.google.com/certificate-authority-service/docs/reference/rest/v1/X509Parameters. Some examples can be found here: https://cloud.google.com/certificate-authority-service/docs/creating-certificate-template'
                 remove-labels: |-
                     List of label keys to remove. If a label does not exist it is
