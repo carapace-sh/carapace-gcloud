@@ -3,6 +3,7 @@ before:
   hooks:
     - go mod download
     - go generate ./...
+    - carapace-man compile man gcloud.db.zst
 builds:
   - id: default
     env:
@@ -30,13 +31,23 @@ archives:
   - id: default
     ids:
      - default
+    files:
+      - src: ./gcloud.db.zst
+        dst: gcloud.db.zst
     format_overrides:
       - goos: windows
         formats: [zip]
   - id: termux
     ids:
       - termux
+    files:
+      - src: ./gcloud.db.zst
+        dst: gcloud.db.zst
     name_template: '{{ .Binary }}_{{ .Version }}_termux_{{ .Arch }}{{ with .Arm }}v{{ . }}{{ end }}{{ with .Mips }}_{{ . }}{{ end }}{{ if not (eq .Amd64 "v1") }}{{ .Amd64 }}{{ end }}'
+
+release:
+  extra_files:
+    - glob: ./gcloud.db.zst
 
 homebrew_casks:
   -
@@ -70,6 +81,9 @@ aurs:
       - rsteube <rsteube@users.noreply.github.com>
     private_key: '{{ .Env.AUR_KEY }}'
     git_url: 'ssh://aur@aur.archlinux.org/carapace-gcloud-bin.git'
+    package: |-
+      install -Dm755 "./carapace-gcloud" "${pkgdir}/usr/bin/carapace-gcloud"
+      install -Dm644 "./gcloud.db.zst" "${pkgdir}/usr/share/carapace/man/gcloud.db.zst"
 
 nfpms:
   -
@@ -82,6 +96,12 @@ nfpms:
       - deb
       - rpm
       - termux.deb
+    contents:
+      - src: gcloud.db.zst
+        dst: '{{ if eq .Format "termux.deb" }}/data/data/com.termux/files{{ end }}/usr/share/carapace/man/gcloud.db.zst'
+        type: file
+        file_info:
+          mode: 0644
 
 publishers:
   - name: fury

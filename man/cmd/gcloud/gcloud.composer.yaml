@@ -1,0 +1,2034 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: composer
+description: Create and manage Cloud Composer Environments.
+commands:
+    - name: environments
+      description: Create and manage Cloud Composer environments.
+      commands:
+        - name: check-upgrade
+          description: Check that upgrading a Cloud Composer environment does not result in PyPI module conflicts.
+          documentation:
+            command: Check that upgrading a Cloud Composer environment does not result in PyPI module conflicts.
+            flag:
+                airflow-version: |-
+                    Upgrade the environment to a later Apache Airflow version in-place.
+                    +
+                    Must be of the form `X[.Y[.Z]]`, where `[]` denotes optional fragments.
+                    Examples: `2`, `2.3`, `2.3.4`.
+                    +
+                    The Apache Airflow version is a semantic version or an alias in the form of
+                    major or major.minor version numbers, resolved to the latest matching Apache
+                    Airflow version supported in the current Cloud Composer version. The
+                    resolved version is stored in the upgraded environment.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                image-version: |-
+                    Upgrade the environment to a later version in-place.
+                    +
+                    The image version encapsulates the versions of both Cloud Composer and
+                    Apache Airflow. Must be of the form
+                    `composer-A[.B.C[-D.E]]-airflow-X[.Y[.Z]]`, where `[]` denotes optional
+                    fragments.
+                    +
+                    Examples: `composer-2-airflow-2`, `composer-2-airflow-2.2`,
+                    `composer-2.1.2-airflow-2.3.4`.
+                    +
+                    The Cloud Composer portion of the image version is a semantic version or
+                    an alias in the form of major version number or `latest`, resolved to the
+                    current Cloud Composer version. The Apache Airflow portion of the image
+                    version is a semantic version or an alias in the form of major or
+                    major.minor version numbers, resolved to the latest matching Apache Airflow
+                    version supported in the given Cloud Composer version. The resolved versions
+                    are stored in the upgraded environment.
+                location: |-
+                    Region where Composer environment runs or in which to create the environment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `environment` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+        - name: create
+          description: Create and initialize a Cloud Composer environment.
+          documentation:
+            command: |-
+                If run asynchronously with `--async`, exits after printing an operation
+                that can be used to poll the status of the creation operation via:
+
+                  {top_command} composer operations describe
+            flag:
+                airflow-configs: |-
+                    A list of Airflow software configuration override KEY=VALUE pairs to set. For
+                    information on how to structure KEYs and VALUEs, run
+                    `$ {top_command} help composer environments update`.
+                airflow-database-retention-days: |-
+                    The number of days for the Airflow database retention period.
+                      If set to 0, the Airflow database retention mechanism will be disabled.
+                airflow-version: |-
+                    Version of Apache Airflow to run in the environment.
+                    +
+                          Must be of the form `X[.Y[.Z]]`, where `[]` denotes optional fragments.
+                          Examples: `2`, `2.3`, `2.3.4`.
+                    +
+                          The current Cloud Composer version will be used within the created
+                          environment. The Apache Airflow version is a semantic version or an alias
+                          in the form of major or major.minor version numbers, resolved to the
+                          latest matching Apache Airflow version supported in the current Cloud
+                          Composer version. The resolved version is stored in the created
+                          environment.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                cloud-sql-ipv4-cidr: |-
+                    IPv4 CIDR range to use for the Cloud SQL network. This should have a size
+                    of the netmask not greater than 24.
+                    +
+                    Cannot be specified unless `--enable-private-environment` is also
+                    specified.
+                cloud-sql-machine-type: |-
+                    Cloud SQL machine type used by the Airflow database. The list of available
+                    machine types is available here: https://cloud.google.com/composer/pricing#db-machine-types.
+                cloud-sql-preferred-zone: Select cloud sql preferred zone, supported for Composer 2 Environments.
+                cluster-ipv4-cidr: |-
+                    IP address range for the pods in this cluster in CIDR notation
+                    (e.g. 10.0.0.0/14).
+                    +
+                    When used with Composer 1.x, cannot be specified unless `--enable-ip-alias`
+                    is also specified.
+                cluster-secondary-range-name: |-
+                    Secondary range to be used as the source for pod IPs. Alias ranges will be
+                    allocated from this secondary range. NAME must be the name of an existing
+                    secondary range in the cluster subnetwork.
+                    +
+                    When used with Composer 1.x, cannot be specified unless `--enable-ip-alias`
+                    is also specified.
+                composer-internal-ipv4-cidr-block: |-
+                    The IP range in CIDR notation to use internally by Cloud Composer.
+                    This should have a netmask length of 20.
+                    Can be specified for Composer 3 or greater.
+                composer-network-ipv4-cidr: |-
+                    IPv4 CIDR range to use for the Composer network. This must have
+                    a size of the netmask between 24 and 29.
+                    +
+                    Can be specified for Composer 2.X or greater. Cannot be specified
+                    unless `--enable-private-environment` is also specified.
+                connection-subnetwork: |-
+                    Subnetwork from which an IP address for internal communications will be
+                    reserved. Needs to belong to the Compute network to which the environment is
+                    connected. Can be the same subnetwork as the one to which the environment is
+                    connected.
+                    +
+                    Can be specified for Composer 2.X or greater. Cannot be specified
+                    unless `--enable-private-environment` is also specified.
+                connection-type: |-
+                    Mode of internal communication within the Composer environment. Must be one
+                    of `VPC_PEERING` or `PRIVATE_SERVICE_CONNECT`.
+                    +
+                    Can be specified for Composer 2.X or greater. Cannot be specified
+                    unless `--enable-private-environment` is also specified. Cannot be set to
+                    `VPC_PEERING` if `--connection-subnetwork` is also specified.
+                    +
+                    _CONNECTION_TYPE_ must be one of: *connection-type-unspecified*, *private-service-connect*, *vpc-peering*.
+                dag-processor-count: Number of dag processors, supported in Composer 3 environments or greater.
+                dag-processor-cpu: |-
+                    CPU allocated to Airflow dag processor, supported in Composer 3
+                    environments or greater.
+                dag-processor-memory: |-
+                    Memory allocated to Airflow dag processor, ex. 1GB, 3GB, 2. If units are not provided,
+                    defaults to GB, supported in Composer 3 environments or greater.
+                dag-processor-storage: |-
+                    Storage allocated to Airflow dag processor, ex. 600MB, 3GB, 2. If units are not provided,
+                    defaults to GB, supported in Composer 3 environments or greater.
+                disable-cloud-data-lineage-integration: Disable Cloud Data Lineage integration, supported for Composer 2 Environments.
+                disable-logs-in-cloud-logging-only: Disable logs in cloud logging only, supported for Composer 2 Environments.
+                disable-private-builds-only: |-
+                    Builds performed during operations that install Python
+                    packages have an access to the internet, supported in Composer 3 or greater.
+                disable-private-environment: |-
+                    Enables internet connection for Composer components.
+                    +
+                    When used with Composer 2, this means the environment cluster is
+                    created with public IP addresses on the cluster nodes.
+                disk-size: The disk size for each VM node in the environment. The minimum size is 20GB, and the maximum is 64TB. Specified value must be an integer multiple of gigabytes. Cannot be updated after the environment has been created. If units are not provided, defaults to GB.
+                enable-cloud-data-lineage-integration: Enable Cloud Data Lineage integration, supported for Composer 2 Environments.
+                enable-high-resilience: Enable high resilience, supported for Composer 2 Environments.
+                enable-ip-alias: |-
+                    Enable use of link:https://cloud.google.com/compute/docs/alias-ip[alias IPs]
+                    for Pod IPs. This will require at least two secondary ranges in the
+                    subnetwork, one for the pod IPs and another to reserve space for the
+                    services range.
+                enable-ip-masq-agent: |-
+                    When enabled, the
+                     link:https://cloud.google.com/composer/docs/enable-ip-masquerade-agent[IP Masquerade Agent]
+                    is deployed to your environment's cluster.
+                    It performs many-to-one IP address translations to hide a pod's IP address
+                    behind the cluster node's IP address. This is done when sending traffic to
+                    destinations outside the cluster's pod CIDR range.
+                    +
+                    When used with Composer 1.x, cannot be specified unless `--enable-ip-alias`
+                    is also specified.
+                enable-logs-in-cloud-logging-only: Enable logs in cloud logging only, supported for Composer 2 Environments.
+                enable-master-authorized-networks: |-
+                    Enable link:https://cloud.google.com/kubernetes-engine/docs/how-to/authorized-networks[Master Authorized Networks feature]
+                     in the Composer Environment's GKE cluster.
+                enable-private-builds-only: |-
+                    Builds performed during operations that install Python
+                    packages have only private connectivity to Google services,
+                    supported in Composer 3 or greater.
+                enable-private-endpoint: |-
+                    Environment cluster is managed using the private IP address of the master
+                    API endpoint. Therefore access to the master endpoint must be from
+                    internal IP addresses.
+                    +
+                    If not specified, the master API endpoint will be accessible by its public
+                    IP address.
+                    +
+                    Cannot be specified unless `--enable-private-environment` is also
+                    specified.
+                enable-private-environment: |-
+                    Disables internet connection from any Composer component.
+                    +
+                    When used with Composer 2, the environment cluster is created with
+                    no public IP addresses on the cluster nodes. If not specified,
+                    cluster nodes will be assigned public IP addresses.
+                    +
+                    When used with Composer 1.x, cannot be specified unless `--enable-ip-alias`
+                    is also specified.
+                enable-privately-used-public-ips: |-
+                    When enabled GKE pods and services may use public(non-RFC1918) IP ranges
+                    privately. The ranges are specified by '--cluster-ipv4-cidr' and
+                    `--services-ipv4-cidr` flags.
+                    +
+                    Cannot be specified unless `--enable-private-environment` is also
+                    specified.
+                enable-scheduled-snapshot-creation: |-
+                    When specified, snapshots of the environment will be created according to a schedule.
+                    Can be specified for Composer 2.0.32 or greater.
+                enable-triggerer: |-
+                    (DEPRECATED)     Enable use of a triggerer, supported in the Environments with Composer 2.0.31 and Airflow 2.2.5 and greater.
+                    +
+                    This flag is deprecated. Use --triggerer-count instead.
+                env-variables: A comma-delimited list of environment variable `NAME=VALUE` pairs to provide to the Airflow scheduler, worker, and webserver processes. NAME may contain upper and lowercase letters, digits, and underscores, but they may not begin with a digit. To include commas as part of a `VALUE`, see `{top_command} topic escaping` for information about overriding the delimiter.
+                environment-size: 'Size of the environment. Unspecified means that the default option will be chosen. _ENVIRONMENT_SIZE_ must be one of: *extra-large*, *large*, *medium*, *small*, *unspecified*.'
+                image-version: |-
+                    Version of the image to run in the environment.
+                    +
+                          The image version encapsulates the versions of both Cloud Composer
+                          and Apache Airflow. Must be of the form
+                          `composer-A[.B.C[-D.E]]-airflow-X[.Y[.Z]]`, where `[]` denotes optional
+                          fragments.
+                    +
+                          Examples: `composer-2-airflow-2`, `composer-2-airflow-2.2`,
+                          `composer-2.1.2-airflow-2.3.4`.
+                    +
+                          The Cloud Composer portion of the image version is a semantic version or
+                          an alias in the form of major version number or `latest`, resolved to the
+                          current Cloud Composer version. The Apache Airflow portion of the image
+                          version is a semantic version or an alias in the form of major or
+                          major.minor version numbers, resolved to the latest matching Apache
+                          Airflow version supported in the given Cloud Composer version. The
+                          resolved versions are stored in the created environment.
+                kms-key: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                kms-keyring: |-
+                    The KMS keyring of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-location: |-
+                    The Google Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    The Google Cloud project for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line;
+                    * set the property `core/project`.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                location: |-
+                    Region where Composer environment runs or in which to create the environment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `environment` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+                machine-type: |-
+                    The Compute Engine
+                    link:https://cloud.google.com/compute/docs/machine-types[machine type]
+                    to use for nodes.
+                    For example `--machine-type=n1-standard-1`.
+                maintenance-window-end: |-
+                    End time of the mantenance window in the form of the full date. Only the
+                    time of the day is used as a reference for an ending time of the window
+                    with a provided recurrence. Specified date must take place after the one
+                    specified as a start date, the difference between will be used as a length
+                    of a single maintenance window.
+                    See $ gcloud topic datetimes for information on time formats.
+                maintenance-window-recurrence: |-
+                    An RFC 5545 RRULE, specifying how the maintenance window will recur. The
+                    minimum requirement for the length of the maintenance window is 12 hours a
+                    week. Only FREQ=DAILY and FREQ=WEEKLY rules are supported.
+                maintenance-window-start: |-
+                    Start time of the mantenance window in the form of the full date. Only the
+                    time of the day is used as a reference for a starting time of the window
+                    with a provided recurrence.
+                    See $ gcloud topic datetimes for information on time formats.
+                master-authorized-networks: |-
+                    Comma separated Master Authorized Networks specified in CIDR notation.
+                    +
+                    Cannot be specified unless `--enable-master-authorized-networks` is also specified.
+                master-ipv4-cidr: |-
+                    IPv4 CIDR range to use for the cluster master network. This should have a
+                    size of the netmask between 23 and 28.
+                    +
+                    Cannot be specified unless `--enable-private-environment` is also
+                    specified.
+                max-workers: Maximum number of workers in the Environment.
+                min-workers: Minimum number of workers in the Environment.
+                network: The Compute Engine Network to which the environment will be connected. If a 'Custom Subnet Network' is provided, `--subnetwork` must be specified as well.
+                network-attachment: |-
+                    Cloud Composer Network Attachment, which provides connectivity with a user's VPC network,
+                    supported in Composer 3 environments or greater.
+                node-count: The number of nodes to create to run the environment.
+                oauth-scopes: The set of Google API scopes to be made available on all of the node VMs. Defaults to ['https://www.googleapis.com/auth/cloud-platform']. Cannot be updated.
+                python-version: |-
+                    The Python version to be used within the created environment. Supplied value should represent the desired major Python version. Cannot be updated. _PYTHON_VERSION_ must be one of:
+                    +
+                    *2*::: Created environment will use Python 2
+                    *3*::: Created environment will use Python 3
+                    :::
+                    +
+                scheduler-count: Number of schedulers, supported in the Environments with Airflow 2.0.1 and later.
+                scheduler-cpu: CPU allocated to Airflow scheduler.
+                scheduler-memory: |-
+                    Memory allocated to Airflow scheduler, ex. 600MB, 3GB, 2. If units are not provided,
+                    defaults to GB.
+                scheduler-storage: |-
+                    Storage allocated to Airflow scheduler, ex. 600MB, 3GB, 2. If units are not provided,
+                    defaults to GB.
+                service-account: The Google Cloud Platform service account to be used by the node VMs. You must explicitly specify a service account. Cannot be updated.
+                services-ipv4-cidr: |-
+                    IP range for the services IPs.
+                    +
+                    Can be specified as a netmask size (e.g. '/20') or as in CIDR notion
+                    (e.g. '10.100.0.0/20'). If given as a netmask size, the IP range will
+                    be chosen automatically from the available space in the network.
+                    +
+                    If unspecified, the services CIDR range will be chosen with a default
+                    mask size.
+                    +
+                    When used with Composer 1.x, cannot be specified unless `--enable-ip-alias`
+                    is also specified.
+                services-secondary-range-name: |-
+                    Secondary range to be used for services (e.g. ClusterIPs). NAME must be the
+                    name of an existing secondary range in the cluster subnetwork.
+                    +
+                    When used with Composer 1.x, cannot be specified unless `--enable-ip-alias`
+                    is also specified.
+                snapshot-creation-schedule: |-
+                    Cron expression specifying when snapshots of the environment should be created.
+                    Can be specified for Composer 2.0.32 or greater.
+                snapshot-location: |-
+                    The Cloud Storage location for storing automatically created snapshots.
+                    Can be specified for Composer 2.0.32 or greater.
+                snapshot-schedule-timezone: |-
+                    Timezone that sets the context to interpret snapshot_creation_schedule.
+                    Can be specified for Composer 2.0.32 or greater.
+                storage-bucket: |-
+                    Name of an exisiting Cloud Storage bucket to be used by the environment.
+                    Supported only for Composer 2.4.X and above.
+                subnetwork: |-
+                    The link:https://cloud.google.com/compute/docs/subnetworks[Compute Engine Subnetwork]
+                    to which the environment will be connected.
+                support-web-server-plugins: |-
+                    Enable the support for web server plugins, supported in Composer 3
+                    or greater.
+                tags: The set of instance tags applied to all node VMs. Tags are used to identify valid sources or targets for network firewalls. Each tag within the list must comply with RFC 1035. Cannot be updated.
+                triggerer-count: Number of triggerers, supported in the Environments with Composer 2.0.31 and Airflow 2.2.5 and greater.
+                triggerer-cpu: CPU allocated to Airflow triggerer. Supported in the Environments with Composer 2.0.31 and Airflow 2.2.5 and greater.
+                triggerer-memory: |-
+                    Memory allocated to Airflow triggerer, ex. 512MB, 3GB, 2. If units are not provided,
+                    defaults to GB. Supported in the Environments with Composer 2.0.31 and Airflow 2.2.5 and greater.
+                web-server-allow-all: Allows all IP addresses to access the Airflow web server.
+                web-server-allow-ip: |-
+                    Specifies a list of IPv4 or IPv6 ranges that will be allowed to access the
+                    Airflow web server. By default, all IPs are allowed to access the web
+                    server.
+                    +
+                    This is a repeated argument that can be specified multiple times to specify
+                    multiple IP ranges.
+                    (e.g. `--web-server-allow-ip=ip_range=130.211.160.0/28,description="office network"`
+                    `--web-server-allow-ip=ip_range=130.211.114.0/28,description="legacy network"`)
+                    +
+                    *ip_range*::: IPv4 or IPv6 range of addresses allowed to access the Airflow
+                    web server.
+                    +
+                    *description*::: An optional description of the IP range.
+                web-server-cpu: CPU allocated to each Airflow web server
+                web-server-deny-all: Denies all incoming traffic to the Airflow web server.
+                web-server-ipv4-cidr: |-
+                    IPv4 CIDR range to use for the Airflow web server network. This should have
+                    a size of the netmask between 24 and 29.
+                    +
+                    Cannot be specified unless `--enable-private-environment` is also
+                    specified.
+                web-server-machine-type: |-
+                    machine type used by the Airflow web server. The list of available machine
+                    types is available here: https://cloud.google.com/composer/pricing.
+                web-server-memory: |-
+                    Memory allocated to Airflow web server, ex. 600MB, 3GB, 2. If units are not provided,
+                    defaults to GB.
+                web-server-storage: |-
+                    Storage allocated to Airflow web server, ex. 600MB, 3GB, 2. If units are not provided,
+                    defaults to GB.
+                worker-cpu: CPU allocated to each Airflow worker
+                worker-memory: |-
+                    Memory allocated to Airflow worker, ex. 600MB, 3GB, 2. If units are not provided,
+                    defaults to GB.
+                worker-storage: |-
+                    Storage allocated to Airflow worker, ex. 600MB, 3GB, 2. If units are not provided,
+                    defaults to GB.
+                zone: The Compute Engine zone in which the environment will be created. For example `--zone=us-central1-a`.
+        - name: database-failover
+          description: Run a database failover operation.
+          documentation:
+            command: Run a database failover operation.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    Region where Composer environment runs or in which to create the environment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `environment` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+        - name: delete
+          description: Delete one or more Cloud Composer environments.
+          documentation:
+            command: |-
+                Environments cannot be deleted unless they are in one of the RUNNING or
+                ERROR states. If run asynchronously with `--async`, exits after printing
+                one or more operation names that can be used to poll the status of the
+                deletion(s) via:
+
+                  {top_command} composer operations describe
+
+                If any of the environments are already in the process of being deleted,
+                the original deletion operations are waited on (default) or printed
+                (`--async`).
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    Region where Composer environment runs or in which to create the environment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `environments` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+        - name: describe
+          description: Get details about a Cloud Composer environment.
+          documentation:
+            command: Get details about a Cloud Composer environment.
+            flag:
+                location: |-
+                    Region where Composer environment runs or in which to create the environment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `environment` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+        - name: fetch-database-properties
+          description: Fetch database properties.
+          documentation:
+            command: Fetch database properties.
+            flag:
+                location: |-
+                    Region where Composer environment runs or in which to create the environment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `environment` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+        - name: list
+          description: List the Cloud Composer environments under a project and location.
+          documentation:
+            command: |-
+                List environments that have not been successfully deleted. Prints a table
+                with the following columns:
+                * name
+                * location
+                * status
+                * creation timestamp
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                locations: |-
+                    IDs of the locations or fully qualified identifiers for the locations.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--locations` on the command line.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: list-packages
+          description: List all PyPI modules installed in an Airflow worker.
+          documentation:
+            command: List all PyPI modules installed in an Airflow worker.
+            flag:
+                location: |-
+                    Region where Composer environment runs or in which to create the environment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `environment` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+                tree: List PyPI packages, their versions and a dependency tree, as displayed by the "python -m pipdeptree --warn" command.
+        - name: list-upgrades
+          description: List the Cloud Composer image version upgrades for a specific environment.
+          documentation:
+            command: |-
+                gcloud composer environments list-upgrades prints a table listing the suggested image-version upgrades with the
+                following columns:
+                * Image Version ID
+                * Composer 'default' flag
+                * List of supported python versions
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    Region where Composer environment runs or in which to create the environment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `environment` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: list-workloads
+          description: List Composer workloads, supported in Composer 3 environments or greater.
+          documentation:
+            command: List Composer workloads, supported in Composer 3 environments or greater.
+            flag:
+                location: |-
+                    Region where Composer environment runs or in which to create the environment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `environment` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+        - name: restart-web-server
+          description: Restart web server for a Cloud Composer environment.
+          documentation:
+            command: Restart web server for a Cloud Composer environment.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    Region where Composer environment runs or in which to create the environment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `environment` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+        - name: run
+          description: Run an Airflow sub-command remotely in a Cloud Composer environment.
+          documentation:
+            command: |-
+                Executes an Airflow CLI sub-command remotely in an environment. If the
+                sub-command takes flags, separate the environment name from the sub-command
+                and its flags with ``--''. This command waits for the sub-command to
+                complete; its exit code will match the sub-command's exit code.
+
+                Note: Airflow CLI sub-command syntax differs between Airflow 1 and Airflow 2.
+                Refer to the Airflow CLI reference documentation for more details.
+
+                ## EXAMPLES
+
+                  The following command in environments with Airflow 2:
+
+                  gcloud composer environments run myenv dags trigger -- some_dag --run_id=foo
+
+                is equivalent to running the following command from a shell inside the
+                *my-environment* environment:
+
+                  airflow dags trigger --run_id=foo some_dag
+
+                The same command, but for environments with Airflow 1.10.14+:
+
+                  gcloud composer environments run myenv trigger_dag -- some_dag --run_id=foo
+
+                is equivalent to running the following command from a shell inside the
+                *my-environment* environment:
+
+                  airflow trigger_dag some_dag --run_id=foo
+
+                The following command (for environments with Airflow 1.10.14+):
+
+                  gcloud composer environments run myenv dags list
+
+                is equivalent to running the following command from a shell inside the
+                *my-environment* environment:
+
+                  airflow dags list
+            flag:
+                location: |-
+                    Region where Composer environment runs or in which to create the environment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `environment` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+        - name: snapshots
+          description: Save and load snapshots of environment.
+          commands:
+            - name: load
+              description: Load a snapshot into the environment.
+              documentation:
+                command: Load a snapshot into the environment.
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    location: |-
+                        Region where Composer environment runs or in which to create the environment.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `environment` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `composer/location`.
+                    skip-airflow-overrides-setting: When specified, skips setting Airflow overrides from the snapshot.
+                    skip-environment-variables-setting: When specified, skips setting environment variables from the snapshot.
+                    skip-gcs-data-copying: |-
+                        When specified, skips copying dags, plugins and data folders from
+                        the snapshot.
+                    skip-pypi-packages-installation: |-
+                        When specified, skips the installation of custom PyPI packages from
+                        the snapshot.
+                    snapshot-path: The Cloud Storage path to load the snapshot from. It must start with prefix gs:// and one needs to specify a single snapshot that should be loaded.
+            - name: save
+              description: Save a snapshot of the environment.
+              documentation:
+                command: Save a snapshot of the environment.
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    location: |-
+                        Region where Composer environment runs or in which to create the environment.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `environment` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `composer/location`.
+                    snapshot-location: The Cloud Storage location where to save the snapshot. It must start with the prefix gs://. Default value is /snapshots directory in the Cloud Storage bucket of the environment.
+          documentation:
+            command: |-
+                The gcloud composer environments snapshots command group saves and loads snapshots of Cloud Composer
+                environments.
+        - name: storage
+          description: Manage Cloud Storage objects stored as part of Cloud Composer environments.
+          commands:
+            - name: dags
+              description: Manage DAGs for Cloud Composer environments.
+              commands:
+                - name: delete
+                  description: Delete DAG files from an Cloud Composer environment's Cloud Storage bucket.
+                  documentation:
+                    command: Delete DAG files from an Cloud Composer environment's Cloud Storage bucket.
+                    flag:
+                        environment: |-
+                            ID of the environment or fully qualified identifier for the environment.
+                            +
+                            To set the `environment` attribute:
+                            * provide the argument `--environment` on the command line.
+                        location: |-
+                            Region where Composer environment runs or in which to create the environment.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `--environment` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `composer/location`.
+                - name: export
+                  description: Export DAGs from an environment into local storage or Cloud Storage.
+                  documentation:
+                    command: |-
+                        If the SOURCE is a directory, it and its contents are are exported
+                        recursively. If no SOURCE is provided, the entire contents of the
+                        environment's DAGs directory will be exported. Colliding files in the
+                        DESTINATION will be overwritten. If a file exists in the DESTINATION but
+                        there is no corresponding file to overwrite it, it is untouched.
+
+                        ## EXAMPLES
+                        Suppose the environment `myenv`'s Cloud Storage bucket has the following
+                        structure:
+
+                          gs://the-bucket
+                          |
+                          +-- dags
+                          |   |
+                          |   +-- file1.py
+                          |   +-- file2.py
+                          |   |
+                          |   +-- subdir1
+                          |   |   |
+                          |   |   +-- file3.py
+                          |   |   +-- file4.py
+
+                        And the local directory '/foo' has the following
+                        structure:
+
+                          /foo
+                          |
+                          +-- file1.py
+                          +-- fileX.py
+                          |   |
+                          |   +-- subdir1
+                          |   |   |
+                          |   |   +-- file3.py
+                          |   |   +-- fileY.py
+
+                        The following command:
+
+                          gcloud composer environments storage dags export myenv --destination=/foo
+
+                        would result in the following structure in the local '/foo' directory:
+
+                          /foo
+                          |
+                          +-- file1.py
+                          +-- file2.py
+                          +-- fileX.py
+                          |   |
+                          |   +-- subdir1
+                          |   |   |
+                          |   |   +-- file3.py
+                          |   |   +-- file4.py
+                          |   |   +-- fileY.py
+
+                        The local files '/foo/file1.py' and '/foo/subdir1/file3.py' will be
+                        overwritten with the contents of the corresponding files in the Cloud Storage
+                        bucket.
+
+                        If instead we had run
+
+                          gcloud composer environments storage dags export myenv --source=subdir1/file3.py --destination=/foo
+
+                        the resulting local directory structure would be the following:
+
+                          /foo
+                          |
+                          +-- file1.py
+                          +-- file3.py
+                          +-- fileX.py
+                          |   |
+                          |   +-- subdir1
+                          |   |   |
+                          |   |   +-- file3.py
+                          |   |   +-- fileY.py
+
+                        No local files would be overwritten since
+                        'gs://the-bucket/dags/subdir1/file3.py' was written to '/foo/file3.py'
+                        instead of 'foo/subdir1/file3.py'.
+                    flag:
+                        destination: |-
+                            The path to an existing local directory or a Cloud Storage
+                            bucket/directory into which to export files.
+                        environment: |-
+                            ID of the environment or fully qualified identifier for the environment.
+                            +
+                            To set the `environment` attribute:
+                            * provide the argument `--environment` on the command line.
+                        location: |-
+                            Region where Composer environment runs or in which to create the environment.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `--environment` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `composer/location`.
+                        source: |-
+                            An optional relative path to a file or directory to be exported from the
+                            dags/ subdirectory in the environment's Cloud Storage bucket.
+                - name: import
+                  description: Import DAGs from local storage or Cloud Storage into an environment.
+                  documentation:
+                    command: |-
+                        If the SOURCE is a directory, it and its contents are imported recursively.
+                        Colliding files in the environment's Cloud Storage bucket will be
+                        overwritten. If a file exists in the bucket but is not present in the SOURCE,
+                        it is not removed.
+
+                        ## EXAMPLES
+                        Suppose the '/foo' directory in the local filesystem has the following
+                        structure:
+
+                          foo
+                          |
+                          +-- subdir1
+                          |   |
+                          |   +-- file1.txt
+                          |   +-- file2.txt
+                          |
+                          +-- subdir2
+                          |   |
+                          |   +-- file3.txt
+                          |   +-- file4.txt
+
+                        And the environment `myenv`'s Cloud Storage bucket has the following
+                        structure:
+
+                          gs://the-bucket
+                          |
+                          +-- dags
+                          |   |
+                          |   +-- foo
+                          |   |   |
+                          |   |   +-- subdir1
+                          |   |   |   |
+                          |   |   |   +-- bar.txt
+
+                        The following command:
+
+                          gcloud composer environments storage dags import myenv --source=/foo
+
+                        would result in the following structure in `myenv`'s Cloud Storage bucket:
+
+                          gs://the-bucket
+                          |
+                          +-- dags
+                          |   |
+                          |   +-- foo
+                          |   |   |
+                          |   |   +-- subdir1
+                          |   |   |   |
+                          |   |   |   +-- bar.txt
+                          |   |   |   +-- file1.txt
+                          |   |   |   +-- file2.txt
+                          |   |   |
+                          |   |   +-- subdir2
+                          |   |   |   |
+                          |   |   |   +-- file3.txt
+                          |   |   |   +-- file4.txt
+
+                        If instead we had run
+
+                          gcloud composer environments storage dags import myenv --source=/foo --destination=bar
+
+                        the resulting bucket structure would be the following:
+
+                          gs://the-bucket
+                          |
+                          +-- dags
+                          |   |
+                          |   +-- foo
+                          |   |   |
+                          |   |   +-- subdir1
+                          |   |   |   |
+                          |   |   |   +-- bar.txt
+                          |   |
+                          |   +-- bar
+                          |   |   |
+                          |   |   +-- foo
+                          |   |   |   |
+                          |   |   |   +-- subdir1
+                          |   |   |   |   |
+                          |   |   |   |   +-- file1.txt
+                          |   |   |   |   +-- file2.txt
+                          |   |   |   |
+                          |   |   |   +-- subdir2
+                          |   |   |   |   |
+                          |   |   |   |   +-- file3.txt
+                          |   |   |   |   +-- file4.txt
+                    flag:
+                        destination: |-
+                            An optional subdirectory under the dags/ directory in the environment's
+                            Cloud Storage bucket into which to import files. May contain forward
+                            slashes to delimit multiple levels of subdirectory nesting, but should not
+                            contain leading or trailing slashes. If the DESTINATION does not exist, it
+                            will be created.
+                        environment: |-
+                            ID of the environment or fully qualified identifier for the environment.
+                            +
+                            To set the `environment` attribute:
+                            * provide the argument `--environment` on the command line.
+                        location: |-
+                            Region where Composer environment runs or in which to create the environment.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `--environment` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `composer/location`.
+                        source: |-
+                            Path to a local directory/file or Cloud Storage bucket/object to be
+                            imported into the dags/ subdirectory in the environment's Cloud Storage
+                            bucket. Cloud Storage paths must begin with 'gs://'.
+                - name: list
+                  description: List the DAG files for a Cloud Composer environment.
+                  documentation:
+                    command: List the DAG files for a Cloud Composer environment.
+                    flag:
+                        environment: |-
+                            ID of the environment or fully qualified identifier for the environment.
+                            +
+                            To set the `environment` attribute:
+                            * provide the argument `--environment` on the command line.
+                        location: |-
+                            Region where Composer environment runs or in which to create the environment.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `--environment` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `composer/location`.
+              documentation:
+                command: |-
+                    The gcloud composer environments storage dags command group lets you import, export, list, and delete DAGs for
+                    your Cloud Composer environment.
+            - name: data
+              description: Manage data for Cloud Composer environments.
+              commands:
+                - name: delete
+                  description: Delete data from an Cloud Composer environment's Cloud Storage bucket.
+                  documentation:
+                    command: Delete data from an Cloud Composer environment's Cloud Storage bucket.
+                    flag:
+                        environment: |-
+                            ID of the environment or fully qualified identifier for the environment.
+                            +
+                            To set the `environment` attribute:
+                            * provide the argument `--environment` on the command line.
+                        location: |-
+                            Region where Composer environment runs or in which to create the environment.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `--environment` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `composer/location`.
+                - name: export
+                  description: Export data from an environment into local storage or Cloud Storage.
+                  documentation:
+                    command: |-
+                        If the SOURCE is a directory, it and its contents are are exported
+                        recursively. If no SOURCE is provided, the entire contents of the
+                        environment's data directory will be exported. Colliding files in the
+                        DESTINATION will be overwritten. If a file exists in the DESTINATION but
+                        there is no corresponding file to overwrite it, it is untouched.
+
+                        ## EXAMPLES
+                        Suppose the environment `myenv`'s Cloud Storage bucket has the following
+                        structure:
+
+                          gs://the-bucket
+                          |
+                          +-- data
+                          |   |
+                          |   +-- file1.txt
+                          |   +-- file2.txt
+                          |   |
+                          |   +-- subdir1
+                          |   |   |
+                          |   |   +-- file3.txt
+                          |   |   +-- file4.txt
+
+                        And the local directory '/foo' has the following
+                        structure:
+
+                          /foo
+                          |
+                          +-- file1.txt
+                          +-- fileX.txt
+                          |   |
+                          |   +-- subdir1
+                          |   |   |
+                          |   |   +-- file3.txt
+                          |   |   +-- fileY.txt
+
+                        The following command:
+
+                          gcloud composer environments storage data export myenv --destination=/foo
+
+                        would result in the following structure in the local '/foo' directory:
+
+                          /foo
+                          |
+                          +-- file1.txt
+                          +-- file2.txt
+                          +-- fileX.txt
+                          |   |
+                          |   +-- subdir1
+                          |   |   |
+                          |   |   +-- file3.txt
+                          |   |   +-- file4.txt
+                          |   |   +-- fileY.txt
+
+                        The local files '/foo/file1.txt' and '/foo/subdir1/file3.txt' will be
+                        overwritten with the contents of the corresponding files in the Cloud Storage
+                        bucket.
+
+                        If instead we had run
+
+                          gcloud composer environments storage data export myenv --source=subdir1/file3.txt --destination=/foo
+
+                        the resulting local directory structure would be the following:
+
+                          /foo
+                          |
+                          +-- file1.txt
+                          +-- file3.txt
+                          +-- fileX.txt
+                          |   |
+                          |   +-- subdir1
+                          |   |   |
+                          |   |   +-- file3.txt
+                          |   |   +-- fileY.txt
+
+                        No local files would be overwritten since
+                        'gs://the-bucket/dags/subdir1/file3.txt' was written to '/foo/file3.txt'
+                        instead of 'foo/subdir1/file3.txt'.
+                    flag:
+                        destination: |-
+                            The path to an existing local directory or a Cloud Storage
+                            bucket/directory into which to export files.
+                        environment: |-
+                            ID of the environment or fully qualified identifier for the environment.
+                            +
+                            To set the `environment` attribute:
+                            * provide the argument `--environment` on the command line.
+                        location: |-
+                            Region where Composer environment runs or in which to create the environment.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `--environment` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `composer/location`.
+                        source: |-
+                            An optional relative path to a file or directory to be exported from the
+                            data/ subdirectory in the environment's Cloud Storage bucket.
+                - name: import
+                  description: Import data from local storage or Cloud Storage into an environment.
+                  documentation:
+                    command: |-
+                        If the SOURCE is a directory, it and its contents are imported recursively.
+                        Colliding files in the environment's Cloud Storage bucket will be
+                        overwritten. If a file exists in the bucket but is not present in the SOURCE,
+                        it is not removed.
+
+                        ## EXAMPLES
+                        Suppose the '/foo' directory in the local filesystem has the following
+                        structure:
+
+                          foo
+                          |
+                          +-- subdir1
+                          |   |
+                          |   +-- file1.txt
+                          |   +-- file2.txt
+                          |
+                          +-- subdir2
+                          |   |
+                          |   +-- file3.txt
+                          |   +-- file4.txt
+
+                        And the environment `myenv`'s Cloud Storage bucket has the following
+                        structure:
+
+                          gs://the-bucket
+                          |
+                          +-- data
+                          |   |
+                          |   +-- foo
+                          |   |   |
+                          |   |   +-- subdir1
+                          |   |   |   |
+                          |   |   |   +-- bar.txt
+
+                        The following command:
+
+                          gcloud composer environments storage data import myenv --source=/foo
+
+                        would result in the following structure in `myenv`'s Cloud Storage bucket:
+
+                          gs://the-bucket
+                          |
+                          +-- data
+                          |   |
+                          |   +-- foo
+                          |   |   |
+                          |   |   +-- subdir1
+                          |   |   |   |
+                          |   |   |   +-- bar.txt
+                          |   |   |   +-- file1.txt
+                          |   |   |   +-- file2.txt
+                          |   |   |
+                          |   |   +-- subdir2
+                          |   |   |   |
+                          |   |   |   +-- file3.txt
+                          |   |   |   +-- file4.txt
+
+                        If instead we had run
+
+                          gcloud composer environments storage data import myenv --source=/foo --destination=bar
+
+                        the resulting bucket structure would be the following:
+
+                          gs://the-bucket
+                          |
+                          +-- data
+                          |   |
+                          |   +-- foo
+                          |   |   |
+                          |   |   +-- subdir1
+                          |   |   |   |
+                          |   |   |   +-- bar.txt
+                          |   |
+                          |   +-- bar
+                          |   |   |
+                          |   |   +-- foo
+                          |   |   |   |
+                          |   |   |   +-- subdir1
+                          |   |   |   |   |
+                          |   |   |   |   +-- file1.txt
+                          |   |   |   |   +-- file2.txt
+                          |   |   |   |
+                          |   |   |   +-- subdir2
+                          |   |   |   |   |
+                          |   |   |   |   +-- file3.txt
+                          |   |   |   |   +-- file4.txt
+                    flag:
+                        destination: |-
+                            An optional subdirectory under the data/ directory in the environment's
+                            Cloud Storage bucket into which to import files. May contain forward
+                            slashes to delimit multiple levels of subdirectory nesting, but should not
+                            contain leading or trailing slashes. If the DESTINATION does not exist, it
+                            will be created.
+                        environment: |-
+                            ID of the environment or fully qualified identifier for the environment.
+                            +
+                            To set the `environment` attribute:
+                            * provide the argument `--environment` on the command line.
+                        location: |-
+                            Region where Composer environment runs or in which to create the environment.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `--environment` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `composer/location`.
+                        source: |-
+                            Path to a local directory/file or Cloud Storage bucket/object to be
+                            imported into the data/ subdirectory in the environment's Cloud Storage
+                            bucket. Cloud Storage paths must begin with 'gs://'.
+                - name: list
+                  description: List the data for a Cloud Composer environment.
+                  documentation:
+                    command: List the data for a Cloud Composer environment.
+                    flag:
+                        environment: |-
+                            ID of the environment or fully qualified identifier for the environment.
+                            +
+                            To set the `environment` attribute:
+                            * provide the argument `--environment` on the command line.
+                        location: |-
+                            Region where Composer environment runs or in which to create the environment.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `--environment` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `composer/location`.
+              documentation:
+                command: |-
+                    The gcloud composer environments storage data command group lets you import, export, list, and delete data for
+                    your Cloud Composer environment.
+            - name: plugins
+              description: Manage plugins for Cloud Composer environments.
+              commands:
+                - name: delete
+                  description: Delete plugins from an Cloud Composer environment's Cloud Storage bucket.
+                  documentation:
+                    command: Delete plugins from an Cloud Composer environment's Cloud Storage bucket.
+                    flag:
+                        environment: |-
+                            ID of the environment or fully qualified identifier for the environment.
+                            +
+                            To set the `environment` attribute:
+                            * provide the argument `--environment` on the command line.
+                        location: |-
+                            Region where Composer environment runs or in which to create the environment.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `--environment` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `composer/location`.
+                - name: export
+                  description: Export plugins from an environment into local storage or Cloud Storage.
+                  documentation:
+                    command: |-
+                        If the SOURCE is a directory, it and its contents are are exported
+                        recursively. If no SOURCE is provided, the entire contents of the
+                        environment's plugins directory will be exported. Colliding files in the
+                        DESTINATION will be overwritten. If a file exists in the DESTINATION but
+                        there is no corresponding file to overwrite it, it is untouched.
+
+                        ## EXAMPLES
+                        Suppose the environment `myenv`'s Cloud Storage bucket has the following
+                        structure:
+
+                          gs://the-bucket
+                          |
+                          +-- plugins
+                          |   |
+                          |   +-- file1.py
+                          |   +-- file2.py
+                          |   |
+                          |   +-- subdir1
+                          |   |   |
+                          |   |   +-- file3.py
+                          |   |   +-- file4.py
+
+                        And the local directory '/foo' has the following
+                        structure:
+
+                          /foo
+                          |
+                          +-- file1.py
+                          +-- fileX.py
+                          |   |
+                          |   +-- subdir1
+                          |   |   |
+                          |   |   +-- file3.py
+                          |   |   +-- fileY.py
+
+                        The following command:
+
+                          gcloud composer environments storage plugins export myenv --destination=/foo
+
+                        would result in the following structure in the local '/foo' directory:
+
+                          /foo
+                          |
+                          +-- file1.py
+                          +-- file2.py
+                          +-- fileX.py
+                          |   |
+                          |   +-- subdir1
+                          |   |   |
+                          |   |   +-- file3.py
+                          |   |   +-- file4.py
+                          |   |   +-- fileY.py
+
+                        The local files '/foo/file1.py' and '/foo/subdir1/file3.py' will be
+                        overwritten with the contents of the corresponding files in the Cloud Storage
+                        bucket.
+
+                        If instead we had run
+
+                          gcloud composer environments storage plugins export myenv file2.py subdir1/file3.py --destination=/foo
+
+                        the resulting local directory structure would be the following:
+
+                          /foo
+                          |
+                          +-- file1.py
+                          +-- file3.py
+                          +-- fileX.py
+                          |   |
+                          |   +-- subdir1
+                          |   |   |
+                          |   |   +-- file3.py
+                          |   |   +-- fileY.py
+
+                        No local files would be overwritten since
+                        'gs://the-bucket/dags/subdir1/file3.py' was written to '/foo/file3.py'
+                        instead of 'foo/subdir1/file3.py'.
+                    flag:
+                        destination: |-
+                            The path to an existing local directory or a Cloud Storage
+                            bucket/directory into which to export files.
+                        environment: |-
+                            ID of the environment or fully qualified identifier for the environment.
+                            +
+                            To set the `environment` attribute:
+                            * provide the argument `--environment` on the command line.
+                        location: |-
+                            Region where Composer environment runs or in which to create the environment.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `--environment` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `composer/location`.
+                        source: |-
+                            An optional relative path to a file or directory to be exported from the
+                            plugins/ subdirectory in the environment's Cloud Storage bucket.
+                - name: import
+                  description: Import plugins from local storage or Cloud Storage into an environment.
+                  documentation:
+                    command: |-
+                        If the SOURCE is a directory, it and its contents are imported recursively.
+                        Colliding files in the environment's Cloud Storage bucket will be
+                        overwritten. If a file exists in the bucket but is not present in the SOURCE,
+                        it is not removed.
+
+                        ## EXAMPLES
+                        Suppose the '/foo' directory in the local filesystem has the following
+                        structure:
+
+                          foo
+                          |
+                          +-- subdir1
+                          |   |
+                          |   +-- file1.txt
+                          |   +-- file2.txt
+                          |
+                          +-- subdir2
+                          |   |
+                          |   +-- file3.txt
+                          |   +-- file4.txt
+
+                        And the environment `myenv`'s Cloud Storage bucket has the following
+                        structure:
+
+                          gs://the-bucket
+                          |
+                          +-- plugins
+                          |   |
+                          |   +-- foo
+                          |   |   |
+                          |   |   +-- subdir1
+                          |   |   |   |
+                          |   |   |   +-- bar.txt
+
+                        The following command:
+
+                          gcloud composer environments storage plugins import myenv --source=/foo
+
+                        would result in the following structure in `myenv`'s Cloud Storage bucket:
+
+                          gs://the-bucket
+                          |
+                          +-- plugins
+                          |   |
+                          |   +-- foo
+                          |   |   |
+                          |   |   +-- subdir1
+                          |   |   |   |
+                          |   |   |   +-- bar.txt
+                          |   |   |   +-- file1.txt
+                          |   |   |   +-- file2.txt
+                          |   |   |
+                          |   |   +-- subdir2
+                          |   |   |   |
+                          |   |   |   +-- file3.txt
+                          |   |   |   +-- file4.txt
+
+                        If instead we had run
+
+                          gcloud composer environments storage plugins import myenv --source=/foo --destination=bar
+
+                        the resulting bucket structure would be the following:
+
+                          gs://the-bucket
+                          |
+                          +-- plugins
+                          |   |
+                          |   +-- foo
+                          |   |   |
+                          |   |   +-- subdir1
+                          |   |   |   |
+                          |   |   |   +-- bar.txt
+                          |   |
+                          |   +-- bar
+                          |   |   |
+                          |   |   +-- foo
+                          |   |   |   |
+                          |   |   |   +-- subdir1
+                          |   |   |   |   |
+                          |   |   |   |   +-- file1.txt
+                          |   |   |   |   +-- file2.txt
+                          |   |   |   |
+                          |   |   |   +-- subdir2
+                          |   |   |   |   |
+                          |   |   |   |   +-- file3.txt
+                          |   |   |   |   +-- file4.txt
+                    flag:
+                        destination: |-
+                            An optional subdirectory under the plugins/ directory in the environment's
+                            Cloud Storage bucket into which to import files. May contain forward
+                            slashes to delimit multiple levels of subdirectory nesting, but should not
+                            contain leading or trailing slashes. If the DESTINATION does not exist, it
+                            will be created.
+                        environment: |-
+                            ID of the environment or fully qualified identifier for the environment.
+                            +
+                            To set the `environment` attribute:
+                            * provide the argument `--environment` on the command line.
+                        location: |-
+                            Region where Composer environment runs or in which to create the environment.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `--environment` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `composer/location`.
+                        source: |-
+                            Path to a local directory/file or Cloud Storage bucket/object to be
+                            imported into the plugins/ subdirectory in the environment's Cloud Storage
+                            bucket. Cloud Storage paths must begin with 'gs://'.
+                - name: list
+                  description: List the plugins for a Cloud Composer environment.
+                  documentation:
+                    command: List the plugins for a Cloud Composer environment.
+                    flag:
+                        environment: |-
+                            ID of the environment or fully qualified identifier for the environment.
+                            +
+                            To set the `environment` attribute:
+                            * provide the argument `--environment` on the command line.
+                        location: |-
+                            Region where Composer environment runs or in which to create the environment.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `--environment` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `composer/location`.
+              documentation:
+                command: |-
+                    The gcloud composer environments storage plugins command group lets you import, export, list, and delete plugins
+                    for your Cloud Composer environment.
+          documentation:
+            command: |-
+                The gcloud composer environments storage command group lets you manage DAGs, Airflow plugins and data
+                used inside your Cloud Composer Environments.
+        - name: update
+          description: Update properties of a Cloud Composer environment.
+          documentation:
+            command: Update properties of a Cloud Composer environment.
+            flag:
+                airflow-database-retention-days: |-
+                    The number of days for the Airflow database retention period.
+                      If set to 0, the Airflow database retention mechanism will be disabled.
+                airflow-version: |-
+                    Upgrade the environment to a later Apache Airflow version in-place.
+                    +
+                    Must be of the form `X[.Y[.Z]]`, where `[]` denotes optional fragments.
+                    Examples: `2`, `2.3`, `2.3.4`.
+                    +
+                    The Apache Airflow version is a semantic version or an alias in the form of
+                    major or major.minor version numbers, resolved to the latest matching Apache
+                    Airflow version supported in the current Cloud Composer version. The
+                    resolved version is stored in the upgraded environment.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                clear-airflow-configs: Removes all Airflow config overrides from the environment.
+                clear-env-variables: |-
+                    Removes all environment variables from the environment.
+                    +
+                    Environment variables that have system-provided defaults cannot be unset
+                    with the `--remove-env-variables` or `--clear-env-variables` flags; only
+                    the user-supplied overrides will be removed.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                clear-maintenance-window: |-
+                    Clears the maintenance window settings.
+                    Can be specified for Composer 3 or greater.
+                clear-pypi-packages: |-
+                    Removes all PyPI packages from the environment.
+                    +
+                    PyPI packages that are required by the environment's core software
+                    cannot be uninstalled with the `--remove-pypi-packages` or
+                    `--clear-pypi-packages` flags.
+                cloud-sql-machine-type: |-
+                    Cloud SQL machine type used by the Airflow database. The list of available
+                    machine types is available here: https://cloud.google.com/composer/pricing#db-machine-types.
+                dag-processor-count: Number of dag processors, supported in Composer 3 environments or greater.
+                dag-processor-cpu: |-
+                    CPU allocated to Airflow dag processor, supported in Composer 3
+                    environments or greater.
+                dag-processor-memory: |-
+                    Memory allocated to Airflow dag processor, ex. 1GB, 3GB, 2. If units are not provided,
+                    defaults to GB, supported in Composer 3 environments or greater.
+                dag-processor-storage: |-
+                    Storage allocated to Airflow dag processor, ex. 600MB, 3GB, 2. If units are not provided,
+                    defaults to GB, supported in Composer 3 environments or greater.
+                disable-cloud-data-lineage-integration: Disable Cloud Data Lineage integration, supported for Composer 2 Environments.
+                disable-high-resilience: Disable high resilience, supported for Composer 2 Environments.
+                disable-logs-in-cloud-logging-only: Disable logs in cloud logging only, supported for Composer 2 Environments.
+                disable-master-authorized-networks: |-
+                    Disable link:https://cloud.google.com/kubernetes-engine/docs/how-to/authorized-networks[Master Authorized Networks feature]
+                    in the Composer Environment's GKE cluster.
+                disable-private-builds-only: |-
+                    Builds performed during operations that install Python
+                    packages have an access to the internet, supported in Composer 3 or greater.
+                disable-private-environment: |-
+                    Enable internet connection from any Composer component,
+                    supported in Composer 3 environments or greater.
+                disable-scheduled-snapshot-creation: |-
+                    Disables automated snapshots creation.
+                    Can be specified for Composer 2.0.32 or greater.
+                disable-triggerer: |-
+                    (DEPRECATED)     Disable a triggerer, supported in the Environments with Composer 2.0.31 and Airflow 2.2.5 and greater.
+                    +
+                    This flag is deprecated. Use --triggerer-count 0 instead.
+                disable-vpc-connectivity: |-
+                    Disable connectivity with a user's VPC network,
+                    supported in Composer 3 environments or greater.
+                enable-cloud-data-lineage-integration: Enable Cloud Data Lineage integration, supported for Composer 2 Environments.
+                enable-high-resilience: Enable high resilience, supported for Composer 2 Environments.
+                enable-logs-in-cloud-logging-only: Enable logs in cloud logging only, supported for Composer 2 Environments.
+                enable-master-authorized-networks: |-
+                    Enable link:https://cloud.google.com/kubernetes-engine/docs/how-to/authorized-networks[Master Authorized Networks feature]
+                     in the Composer Environment's GKE cluster.
+                enable-private-builds-only: |-
+                    Builds performed during operations that install Python
+                    packages have only private connectivity to Google services,
+                    supported in Composer 3 or greater.
+                enable-private-environment: |-
+                    Disable internet connection from any Composer component,
+                    supported in Composer 3 environments or greater.
+                enable-scheduled-snapshot-creation: |-
+                    When specified, snapshots of the environment will be created according to a schedule.
+                    Can be specified for Composer 2.0.32 or greater.
+                enable-triggerer: |-
+                    (DEPRECATED)     Enable use of a triggerer, supported in the Environments with Composer 2.0.31 and Airflow 2.2.5 and greater.
+                    +
+                    This flag is deprecated. Use --triggerer-count instead.
+                environment-size: 'Size of the environment. Unspecified means that the default option will be chosen. _ENVIRONMENT_SIZE_ must be one of: *extra-large*, *large*, *medium*, *small*, *unspecified*.'
+                image-version: |-
+                    Upgrade the environment to a later version in-place.
+                    +
+                    The image version encapsulates the versions of both Cloud Composer and
+                    Apache Airflow. Must be of the form
+                    `composer-A[.B.C[-D.E]]-airflow-X[.Y[.Z]]`, where `[]` denotes optional
+                    fragments.
+                    +
+                    Examples: `composer-2-airflow-2`, `composer-2-airflow-2.2`,
+                    `composer-2.1.2-airflow-2.3.4`.
+                    +
+                    The Cloud Composer portion of the image version is a semantic version or
+                    an alias in the form of major version number or `latest`, resolved to the
+                    current Cloud Composer version. The Apache Airflow portion of the image
+                    version is a semantic version or an alias in the form of major or
+                    major.minor version numbers, resolved to the latest matching Apache Airflow
+                    version supported in the given Cloud Composer version. The resolved versions
+                    are stored in the upgraded environment.
+                location: |-
+                    Region where Composer environment runs or in which to create the environment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `environment` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+                maintenance-window-end: |-
+                    End time of the mantenance window in the form of the full date. Only the
+                    time of the day is used as a reference for an ending time of the window
+                    with a provided recurrence. Specified date must take place after the one
+                    specified as a start date, the difference between will be used as a length
+                    of a single maintenance window.
+                    See $ gcloud topic datetimes for information on time formats.
+                maintenance-window-recurrence: |-
+                    An RFC 5545 RRULE, specifying how the maintenance window will recur. The
+                    minimum requirement for the length of the maintenance window is 12 hours a
+                    week. Only FREQ=DAILY and FREQ=WEEKLY rules are supported.
+                maintenance-window-start: |-
+                    Start time of the mantenance window in the form of the full date. Only the
+                    time of the day is used as a reference for a starting time of the window
+                    with a provided recurrence.
+                    See $ gcloud topic datetimes for information on time formats.
+                master-authorized-networks: |-
+                    Comma separated Master Authorized Networks specified in CIDR notation.
+                    +
+                    Cannot be specified unless `--enable-master-authorized-networks` is also specified.
+                max-workers: Maximum number of workers in the Environment.
+                min-workers: Minimum number of workers in the Environment.
+                network: The Compute Engine Network to which the environment will be connected. If a 'Custom Subnet Network' is provided, `--subnetwork` must be specified as well.
+                network-attachment: |-
+                    Cloud Composer Network Attachment, which provides connectivity with a user's VPC network,
+                    supported in Composer 3 environments or greater.
+                node-count: The new number of nodes running the environment. Must be >= 3.
+                remove-airflow-configs: A list of Airflow config override keys to remove.
+                remove-env-variables: |-
+                    A list of environment variables to remove.
+                    +
+                    Environment variables that have system-provided defaults cannot be unset
+                    with the `--remove-env-variables` or `--clear-env-variables` flags; only
+                    the user-supplied overrides will be removed.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                remove-pypi-packages: |-
+                    A list of PyPI package names to remove.
+                    +
+                    PyPI packages that are required by the environment's core software
+                    cannot be uninstalled with the `--remove-pypi-packages` or
+                    `--clear-pypi-packages` flags.
+                rollback-image-version: |-
+                    Roll back the environment to the previous image version in-place,
+                    supported in Composer 3 environments or greater.
+                scheduler-count: Number of schedulers, supported in the Environments with Airflow 2.0.1 and later.
+                scheduler-cpu: CPU allocated to Airflow scheduler.
+                scheduler-memory: |-
+                    Memory allocated to Airflow scheduler, ex. 600MB, 3GB, 2. If units are not provided,
+                    defaults to GB.
+                scheduler-storage: |-
+                    Storage allocated to Airflow scheduler, ex. 600MB, 3GB, 2. If units are not provided,
+                    defaults to GB.
+                snapshot-creation-schedule: |-
+                    Cron expression specifying when snapshots of the environment should be created.
+                    Can be specified for Composer 2.0.32 or greater.
+                snapshot-location: |-
+                    The Cloud Storage location for storing automatically created snapshots.
+                    Can be specified for Composer 2.0.32 or greater.
+                snapshot-schedule-timezone: |-
+                    Timezone that sets the context to interpret snapshot_creation_schedule.
+                    Can be specified for Composer 2.0.32 or greater.
+                subnetwork: |-
+                    The link:https://cloud.google.com/compute/docs/subnetworks[Compute Engine Subnetwork]
+                    to which the environment will be connected.
+                support-web-server-plugins: |-
+                    Enable the support for web server plugins, supported in Composer 3
+                    or greater.
+                triggerer-count: Number of triggerers, supported in the Environments with Composer 2.0.31 and Airflow 2.2.5 and greater.
+                triggerer-cpu: CPU allocated to Airflow triggerer. Supported in the Environments with Composer 2.0.31 and Airflow 2.2.5 and greater.
+                triggerer-memory: |-
+                    Memory allocated to Airflow triggerer, ex. 512MB, 3GB, 2. If units are not provided,
+                    defaults to GB. Supported in the Environments with Composer 2.0.31 and Airflow 2.2.5 and greater.
+                update-airflow-configs: |-
+                    A list of Airflow config override KEY=VALUE pairs to set. If a config
+                    override exists, its value is updated; otherwise, a new config override
+                    is created.
+                    +
+                    KEYs should specify the configuration section and property name,
+                    separated by a hyphen, for example `core-print_stats_interval`. The
+                    section may not contain a closing square brace or period. The property
+                    name must be non-empty and may not contain an equals sign, semicolon,
+                    or period. By convention, property names are spelled with
+                    `snake_case.` VALUEs may contain any character.
+                update-env-variables: |-
+                    A list of environment variable NAME=VALUE pairs to set and provide to the
+                    Airflow scheduler, worker, and webserver processes. If an environment
+                    variable exists, its value is updated; otherwise, a new environment
+                    variable is created.
+                    +
+                    NAMEs are the environment variable names and may contain upper and
+                    lowercase letters, digits, and underscores; they must not begin with a
+                    digit.
+                    +
+                    User-specified environment variables should not be used to set Airflow
+                    configuration properties. Instead use the `--update-airflow-configs` flag.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                update-pypi-package: |-
+                    A PyPI package to add to the environment. If a package exists, its
+                    value is updated; otherwise, a new package is installed.
+                    +
+                    The value takes the form of: `PACKAGE[EXTRAS_LIST]VERSION_SPECIFIER`,
+                    as one would specify in a pip requirements file.
+                    +
+                    PACKAGE is specified as a package name, such as `numpy.` EXTRAS_LIST is
+                    a comma-delimited list of PEP 508 distribution extras that may be
+                    empty, in which case the enclosing square brackets may be omitted.
+                    VERSION_SPECIFIER is an optional PEP 440 version specifier. If both
+                    EXTRAS_LIST and VERSION_SPECIFIER are omitted, the `=` and
+                    everything to the right may be left empty.
+                    +
+                    This is a repeated argument that can be specified multiple times to
+                    update multiple packages. If PACKAGE appears more than once, the last
+                    value will be used.
+                update-pypi-packages-from-file: |-
+                    The path to a file containing a list of PyPI packages to install in
+                    the environment. Each line in the file should contain a package
+                    specification in the format of the update-pypi-package argument
+                    defined above. The path can be a local file path or a Google Cloud Storage
+                    file path (Cloud Storage file path starts with 'gs://').
+                update-web-server-allow-ip: |-
+                    Specifies a list of IPv4 or IPv6 ranges that will be allowed to access the
+                    Airflow web server. By default, all IPs are allowed to access the web
+                    server.
+                    +
+                    *ip_range*::: IPv4 or IPv6 range of addresses allowed to access the Airflow
+                    web server.
+                    +
+                    *description*::: An optional description of the IP range.
+                web-server-allow-all: Allows all IP addresses to access the Airflow web server.
+                web-server-cpu: CPU allocated to each Airflow web server
+                web-server-deny-all: Denies all incoming traffic to the Airflow web server.
+                web-server-machine-type: |-
+                    machine type used by the Airflow web server. The list of available machine
+                    types is available here: https://cloud.google.com/composer/pricing.
+                web-server-memory: |-
+                    Memory allocated to Airflow web server, ex. 600MB, 3GB, 2. If units are not provided,
+                    defaults to GB.
+                web-server-storage: |-
+                    Storage allocated to Airflow web server, ex. 600MB, 3GB, 2. If units are not provided,
+                    defaults to GB.
+                worker-cpu: CPU allocated to each Airflow worker
+                worker-memory: |-
+                    Memory allocated to Airflow worker, ex. 600MB, 3GB, 2. If units are not provided,
+                    defaults to GB.
+                worker-storage: |-
+                    Storage allocated to Airflow worker, ex. 600MB, 3GB, 2. If units are not provided,
+                    defaults to GB.
+        - name: user-workloads-config-maps
+          description: Create and manage user workloads ConfigMaps of environment.
+          commands:
+            - name: create
+              description: Create a user workloads ConfigMap.
+              documentation:
+                command: Create a user workloads ConfigMap.
+                flag:
+                    config-map-file-path: Path to a local file with a single Kubernetes ConfigMap in YAML format.
+                    environment: |-
+                        ID of the environment or fully qualified identifier for the environment.
+                        +
+                        To set the `environment` attribute:
+                        * provide the argument `--environment` on the command line.
+                    location: |-
+                        Region where Composer environment runs or in which to create the environment.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--environment` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `composer/location`.
+            - name: delete
+              description: Delete a user workloads ConfigMap.
+              documentation:
+                command: Delete a user workloads ConfigMap.
+                flag:
+                    environment: |-
+                        ID of the environment or fully qualified identifier for the environment.
+                        +
+                        To set the `environment` attribute:
+                        * provide the argument `--environment` on the command line.
+                    location: |-
+                        Region where Composer environment runs or in which to create the environment.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--environment` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `composer/location`.
+            - name: describe
+              description: Get details about a user workloads ConfigMap.
+              documentation:
+                command: Get details about a user workloads ConfigMap.
+                flag:
+                    environment: |-
+                        ID of the environment or fully qualified identifier for the environment.
+                        +
+                        To set the `environment` attribute:
+                        * provide the argument `--environment` on the command line.
+                    location: |-
+                        Region where Composer environment runs or in which to create the environment.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--environment` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `composer/location`.
+            - name: list
+              description: List user workloads ConfigMaps.
+              documentation:
+                command: List user workloads ConfigMaps.
+                flag:
+                    environment: |-
+                        ID of the environment or fully qualified identifier for the environment.
+                        +
+                        To set the `environment` attribute:
+                        * provide the argument `--environment` on the command line.
+                    location: |-
+                        Region where Composer environment runs or in which to create the environment.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--environment` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `composer/location`.
+            - name: update
+              description: Update a user workloads ConfigMap.
+              documentation:
+                command: Update a user workloads ConfigMap.
+                flag:
+                    config-map-file-path: Path to a local file with a single Kubernetes ConfigMap in YAML format.
+                    environment: |-
+                        ID of the environment or fully qualified identifier for the environment.
+                        +
+                        To set the `environment` attribute:
+                        * provide the argument `--environment` on the command line.
+                    location: |-
+                        Region where Composer environment runs or in which to create the environment.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--environment` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `composer/location`.
+          documentation:
+            command: |-
+                The gcloud composer environments user-workloads-config-maps command group manages user workloads ConfigMaps of Cloud
+                Composer
+                environments.
+        - name: user-workloads-secrets
+          description: Create and manage user workloads Secrets of environment.
+          commands:
+            - name: create
+              description: Create a user workloads Secret.
+              documentation:
+                command: Create a user workloads Secret.
+                flag:
+                    environment: |-
+                        ID of the environment or fully qualified identifier for the environment.
+                        +
+                        To set the `environment` attribute:
+                        * provide the argument `--environment` on the command line.
+                    location: |-
+                        Region where Composer environment runs or in which to create the environment.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--environment` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `composer/location`.
+                    secret-file-path: Path to a local file with a single Kubernetes Secret in YAML format.
+            - name: delete
+              description: Delete a user workloads Secret.
+              documentation:
+                command: Delete a user workloads Secret.
+                flag:
+                    environment: |-
+                        ID of the environment or fully qualified identifier for the environment.
+                        +
+                        To set the `environment` attribute:
+                        * provide the argument `--environment` on the command line.
+                    location: |-
+                        Region where Composer environment runs or in which to create the environment.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--environment` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `composer/location`.
+            - name: describe
+              description: Get details about a user workloads Secret.
+              documentation:
+                command: Get details about a user workloads Secret.
+                flag:
+                    environment: |-
+                        ID of the environment or fully qualified identifier for the environment.
+                        +
+                        To set the `environment` attribute:
+                        * provide the argument `--environment` on the command line.
+                    location: |-
+                        Region where Composer environment runs or in which to create the environment.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--environment` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `composer/location`.
+            - name: list
+              description: List user workloads Secrets.
+              documentation:
+                command: List user workloads Secrets.
+                flag:
+                    environment: |-
+                        ID of the environment or fully qualified identifier for the environment.
+                        +
+                        To set the `environment` attribute:
+                        * provide the argument `--environment` on the command line.
+                    location: |-
+                        Region where Composer environment runs or in which to create the environment.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--environment` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `composer/location`.
+            - name: update
+              description: Update a user workloads Secret.
+              documentation:
+                command: Update a user workloads Secret.
+                flag:
+                    environment: |-
+                        ID of the environment or fully qualified identifier for the environment.
+                        +
+                        To set the `environment` attribute:
+                        * provide the argument `--environment` on the command line.
+                    location: |-
+                        Region where Composer environment runs or in which to create the environment.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--environment` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `composer/location`.
+                    secret-file-path: Path to a local file with a single Kubernetes Secret in YAML format.
+          documentation:
+            command: |-
+                The gcloud composer environments user-workloads-secrets command group manages user workloads Secrets of Cloud Composer
+                environments.
+      documentation:
+        command: |-
+            The gcloud composer environments command group lets you create Cloud Composer environments
+            containing an Apache Airflow setup. Additionally, the command group supports
+            environment updates including varying number of machines used to run Airflow,
+            setting Airflow configs, or installing Python dependencies used in Airflow
+            DAGs. The command group can also be used to delete Composer environments.
+    - name: operations
+      description: Manage Cloud Composer operations.
+      commands:
+        - name: delete
+          description: Delete one or more completed Cloud Composer operations.
+          documentation:
+            command: |-
+                Delete operations that are done. If more than one operation is specified,
+                all deletes will be attempted. If any of the deletes fail, those operations
+                and their failure messages will be listed on the standard error, and the
+                command will exit with a non-zero status.
+            flag:
+                location: |-
+                    Compute Engine region in which to create the operations.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `operations` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+        - name: describe
+          description: Get details about an asynchronous operation.
+          documentation:
+            command: Get details about an asynchronous operation.
+            flag:
+                location: |-
+                    Compute Engine region in which to create the operation.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `operation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+        - name: list
+          description: Lists environment operations.
+          documentation:
+            command: |-
+                Prints a table containing the following columns:
+                * uuid
+                * type
+                * location
+                * target environment
+                * status
+                * last updated timestamp
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                locations: |-
+                    IDs of the locations or fully qualified identifiers for the locations.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--locations` on the command line.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: wait
+          description: Wait for asynchronous operation to complete.
+          documentation:
+            command: Wait for asynchronous operation to complete.
+            flag:
+                location: |-
+                    Compute Engine region in which to create the operation.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `operation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `composer/location`.
+      documentation:
+        command: Manage Cloud Composer operations.
+documentation:
+    command: |-
+        Cloud Composer is a managed Apache Airflow service that helps you create,
+        schedule, monitor and manage workflows. Cloud Composer automation helps you
+        create Airflow environments quickly and use Airflow-native tools, such as the
+        powerful Airflow web interface and command line tools, so you can focus on
+        your workflows and not your infrastructure.
+
+        ## EXAMPLES
+
+        To see how to create and manage environments, run:
+
+            $ gcloud composer environments --help
+
+        To see how to manage long-running operations, run:
+
+            $ gcloud composer operations --help

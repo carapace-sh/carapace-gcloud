@@ -1,0 +1,1840 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: metastore
+description: Manage Dataproc Metastore resources.
+commands:
+    - name: federations
+      description: Manage Dataproc Metastore federations.
+      commands:
+        - name: add-iam-policy-binding
+          description: Add an IAM policy binding to a federation.
+          documentation:
+            command: |
+                Add an IAM policy binding to a federation.
+            flag:
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `federation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                member: |-
+                    The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: |-
+                    Role name to assign to the principal. The role name is the complete path of
+                    a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                    custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
+        - name: create
+          description: Create a Dataproc Metastore federation.
+          documentation:
+            command: |
+                Create a new Dataproc Metastore federation with the given name and configurations.
+
+                If run asynchronously with `--async`, exits after printing
+                one operation name that can be used to poll the status of the
+                creation via:
+
+                  {top_command} metastore operations describe
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                backends: |-
+                    Backends from which the federation service serves metadata at query time. The backends are specified as a comma-separated
+                    list of `RANK=BACKEND` pairs.
+                    For example: `1=dpms:dpms1,2=dpms:projects/my-project/locations/us-central1/services/dpms2`.
+                    `RANK` represents the rank of the backend metastore and is used to resolve database name collisions.
+                    `BACKEND` is specified as `METASTORE_TYPE:METASTORE_NAME` where `METASTORE_TYPE` is the type of backend metastore and
+                    `METASTORE_NAME` is the relative resource name of the metastore. If only the name of the metastore is specified (e.g. `dpms1`),
+                    project and location will be inferred from the project and location used to create the federation.
+                hive-metastore-version: 'Hive metastore schema version of the Metastore federation. _HIVE_METASTORE_VERSION_ must be one of: *2.3.6*, *3.1.2*.'
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `federation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                tags: List of tag KEY=VALUE pairs to add.
+        - name: delete
+          description: Delete one or more Dataproc Metastore federations.
+          documentation:
+            command: |-
+                If run asynchronously with `--async`, exits after printing
+                one or more operation names that can be used to poll the status of the
+                deletion(s) via:
+
+                  {top_command} metastore operations describe
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    Location to which the federations belongs.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `federations` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+        - name: describe
+          description: Describe a Dataproc Metastore federation.
+          documentation:
+            command: |
+                Describe a Dataproc Metastore federation.
+
+                Displays all details of a Dataproc Metastore federation given a valid federation ID.
+            flag:
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `federation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+        - name: get-iam-policy
+          description: Get the IAM policy for the federation.
+          documentation:
+            command: |
+                `gcloud metastore federations get-iam-policy` displays the IAM policy associated with the federation.
+                If formatted as JSON, the output can be edited and used as a
+                policy file for set-iam-policy. The output includes an "etag" field
+                identifying the version emitted and allowing detection of
+                concurrent policy updates. The "etag" field should be removed to be
+                used as set-iam-policy input; see `gcloud metastore federations set-iam-policy`
+                for additional details.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `federation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: list
+          description: List Dataproc Metastore federations.
+          documentation:
+            command: |
+                Lists all federations under the specified project and location.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: remove-iam-policy-binding
+          description: Remove an IAM policy binding from a federation.
+          documentation:
+            command: |
+                Remove an IAM policy binding from a federation.
+            flag:
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `federation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                member: |-
+                    The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                    where ``UID'' is a unique identifier for the principal. Example:
+                    `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: The role to remove the principal from.
+        - name: set-iam-policy
+          description: Set the IAM policy for the federation.
+          documentation:
+            command: |
+                Sets the IAM policy for the given federation as defined in a JSON or YAML file.
+
+                See https://cloud.google.com/iam/docs/managing-policies for details of
+                the policy file format and contents.
+            flag:
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `federation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+        - name: update
+          description: Update a Dataproc Metastore federation.
+          documentation:
+            command: |
+                Update the metadata and/or configuration parameters of a Dataproc Metastore federation.
+
+                If run asynchronously with `--async`, exits after printing
+                one operation name that can be used to poll the status of the
+                update via:
+
+                  {top_command} metastore operations describe
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                clear-backends: Clear existing metastore backends. `--clear-backends` must be used with `--update-backends`.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `federation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                remove-backends: |-
+                    Comma-separated list of metastore backend keys to remove with the form `RANK1,RANK2`. The Key represents the rank of the backend metastore and is used to resolve database name collisions.
+                    If a `RANK` does not exist then it is sliently ignored. If `--update-backends` is also specified, then `--remove-backends` is applied first.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-backends: |-
+                    Comma-separated list of metastore backends specified as a list of `RANK=BACKEND` pairs. For example: `1=dpms:dpms1,2=dpms:projects/my-project/locations/us-central1/services/dpms2`.
+                    `RANK` represents the rank of the backend metastore and is used to resolve database name collisions.
+                    `BACKEND` is specified as `METASTORE_TYPE:METASTORE_NAME` where `METASTORE_TYPE` is the type of backend metastore and
+                    `METASTORE_NAME` is the relative resource name of the metastore. If only the name of the metastore is specified (e.g. `dpms1`),
+                     project and location will be inferred from the project and location used to create the federation.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: Manage Dataproc Metastore federations.
+    - name: locations
+      description: Get information about Dataproc Metastore locations.
+      commands:
+        - name: describe
+          description: Show metadata for a Dataproc Metastore location.
+          documentation:
+            command: |
+                Display all metadata associated with a Metastore location given a valid
+                location name.
+        - name: list
+          description: List Dataproc Metastore locations.
+          documentation:
+            command: |
+                List all Metastore locations.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: Get information about Dataproc Metastore locations.
+    - name: operations
+      description: Manage Dataproc Metastore operations.
+      commands:
+        - name: cancel
+          description: Cancel a Dataproc Metastore operation.
+          documentation:
+            command: Cancel a Dataproc Metastore operation.
+            flag:
+                location: |-
+                    Location to which the operation belongs.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `operation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+        - name: delete
+          description: Delete one or more completed Dataproc Metastore operations.
+          documentation:
+            command: Delete one or more completed Dataproc Metastore operations.
+            flag:
+                location: |-
+                    Location to which the operations belongs.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `operations` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+        - name: describe
+          description: Show metadata for a Dataproc Metastore operation.
+          documentation:
+            command: |
+                Display all metadata associated with a Metastore operation given a valid
+                operation name.
+            flag:
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `operation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+        - name: list
+          description: List Dataproc Metastore operations.
+          documentation:
+            command: |
+                List all Metastore operations under the specified location.
+
+                To specify the maximum number of operations to list, use the --limit flag.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: wait
+          description: Poll a long-running Dataproc Metastore operation until it completes.
+          documentation:
+            command: |
+                Poll a long-running Dataproc Metastore operation until it completes. When
+                the operation is complete, this command will display the results of the
+                operation.
+            flag:
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `operation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+      documentation:
+        command: Manage Dataproc Metastore operations.
+    - name: services
+      description: Manage Dataproc Metastore services.
+      commands:
+        - name: add-iam-policy-binding
+          description: Add an IAM policy binding to a service.
+          documentation:
+            command: |
+                Add an IAM policy binding to a service.
+            flag:
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `service` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                member: |-
+                    The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: |-
+                    Role name to assign to the principal. The role name is the complete path of
+                    a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                    custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
+        - name: alter-metadata-resource-location
+          description: Alter metadata resource location.
+          documentation:
+            command: |
+                Alter metadata resource location from a Dataproc Metastore service's underlying metadata store.
+
+                If run asynchronously with `--async`, exits after printing
+                one operation name that can be used to poll the status of the
+                creation via:
+
+                  {top_command} metastore operations describe
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `service` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                location-uri: The new location URI for the metadata resource.
+                resource-name: |-
+                    The relative metadata resource name in the following format.
+                     `databases/{database_id}`
+                     or
+                     `databases/{database_id}/tables/{table_id}`
+                     or
+                     `databases/{database_id}/tables/{table_id}/partitions/{partition_id}`
+        - name: alter-table-properties
+          description: Alter metadata table properties.
+          documentation:
+            command: |
+                Alter metadata table properties from a Dataproc Metastore service's underlying metadata store.
+
+                If run asynchronously with `--async`, exits after printing
+                one operation name that can be used to poll the status of the
+                creation via:
+
+                  {top_command} metastore operations describe
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `service` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                properties: |-
+                    A string where field names are separated by a comma. Describes the desired values to mutate.
+                    If update-mask is empty, the properties will not update. Otherwise, the properties only
+                    alter the values whose associated paths exist in the update mask.
+                    +
+                    For example, the desired key-value pairs.
+                    +
+                    a=2,b=3,c=4
+                table-name: |-
+                    The name of the table containing the properties you're altering in the
+                    following format.
+                    +
+                    `databases/{database_id}/tables/{table_id}`
+                update-mask: |-
+                    A string where field names are separated by a comma. Specifies the metadata table properties
+                     fields that are overwritten by the update. Fields specified in the `update-mask` are
+                      relative to the resource (not to the full request). A field is overwritten if it is in
+                      the mask.
+                    +
+                    For example, given the target properties:
+                    +
+                        properties {
+                          a: 1
+                          b: 2
+                        }
+                    +
+                    And an update properties:
+                    +
+                        properties {
+                          a: 2
+                          b: 3
+                          c: 4
+                        }
+                    +
+                    then if the field mask is:
+                    +
+                    `properties.b,properties.c`
+                    +
+                    then the updated result will be:
+                    +
+                        properties {
+                          a: 1
+                          b: 3
+                          c: 4
+                        }
+        - name: backups
+          description: Manage backups under Dataproc Metastore services.
+          commands:
+            - name: add-iam-policy-binding
+              description: Add an IAM policy binding to a backup.
+              documentation:
+                command: |
+                    Add an IAM policy binding to a backup.
+                flag:
+                    location: |-
+                        The location of the Dataproc Metastore service.
+                        +
+                        If not specified, will use `default` metastore/location.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `backup` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `metastore/location`.
+                    member: |-
+                        The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                        `domain:domain`.
+                        +
+                        Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                        `serviceAccount:test123@example.domain.com`, or
+                        `domain:example.domain.com`.
+                        +
+                        Some resources also accept the following special values:
+                        * `allUsers` - Special identifier that represents anyone who is on the internet,
+                           with or without a Google account.
+                        * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                           authenticated with a Google account or a service account.
+                    role: |-
+                        Role name to assign to the principal. The role name is the complete path of
+                        a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                        custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
+                    service: |-
+                        The identifier of the Dataproc Metastore service
+                        +
+                        To set the `service` attribute:
+                        * provide the argument `backup` on the command line with a fully specified name;
+                        * provide the argument `--service` on the command line.
+            - name: create
+              description: Backup a service.
+              documentation:
+                command: |
+                    Backup metadata and the resource configuration of a service.
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    description: The description of this backup.
+                    location: |-
+                        The location of the Dataproc Metastore service.
+                        +
+                        If not specified, will use `default` metastore/location.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `backup` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `metastore/location`.
+                    service: |-
+                        The identifier of the Dataproc Metastore service
+                        +
+                        To set the `service` attribute:
+                        * provide the argument `backup` on the command line with a fully specified name;
+                        * provide the argument `--service` on the command line.
+            - name: delete
+              description: Delete a service backup.
+              documentation:
+                command: |
+                    Delete a backup.
+
+                    If run asynchronously with `--async`, exits after printing
+                    an operation name that can be used to poll the status of the
+                    deletion via:
+
+                      {top_command} metastore operations describe
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    location: |-
+                        The location of the Dataproc Metastore service.
+                        +
+                        If not specified, will use `default` metastore/location.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `backup` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `metastore/location`.
+                    service: |-
+                        The identifier of the Dataproc Metastore service
+                        +
+                        To set the `service` attribute:
+                        * provide the argument `backup` on the command line with a fully specified name;
+                        * provide the argument `--service` on the command line.
+            - name: describe
+              description: Describe a backup.
+              documentation:
+                command: |
+                    Describe a backup.
+
+                    Displays all details of a backup given a valid backup ID.
+                flag:
+                    location: |-
+                        The location of the Dataproc Metastore service.
+                        +
+                        If not specified, will use `default` metastore/location.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `backup` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `metastore/location`.
+                    service: |-
+                        The identifier of the Dataproc Metastore service
+                        +
+                        To set the `service` attribute:
+                        * provide the argument `backup` on the command line with a fully specified name;
+                        * provide the argument `--service` on the command line.
+            - name: get-iam-policy
+              description: Get the IAM policy for the backup.
+              documentation:
+                command: |
+                    `gcloud metastore services backups get-iam-policy` displays the IAM policy associated with the backup.
+                    If formatted as JSON, the output can be edited and used as a
+                    policy file for set-iam-policy. The output includes an "etag" field
+                    identifying the version emitted and allowing detection of
+                    concurrent policy updates. The "etag" field should be removed to be
+                    used as set-iam-policy input; see `gcloud metastore services backups set-iam-policy`
+                    for additional details.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The location of the Dataproc Metastore service.
+                        +
+                        If not specified, will use `default` metastore/location.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `backup` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `metastore/location`.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    service: |-
+                        The identifier of the Dataproc Metastore service
+                        +
+                        To set the `service` attribute:
+                        * provide the argument `backup` on the command line with a fully specified name;
+                        * provide the argument `--service` on the command line.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            - name: list
+              description: List backups under a Dataproc Metastore service.
+              documentation:
+                command: |
+                    Lists all backups under the specified Dataproc Metastore service.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The location of the Dataproc Metastore service.
+                        +
+                        If not specified, will use `default` metastore/location.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `--service` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `metastore/location`.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    service: |-
+                        ID of the service or fully qualified identifier for the service.
+                        +
+                        To set the `service` attribute:
+                        * provide the argument `--service` on the command line.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+            - name: remove-iam-policy-binding
+              description: Remove an IAM policy binding from a backup.
+              documentation:
+                command: |
+                    Remove an IAM policy binding from a backup.
+                flag:
+                    location: |-
+                        The location of the Dataproc Metastore service.
+                        +
+                        If not specified, will use `default` metastore/location.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `backup` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `metastore/location`.
+                    member: |-
+                        The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                        `domain:domain`.
+                        +
+                        Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                        `serviceAccount:test123@example.domain.com`, or
+                        `domain:example.domain.com`.
+                        +
+                        Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                        where ``UID'' is a unique identifier for the principal. Example:
+                        `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                        +
+                        Some resources also accept the following special values:
+                        * `allUsers` - Special identifier that represents anyone who is on the internet,
+                           with or without a Google account.
+                        * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                           authenticated with a Google account or a service account.
+                    role: The role to remove the principal from.
+                    service: |-
+                        The identifier of the Dataproc Metastore service
+                        +
+                        To set the `service` attribute:
+                        * provide the argument `backup` on the command line with a fully specified name;
+                        * provide the argument `--service` on the command line.
+            - name: set-iam-policy
+              description: Set the IAM policy for a backup.
+              documentation:
+                command: |
+                    Sets the IAM policy for the given backup as defined in a JSON or YAML file.
+
+                    See https://cloud.google.com/iam/docs/managing-policies for details of
+                    the policy file format and contents.
+                flag:
+                    location: |-
+                        The location of the Dataproc Metastore service.
+                        +
+                        If not specified, will use `default` metastore/location.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `backup` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `metastore/location`.
+                    service: |-
+                        The identifier of the Dataproc Metastore service
+                        +
+                        To set the `service` attribute:
+                        * provide the argument `backup` on the command line with a fully specified name;
+                        * provide the argument `--service` on the command line.
+          documentation:
+            command: Manage backups under Dataproc Metastore services.
+        - name: create
+          description: Create a Dataproc Metastore service.
+          documentation:
+            command: |
+                Create a new Dataproc Metastore service with the given name and configurations.
+
+                If run asynchronously with `--async`, exits after printing
+                one operation name that can be used to poll the status of the
+                creation via:
+
+                  {top_command} metastore operations describe
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                autoscaling-enabled: |-
+                    A boolean flag to determine whether Dataproc Metastore autoscaling should be enabled,
+                    false if unspecified.
+                    +
+                    The default minimum and maximum scaling factors are 0.1 and 6.0, respectively.
+                    +
+                    The minimum and maximum scaling factors can be specified using --min-scaling-factor and
+                    --max-scaling-factor.
+                auxiliary-versions: |-
+                    Comma-separated list of auxiliary Hive metastore versions to deploy. Auxiliary Hive
+                    metastore versions must be less than the primary Hive metastore service's version.
+                auxiliary-versions-from-file: |-
+                    Path to a YAML file containing the auxiliary versions configuration for
+                    Dataproc Metastore instance. The file should contain a unique auxiliary service name and
+                    auxiliary version that is lower than the primary service version. The primary version's
+                    Hive metastore configs are applied to the auxiliary version. Additional Hive metastore
+                    configs can be specified for the auxiliary version using "config_overrides". If a
+                    specified config property has already been overridden in the primary Hive metastore
+                    version's configs, the auxiliary version's override takes precedence.
+                    The contents of the file should be structured as follows:
+                    +
+                    YAML:
+                    +
+                    ```
+                      - name: aux-service1
+                        version: x.y.z
+                        config_overrides:
+                          key1: value1
+                          key2: value2
+                        ...
+                      - name: aux-service2
+                        version: x.y.z
+                        config_overrides:
+                          key1: value1
+                          key2: value2
+                        ...
+                      ...
+                    ```
+                consumer-subnetworks: |-
+                    The list of subnetworks from which the service can be accessed.
+                    This can be the subnetwork's ID, fully-qualified URL, or relative name in
+                    the form `projects/{project_id}/regions/{region_id}/subnetworks/{subnetwork}`.
+                data-catalog-sync: |-
+                    A boolean flag to determine whether Dataproc Metastore metadata sync
+                    to Data Catalog should be enabled, false if unspecified.
+                    Mutually exclusive with flag `--encryption-kms-key`.
+                database-type: |-
+                    The type of database the Dataproc Metastore service will store data in. _DATABASE_TYPE_ must be one of:
+                    +
+                    *mysql*::: `MYSQL` database type is a Dataproc Metastore service backed by MySQL CloudSQL.
+                    +
+                    *spanner*::: `SPANNER` database type is a Dataproc Metastore service backed by Cloud Spanner.
+                    +
+                    :::
+                    +
+                deletion-protection: |-
+                    Flag that enables delete protection on Dataproc Metastore instance to prevent
+                    accidental deletions of the instance.
+                    Use --deletion-protection to enable.
+                enable-scheduled-backup: Enable or disable scheduled backups for the Metastore service.
+                encryption-kms-key: |-
+                    The name of the Cloud KMS key to use for customer data encryption.
+                    Cannot be changed once the service is created.
+                    Mutually exclusive with flag `--data-catalog-sync`.
+                    This can be provided as a fully-qualified URL, or a relative name in
+                    the form `projects/{project_id}/locations/{location}/keyRings/{key_ring_id}/cryptoKeys/{crypto_key_id}`.
+                endpoint-protocol: |-
+                    The protocol to use for the metastore service endpoint.
+                    If unspecified, defaults to `THRIFT`. _ENDPOINT_PROTOCOL_ must be one of:
+                    +
+                    *grpc*::: The modernized `GRPC` protocol.
+                    +
+                    *thrift*::: The legacy Apache `THRIFT` protocol.
+                    +
+                    :::
+                    +
+                hive-metastore-configs: |-
+                    A mapping of Hive metastore configuration key-value pairs to
+                    apply to the Hive metastore.
+                hive-metastore-configs-from-file: |-
+                    Path to a XML file containing a mapping of Hive metastore configuration key-value
+                    pairs to apply to the Hive metastore.
+                    +
+                    For example:
+                    +
+                      hive-site.xml
+                          <configuration>
+                            <property>
+                              <name>hive.metastore.warehouse.dir</name>
+                              <value>${test.warehouse.dir}</value>
+                              <description></description>
+                            </property>
+                          </configuration>
+                    +
+                    Use a full or relative path to a local file containing the value of hive_metastore_configs.
+                hive-metastore-version: |-
+                    The Hive metastore schema version. The supported versions of a location are listed via:
+                    +
+                      {top_command} metastore locations describe
+                    +
+                    If unspecified, the default version chosen by the server will be used.
+                instance-size: |-
+                    The instance size of the service. _INSTANCE_SIZE_ must be one of:
+                    +
+                    *extra-large*::: Extra large instance size, maps to a scaling factor of 6.0.
+                    +
+                    *extra-small*::: Extra small instance size, maps to a scaling factor of 0.1.
+                    +
+                    *large*::: Large instance size, maps to a scaling factor of 3.0.
+                    +
+                    *medium*::: Medium instance size, maps to a scaling factor of 1.0.
+                    +
+                    *small*::: Small instance size, maps to a scaling factor of 0.5.
+                    +
+                    :::
+                    +
+                kerberos-principal: |-
+                    A Kerberos principal that exists in the KDC to authenticate as. A typical principal
+                    is of the form "primary/instance@REALM", but there is no exact format.
+                keytab: |-
+                    A Kerberos keytab file that can be used to authenticate a service principal
+                    with a Kerberos Key Distribution Center. This is a Secret Manager secret version,
+                    and can be fully-qualified URL, or relative name in the form
+                    `projects/{project_id}/secrets/{secret_id}/versions/{version_id}`.
+                krb5-config: |-
+                    A Cloud Storage URI that specifies the path to a krb5.conf file. It is of the form
+                    gs://{bucket_name}/path/krb5.conf, although the file does not need to be named
+                    krb5.conf explicitly.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `service` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                maintenance-window-day: 'The day of week when the window starts, e.g., `sun`. _MAINTENANCE_WINDOW_DAY_ must be one of: *fri*, *mon*, *sat*, *sun*, *thu*, *tue*, *wed*.'
+                maintenance-window-hour: The hour of day (0-23) when the window starts.
+                max-scaling-factor: |-
+                    The maximum scaling factor allowed by the autoscaler.
+                    Can be one of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0].
+                    The default value is 6.0.
+                min-scaling-factor: |-
+                    The minimum scaling factor allowed by the autoscaler.
+                    Can be one of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0].
+                    The default value is 0.1.
+                network: |-
+                    The name of the network on which the service can be accessed.
+                    This can be the network's ID, fully-qualified URL, or relative name in
+                    the form `projects/{project_id}/global/networks/{network}`.
+                    If "network", "consumer-subnetworks" and "network-config" are unspecified,
+                    the "default" network will be used.
+                network-config-from-file: |-
+                    Path to a YAML file containing the network configuration for Dataproc Metastore instance.
+                    The contents of the file should be structured as follows:
+                    +
+                    YAML:
+                    consumers:
+                    - subnetwork: projects/{project_id}/regions/{region_id}/subnetworks/{subnetwork_id}
+                    - subnetwork: projects/{project_id}/regions/{region_id}/subnetworks/{subnetwork_id}
+                    ...
+                port: |-
+                    The TCP port on which the Metastore service will listen.
+                    If unspecified, the default port 9083 will be used.
+                release-channel: |-
+                    The release channel of the service. _RELEASE_CHANNEL_ must be one of:
+                    +
+                    *canary*::: The `CANARY` release channel contains the newest features, which may be
+                    unstable and subject to unresolved issues with no known workarounds.
+                    Services using the `CANARY` release channel are not subject to any SLAs.
+                    +
+                    *stable*::: The `STABLE` release channel contains features that are considered stable
+                    and have been validated for production use.
+                    +
+                    :::
+                    +
+                scaling-factor: |-
+                    The scaling factor of the service.
+                    Can be one of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0].
+                scheduled-backup-configs-from-file: |-
+                    Path to a JSON file containing a mapping of scheduled backup configurations key-value pairs to apply to the scheduled backup.
+                    +
+                    For example:
+                    +
+                      backup_configs.json
+                          {
+                            "enabled": true,
+                            "cron_schedule": "0 * * * *",
+                            "backup_location": "gs://example-bucket",
+                            "time_zone": "UTC"
+                          }
+                    +
+                    Use a full or relative path to a local file containing the value of scheduled_backup_configs.
+                scheduled-backup-cron: Specify the frequency of a scheduled backup of the metastore service.
+                scheduled-backup-location: Set the Cloud Storage URI to store the scheduled backups of the metastore service.
+                tags: List of tag KEY=VALUE pairs to add.
+                tier: |-
+                    The tier of the service. _TIER_ must be one of:
+                    +
+                    *developer*::: The developer tier provides limited scalability and no fault tolerance.
+                    Good for low-cost proof-of-concept.
+                    +
+                    *enterprise*::: The enterprise tier provides multi-zone high availability, and sufficient
+                    scalability for enterprise-level Dataproc Metastore workloads.
+                    +
+                    :::
+                    +
+        - name: delete
+          description: Delete one or more Dataproc Metastore services.
+          documentation:
+            command: |-
+                If run asynchronously with `--async`, exits after printing
+                one or more operation names that can be used to poll the status of the
+                deletion(s) via:
+
+                  {top_command} metastore operations describe
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    Location to which the services belongs.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `services` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+        - name: describe
+          description: Describe a Dataproc Metastore service.
+          documentation:
+            command: |
+                Describe a Dataproc Metastore service.
+
+                Displays all details of a Dataproc Metastore service given a valid service ID.
+            flag:
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `service` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+        - name: export
+          description: Export metadata from a Dataproc Metastore service.
+          commands:
+            - name: gcs
+              description: Export metadata from a Dataproc Metastore service to Google Cloud Storage.
+              documentation:
+                command: |
+                    Export metadata from a Dataproc Metastore service to Google Cloud Storage.
+
+                    If run asynchronously with `--async`, exits after printing
+                    the operation name that can be used to poll the status of the
+                    export via:
+
+                      {top_command} metastore operations describe
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    destination-folder: |-
+                        A Cloud Storage URI of a folder that metadata is exported to, in the format
+                        `gs://<bucket_name>/<path_inside_bukcet>`. A sub-folder containing
+                        exported files will be created below it.
+                    dump-type: |-
+                        The type of the database dump. If unspecified, defaults to `mysql`. _DUMP_TYPE_ must be one of:
+                        +
+                        *avro*::: Database dump contains AVRO files.
+                        +
+                        *mysql*::: Database dump is a MYSQL dump file.
+                        +
+                        :::
+                        +
+                    location: |-
+                        The location of the Dataproc Metastore service.
+                        +
+                        If not specified, will use `default` metastore/location.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `service` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `metastore/location`.
+          documentation:
+            command: Export metadata from a Dataproc Metastore service.
+        - name: get-iam-policy
+          description: Get the IAM policy for the service.
+          documentation:
+            command: |
+                `gcloud metastore services get-iam-policy` displays the IAM policy associated with the service.
+                If formatted as JSON, the output can be edited and used as a
+                policy file for set-iam-policy. The output includes an "etag" field
+                identifying the version emitted and allowing detection of
+                concurrent policy updates. The "etag" field should be removed to be
+                used as set-iam-policy input; see `gcloud metastore services set-iam-policy`
+                for additional details.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `service` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: import
+          description: Import metadata into a Dataproc Metastore service.
+          commands:
+            - name: gcs
+              description: Import metadata into a Dataproc Metastore service from Google Cloud Storage.
+              documentation:
+                command: |
+                    Import metadata into a Dataproc Metastore service from Google Cloud Storage.
+
+                    If run asynchronously with `--async`, exits after printing
+                    the operation name that can be used to poll the status of the
+                    export via:
+
+                      {top_command} metastore operations describe
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    database-dump: |-
+                        A Cloud Storage object URI that specifies a database dump from which to import metadata.
+                        It must begin with `gs://`.
+                    description: The description of this metadata import.
+                    dump-type: |-
+                        The type of the database dump;. If unspecified, defaults to `mysql`. _DUMP_TYPE_ must be one of:
+                        +
+                        *avro*::: Database dump contains AVRO files.
+                        +
+                        *mysql*::: Database dump is a MYSQL dump file.
+                        +
+                        :::
+                        +
+                    import-id: The ID of this metadata import.
+                    location: |-
+                        The location of the Dataproc Metastore service.
+                        +
+                        If not specified, will use `default` metastore/location.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `service` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `metastore/location`.
+          documentation:
+            command: Import metadata into a Dataproc Metastore service.
+        - name: list
+          description: List Dataproc Metastore services.
+          documentation:
+            command: |
+                Lists all Services under the specified project and location.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: migrations
+          description: Manage the migration to a Dataproc Metastore service.
+          commands:
+            - name: delete
+              description: Delete a migration.
+              documentation:
+                command: |
+                    Delete a migration.
+
+                    If run asynchronously with `--async`, exits after printing
+                    an operation name that can be used to poll the status of the
+                    deletion via:
+
+                      {top_command} metastore operations describe
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    location: |-
+                        The location of the Dataproc Metastore service.
+                        +
+                        If not specified, will use `default` metastore/location.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `migration` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `metastore/location`.
+                    service: |-
+                        The identifier of the Dataproc Metastore service
+                        +
+                        To set the `service` attribute:
+                        * provide the argument `migration` on the command line with a fully specified name;
+                        * provide the argument `--service` on the command line.
+            - name: describe
+              description: Describe a migration.
+              documentation:
+                command: |
+                    Describe a migration.
+
+                    Displays all details of a migration given a migration ID.
+                flag:
+                    location: |-
+                        The location of the Dataproc Metastore service.
+                        +
+                        If not specified, will use `default` metastore/location.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `migration` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `metastore/location`.
+                    service: |-
+                        The identifier of the Dataproc Metastore service
+                        +
+                        To set the `service` attribute:
+                        * provide the argument `migration` on the command line with a fully specified name;
+                        * provide the argument `--service` on the command line.
+            - name: list
+              description: List migrations for a Dataproc Metastore service.
+              documentation:
+                command: |
+                    Lists all migrations for the specified Dataproc Metastore service.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The location of the Dataproc Metastore service.
+                        +
+                        If not specified, will use `default` metastore/location.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `--service` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `metastore/location`.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    service: |-
+                        ID of the service or fully qualified identifier for the service.
+                        +
+                        To set the `service` attribute:
+                        * provide the argument `--service` on the command line.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+            - name: start
+              description: Start the migration from a Dataproc Metastore service to Lakehouse runtime catalog(s).
+              documentation:
+                command: |
+                    Start the migration from a Dataproc Metastore service to Lakehouse runtime catalog(s).
+
+                    If run asynchronously with `--async`, exits after printing
+                    the operation name that can be used to poll the status of the
+                    migration operation via:
+
+                      {top_command} metastore operations describe
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    conflict-policy: |-
+                        Policy to handle conflicts when migrating resources, defaults to SKIP
+                        if not specified. _CONFLICT_POLICY_ must be one of:
+                        +
+                        *overwrite*::: Update resources that already exist in the target catalog.
+                        +
+                        *skip*::: Skip migrating resources that already exist in the target catalog.
+                        +
+                        :::
+                        +
+                    dry-run: |-
+                        If true, performs discovery of requested resources and analysis against
+                        the target catalog to come up with a plan for each resource (e.g. Create,
+                        Update, Skip, etc.). No metadata is actually migrated.
+                    hive-catalog: |-
+                        Target catalog for migrated databases and tables.
+                        Format: "projects/{project_id_or_number}/catalogs/{catalog_id}"
+                    hive-databases: |-
+                        Comma-separated list of databases to migrate to the Hive catalog.
+                        Defaults to `*` (migrate all databases). Note: If Iceberg tables exist
+                        in these databases, they will only be migrated if `--iceberg-catalog`
+                        is also specified.
+                    iceberg-catalog: |-
+                        Target catalog for migrated Iceberg metadata.
+                        Format: "projects/{project_id_or_number}/catalogs/{catalog_id}"
+                    iceberg-namespaces: |-
+                        Comma-separated list of namespaces to migrate to the Iceberg REST
+                        catalog. Defaults to `*` (migrate all namespaces). Note: If Hive
+                        tables exist in these namespaces, they will only be migrated if
+                        `--hive-catalog` is also specified.
+                    location: |-
+                        The location of the Dataproc Metastore service.
+                        +
+                        If not specified, will use `default` metastore/location.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `service` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `metastore/location`.
+                    migration-execution-id: |-
+                        ID to use for the migration execution, which will become the
+                        final component of the migration execution's resource name. If not
+                        specified, a UUID will be generated.
+                        +
+                        This value must be between 2 and 63 characters long inclusive, begin with a
+                        letter, end with a letter or number, and valid characters are [a-z0-9-].
+                    mode: |-
+                        Execution mode of the migration. _MODE_ must be (only one value is supported):
+                        +
+                        *backfill*::: Performs the metadata migration of requested resources. The migration
+                        completes once the backfill is finished.
+                        +
+                        :::
+                        +
+                    report-path: |-
+                        Cloud Storage path where the backfill / dry run
+                        report should be written. If not provided, the report will be generated
+                        in the service's artifacts bucket. Format: "gs://path/to/folder".
+          documentation:
+            command: Manage the migration to a Dataproc Metastore service.
+        - name: move-table-to-database
+          description: Move table to another database.
+          documentation:
+            command: |
+                Move table to another database from a Dataproc Metastore service's underlying metadata store.
+
+                If run asynchronously with `--async`, exits after printing
+                one operation name that can be used to poll the status of the
+                creation via:
+
+                  {top_command} metastore operations describe
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                destination-db-name: The name of the database where the table should be moved.
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `service` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                source-db-name: The name of the database where the table resides.
+                table-name: The name of the table to be moved.
+        - name: query-metadata
+          description: Execute a SQL query against a Dataproc Metastore Service's metadata.
+          documentation:
+            command: Execute a SQL query against a Dataproc Metastore Service's metadata.
+            flag:
+                location: |-
+                    Location to which the service belongs.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `service` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                query: |-
+                    Use Google Standard SQL query for Cloud Spanner and MySQL query
+                    syntax for Cloud SQL. Cloud Spanner SQL is described at
+                    https://cloud.google.com/spanner/docs/query-syntax)"
+        - name: remove-iam-policy-binding
+          description: Remove an IAM policy binding from a service.
+          documentation:
+            command: |
+                Remove an IAM policy binding from a service.
+            flag:
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `service` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                member: |-
+                    The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                    where ``UID'' is a unique identifier for the principal. Example:
+                    `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: The role to remove the principal from.
+        - name: restore
+          description: Restore a Dataproc Metastore service.
+          documentation:
+            command: |
+                Restore a Dataproc Metastore service from the given backup or backup-location
+
+                If run asynchronously with `--async`, exits after printing
+                an operation name that can be used to poll the status of the
+                creation via:
+
+                  {top_command} metastore operations describe
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                backup: |-
+                    The backup resource to restore from.
+                    This can be the backup's ID, fully-qualified URL, or relative name in the form
+                    `projects/{project_id}/locations/{location_id}/services/{service_id}/backups/{backup_id}`.
+                backup-location: |-
+                    The location of the backup artifacts to restore from.
+                    This should be a Cloud Storage URI, contains backup avro files under "avro/",
+                    backup_metastore.json and service.json, in the form `gs://<path_to_backup>`.
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `service` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                restore-type: |-
+                    The type of restore to perform. _RESTORE_TYPE_ must be one of:
+                    +
+                    *full*::: The service's metadata and configuration are restored.
+                    +
+                    *metadata-only*::: Only the service's metadata is restored.
+                    +
+                    :::
+                    +
+        - name: set-iam-policy
+          description: Set the IAM policy for the service.
+          documentation:
+            command: |
+                Sets the IAM policy for the given service as defined in a JSON or YAML file.
+
+                See https://cloud.google.com/iam/docs/managing-policies for details of
+                the policy file format and contents.
+            flag:
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `service` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+        - name: update
+          description: Update a Dataproc Metastore service.
+          documentation:
+            command: |
+                Update the metadata and/or configuration parameters of a Dataproc Metastore service.
+
+                If run asynchronously with `--async`, exits after printing
+                one operation name that can be used to poll the status of the
+                update via:
+
+                  {top_command} metastore operations describe
+            flag:
+                add-auxiliary-versions: |-
+                    Comma-separated list of auxiliary Hive metastore versions to deploy.
+                    Auxiliary Hive metastore versions must be less than the primary Hive metastore
+                    service's version.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                autoscaling-enabled: |-
+                    A boolean flag to determine whether Dataproc Metastore autoscaling should be enabled,
+                    false if unspecified.
+                    +
+                    The default minimum and maximum scaling factors are 0.1 and 6.0, respectively.
+                    +
+                    The minimum and maximum scaling factors can be specified using --min-scaling-factor and
+                    --max-scaling-factor.
+                clear-auxiliary-versions: |-
+                    Clears the existing auxiliary services attached to the primary Hive metastore
+                    services. If --add-auxiliary-versions is also specified, --clear-auxiliary-versions
+                    is applied first.
+                clear-hive-metastore-configs: |-
+                    clear existing Hive metastore configurations. If --update-hive-metastore-configs
+                    is also specified, then --clear-hive-metastore-configs is applied first.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                data-catalog-sync: |-
+                    Boolean flag to determine whether or not Dataproc Metastore metadata sync to Data Catalog
+                    is enabled, false if unspecified.
+                    Mutually exclusive with flag `--encryption-kms-key`.
+                    Cannot be updated if the service uses customer-managed encryption keys.
+                deletion-protection: |-
+                    Flag that enables delete protection on Dataproc Metastore instance to prevent
+                    accidental deletions of the instance.
+                    Use --deletion-protection to enable and --no-deletion-protection to disable.
+                enable-scheduled-backup: Enable or disable scheduled backups for the Metastore service.
+                endpoint-protocol: |-
+                    The protocol to use for the metastore service endpoint. _ENDPOINT_PROTOCOL_ must be one of:
+                    +
+                    *grpc*::: The modernized `GRPC` protocol.
+                    +
+                    *thrift*::: The legacy Apache `THRIFT` protocol.
+                    +
+                    :::
+                    +
+                instance-size: |-
+                    The instance size of the service. _INSTANCE_SIZE_ must be one of:
+                    +
+                    *extra-large*::: Extra large instance size, maps to a scaling factor of 6.0.
+                    +
+                    *extra-small*::: Extra small instance size, maps to a scaling factor of 0.1.
+                    +
+                    *large*::: Large instance size, maps to a scaling factor of 3.0.
+                    +
+                    *medium*::: Medium instance size, maps to a scaling factor of 1.0.
+                    +
+                    *small*::: Small instance size, maps to a scaling factor of 0.5.
+                    +
+                    :::
+                    +
+                kerberos-principal: |-
+                    A Kerberos principal that exists in the KDC to authenticate as. A typical principal
+                    is of the form "primary/instance@REALM", but there is no exact format.
+                keytab: |-
+                    A Kerberos keytab file that can be used to authenticate a service principal
+                    with a Kerberos Key Distribution Center. This is a Secret Manager secret version,
+                    and can be fully-qualified URL, or relative name in the form
+                    `projects/{project_id}/secrets/{secret_id}/versions/{version_id}`.
+                krb5-config: |-
+                    A Cloud Storage URI that specifies the path to a krb5.conf file. It is of the form
+                    gs://{bucket_name}/path/krb5.conf, although the file does not need to be named
+                    krb5.conf explicitly.
+                location: |-
+                    The location of the Dataproc Metastore service.
+                    +
+                    If not specified, will use `default` metastore/location.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `service` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `metastore/location`.
+                maintenance-window-day: 'The day of week when the window starts, e.g., `sun`. _MAINTENANCE_WINDOW_DAY_ must be one of: *fri*, *mon*, *sat*, *sun*, *thu*, *tue*, *wed*.'
+                maintenance-window-hour: The hour of day (0-23) when the window starts.
+                max-scaling-factor: |-
+                    The maximum scaling factor allowed by the autoscaler.
+                    Can be one of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0].
+                    The default value is 6.0.
+                min-scaling-factor: |-
+                    The minimum scaling factor allowed by the autoscaler.
+                    Can be one of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0].
+                    The default value is 0.1.
+                port: The TCP port on which the Metastore service will listen.
+                remove-hive-metastore-configs: |-
+                    Comma-separated list of configuration keys to remove with the form
+                    "KEY1, KEY2". If a label does not exist it is silently ignored. If
+                    --update-hive-metastore-configs is also specified, then
+                    --remove-hive-metastore-configs is applied first.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                scaling-factor: |-
+                    The scaling factor of the service.
+                    Can be one of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0].
+                scheduled-backup-configs-from-file: |-
+                    Path to a JSON file containing a mapping of scheduled backup configurations key-value pairs to apply to the scheduled backup.
+                    +
+                    For example:
+                    +
+                      backup_configs.json
+                          {
+                            "enabled": true,
+                            "cron_schedule": "0 * * * *",
+                            "backup_location": "gs://example-bucket",
+                            "time_zone": "UTC"
+                          }
+                    +
+                    Use a full or relative path to a local file containing the value of scheduled_backup_configs.
+                scheduled-backup-cron: Specify the frequency of a scheduled backup of the metastore service.
+                scheduled-backup-location: Set the Cloud Storage URI to store the scheduled backups of the metastore service.
+                tier: |-
+                    The tier of the service. _TIER_ must be one of:
+                    +
+                    *developer*::: The developer tier provides limited scalability and no fault tolerance.
+                    Good for low-cost proof-of-concept.
+                    +
+                    *enterprise*::: The enterprise tier provides multi-zone high availability, and sufficient
+                    scalability for enterprise-level Dataproc Metastore workloads.
+                    +
+                    :::
+                    +
+                update-auxiliary-versions-from-file: |-
+                    Path to a YAML file containing the auxiliary versions configuration for
+                    Dataproc Metastore instance. The file should contain a unique auxiliary service name and
+                    auxiliary version that is lower than the primary service version. The primary version's
+                    Hive metastore configs are applied to the auxiliary version. Additional Hive metastore
+                    configs can be specified for the auxiliary version using "config_overrides". If a
+                    specified config property has already been overridden in the primary Hive metastore
+                    version's configs, the auxiliary version's override takes precedence.
+                    The contents of the file should be structured as follows:
+                    +
+                    YAML:
+                    +
+                    ```
+                      - name: aux-service1
+                        version: x.y.z
+                        config_overrides:
+                          key1: value1
+                          key2: value2
+                        ...
+                      - name: aux-service2
+                        version: x.y.z
+                        config_overrides:
+                          key1: value1
+                          key2: value2
+                        ...
+                      ...
+                    ```
+                update-hive-metastore-configs: |-
+                    Comma-separated list of Hive metastore configurations. Each configuration has
+                    the form "NAME=VALUE".
+                update-hive-metastore-configs-from-file: |-
+                    Path to a XML file containing a mapping of Hive metastore configuration key-value
+                    pairs to apply to the Hive metastore.
+                    +
+                    For example:
+                    +
+                      hive-site.xml
+                          <configuration>
+                            <property>
+                              <name>hive.metastore.warehouse.dir</name>
+                              <value>${test.warehouse.dir}</value>
+                              <description></description>
+                            </property>
+                          </configuration>
+                    +
+                    Use a full or relative path to a local file containing the value of update_hive_metastore_configs.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: Manage Dataproc Metastore services.
+documentation:
+    command: Manage Dataproc Metastore resources.

@@ -1,0 +1,268 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: components
+description: List, install, update, or remove Google Cloud CLI components.
+commands:
+    - name: copy-bundled-python
+      description: Make a temporary copy of bundled Python installation.
+      documentation:
+        command: |-
+            Also print its location.
+
+            If the Python installation used to execute this command is *not* bundled, do
+            not make a copy. Instead, print the location of the current Python
+            installation.
+    - name: install
+      description: Install one or more Google Cloud CLI components.
+      documentation:
+        command: |
+            Ensure that each of the specified components (as well as any dependent
+            components) is installed on the local workstation.  Components are installed
+            without performing any upgrades to your existing CLI installation.  All
+            components are installed at the current version of your CLI.
+
+            Components that are available for installation can be viewed by
+            running:
+
+              $ gcloud components list
+
+            Installing a given component will also install all components on which
+            it depends.  The command lists all components it is about to install,
+            and asks for confirmation before proceeding.
+
+            ``gcloud components install'' installs components from the version of the Google Cloud
+            CLI you currently have installed.  You can see your current version by
+            running:
+
+              $ {top_command} version
+
+            If you want to update your Google Cloud CLI installation to the latest
+            available version, use:
+
+              $ gcloud components update
+    - name: list
+      description: List the status of all Google Cloud CLI components.
+      documentation:
+        command: |-
+            This command lists all the available components in the Google Cloud CLI. For
+            each component, the command lists the following information:
+
+            * Status on your local workstation: not installed, installed (and
+              up to date), and update available (installed, but not up to date)
+            * Name of the component (a description)
+            * ID of the component (used to refer to the component in other
+              [gcloud components] commands)
+            * Size of the component
+
+            ## EXAMPLES
+            To list the status of all Google Cloud CLI components, run:
+
+              $ gcloud components list
+
+            To show the currently installed version (if any) and the latest available
+            version of each component, run:
+
+              $ gcloud components list --show-versions
+        flag:
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            only-local-state: Only show locally installed components.
+            show-platform: Show operating system and architecture of all components
+            show-versions: Show installed and available versions of all components.
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+    - name: post-process
+      description: Performs any necessary post installation steps.
+      documentation:
+        command: Performs any necessary post installation steps.
+    - name: reinstall
+      description: Reinstall the Google Cloud CLI with the same components you have now.
+      documentation:
+        command: |-
+            If your Google Cloud CLI installation becomes corrupt, this command attempts
+            to fix it by downloading the latest version of the Google Cloud CLI and
+            reinstalling it. This will replace your existing installation with a fresh
+            one.  The command is the equivalent of deleting your current installation,
+            downloading a fresh copy of the gcloud CLI, and installing in the same
+            location.
+
+            ## EXAMPLES
+            To reinstall all components you have installed, run:
+
+              $ gcloud components reinstall
+    - name: remove
+      description: Remove one or more installed components.
+      documentation:
+        command: |
+            Uninstall all listed components, as well as all components that
+            directly or indirectly depend on them.
+
+            The command lists all components it is about to remove, and asks for
+            confirmation before proceeding.
+    - name: repositories
+      description: Manage additional component repositories for Trusted Tester programs.
+      commands:
+        - name: add
+          description: Add a new Trusted Tester component repository.
+          documentation:
+            command: |
+                Add a new Trusted Tester component repository to the list of
+                repositories used by the component manager.  This will allow you to
+                install and update components found in this repository.
+
+                If you are participating in a Trusted Tester program, you will be
+                instructed on the location of repositories with additional versions of
+                one or more Google Cloud CLI components.
+        - name: list
+          description: List any Trusted Tester component repositories you have registered.
+          documentation:
+            command: |4
+                List all Trusted Tester component repositories that are registered
+                with the component manager.  If you have additional repositories, the
+                component manager will look at them to discover additional components
+                to install, or different versions of existing components that are
+                available.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: remove
+          description: Remove a registered Trusted Test component repository.
+          documentation:
+            command: |
+                Remove a registered Trusted Tester component repository from the list
+                of repositories used by the component manager.  After removing a
+                repository, you can run:
+                  $ gcloud components update
+                to revert back to the standard version of any components that were
+                installed from that repository.
+            flag:
+                all: Remove all registered repositories.
+      documentation:
+        command: |
+            List, add, and remove component repositories for Trusted Tester
+            programs.  If you are not participating in a Trusted Tester program,
+            these commands are not necessary for updating your Google Cloud CLI
+            installation.
+
+            If you are participating in a Trusted Tester program, you will be
+            instructed on the location of repositories that you should add.
+            These commands allow you to manage the set of repositories you have
+            registered.
+
+            Once you have a repository registered, the component manager will use
+            that location to locate new Google Cloud CLI components that are
+            available, or possibly different versions of existing components that
+            can be installed.
+
+            If you want to revert to a standard version of the Google Cloud CLI at
+            any time, you may remove all repositories and then run:
+
+              $ gcloud components update
+
+            to revert to a standard installation.
+    - name: restore
+      description: '*(DEPRECATED)*  Restore the Google Cloud CLI installation to its state before a reinstall.'
+      documentation:
+        command: |-
+            *(DEPRECATED)*  Restore the Google Cloud CLI installation to its state before a reinstall.
+
+            Starting with release 473.0.0, the Google Cloud CLI updates in place instead of making a backup copy of the installation directory when running `gcloud components update`, `install`, and `remove` commands (this reduces the time taken by those operations). Consequently, this command has no backup to restore in those cases. Instead, to restore your installation to a previous version, run `gcloud components update --version=<previous_version>`, or install the previous version directly from https://cloud.google.com/sdk/docs/install.
+
+            This is an undo operation, which restores the Google Cloud CLI installation on
+            the local workstation to the state it was in just before the most recent
+            `gcloud components reinstall` command. A `restore` command does not undo a
+            previous `restore` command.
+
+            ## EXAMPLES
+            To restore the Google Cloud CLI installation to its state before reinstalling,
+            run:
+
+              $ gcloud components restore
+    - name: update
+      description: Update all of your installed components to the latest version.
+      documentation:
+        command: |4
+            Ensure that the latest version of all installed components is installed on the
+            local workstation.
+
+            The command lists all components it is about to update, and asks for
+            confirmation before proceeding.
+
+            By default, this command will update all components to their latest
+            version. This can be configured by using the `--version` flag to
+            choose a specific version to update to. This version may also be a
+            version older than the one that is currently installed, thus allowing
+            you to downgrade your Google Cloud CLI installation.
+
+            You can see your current Google Cloud CLI version by running:
+
+              $ {top_command} version
+
+            To see the latest version of the Google Cloud CLI, run:
+
+              $ gcloud components list
+
+            If you run this command without the `--version` flag and you already
+            have the latest version installed, no update will be performed.
+    - name: update-macos-python
+      description: Updates managed Python installation on macOS.
+      documentation:
+        command: Updates managed Python installation on macOS.
+documentation:
+    command: |-
+        The gcloud components command group lets you control which tools are installed
+        in the Google Cloud CLI. It can be used to install, update and remove
+        components of the Google Cloud CLI, ensuring a lean, up-to-date installation.
+
+        gcloud components regularly checks whether updates are available for the
+        tools you already have installed, and gives you the opportunity to upgrade to
+        the latest version.
+
+        Certain components have dependencies. gcloud components will install any dependencies,
+        and during removal, any dependant components will be uninstalled
+        automatically.
+
+        ## EXAMPLES
+
+        To see all available components:
+
+          $ gcloud components list
+
+        To install a component you don't have:
+
+          $ gcloud components install COMPONENT
+
+        To remove a component you no longer need:
+
+          $ gcloud components remove COMPONENT
+
+        To update all components you have to their latest version:
+
+          $ gcloud components update
+
+        To update all installed components to version 1.2.3:
+
+          $ gcloud components update --version 1.2.3

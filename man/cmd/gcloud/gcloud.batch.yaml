@@ -1,0 +1,340 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: batch
+description: Manage Batch resources.
+commands:
+    - name: jobs
+      description: Manage Batch job resources.
+      commands:
+        - name: cancel
+          description: Cancel a job.
+          documentation:
+            command: |-
+                This command can fail for the following reasons:
+                * The job specified does not exist.
+                * The active account does not have permission to cancel the given job.
+
+                ## EXAMPLES
+
+                To cancel the job with name
+                `projects/foo/locations/us-central1/jobs/bar`, run:
+
+                  $ gcloud batch jobs cancel projects/foo/locations/us-central1/jobs/bar
+            flag:
+                location: |-
+                    Google Cloud location for the job.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `JOB` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `batch/location`.
+        - name: delete
+          description: Delete a job.
+          documentation:
+            command: |-
+                This command can fail for the following reasons:
+                * The job specified does not exist.
+                * The active account does not have permission to delete the given job.
+
+                ## EXAMPLES
+
+                To delete the job with name
+                `projects/foo/locations/us-central1/jobs/bar`, run:
+
+                  $ gcloud batch jobs delete projects/foo/locations/us-central1/jobs/bar
+            flag:
+                location: |-
+                    Google Cloud location for the job.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `JOB` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `batch/location`.
+        - name: describe
+          description: Show details of a job.
+          documentation:
+            command: |-
+                This command can fail for the following reasons:
+                * The job specified does not exist.
+                * The active account does not have permission to access the given job.
+
+                ## EXAMPLES
+
+                To print details of the job with name
+                `projects/foo/locations/us-central1/jobs/bar`, run:
+
+                  $ gcloud batch jobs describe projects/foo/locations/us-central1/jobs/bar
+            flag:
+                location: |-
+                    Google Cloud location for the job.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `JOB` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `batch/location`.
+        - name: list
+          description: List jobs for a specified Batch project/location.
+          documentation:
+            command: |-
+                This command can fail for the following reasons:
+                * The project/location specified do not exist.
+                * The active account does not have permission to access the given
+                project/location.
+
+                ## EXAMPLES
+                To print all the jobs under all available locations for the default project,
+                run:
+
+                  $ gcloud batch jobs list
+
+                To print all the jobs under projects/location
+                `projects/foo/locations/us-central1`, run:
+
+                  $ gcloud batch jobs list --project=foo --location=us-central1
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * set the property `batch/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: submit
+          description: Submit a Batch job.
+          documentation:
+            command: |-
+                This command creates and submits a Batch job. After you create and
+                submit the job, Batch automatically queues, schedules, and executes it.
+
+                ## EXAMPLES
+
+                To submit a job with a sample JSON configuration file (config.json) and name
+                `projects/foo/locations/us-central1/jobs/bar`, run:
+
+                  $ gcloud batch jobs submit projects/foo/locations/us-central1/jobs/bar --config=config.json
+
+                To submit a job with a sample YAML configuration file (config.yaml) and
+                name projects/foo/locations/us-central1/jobs/bar, run:
+
+                  $ gcloud batch jobs submit projects/foo/locations/us-central1/jobs/bar --config=config.yaml
+
+                To submit a job through stdin with a sample job configuration and name
+                `projects/foo/locations/us-central1/jobs/bar`, run:
+
+                  $ gcloud batch jobs submit projects/foo/locations/us-central1/jobs/bar --config=-
+
+                    then input json job config via stdin
+                    {
+                      job config
+                    }
+
+                To submit a job through HereDoc with a sample job configuration and name
+                `projects/foo/locations/us-central1/jobs/bar`, run:
+
+                  $ gcloud batch jobs submit projects/foo/locations/us-central1/jobs/bar --config=- << EOF
+
+                    {
+                      job config
+                    }
+                    EOF
+
+                For details about how to define a job's configuration using JSON, see the
+                projects.locations.jobs resource in the Batch API Reference.
+                If you want to define a job's configuration using YAML, convert the JSON
+                syntax to YAML.
+            flag:
+                config: |-
+                    The file path of the job config file in either JSON or YAML format.
+                            It also supports direct input from stdin with '-' or HereDoc
+                            (in shells with HereDoc support like Bash) with '- <<DELIMITER'.
+                    +
+                    Use a full or relative path to a local file containing the value of config.
+                container-commands-file: |-
+                    Overrides the `CMD` specified in the container. If there is an
+                          ENTRYPOINT (either in the container image or with the entrypoint field
+                          below) then commands are appended as arguments to the ENTRYPOINT.
+                container-entrypoint: Overrides the `ENTRYPOINT` specified in the container.
+                container-image-uri: The URI to pull the container image from.
+                job-prefix: |-
+                    Specify the job prefix. A job ID in the format of
+                          job prefix + %Y%m%d-%H%M%S will be generated. Note that job prefix
+                          cannot be specified while JOB ID positional argument is
+                          specified.
+                location: |-
+                    Google Cloud location for the job.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `JOB` on the command line with a fully specified name;
+                    * job ID is optional and will be generated if not specified with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `batch/location`.
+                machine-type: |-
+                    Specify the Compute Engine machine type, for
+                          example, e2-standard-4. Currently only one machine type is supported.
+                network: |-
+                    The URL for the network resource.
+                            Must specify subnetwork as well if network is specified
+                no-external-ip-address: |-
+                    Required if no external public IP address
+                            is attached to the VM. If no external public IP address,
+                            additional configuration is required to allow the VM
+                            to access Google Services.
+                priority: Job priority [0-99] 0 is the lowest priority.
+                provisioning-model: |-
+                    Specify the allowed provisioning model for the compute instances. _PROVISIONING_MODEL_ must be one of:
+                    +
+                    *SPOT*::: The SPOT VM provisioning model. Ideal for fault-tolerant
+                                workloads that can withstand preemption.
+                    *STANDARD*::: The STANDARD VM provisioning model
+                    :::
+                    +
+                script-file-path: |-
+                    Path to script file to run as first runnable in task spec.
+                            File path should be a valid path on the instance volume.
+                script-text: Text to run as first runnable in task spec.
+                subnetwork: |-
+                    The URL for the subnetwork resource.
+                            Must specify network as well if subnetwork is specified
+      documentation:
+        command: |4
+            The gcloud batch jobs command group lets you submit, describe, list and delete
+            Batch jobs.
+
+            With Batch, you can utilize the fully managed service to schedule, queue, and
+            execute batch jobs on Google's infrastructure.
+
+            For more information about Batch, see the
+            [Batch overview](https://cloud.google.com/batch)
+            and the
+            [Batch documentation](https://cloud.google.com/batch/docs/).
+    - name: tasks
+      description: Manage Batch task resources.
+      commands:
+        - name: describe
+          description: Show details of a task.
+          documentation:
+            command: |-
+                This command can fail for the following reasons:
+                * The task specified does not exist.
+                * The active account does not have permission to access the given task.
+
+                ## EXAMPLES
+
+                To print details of the task with name
+                `projects/foo/locations/us-central1/jobs/bar/taskGroups/group0/tasks/0`, run:
+
+                  $ gcloud batch tasks describe
+                  projects/foo/locations/us-central1/jobs/bar/taskGroups/group0/tasks/0
+            flag:
+                job: |-
+                    The job ID for the task.
+                    +
+                    To set the `job` attribute:
+                    * provide the argument `TASK` on the command line with a fully specified name;
+                    * provide the argument `--job` on the command line.
+                location: |-
+                    Google Cloud location for the task.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `TASK` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `batch/location`.
+                task-group: |-
+                    The task_group ID for the task.
+                    +
+                    To set the `task_group` attribute:
+                    * provide the argument `TASK` on the command line with a fully specified name;
+                    * provide the argument `--task_group` on the command line.
+        - name: list
+          description: List tasks for a specified Batch job.
+          documentation:
+            command: |-
+                Currently, since Batch only supports one taskGroup, group0, the command
+                takes --job as the required argument and will list all tasks
+                in group0 of the job.
+
+                This command can fail for the following reasons:
+                * The job specified does not exist.
+                * The active account does not have permission to access the given job
+
+                ## EXAMPLES
+
+                To print all tasks in the job with name
+                `projects/foo/locations/us-central1/jobs/bar`, run:
+
+                  $ gcloud batch tasks list --job projects/foo/locations/us-central1/jobs/bar
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                job: |-
+                    ID of the job or fully qualified identifier for the job.
+                    +
+                    To set the `job` attribute:
+                    * provide the argument `--job` on the command line.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    Google Cloud location for the job.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--job` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `batch/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+      documentation:
+        command: |4
+            The gcloud batch tasks command group lets you describe and list Batch tasks.
+
+            With Batch, you can utilize the fully managed service to schedule, queue, and
+            execute batch jobs on Google's infrastructure.
+
+            For more information about Batch, see the
+            [Batch overview](https://cloud.google.com/batch)
+            and the
+            [Batch documentation](https://cloud.google.com/batch/docs/).
+documentation:
+    command: |4
+        The gcloud batch command group lets you submit Batch jobs and manipulate Batch jobs and tasks.
+
+        With Batch, you can utilize the fully managed service to schedule, queue, and
+        execute batch jobs on Google's infrastructure.
+
+        For more information about Batch, see the
+        [Batch overview](https://cloud.google.com/batch)
+        and the
+        [Batch documentation](https://cloud.google.com/batch/docs/).

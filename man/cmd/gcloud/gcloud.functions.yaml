@@ -1,0 +1,823 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: functions
+description: Manage Google Cloud Functions.
+commands:
+    - name: add-iam-policy-binding
+      description: Adds an IAM policy binding for a Google Cloud Function.
+      documentation:
+        command: Adds an IAM policy binding for a Google Cloud Function.
+        flag:
+            member: |-
+                The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                `domain:domain`.
+                +
+                Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                `serviceAccount:test123@example.domain.com`, or
+                `domain:example.domain.com`.
+                +
+                Some resources also accept the following special values:
+                * `allUsers` - Special identifier that represents anyone who is on the internet,
+                   with or without a Google account.
+                * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                   authenticated with a Google account or a service account.
+            region: |-
+                The Cloud region for the function. Overrides the default `functions/region` property value for this command invocation.
+                +
+                To set the `region` attribute:
+                * provide the argument `NAME` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `functions/region`.
+            role: |-
+                Role name to assign to the principal. The role name is the complete path of
+                a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
+    - name: add-invoker-policy-binding
+      description: Adds an invoker binding to the IAM policy of a Google Cloud Function.
+      documentation:
+        command: |
+            Adds an invoker role IAM policy binding that allows the specified member
+            to invoke the specified function.
+
+            For Cloud Functions (1st gen), this adds the Cloud Functions Invoker
+            binding to the IAM policy of the specified function.
+
+            For Cloud Functions (2nd gen), this adds the Cloud Run Invoker binding to
+            the IAM policy of the specified function's underlying Cloud Run service.
+        flag:
+            member: |-
+                The principal to add to the IAM policy. Should be of the form `user|group|serviceAccount:email` or
+                `domain:domain`.
+                +
+                Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                `serviceAccount:test123@example.domain.com`, or
+                `domain:example.domain.com`.
+                +
+                Some resources also accept the following special values:
+                * `allUsers` - Special identifier that represents anyone who is on the internet,
+                   with or without a Google account.
+                * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                   authenticated with a Google account or a service account.
+            region: |-
+                The Cloud region for the function. Overrides the default `functions/region` property value for this command invocation.
+                +
+                To set the `region` attribute:
+                * provide the argument `NAME` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `functions/region`.
+    - name: call
+      description: Triggers execution of a Google Cloud Function.
+      documentation:
+        command: Triggers execution of a Google Cloud Function.
+        flag:
+            cloud-event: |-
+                JSON encoded string with a CloudEvent in structured content mode.
+                +
+                Mutually exclusive with --data flag.
+                +
+                Use for Cloud Functions 2nd Gen CloudEvent functions. The CloudEvent
+                object will be sent to your function as a binary content mode message with
+                the top-level 'data' field set as the HTTP body and all other JSON fields
+                sent as HTTP headers.
+            data: JSON string with data that will be passed to the function.
+            region: |-
+                The Cloud region for the function. Overrides the default `functions/region` property value for this command invocation.
+                +
+                To set the `region` attribute:
+                * provide the argument `NAME` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `functions/region`.
+    - name: delete
+      description: Delete a Google Cloud Function.
+      documentation:
+        command: Delete a Google Cloud Function.
+        flag:
+            region: |-
+                The Cloud region for the function. Overrides the default `functions/region` property value for this command invocation.
+                +
+                To set the `region` attribute:
+                * provide the argument `NAME` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `functions/region`.
+    - name: deploy
+      description: Create or update a Google Cloud Function.
+      documentation:
+        command: Create or update a Google Cloud Function.
+        flag:
+            allow-unauthenticated: If set, makes this a public function. This will allow all callers, without checking authentication. Use *--allow-unauthenticated* to enable and *--no-allow-unauthenticated* to disable.
+            binary-authorization: |-
+                Name of the Binary Authorization policy that the function image should
+                be checked against when deploying to Cloud Run.
+                +
+                Example: default
+                +
+                The flag is only applicable to 2nd gen functions.
+            build-env-vars-file: Path to a local YAML file with definitions for all build environment variables. All existing build environment variables will be removed before the new build environment variables are added.
+            build-service-account: |-
+                IAM service account whose credentials will be used for the build step.
+                Must be of the format projects/${PROJECT_ID}/serviceAccounts/${ACCOUNT_EMAIL_ADDRESS}.
+                +
+                If not provided, the function will use the project's default
+                service account for Cloud Build.
+            build-worker-pool: |-
+                Name of the Cloud Build private pool that should be used to build
+                the function. The format of this field is
+                `projects/${PROJECT}/locations/${LOCATION}/workerPools/${WORKERPOOL}`
+                where ${PROJECT} is the project id and ${LOCATION} is the location where
+                the worker pool is defined and ${WORKERPOOL} is the short name of the
+                worker pool.
+            clear-binary-authorization: Clears the Binary Authorization policy field.
+            clear-build-env-vars: Remove all build environment variables.
+            clear-build-service-account: Clears the build service account field.
+            clear-build-worker-pool: Clears the Cloud Build private pool field.
+            clear-docker-repository: Clears the Docker repository configuration of the function.
+            clear-env-vars: Remove all environment variables.
+            clear-kms-key: Clears the KMS crypto key used to encrypt the function.
+            clear-labels: |-
+                Remove all labels. If `--update-labels` is also specified then
+                `--clear-labels` is applied first.
+                +
+                For example, to remove all labels:
+                +
+                    $ {command} --clear-labels
+                +
+                To remove all existing labels and create two new labels,
+                ``foo'' and ``baz'':
+                +
+                    $ {command} --clear-labels --update-labels foo=bar,baz=qux
+            clear-max-instances: |-
+                Clears the maximum instances setting for the function.
+                +
+                If it's any 2nd gen function or a 1st gen HTTP function, this flag sets
+                maximum instances  to 0, which means there is no limit to maximum
+                instances. If it's an event-driven 1st gen function, this flag sets
+                maximum instances to 3000, which is the default value for 1st gen
+                functions.
+            clear-min-instances: Clears the minimum instances setting for the function.
+            clear-network: Disconnect this Cloud Function from the Direct VPC network it is connected to.
+            clear-network-tags: Clears all existing network tags from the Cloud Function.
+            clear-secrets: Remove all secret environment variables and volumes.
+            clear-vpc-connector: Clears the VPC connector field.
+            concurrency: Set the maximum number of concurrent requests allowed per container instance. Leave concurrency unspecified to receive the server default value.
+            cpu: |-
+                The number of available CPUs to set. Only valid when
+                `--memory=MEMORY` is specified.
+                +
+                Examples: .5, 2, 2.0, 2000m.
+                +
+                By default, a new function's available CPUs is determined based on its memory value.
+                +
+                When deploying an update that includes memory changes to an existing function,
+                the function's available CPUs will be recalculated based on the new memory unless this flag
+                is specified. When deploying an update that does not include memory changes to an existing function,
+                the function's "available CPUs" setting will keep its old value unless you use this flag
+                to change the setting.
+            direct-vpc-egress: 'Specify which of the outbound traffic to send through Direct VPC egress. Configuring Direct VPC network is required to use this flag. _DIRECT_VPC_EGRESS_ must be one of: *private-ranges-only*, *all*, *all-traffic*.'
+            docker-registry: |-
+                (DEPRECATED)         Docker Registry to use for storing the function's Docker images.
+                        The option `artifact-registry` is used by default.
+                +
+                        With the general transition from Container Registry to
+                        Artifact Registry, the option to specify docker registry is deprecated.
+                        All container image storage and management will automatically
+                        transition to Artifact Registry.
+                        For more information, see
+                        https://cloud.google.com/artifact-registry/docs/transition/transition-from-gcr
+                +
+                _DOCKER_REGISTRY_ must be one of: *artifact-registry*, *container-registry*.
+            docker-repository: |-
+                Sets the Docker repository to be used for storing the Cloud Function's
+                Docker images while the function is being deployed. `DOCKER_REPOSITORY`
+                must be an Artifact Registry Docker repository present in the `same`
+                project and location as the Cloud Function.
+                +
+                *Preview:* for 2nd gen functions, a Docker Artifact registry
+                repository in a different project and/or location may be used.
+                Additional requirements apply, see
+                https://cloud.google.com/functions/docs/building#image_registry
+                +
+                The repository name should match one of these patterns:
+                +
+                * `projects/${PROJECT}/locations/${LOCATION}/repositories/${REPOSITORY}`,
+                * `{LOCATION}-docker.pkg.dev/{PROJECT}/{REPOSITORY}`.
+                +
+                where `${PROJECT}` is the project, `${LOCATION}` is the location of the
+                repository and `${REPOSITORY}` is a valid repository ID.
+            egress-settings: 'Egress settings controls what traffic is diverted through the VPC Access Connector resource. By default `private-ranges-only` will be used. _EGRESS_SETTINGS_ must be one of: *private-ranges-only*, *all*.'
+            entry-point: |-
+                Name of a Google Cloud Function (as defined in source code) that will
+                be executed. Defaults to the resource name suffix (ID of the function), if
+                 not specified.
+            env-vars-file: Path to a local YAML file with definitions for all environment variables. All existing environment variables will be removed before the new environment variables are added.
+            gen2: If enabled, this command will use Cloud Functions (Second generation). If disabled with `--no-gen2`, Cloud Functions (First generation) will be used. If not specified, the value of this flag will be taken from the `functions/gen2` configuration property. If the `functions/gen2` configuration property is not set, defaults to looking up the given function and using its generation.
+            ignore-file: Override the .gcloudignore file in the source directory and use the specified file instead. By default, the source directory is your current directory. Note that it could be changed by the --source flag, in which case your .gcloudignore file will be searched in the overridden directory.  For example, `--ignore-file=.mygcloudignore` combined with `--source=./mydir` would point to `./mydir/.mygcloudignore`
+            ingress-settings: 'Ingress settings controls what traffic can reach the function. By default `all` will be used. _INGRESS_SETTINGS_ must be one of: *all*, *internal-only*, *internal-and-gclb*.'
+            kms-key: |-
+                Sets the user managed KMS crypto key used to encrypt the Cloud Function
+                and its resources.
+                +
+                The KMS crypto key name should match the pattern
+                `projects/${PROJECT}/locations/${LOCATION}/keyRings/${KEYRING}/cryptoKeys/${CRYPTOKEY}`
+                where ${PROJECT} is the project, ${LOCATION} is the location of the key
+                ring, and ${KEYRING} is the key ring that contains the ${CRYPTOKEY}
+                crypto key.
+                +
+                If this flag is set, then a Docker repository created in Artifact
+                Registry must be specified using the `--docker-repository` flag and the
+                repository must be encrypted using the `same` KMS key.
+            max-instances: |-
+                Sets the maximum number of instances for the function. A function
+                execution that would exceed max-instances times out.
+            memory: |-
+                Limit on the amount of memory the function can use.
+                +
+                Allowed values for v1 are: 128MB, 256MB, 512MB, 1024MB, 2048MB, 4096MB,
+                and 8192MB.
+                +
+                Allowed values for GCF 2nd gen are in the format: <number><unit> with allowed units
+                of "k", "M", "G", "Ki", "Mi", "Gi". Ending 'b' or 'B' is allowed, but both are
+                interpreted as bytes as opposed to bits.
+                +
+                Examples: 1000000K, 1000000Ki, 256Mb, 512M, 1024Mi, 2G, 4Gi.
+                +
+                By default, a new function is limited to 256MB of memory. When
+                deploying an update to an existing function, the function keeps its old
+                memory limit unless you specify this flag.
+            min-instances: |-
+                Sets the minimum number of instances for the function. This is helpful
+                for reducing cold start times. Defaults to zero.
+            network: The VPC network that the Cloud Function will be able to send traffic to. If --subnet is also specified, subnet must be a subnetwork of the network specified by this --network flag. To clear existing VPC network settings, use --clear-network.
+            network-tags: Applies the given network tags (comma separated) to the Cloud Function. To clear existing tags, use --clear-network-tags.
+            region: |-
+                The Cloud region for the function. Overrides the default `functions/region` property value for this command invocation.
+                +
+                To set the `region` attribute:
+                * provide the argument `NAME` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `functions/region`.
+            remove-build-env-vars: List of build environment variables to be removed.
+            remove-env-vars: List of environment variables to be removed.
+            remove-labels: |-
+                List of label keys to remove. If a label does not exist it is
+                silently ignored. If `--update-labels` is also specified then
+                `--update-labels` is applied first.Label keys starting with `deployment` are reserved for use by deployment tools and cannot be specified manually.
+            remove-secrets: |-
+                List of secret environment variable names and secret paths to remove.
+                +
+                Existing secrets configuration of secret environment variable names and
+                secret paths not specified in this list will be preserved.
+                +
+                To remove a secret environment variable, use the name of the environment
+                variable `SECRET_ENV_VAR`.
+                +
+                To remove a file within a secret volume or the volume itself, use the
+                secret path as the key (either `/secret_path` or
+                `/mount_path:/secret_file_path`).
+            retry: If specified, then the function will be retried in case of a failure.
+            run-service-account: |-
+                The email address of the IAM service account associated with the Cloud
+                Run service for the function. The service account represents the identity
+                of the running function, and determines what permissions the function
+                has.
+                +
+                If not provided, the function will use the project's default service
+                account for Compute Engine.
+            runtime: |-
+                Runtime in which to run the function.
+                +
+                Required when deploying a new function; optional when updating
+                an existing function.
+                +
+                For a list of available runtimes, run `gcloud functions runtimes list`.
+            runtime-update-policy: |-
+                Runtime update policy for the function being deployed. The option
+                `automatic` is used by default. _RUNTIME_UPDATE_POLICY_ must be one of: *automatic*, *on-deploy*.
+            security-level: 'Security level controls whether a function''s URL supports HTTPS only or both HTTP and HTTPS. By default, `secure-always` will be used, meaning only HTTPS is supported. _SECURITY_LEVEL_ must be one of: *secure-always*, *secure-optional*.'
+            serve-all-traffic-latest-revision: If specified, latest function revision will be served all traffic.
+            service-account: |-
+                The email address of the IAM service account associated with the
+                function at runtime. The service account represents the identity of the
+                running function, and determines what permissions the function has.
+                +
+                If not provided, the function will use the project's default service
+                account for Compute Engine.
+            set-build-env-vars: List of key-value pairs to set as build environment variables. All existing build environment variables will be removed first.
+            set-env-vars: List of key-value pairs to set as environment variables. All existing environment variables will be removed first.
+            set-secrets: |-
+                List of secret environment variables and secret volumes to configure.
+                Existing secrets configuration will be overwritten.
+                +
+                You can reference a secret value referred to as `SECRET_VALUE_REF` in the
+                help text in the following ways.
+                +
+                * Use `${SECRET}:${VERSION}` if you are referencing a secret in the same
+                  project, where `${SECRET}` is the name of the secret in secret manager
+                  (not the full resource name) and `${VERSION}` is the version of the
+                  secret which is either a `positive integer` or the label `latest`.
+                  For example, use `SECRET_FOO:1` to reference version `1` of the secret
+                  `SECRET_FOO` which exists in the same project as the function.
+                +
+                * Use `projects/${PROJECT}/secrets/${SECRET}/versions/${VERSION}` or
+                  `projects/${PROJECT}/secrets/${SECRET}:${VERSION}` to reference a secret
+                  version using the full resource name, where `${PROJECT}` is either the
+                  project number (`preferred`) or the project ID of the project which
+                  contains the secret, `${SECRET}` is the name of the secret in secret
+                  manager (not the full resource name) and `${VERSION}` is the version of
+                  the secret which is either a `positive integer` or the label `latest`.
+                  For example, use `projects/1234567890/secrets/SECRET_FOO/versions/1` or
+                  `projects/project_id/secrets/SECRET_FOO/versions/1` to reference version
+                  `1` of the secret `SECRET_FOO` that exists in the project `1234567890`
+                  or `project_id` respectively.
+                  This format is useful when the secret exists in a different project.
+                +
+                To configure the secret as an environment variable, use
+                `SECRET_ENV_VAR=SECRET_VALUE_REF`. To use the value of the secret, read
+                the environment variable `SECRET_ENV_VAR` as you would normally do in the
+                function's programming language.
+                +
+                We recommend using a `numeric` version for secret environment variables
+                as any updates to the secret value are not reflected until new clones
+                start.
+                +
+                To mount the secret within a volume use `/secret_path=SECRET_VALUE_REF` or
+                `/mount_path:/secret_file_path=SECRET_VALUE_REF`. To use the value of the
+                secret, read the file at `/secret_path` as you would normally do in the
+                function's programming language.
+                +
+                For example, `/etc/secrets/secret_foo=SECRET_FOO:latest` or
+                `/etc/secrets:/secret_foo=SECRET_FOO:latest` will make the value of the
+                `latest` version of the secret `SECRET_FOO` available in a file
+                `secret_foo` under the directory `/etc/secrets`. `/etc/secrets` will be
+                considered as the `mount path` and will `not` be available for any other
+                volume.
+                +
+                We recommend referencing the `latest` version when using secret volumes so
+                that the secret's value changes are reflected immediately.
+            source: |-
+                Location of source code to deploy.
+                +
+                Location of the source can be one of the following three options:
+                +
+                * Source code in Google Cloud Storage (must be a `.zip` archive),
+                * Reference to source repository or,
+                * Local filesystem path (root directory of function source).
+                +
+                Note that, depending on your runtime type, Cloud Functions will look
+                for files with specific names for deployable functions. For Node.js,
+                these filenames are `index.js` or `function.js`. For Python, this is
+                `main.py`.
+                +
+                If you do not specify the `--source` flag:
+                +
+                * The current directory will be used for new function deployments.
+                * If the function was previously deployed using a local filesystem path,
+                then the function's source code will be updated using the current
+                directory.
+                * If the function was previously deployed using a Google Cloud Storage
+                location or a source repository, then the function's source code will not
+                be updated.
+                +
+                The value of the flag will be interpreted as a Cloud Storage location, if
+                it starts with `gs://`.
+                +
+                The value will be interpreted as a reference to a source repository, if it
+                starts with `https://`.
+                +
+                Otherwise, it will be interpreted as the local filesystem path. When
+                deploying source from the local filesystem, this command skips files
+                specified in the `.gcloudignore` file (see `gcloud topic gcloudignore` for
+                more information). If the `.gcloudignore` file doesn't exist, the command
+                will try to create it.
+                +
+                The minimal source repository URL is:
+                `https://source.developers.google.com/projects/${PROJECT}/repos/${REPO}`
+                +
+                By using the URL above, sources from the root directory of the
+                repository on the revision tagged `master` will be used.
+                +
+                If you want to deploy from a revision different from `master`, append one
+                of the following three sources to the URL:
+                +
+                * `/revisions/${REVISION}`,
+                * `/moveable-aliases/${MOVEABLE_ALIAS}`,
+                * `/fixed-aliases/${FIXED_ALIAS}`.
+                +
+                If you'd like to deploy sources from a directory different from the root,
+                you must specify a revision, a moveable alias, or a fixed alias, as above,
+                and append `/paths/${PATH_TO_SOURCES_DIRECTORY}` to the URL.
+                +
+                Overall, the URL should match the following regular expression:
+                +
+                ```
+                ^https://source\.developers\.google\.com/projects/
+                (?<accountId>[^/]+)/repos/(?<repoName>[^/]+)
+                (((/revisions/(?<commit>[^/]+))|(/moveable-aliases/(?<branch>[^/]+))|
+                (/fixed-aliases/(?<tag>[^/]+)))(/paths/(?<path>.*))?)?$
+                ```
+                +
+                An example of a validly formatted source repository URL is:
+                +
+                ```
+                https://source.developers.google.com/projects/123456789/repos/testrepo/
+                moveable-aliases/alternate-branch/paths/path-to=source
+                ```
+            stage-bucket: 'When deploying a function from a local directory, this flag''s value is the name of the Google Cloud Storage bucket in which source code will be stored. Note that if you set the `--stage-bucket` flag when deploying a function, you will need to specify `--source` or `--stage-bucket` in subsequent deployments to update your source code. To use this flag successfully, the account in use must have permissions to write to this bucket. For help granting access, refer to this guide: https://cloud.google.com/storage/docs/access-control/'
+            subnet: The VPC subnetwork that the Cloud Function will get IPs from. The subnetwork must be `/26` or larger. If --network is also specified, subnet must be a subnetwork of the network specified by the --network flag. If --network is not specified, network will be looked up from this subnetwork. To clear existing VPC network settings, use --clear-network.
+            timeout: |-
+                The function execution timeout, e.g. 30s for 30 seconds. Defaults to
+                original value for existing function or 60 seconds for new functions.
+                +
+                For GCF 1st gen functions, cannot be more than 540s.
+                +
+                For GCF 2nd gen functions, cannot be more than 3600s.
+                +
+                See $ gcloud topic datetimes for information on duration formats.
+            trigger-bucket: Google Cloud Storage bucket name. Trigger the function when an object is created or overwritten in the specified Cloud Storage bucket.
+            trigger-event: Specifies which action should trigger the function. For a list of acceptable values, call `gcloud functions event-types list`.
+            trigger-event-filters: |-
+                The Eventarc matching criteria for the trigger. The criteria can be
+                specified either as a single comma-separated argument or as multiple
+                arguments. The filters must include the ``type'' attribute, as well as any
+                other attributes that are expected for the chosen type.
+            trigger-event-filters-path-pattern: |-
+                The Eventarc matching criteria for the trigger in path pattern format.
+                The criteria can be specified as a single comma-separated argument or as
+                multiple arguments.
+                +
+                The provided attribute/value pair will be used with the
+                `match-path-pattern` operator to configure the trigger, see
+                https://cloud.google.com/eventarc/docs/reference/rest/v1/projects.locations.triggers#eventfilter
+                and https://cloud.google.com/eventarc/docs/path-patterns for more details about on
+                how to construct path patterns.
+                +
+                For example, to filter on events for Compute Engine VMs in a given zone:
+                `--trigger-event-filters-path-pattern=resourceName='/projects/*/zones/us-central1-a/instances/*'
+            trigger-http: |-
+                Function will be assigned an endpoint, which you can view by using
+                the `describe` command. Any HTTP request (of a supported type) to the
+                endpoint will trigger function execution. Supported HTTP request
+                types are: POST, PUT, GET, DELETE, and OPTIONS.
+            trigger-location: The location of the trigger, which must be a region or multi-region where the relevant events originate.
+            trigger-resource: Specifies which resource from `--trigger-event` is being observed. E.g. if `--trigger-event` is  `providers/cloud.storage/eventTypes/object.change`, `--trigger-resource` must be a bucket name. For a list of expected resources, call `gcloud functions event-types list`.
+            trigger-service-account: |-
+                The email address of the IAM service account associated with the Eventarc
+                trigger for the function. This is used for authenticated invocation.
+                +
+                If not provided, the function will use the project's default service
+                account for Compute Engine.
+            trigger-topic: Name of Pub/Sub topic. Every message published in this topic will trigger function execution with message contents passed as input data. Note that this flag does not accept the format of projects/PROJECT_ID/topics/TOPIC_ID. Use this flag to specify the final element TOPIC_ID. The PROJECT_ID will be read from the active configuration.
+            update-build-env-vars: List of key-value pairs to set as build environment variables.
+            update-env-vars: List of key-value pairs to set as environment variables.
+            update-labels: |-
+                List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                +
+                Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                +
+                Label keys starting with `deployment` are reserved for use by deployment tools and cannot be specified manually.
+            update-secrets: |-
+                List of secret environment variables and secret volumes to update.
+                Existing secrets configuration not specified in this list will be
+                preserved.
+            vpc-connector: |-
+                ID of the connector or fully qualified identifier for the connector.
+                +
+                To set the `connector` attribute:
+                * provide the argument `--vpc-connector` on the command line.
+    - name: describe
+      description: Display details of a Google Cloud Function.
+      documentation:
+        command: Display details of a Google Cloud Function.
+        flag:
+            region: |-
+                The Cloud region for the function. Overrides the default `functions/region` property value for this command invocation.
+                +
+                To set the `region` attribute:
+                * provide the argument `NAME` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `functions/region`.
+            v2: If specified, this command will use Cloud Functions v2 APIs and return the result in the v2 format (See https://cloud.google.com/functions/docs/reference/rest/v2/projects.locations.functions#Function). If not specified, 1st gen and 2nd gen functions will use v1 and v2 APIs respectively and return the result in the corresponding format (For v1 format, see https://cloud.google.com/functions/docs/reference/rest/v1/projects.locations.functions#resource:-cloudfunction). This command conflicts with `--no-gen2`. If specified with this combination, v2 APIs will be used.
+    - name: detach
+      description: Detach a Cloud Functions v2 function from its existing environment and make it a native Cloud Run function.
+      documentation:
+        command: Detach a Cloud Functions v2 function from its existing environment and make it a native Cloud Run function.
+        flag:
+            region: |-
+                The Cloud region for the function. Overrides the default `functions/region` property value for this command invocation.
+                +
+                To set the `region` attribute:
+                * provide the argument `NAME` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `functions/region`.
+    - name: event-types
+      description: List types of events that can be a trigger for a Google Cloud Function.
+      commands:
+        - name: list
+          description: List types of events that can be a trigger for a Google Cloud Function.
+          documentation:
+            command: |4
+                `gcloud functions event-types list` displays types of events that can be a trigger for a Google Cloud
+                Function.
+
+                * For an event type, `EVENT_TYPE_DEFAULT` marks whether the given event type
+                  is the default (in which case the `--trigger-event` flag may be omitted).
+                * For a resource, `RESOURCE_OPTIONAL` marks whether the resource has a
+                  corresponding default value (in which case the `--trigger-resource` flag
+                  may be omitted).
+            flag:
+                gen2: If enabled, this command will use Cloud Functions (Second generation). If disabled with `--no-gen2`, Cloud Functions (First generation) will be used. If not specified, the value of this flag will be taken from the `functions/gen2` configuration property.
+      documentation:
+        command: List types of events that can be a trigger for a Google Cloud Function.
+    - name: get-iam-policy
+      description: Get IAM policy for a Google Cloud Function.
+      documentation:
+        command: Get IAM policy for a Google Cloud Function.
+        flag:
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is determined by the
+                service if it supports paging, otherwise it is *unlimited* (no paging).
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            region: |-
+                The Cloud region for the function. Overrides the default `functions/region` property value for this command invocation.
+                +
+                To set the `region` attribute:
+                * provide the argument `NAME` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `functions/region`.
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            uri: |-
+                Print a list of resource URIs instead of the default output, and change the
+                command output to a list of URIs. If this flag is used with *--format*,
+                the formatting is applied on this URI list. To display URIs alongside other
+                keys instead, use the *uri()* transform.
+    - name: list
+      description: List Google Cloud Functions.
+      documentation:
+        command: List Google Cloud Functions.
+        flag:
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is determined by the
+                service if it supports paging, otherwise it is *unlimited* (no paging).
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            regions: Regions containing functions to list. By default, functions from the region configured in [functions/region] property are listed.
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            v2: If specified, this command will use Cloud Functions v2 APIs and return the result in the v2 format (See https://cloud.google.com/functions/docs/reference/rest/v2/projects.locations.functions#Function). If not specified, 1st gen and 2nd gen functions will use v1 and v2 APIs respectively and return the result in the corresponding format (For v1 format, see https://cloud.google.com/functions/docs/reference/rest/v1/projects.locations.functions#resource:-cloudfunction). This command conflicts with `--no-gen2`. If specified with this combination, v2 APIs will be used.
+    - name: logs
+      description: Display log entries produced by Google Cloud Functions.
+      commands:
+        - name: read
+          description: Display log entries produced by Google Cloud Functions.
+          documentation:
+            command: Display log entries produced by Google Cloud Functions.
+            flag:
+                end-time: Return only log entries which timestamps are not later than the specified time. If *--end-time* is specified but *--start-time* is not, the command returns *--limit* latest log entries which appeared before --end-time. See *$ gcloud topic datetimes* for information on time formats.
+                execution-id: Execution ID for which logs are to be displayed.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                gen2: If enabled, this command will use Cloud Functions (Second generation). If disabled with `--no-gen2`, Cloud Functions (First generation) will be used. If not specified, the value of this flag will be taken from the `functions/gen2` configuration property. If the `functions/gen2` configuration property is not set, defaults to looking up the given function and using its generation.
+                limit: Number of log entries to be fetched; must not be greater than 1000. Note that the most recent entries in the specified time range are returned, rather than the earliest.
+                min-log-level: 'Minimum level of logs to be fetched. _MIN_LOG_LEVEL_ must be one of: *debug*, *info*, *error*.'
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: Only show logs generated by functions in the region. Overrides the default *functions/region* property value for this command invocation.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                start-time: Return only log entries in which timestamps are not earlier than the specified time. If *--start-time* is not specified, a default start time of 1 week ago is assumed. See $ gcloud topic datetimes for information on time formats.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: Display log entries produced by Google Cloud Functions.
+    - name: regions
+      description: List regions available to Google Cloud Functions.
+      commands:
+        - name: list
+          description: List regions available to Google Cloud Functions.
+          documentation:
+            command: List regions available to Google Cloud Functions.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                gen2: If enabled, this command will use Cloud Functions (Second generation). If disabled with `--no-gen2`, Cloud Functions (First generation) will be used. If not specified, the value of this flag will be taken from the `functions/gen2` configuration property.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: List regions available to Google Cloud Functions.
+    - name: remove-iam-policy-binding
+      description: Removes an IAM policy binding from a Google Cloud Function.
+      documentation:
+        command: Removes an IAM policy binding from a Google Cloud Function.
+        flag:
+            member: |-
+                The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                `domain:domain`.
+                +
+                Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                `serviceAccount:test123@example.domain.com`, or
+                `domain:example.domain.com`.
+                +
+                Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                where ``UID'' is a unique identifier for the principal. Example:
+                `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                +
+                Some resources also accept the following special values:
+                * `allUsers` - Special identifier that represents anyone who is on the internet,
+                   with or without a Google account.
+                * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                   authenticated with a Google account or a service account.
+            region: |-
+                The Cloud region for the function. Overrides the default `functions/region` property value for this command invocation.
+                +
+                To set the `region` attribute:
+                * provide the argument `NAME` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `functions/region`.
+            role: The role to remove the principal from.
+    - name: remove-invoker-policy-binding
+      description: Removes an invoker binding from the IAM policy of a Google Cloud Function.
+      documentation:
+        command: |
+            Removes the invoker role IAM policy binding that allows the specified
+            member to invoke the specified function.
+
+            For Cloud Functions (1st gen), this removes the Cloud Functions Invoker
+            binding from the IAM policy of the specified function.
+
+            For Cloud Functions (2nd gen), this removes the Cloud Run Invoker binding
+            from the IAM policy of the specified function's underlying Cloud Run
+            service.
+        flag:
+            member: |-
+                The principal to remove from the IAM policy. Should be of the form `user|group|serviceAccount:email` or
+                `domain:domain`.
+                +
+                Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                `serviceAccount:test123@example.domain.com`, or
+                `domain:example.domain.com`.
+                +
+                Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                where ``UID'' is a unique identifier for the principal. Example:
+                `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                +
+                Some resources also accept the following special values:
+                * `allUsers` - Special identifier that represents anyone who is on the internet,
+                   with or without a Google account.
+                * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                   authenticated with a Google account or a service account.
+            region: |-
+                The Cloud region for the function. Overrides the default `functions/region` property value for this command invocation.
+                +
+                To set the `region` attribute:
+                * provide the argument `NAME` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `functions/region`.
+    - name: runtimes
+      description: List runtimes available to Google Cloud Functions.
+      commands:
+        - name: list
+          description: List runtimes available to Google Cloud Functions.
+          documentation:
+            command: List runtimes available to Google Cloud Functions.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: Only show runtimes within the region. Overrides the default *functions/region* property value for this command invocation.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: List runtimes available to Google Cloud Functions.
+    - name: set-iam-policy
+      description: Sets IAM policy for a Google Cloud Function.
+      documentation:
+        command: Sets IAM policy for a Google Cloud Function.
+        flag:
+            region: |-
+                The Cloud region for the function. Overrides the default `functions/region` property value for this command invocation.
+                +
+                To set the `region` attribute:
+                * provide the argument `NAME` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `functions/region`.
+    - name: upgrade
+      description: Upgrade a 1st gen Cloud Function to the Cloud Run function.
+      documentation:
+        command: Upgrade a 1st gen Cloud Function to the Cloud Run function.
+        flag:
+            abort: Undoes all steps of the upgrade process done so far. All traffic will point to the original 1st gen function copy and the 2nd gen function copy will be deleted.
+            commit: Finishes the upgrade process and permanently deletes the original 1st gen copy of the function.
+            max-instances: |-
+                Sets the maximum number of instances for the function. A function
+                execution that would exceed max-instances times out.
+            redirect-traffic: Redirects production traffic to the 2nd gen copy of the function.
+            region: |-
+                The Cloud region for the function. Overrides the default `functions/region` property value for this command invocation.
+                +
+                To set the `region` attribute:
+                * provide the argument `NAME` on the command line with a fully specified name;
+                * provide the argument `--region` on the command line;
+                * set the property `functions/region`.
+            rollback-traffic: Rolls back production traffic to the original 1st gen copy of the function. The 2nd gen copy will still be available for testing.
+            runtime: |-
+                Runtime in which to run the function.
+                +
+                Required when deploying a new function; optional when updating
+                an existing function.
+                +
+                For a list of available runtimes, run `gcloud functions runtimes list`.
+            setup-config: Sets up the function upgrade config by creating a 2nd gen copy of the function's code and configuration.
+            skip-detach: The function will not be detached when committing the upgrade to allow continued use of the Cloud Functions v2 API. You can detach the function to Cloud Run afterward https://docs.cloud.google.com/run/docs/functions/comparison#detach_your_function. This flag is only valid when used with the --commit flag.
+            trigger-service-account: |-
+                The email address of the IAM service account associated with the Eventarc
+                trigger for the function. This is used for authenticated invocation.
+                +
+                If not provided, the function will use the project's default service
+                account for Compute Engine.
+documentation:
+    command: Manage Google Cloud Functions.

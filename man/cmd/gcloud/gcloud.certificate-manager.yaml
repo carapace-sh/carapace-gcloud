@@ -1,0 +1,1158 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: certificate-manager
+description: Manage SSL certificates for your Google Cloud projects.
+commands:
+    - name: certificates
+      description: Manage Certificate Manager certificates.
+      commands:
+        - name: create
+          description: Create a certificate.
+          documentation:
+            command: |
+                Create a new certificate.
+
+                * Managed certificates can be created by supplying one or more domain names
+                  and an (optional) list of DNS authorizations for those domain names.
+                * Self-managed certificates can be created by uploading a certificate
+                  and its corresponding private key (both in PEM format).
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                certificate-file: Certificate data in PEM-encoded form. Use a full or relative path to a local file containing the value of certificate_file.
+                description: Text description of a certificate.
+                dns-authorizations: |-
+                    Name(s) of the DNS authorizations for each listed domain.
+                    +
+                    Note that each domain requires a matching authorization, and any domain that fails authorization will prevent issuance and/or renewal of the certificate.
+                    +
+                    To reference multiple DNS authorizations, provide a list of comma separated DNS authorization resource names or URLs. For example:
+                    +
+                     $ {command} --dns-authorizations=api-example-com,www-example-com
+                domains: |-
+                    Public domain name(s) to create a certificate for.
+                    +
+                    * If a DNS authorization is provided for the domain, the certificate will be validated against the DNS record you added as part of the authorization flow.
+                    * If no DNS authorization is provided, Certificate Manager will attempt to validate the domain against the serving endpoint directly.
+                    +
+                    You may list multiple, comma-separated domain names to include multiple names as Subject Alternative Names on the issued certificate.
+                issuance-config: Name of the Certificate Issuance Config to use for issuance.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                location: |-
+                    The Cloud location for the certificate.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `certificate` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+                private-key-file: Private key data in PEM-encoded form. Use a full or relative path to a local file containing the value of private_key_file.
+                scope: |-
+                    Scope of the managed certificate. This determines which services the certificate can be attached to/associated with. Defaults to `DEFAULT`. _SCOPE_ must be one of:
+                    +
+                    *all-regions*::: Certificates with scope ALL_REGIONS are currently used for Cross-region Internal Application Load Balancer only.
+                    +
+                    *client-auth*::: Certificates with scope CLIENT_AUTH are used for client authentication.
+                    +
+                    *default*::: Certificates with DEFAULT scope are used for Load Balancing and Cloud CDN.
+                    +
+                    If unsure, choose this option.
+                    +
+                    *edge-cache*::: Certificates with scope EDGE_CACHE are special-purposed certificates, scoped for use with Media Edge services only.
+                    +
+                    :::
+                    +
+                tags: |-
+                    List of tags KEY=VALUE pairs to bind.
+                    Each item must be expressed as
+                    `<tag-key-namespaced-name>=<tag-value-short-name>`.
+                    +
+                    Example: `123/environment=production,123/costCenter=marketing`
+        - name: delete
+          description: Delete a certificate.
+          documentation:
+            command: |-
+                Delete a certificate resource.
+
+                ## EXAMPLES
+
+                To delete the certificate with name simple-cert, run:
+
+                  $ gcloud certificate-manager certificates delete simple-cert
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The Cloud location for the certificate.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `certificate` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+        - name: describe
+          description: Describe an existing certificate.
+          documentation:
+            command: |
+                This command fetches and prints information about an existing certificate.
+            flag:
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `certificate` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+        - name: list
+          description: List certificates.
+          documentation:
+            command: |-
+                List Certificate Manager certificates in the project.
+
+                ## EXAMPLES
+
+                To list all certificates in the project, run:
+
+                  $ gcloud certificate-manager certificates list
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * if left empty, will use the wildcard '-' to list all locations.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: update
+          description: Update a certificate.
+          documentation:
+            command: |-
+                This command updates existing certificate.
+
+                ## EXAMPLES
+
+                To update a certificate with name simple-cert, run:
+
+                  $ gcloud certificate-manager certificates update simple-cert --description="desc" --update-labels="key=value"
+                      --certificate-file=cert.pem --private-key-file=key.pem
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                certificate-file: The certificate data in PEM-encoded form. Use a full or relative path to a local file containing the value of certificate_file.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                description: Text description of a certificate.
+                location: |-
+                    The Cloud location for the certificate.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `certificate` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+                private-key-file: The private key data in PEM-encoded form. Use a full or relative path to a local file containing the value of private_key_file.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: Commands for managing certificates.
+    - name: dns-authorizations
+      description: Manage Certificate Manager DNS authorizations.
+      commands:
+        - name: create
+          description: Create a DNS Authorization.
+          documentation:
+            command: |
+                Create a new DNS Authorization.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                description: Human-readable description of the resource.
+                domain: Public domain name to create an authorization for.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `dns_authorization` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+                tags: |-
+                    List of tags KEY=VALUE pairs to bind. Each item must be expressed as
+                    `<tag-key-namespaced-name>=<tag-value-short-name>`.
+                    +
+                    Example: `123/environment=production,123/costCenter=marketing`
+                type: 'Type of the DNS authorization. _TYPE_ must be one of: *fixed-record*, *per-project-record*, *type-unspecified*.'
+        - name: delete
+          description: Delete a DNS Authorization.
+          documentation:
+            command: |
+                Delete a DNS Authorization.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `dns_authorization` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+        - name: describe
+          description: Show details about a DNS Authorization.
+          documentation:
+            command: Show details about a DNS Authorization.
+            flag:
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `dns_authorization` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+        - name: list
+          description: List all DNS Authorizations in a project.
+          documentation:
+            command: |
+                List existing DNS Authorizations.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * if left empty, will use the wildcard '-' to list all locations.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: update
+          description: Update a DNS Authorization.
+          documentation:
+            command: |
+                Update a DNS Authorization.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                description: Human-readable description of the resource.
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `dns_authorization` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: Commands for managing DNS authorizations.
+    - name: issuance-configs
+      description: Manage Certificate Manager Certificate Issuance Configs.
+      commands:
+        - name: create
+          description: Create a Certificate Issuance Config.
+          documentation:
+            command: |
+                Create a new Certificate Issuance Config.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                ca-pool: |-
+                    CA Pool used for issuing certificates. For example:
+                    +
+                     $ {command} --ca-pool=projects/test-project/locations/us-west1/caPools/my-ca-pool
+                description: Human-readable description of the resource.
+                key-algorithm: 'Key algorithm to use when generating the private key. Defaults to `rsa-2048`. _KEY_ALGORITHM_ must be one of: *ecdsa-p256*, *rsa-2048*.'
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                lifetime: Lifetime of issued certificates in ISO 8601 format. Use `gcloud topic datetimes` for details. Defaults to `P30D`.
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `certificate_issuance_config` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+                rotation-window-percentage: How long along the lifetime of the ceritificate to renew, expressed as a percentage. Defaults to `66`.
+                tags: |-
+                    List of tags KEY=VALUE pairs to bind. Each item must be expressed as
+                    `<tag-key-namespaced-name>=<tag-value-short-name>`.
+                    +
+                    Example: `123/environment=production,123/costCenter=marketing`
+        - name: delete
+          description: Delete a Certificate Issuance Config.
+          documentation:
+            command: |
+                Delete a Certificate Issuance Config.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `certificate_issuance_config` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+        - name: describe
+          description: Show details about a Certificate Issuance Config.
+          documentation:
+            command: Show details about a Certificate Issuance Config.
+            flag:
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `certificate_issuance_config` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+        - name: list
+          description: List all Certificate Issuance Configs in a project.
+          documentation:
+            command: |
+                List existing Certificate Issuance Configs.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * if left empty, will use the wildcard '-' to list all locations.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: update
+          description: Update a Certificate Issuance Config.
+          documentation:
+            command: |
+                Update a Certificate Issuance Config.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                description: Human-readable description of the resource.
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `certificate_issuance_config` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: Commands for managing Certificate Issuance Configs.
+    - name: maps
+      description: Manage Certificate Manager certificate maps.
+      commands:
+        - name: create
+          description: Create a certificate map.
+          documentation:
+            command: |-
+                This command creates a certificate map.
+
+                ## EXAMPLES
+
+                To create a certificate map with name simple-map, run:
+
+                  $ gcloud certificate-manager maps create simple-map
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                description: Text description of a certificate map.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                location: |-
+                    The Cloud location for the certificate map.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `map` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+                tags: |-
+                    List of tags KEY=VALUE pairs to bind.
+                    Each item must be expressed as
+                    `<tag-key-namespaced-name>=<tag-value-short-name>`.
+                    +
+                    Example: `123/environment=production,123/costCenter=marketing`
+        - name: delete
+          description: Delete a certificate map.
+          documentation:
+            command: |-
+                Delete a certificate map resource.
+
+                ## EXAMPLES
+
+                To delete the certificate map with name simple-map, run:
+
+                  $ gcloud certificate-manager maps delete simple-map
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The Cloud location for the certificate map.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `map` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+        - name: describe
+          description: Describe an existing certificate map.
+          documentation:
+            command: |-
+                This command fetches and prints information about an existing certificate map.
+
+                ## EXAMPLES
+
+                To describe a certificate map with name simple-map, run:
+
+                  $ gcloud certificate-manager maps describe simple-map
+            flag:
+                location: |-
+                    The Cloud location for the certificate map.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `map` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+        - name: entries
+          description: Manage Certificate Manager certificate map entries.
+          commands:
+            - name: create
+              description: Create a certificate map entry.
+              documentation:
+                command: |-
+                    This command creates a certificate map entry.
+
+                    ## EXAMPLES
+
+                    To create a certificate map entry with name simple-entry, run:
+
+                      $ gcloud certificate-manager maps entries create simple-entry --map=simple-map --certificates=simple-cert
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    certificates: |-
+                        IDs of the certificates or fully qualified identifiers for the certificates.
+                        +
+                        To set the `certificate` attribute:
+                        * provide the argument `--certificates` on the command line.
+                    description: Text description of a certificate map entry.
+                    hostname: A domain name (FQDN), which controls when list of certificates specified in the resource will be taken under consideration for certificate selection.
+                    labels: |-
+                        List of label KEY=VALUE pairs to add.
+                        +
+                        Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    location: |-
+                        The Cloud location for the certificate map entry.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `entry` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * default value of location is [global].
+                    map: |-
+                        The certificate map for the certificate map entry.
+                        +
+                        To set the `map` attribute:
+                        * provide the argument `entry` on the command line with a fully specified name;
+                        * provide the argument `--map` on the command line.
+                    set-primary: The certificate will be used as the default cert if no other certificate in the map matches on SNI.
+            - name: delete
+              description: Delete a certificate map entry.
+              documentation:
+                command: |-
+                    Delete a certificate map entry resource.
+
+                    ## EXAMPLES
+
+                    To delete the certificate map entry with name simple-entry, run:
+
+                      $ gcloud certificate-manager maps entries delete simple-entry --map=simple-map
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    location: |-
+                        The Cloud location for the certificate map entry.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `entry` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * default value of location is [global].
+                    map: |-
+                        The certificate map for the certificate map entry.
+                        +
+                        To set the `map` attribute:
+                        * provide the argument `entry` on the command line with a fully specified name;
+                        * provide the argument `--map` on the command line.
+            - name: describe
+              description: Describe an existing certificate map entry.
+              documentation:
+                command: |-
+                    This command fetches and prints information about an existing certificate map
+                    entry.
+
+                    ## EXAMPLES
+
+                    To describe a certificate map entry with name simple-entry, run:
+
+                      $ gcloud certificate-manager maps entries describe simple-entry --map=simple-map
+                flag:
+                    location: |-
+                        The Cloud location for the certificate map entry.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `entry` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * default value of location is [global].
+                    map: |-
+                        The certificate map for the certificate map entry.
+                        +
+                        To set the `map` attribute:
+                        * provide the argument `entry` on the command line with a fully specified name;
+                        * provide the argument `--map` on the command line.
+            - name: list
+              description: List certificate map entries.
+              documentation:
+                command: |-
+                    List Certificate Manager certificate map entries in the certificate map.
+
+                    ## EXAMPLES
+
+                    To list all certificate map entries in the certificate map, run:
+
+                      $ gcloud certificate-manager maps entries list --map=simple-map
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The Cloud location for the certificate map.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--map` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * default value of location is [global].
+                    map: |-
+                        ID of the certificate map or fully qualified identifier for the certificate map.
+                        +
+                        To set the `map` attribute:
+                        * provide the argument `--map` on the command line.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+            - name: update
+              description: Update a certificate map entry.
+              documentation:
+                command: |-
+                    This command updates existing certificate map entry.
+
+                    ## EXAMPLES
+
+                    To update a certificate map entry with name simple-entry, run:
+
+                      $ gcloud certificate-manager maps entries update simple-entry --map="simple-map" --description="desc"
+                      --update-labels="key=value" --certificates="simple-cert"
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    certificates: |-
+                        IDs of the certificates or fully qualified identifiers for the certificates.
+                        +
+                        To set the `certificate` attribute:
+                        * provide the argument `--certificates` on the command line.
+                    clear-labels: |-
+                        Remove all labels. If `--update-labels` is also specified then
+                        `--clear-labels` is applied first.
+                        +
+                        For example, to remove all labels:
+                        +
+                            $ {command} --clear-labels
+                        +
+                        To remove all existing labels and create two new labels,
+                        ``foo'' and ``baz'':
+                        +
+                            $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                    description: Text description of a certificate map entry.
+                    location: |-
+                        The Cloud location for the certificate map entry.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `entry` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * default value of location is [global].
+                    map: |-
+                        The certificate map for the certificate map entry.
+                        +
+                        To set the `map` attribute:
+                        * provide the argument `entry` on the command line with a fully specified name;
+                        * provide the argument `--map` on the command line.
+                    remove-labels: |-
+                        List of label keys to remove. If a label does not exist it is
+                        silently ignored. If `--update-labels` is also specified then
+                        `--update-labels` is applied first.
+                    update-labels: |-
+                        List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                        +
+                        Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+          documentation:
+            command: Commands for managing certificate map entries.
+        - name: list
+          description: List certificate maps.
+          documentation:
+            command: |-
+                List Certificate Manager maps in the project.
+
+                ## EXAMPLES
+
+                To list all certificate maps in the project, run:
+
+                  $ gcloud certificate-manager maps list
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: update
+          description: Update a certificate map.
+          documentation:
+            command: |-
+                This command updates existing certificate map.
+
+                ## EXAMPLES
+
+                To update a certificate map with name simple-map, run:
+
+                  $ gcloud certificate-manager maps update simple-map --description="desc" --update-labels="key=value"
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                description: Text description of a certificate map.
+                location: |-
+                    The Cloud location for the certificate map.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `map` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: Commands for managing certificate maps.
+    - name: operations
+      description: Manage Certificate Manager operations.
+      commands:
+        - name: describe
+          description: Describe a long-running operation.
+          documentation:
+            command: |
+                Describe a Certificate Manager long-running operation.
+
+                ## EXAMPLES
+
+                To describe an operation with name simple-operation, run:
+
+                  $ gcloud certificate-manager operations describe simple-operation
+            flag:
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `operation` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+        - name: list
+          description: List long-running operations.
+          documentation:
+            command: |
+                List Certificate Manager long-running operations.
+
+                ## EXAMPLES
+
+                To list all operations, run:
+
+                  $ gcloud certificate-manager operations list
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: Commands for managing long-running operations.
+    - name: trust-configs
+      description: Manage Certificate Manager trust configs.
+      commands:
+        - name: create
+          description: Create TrustConfig.
+          documentation:
+            command: |
+                Create a TrustConfig.
+            flag:
+                allowlisted-certificates: |-
+                    Allowlisted PEM-encoded certificates.
+                    Certificates should be provided in files. For multiple file names, separate them by a comma (',').
+                    One file can contain multiple certificates.
+                    +
+                    Examples:
+                    +
+                      Single file: --allowlisted-certificates=ac.pem
+                    +
+                      Multiple files: --allowlisted-certificates=ac1.pem,ac2.pem
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                description: Human-readable description of the resource.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `trust_config` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+                tags: |-
+                    List of tags KEY=VALUE pairs to bind. Each item must be expressed as
+                    `<tag-key-namespaced-name>=<tag-value-short-name>`.
+                    +
+                    Example: `123/environment=production,123/costCenter=marketing`
+                trust-store: |-
+                    Trust Store with the given trust anchor and intermediate CA PEM-encoded certificates.
+                    Certificates should be provided in files. For multiple file names, separate them by a semicolon (';') and quote them ('"').
+                    One file can contain multiple certificates.
+                    Intermediate CAs are optional.
+                    +
+                    Examples:
+                    +
+                      Single files: --trust-store trust-anchors=ta.pem,intermediate-cas=ica.pem
+                    +
+                      No intermediate CAs: --trust-store trust-anchors=ta.pem
+                    +
+                      Multiple files: --trust-store trust-anchors="ta1.pem;ta2.pem",intermediate-cas="ica1.pem;ica2.pem"
+        - name: delete
+          description: Delete TrustConfig.
+          documentation:
+            command: |
+                Delete the specified TrustConfig.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                etag: The current etag of the asset. If an etag is provided and does not match the current etag of the asset, the deletion will be blocked.
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `trust_config` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+        - name: describe
+          description: Show details about a TrustConfig.
+          documentation:
+            command: Show details about a TrustConfig.
+            flag:
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `trust_config` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+        - name: export
+          description: Export TrustConfig.
+          documentation:
+            command: |
+                Export a TrustConfig.
+            flag:
+                destination: |-
+                    Path to a YAML file where the configuration will be exported.
+                    The exported data will not contain any output-only fields.
+                    Alternatively, you may omit this flag to write to standard output.
+                    For a schema describing the export/import format, see
+                    $CLOUDSDKROOT/lib/googlecloudsdk/schemas/...
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `trust_config` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+        - name: import
+          description: Import TrustConfig.
+          documentation:
+            command: |
+                Import a TrustConfig.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `trust_config` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+                source: |-
+                    Path to a YAML file containing the configuration export data. The
+                    YAML file must not contain any output-only fields. Alternatively, you
+                    may omit this flag to read from standard input. For a schema
+                    describing the export/import format, see:
+                    $CLOUDSDKROOT/lib/googlecloudsdk/schemas/...
+                    +
+                    $CLOUDSDKROOT is can be obtained with the following command:
+                    +
+                      $ gcloud info --format='value(installation.sdk_root)'
+                update-mask: |-
+                    Update mask used to specify fields to be overwritten in the TrustConfig by import.
+                    TrustConfig must already exist. Fields specified in the update-mask are relative to the
+                    TrustConfig. The flag can be a comma-separated list of updatable non-nested fields,
+                    e.g. description or trust_stores. Valid example: --update-mask=description,trust_stores.
+        - name: list
+          description: List all TrustConfigs in a project.
+          documentation:
+            command: |
+                List existing TrustConfigs.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * if left empty, will use the wildcard '-' to list all locations.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: update
+          description: Update TrustConfig.
+          documentation:
+            command: |
+                Update a TrustConfig.
+            flag:
+                add-allowlisted-certificates: |-
+                    Add allowlisted PEM-encoded certificates.
+                    Certificates should be provided in files. For multiple file names, separate them by a comma (',').
+                    One file can contain multiple certificates.
+                    +
+                    Examples:
+                    +
+                      Single file: --add-allowlisted-certificates=ac.pem
+                    +
+                      Multiple files: --add-allowlisted-certificates=ac1.pem,ac2.pem
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                clear-allowlisted-certificates: Clear all allowlisted certificates.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                description: Human-readable description of the resource.
+                location: |-
+                    Certificate Manager location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `trust_config` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * default value of location is [global].
+                remove-allowlisted-certificates: |-
+                    Remove allowlisted PEM-encoded certificates.
+                    Certificates should be provided in files. For multiple file names, separate them by a comma (',').
+                    One file can contain multiple certificates.
+                    +
+                    Examples:
+                    +
+                      Single file: --remove-allowlisted-certificates=ac.pem
+                    +
+                      Multiple files: --remove-allowlisted-certificates=ac1.pem,ac2.pem
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                trust-store: |-
+                    Trust Store with the given trust anchor and intermediate CA PEM-encoded certificates.
+                    Certificates should be provided in files. For multiple file names, separate them by a semicolon (';') and quote them ('"').
+                    One file can contain multiple certificates.
+                    Intermediate CAs are optional.
+                    +
+                    Examples:
+                    +
+                      Single files: --trust-store trust-anchors=ta.pem,intermediate-cas=ica.pem
+                    +
+                      No intermediate CAs: --trust-store trust-anchors=ta.pem
+                    +
+                      Multiple files: --trust-store trust-anchors="ta1.pem;ta2.pem",intermediate-cas="ica1.pem;ica2.pem"
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: Manage Certificate Manager trust configs.
+documentation:
+    command: Manage SSL certificates for your Google Cloud projects.

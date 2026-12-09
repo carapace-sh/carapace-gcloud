@@ -1,0 +1,1249 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: ai-platform
+description: Manage AI Platform jobs and models.
+commands:
+    - name: jobs
+      description: AI Platform Jobs commands.
+      commands:
+        - name: cancel
+          description: Cancel a running AI Platform job.
+          documentation:
+            command: |
+                *gcloud ai-platform jobs cancel* cancels a running AI Platform job. If the job is already
+                finished, the command will not perform an operation and exit successfully.
+        - name: describe
+          description: Describe an AI Platform job.
+          documentation:
+            command: Describe an AI Platform job.
+            flag:
+                summarize: |-
+                    Summarize job output in a set of human readable tables instead of
+                    rendering the entire resource as json or yaml. The tables currently rendered
+                    are:
+                    +
+                    * `Job Overview`: Overview of job including, jobId, status and create time.
+                    * `Training Input Summary`: Summary of input for a training job including
+                       region, main training python module and scale tier.
+                    * `Training Output Summary`: Summary of output for a training job including
+                       the amount of ML units consumed by the job.
+                    * `Training Output Trials`: Summary of hyperparameter trials run for a
+                       hyperparameter tuning training job.
+                    * `Predict Input Summary`: Summary of input for a prediction job including
+                       region, model verion and output path.
+                    * `Predict Output Summary`: Summary of output for a prediction job including
+                       prediction count and output path.
+                    +
+                    This flag overrides the `--format` flag. If
+                    both are present on the command line, a warning is displayed.
+        - name: list
+          description: List existing AI Platform jobs.
+          documentation:
+            command: List existing AI Platform jobs.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: stream-logs
+          description: Show logs from a running AI Platform job.
+          documentation:
+            command: Show logs from a running AI Platform job.
+            flag:
+                allow-multiline-logs: Output multiline log messages as single records.
+                polling-interval: Number of seconds to wait between efforts to fetch the latest log messages. Overrides the default *ml_engine/polling_interval* property value for this command invocation.
+                task-name: If set, display only the logs for this particular task.
+        - name: submit
+          description: AI Platform Jobs submit commands.
+          commands:
+            - name: prediction
+              description: Start an AI Platform batch prediction job.
+              documentation:
+                command: Start an AI Platform batch prediction job.
+                flag:
+                    batch-size: The number of records per batch. The service will buffer batch_size number of records in memory before invoking TensorFlow. Defaults to 64 if not specified.
+                    data-format: |-
+                        Data format of the input files. _DATA_FORMAT_ must be one of:
+                        +
+                        *text*::: Text and JSON files; for text files, see https://www.tensorflow.org/guide/datasets#consuming_text_data, for JSON files, see https://cloud.google.com/ai-platform/prediction/docs/overview#batch_prediction_input_data
+                        *tf-record*::: TFRecord files; see https://www.tensorflow.org/guide/datasets#consuming_tfrecord_data
+                        *tf-record-gzip*::: GZIP-compressed TFRecord files.
+                        :::
+                        +
+                    input-paths: |-
+                        Cloud Storage paths to the instances to run prediction on.
+                        +
+                        Wildcards (```*```) accepted at the *end* of a path. More than one path can be
+                        specified if multiple file patterns are needed. For example,
+                        +
+                          gs://my-bucket/instances*,gs://my-bucket/other-instances1
+                        +
+                        will match any objects whose names start with `instances` in `my-bucket` as well
+                        as the `other-instances1` bucket, while
+                        +
+                          gs://my-bucket/instance-dir/*
+                        +
+                        will match any objects in the `instance-dir` "directory" (since directories
+                        aren't a first-class Cloud Storage concept) of `my-bucket`.
+                    labels: |-
+                        List of label KEY=VALUE pairs to add.
+                        +
+                        Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    max-worker-count: The maximum number of workers to be used for parallel processing. Defaults to 10 if not specified.
+                    model: Name of the model to use for prediction.
+                    model-dir: Cloud Storage location where the model files are located.
+                    output-path: 'Cloud Storage path to which to save the output. Example: gs://my-bucket/output.'
+                    region: The Compute Engine region to run the job in.
+                    runtime-version: 'AI Platform runtime version for this job. Must be specified unless --master-image-uri is specified instead. It is defined in documentation along with the list of supported versions: https://cloud.google.com/ai-platform/prediction/docs/runtime-version-list'
+                    signature-name: |-
+                        Name of the signature defined in the SavedModel to use for
+                        this job. Defaults to DEFAULT_SERVING_SIGNATURE_DEF_KEY in
+                        https://www.tensorflow.org/api_docs/python/tf/compat/v1/saved_model/signature_constants,
+                        which is "serving_default". Only applies to TensorFlow models.
+            - name: training
+              description: Submit an AI Platform training job.
+              documentation:
+                command: |
+                    Submit an AI Platform training job.
+
+                    This creates temporary files and executes Python code staged
+                    by a user on Cloud Storage. Model code can either be
+                    specified with a path, e.g.:
+
+                        $ gcloud ai-platform jobs submit training my_job \
+                                --module-name trainer.task \
+                                --staging-bucket gs://my-bucket \
+                                --package-path /my/code/path/trainer \
+                                --packages additional-dep1.tar.gz,dep2.whl
+
+                    Or by specifying an already built package:
+
+                        $ gcloud ai-platform jobs submit training my_job \
+                                --module-name trainer.task \
+                                --staging-bucket gs://my-bucket \
+                                --packages trainer-0.0.1.tar.gz,additional-dep1.tar.gz,dep2.whl
+
+                    If `--package-path=/my/code/path/trainer` is specified and there is a
+                    `setup.py` file at `/my/code/path/setup.py`, the setup file will be invoked
+                    with `sdist` and the generated tar files will be uploaded to Cloud Storage.
+                    Otherwise, a temporary `setup.py` file will be generated for the build.
+
+                    By default, this command runs asynchronously; it exits once the job is
+                    successfully submitted.
+
+                    To follow the progress of your job, pass the `--stream-logs` flag (note that
+                    even with the `--stream-logs` flag, the job will continue to run after this
+                    command exits and must be cancelled with `gcloud ai-platform jobs cancel JOB_ID`).
+
+                    For more information, see:
+                    https://cloud.google.com/ai-platform/training/docs/overview
+                flag:
+                    async: (DEPRECATED) Display information about the operation in progress without waiting for the operation to complete. Enabled by default and can be omitted; use `--stream-logs` to run synchronously.
+                    config: |-
+                        Path to the job configuration file. This file should be a YAML document (JSON
+                        also accepted) containing a Job resource as defined in the API (all fields are
+                        optional): https://cloud.google.com/ml/reference/rest/v1/projects.jobs
+                        +
+                        EXAMPLES:
+                        +
+                        JSON:
+                        +
+                          {
+                            "jobId": "my_job",
+                            "labels": {
+                              "type": "prod",
+                              "owner": "alice"
+                            },
+                            "trainingInput": {
+                              "scaleTier": "BASIC",
+                              "packageUris": [
+                                "gs://my/package/path"
+                              ],
+                              "region": "us-east1"
+                            }
+                          }
+                        +
+                        YAML:
+                        +
+                          jobId: my_job
+                          labels:
+                            type: prod
+                            owner: alice
+                          trainingInput:
+                            scaleTier: BASIC
+                            packageUris:
+                            - gs://my/package/path
+                            region: us-east1
+                        +
+
+                        +
+                        If an option is specified both in the configuration file **and** via command line
+                        arguments, the command line arguments override the configuration file.
+                    enable-web-access: |-
+                        Whether you want AI Platform Training to enable [interactive shell
+                        access]
+                        (https://cloud.google.com/ai-platform/training/docs/monitor-debug-interactive-shell)
+                        to training containers. If set to `true`, you can access interactive
+                        shells at the URIs given by TrainingOutput.web_access_uris or
+                        HyperparameterOutput.web_access_uris (within TrainingOutput.trials).
+                    job-dir: |-
+                        Cloud Storage path in which to store training outputs and other data
+                        needed for training.
+                        +
+                        This path will be passed to your TensorFlow program as the `--job-dir` command-line
+                        arg. The benefit of specifying this field is that AI Platform will validate
+                        the path for use in training. However, note that your training program will need
+                        to parse the provided `--job-dir` argument.
+                        +
+                        If packages must be uploaded and `--staging-bucket` is not provided, this path
+                        will be used instead.
+                    kms-key: |-
+                        ID of the key or fully qualified identifier for the key.
+                        +
+                        To set the `kms-key` attribute:
+                        * provide the argument `--kms-key` on the command line.
+                    kms-keyring: |-
+                        The KMS keyring of the key.
+                        +
+                        To set the `kms-keyring` attribute:
+                        * provide the argument `--kms-key` on the command line with a fully specified name;
+                        * provide the argument `--kms-keyring` on the command line.
+                    kms-location: |-
+                        The Google Cloud location for the key.
+                        +
+                        To set the `kms-location` attribute:
+                        * provide the argument `--kms-key` on the command line with a fully specified name;
+                        * provide the argument `--kms-location` on the command line.
+                    kms-project: |-
+                        The Google Cloud project for the key.
+                        +
+                        To set the `kms-project` attribute:
+                        * provide the argument `--kms-key` on the command line with a fully specified name;
+                        * provide the argument `--kms-project` on the command line;
+                        * set the property `core/project`.
+                    labels: |-
+                        List of label KEY=VALUE pairs to add.
+                        +
+                        Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    master-accelerator: |-
+                        Hardware accelerator config for the master worker. Must specify
+                           both the accelerator type (TYPE) for each server and the number of
+                           accelerators to attach to each server (COUNT).
+                        +
+
+                        *type*::: Type of the accelerator. Choices are nvidia-tesla-a100,nvidia-tesla-k80,nvidia-tesla-p100,nvidia-tesla-p4,nvidia-tesla-t4,nvidia-tesla-v100,tpu-v2,tpu-v2-pod,tpu-v3,tpu-v3-pod,tpu-v4-pod
+                        +
+                        *count*::: Number of accelerators to attach to each machine running the job. Must be greater than 0.
+                    master-image-uri: Docker image to run on each master worker. This image must be in Container Registry. Only one of `--master-image-uri` and `--runtime-version` must be specified.
+                    master-machine-type: |-
+                        Specifies the type of virtual machine to use for training job's master worker.
+                        +
+                        You must set this value when `--scale-tier` is set to `CUSTOM`.
+                    module-name: Name of the module to run.
+                    package-path: |-
+                        Path to a Python package to build. This should point to a *local* directory
+                        containing the Python source for the job. It will be built using *setuptools*
+                        (which must be installed) using its *parent* directory as context. If the parent
+                        directory contains a `setup.py` file, the build will use that; otherwise,
+                        it will use a simple built-in one.
+                    packages: |-
+                        Path to Python archives used for training. These can be local paths
+                        (absolute or relative), in which case they will be uploaded to the Cloud
+                        Storage bucket given by `--staging-bucket`, or Cloud Storage URLs
+                        ('gs://bucket-name/path/to/package.tar.gz').
+                    parameter-server-accelerator: |-
+                        Hardware accelerator config for the parameter servers. Must specify
+                           both the accelerator type (TYPE) for each server and the number of
+                           accelerators to attach to each server (COUNT).
+                        +
+
+                        *type*::: Type of the accelerator. Choices are nvidia-tesla-a100,nvidia-tesla-k80,nvidia-tesla-p100,nvidia-tesla-p4,nvidia-tesla-t4,nvidia-tesla-v100,tpu-v2,tpu-v2-pod,tpu-v3,tpu-v3-pod,tpu-v4-pod
+                        +
+                        *count*::: Number of accelerators to attach to each machine running the job. Must be greater than 0.
+                    parameter-server-count: Number of parameter servers to use for the training job.
+                    parameter-server-image-uri: Docker image to run on each parameter server. This image must be in Container Registry. If not specified, the value of `--master-image-uri` is used.
+                    parameter-server-machine-type: Type of virtual machine to use for training job's parameter servers. This flag must be specified if any of the other arguments in this group are specified machine to use for training job's parameter servers.
+                    python-version: |-
+                        Version of Python used during training. Choices are 3.7, 3.5, and 2.7.
+                        However, this value must be compatible with the chosen runtime version
+                        for the job.
+                        +
+                        Must be used with a compatible runtime version:
+                        +
+                        * 3.7 is compatible with runtime versions 1.15 and later.
+                        * 3.5 is compatible with runtime versions 1.4 through 1.14.
+                        * 2.7 is compatible with runtime versions 1.15 and earlier.
+                    region: |-
+                        Region of the machine learning training job to submit. If not specified, you might be prompted to select a region (interactive mode
+                        only).
+                        +
+                        To avoid prompting when this flag is omitted, you can set the
+                        ``compute/region'' property:
+                        +
+                          $ gcloud config set compute/region REGION
+                        +
+                        A list of regions can be fetched by running:
+                        +
+                          $ gcloud compute regions list
+                        +
+                        To unset the property, run:
+                        +
+                          $ gcloud config unset compute/region
+                        +
+                        Alternatively, the region can be stored in the environment
+                        variable ``CLOUDSDK_COMPUTE_REGION''.
+                    runtime-version: 'AI Platform runtime version for this job. Must be specified unless --master-image-uri is specified instead. It is defined in documentation along with the list of supported versions: https://cloud.google.com/ai-platform/prediction/docs/runtime-version-list'
+                    scale-tier: |-
+                        Specify the machine types, the number of replicas for workers, and parameter servers. _SCALE_TIER_ must be one of:
+                        +
+                        *basic*::: Single worker instance. This tier is suitable for learning how to use AI Platform, and for experimenting with new models using small datasets.
+                        *basic-gpu*::: Single worker instance with a GPU.
+                        *basic-tpu*::: Single worker instance with a Cloud TPU.
+                        *custom*::: CUSTOM tier is not a set tier, but rather enables you to use your own
+                        cluster specification. When you use this tier, set values to configure your
+                        processing cluster according to these guidelines (using the `--config` flag):
+                        +
+                        * You _must_ set `TrainingInput.masterType` to specify the type of machine to
+                          use for your master node. This is the only required setting.
+                        * You _may_ set `TrainingInput.workerCount` to specify the number of workers to
+                          use. If you specify one or more workers, you _must_ also set
+                          `TrainingInput.workerType` to specify the type of machine to use for your
+                          worker nodes.
+                        * You _may_ set `TrainingInput.parameterServerCount` to specify the number of
+                          parameter servers to use. If you specify one or more parameter servers, you
+                          _must_ also set `TrainingInput.parameterServerType` to specify the type of
+                          machine to use for your parameter servers.  Note that all of your workers must
+                          use the same machine type, which can be different from your parameter server
+                          type and master type. Your parameter servers must likewise use the same
+                          machine type, which can be different from your worker type and master type.
+                        *premium-1*::: Large number of workers with many parameter servers.
+                        *standard-1*::: Many workers and a few parameter servers.
+                        :::
+                        +
+                    service-account: |-
+                        The email address of a service account to use when running the
+                        training appplication. You must have the `iam.serviceAccounts.actAs`
+                        permission for the specified service account. In addition, the AI Platform
+                        Training Google-managed service account must have the
+                        `roles/iam.serviceAccountAdmin` role for the specified service account.
+                        [Learn more about configuring a service
+                        account.](https://cloud.google.com/ai-platform/training/docs/custom-service-account)
+                        If not specified, the AI Platform Training Google-managed service account
+                        is used by default.
+                    staging-bucket: |-
+                        Bucket in which to stage training archives.
+                        +
+                        Required only if a file upload is necessary (that is, other flags
+                        include local paths) and no other flags implicitly specify an upload
+                        path.
+                    stream-logs: |-
+                        Block until job completion and stream the logs while the job runs.
+                        +
+                        Note that even if command execution is halted, the job will still run until cancelled with
+                        +
+                            $ gcloud ai-platform jobs cancel JOB_ID
+                    use-chief-in-tf-config: Use "chief" role in the cluster instead of "master". This is required for TensorFlow 2.0 and newer versions. Unlike "master" node, "chief" node does not run evaluation.
+                    worker-accelerator: |-
+                        Hardware accelerator config for the worker nodes. Must specify
+                           both the accelerator type (TYPE) for each server and the number of
+                           accelerators to attach to each server (COUNT).
+                        +
+
+                        *type*::: Type of the accelerator. Choices are nvidia-tesla-a100,nvidia-tesla-k80,nvidia-tesla-p100,nvidia-tesla-p4,nvidia-tesla-t4,nvidia-tesla-v100,tpu-v2,tpu-v2-pod,tpu-v3,tpu-v3-pod,tpu-v4-pod
+                        +
+                        *count*::: Number of accelerators to attach to each machine running the job. Must be greater than 0.
+                    worker-count: Number of worker nodes to use for the training job.
+                    worker-image-uri: Docker image to run on each worker node. This image must be in Container Registry. If not specified, the value of `--master-image-uri` is used.
+                    worker-machine-type: Type of virtual machine to use for training job's worker nodes.
+          documentation:
+            command: AI Platform Jobs submit commands.
+        - name: update
+          description: Update an AI Platform job.
+          documentation:
+            command: Update an AI Platform job.
+            flag:
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: AI Platform Jobs commands.
+    - name: local
+      description: AI Platform Local commands.
+      commands:
+        - name: predict
+          description: Run prediction locally.
+          documentation:
+            command: |
+                *gcloud ai-platform local predict* performs prediction locally with the given instances. It requires the
+                [TensorFlow SDK](https://www.tensorflow.org/install) be installed locally. The
+                output format mirrors `gcloud ai-platform predict` (online prediction).
+
+                You cannot use this command with custom prediction routines.
+            flag:
+                framework: 'ML framework used to train this version of the model. If not specified, defaults to ''tensorflow''. _FRAMEWORK_ must be one of: *scikit-learn*, *tensorflow*, *xgboost*.'
+                json-instances: |-
+                    Path to a local file from which instances are read.
+                    Instances are in JSON format; newline delimited.
+                    +
+                    An example of the JSON instances file:
+                    +
+                        {"images": [0.0, ..., 0.1], "key": 3}
+                        {"images": [0.0, ..., 0.1], "key": 2}
+                        ...
+                    +
+                    This flag accepts "-" for stdin.
+                json-request: |-
+                    Path to a local file containing the body of JSON request.
+                    +
+                    An example of a JSON request:
+                    +
+                        {
+                          "instances": [
+                            {"x": [1, 2], "y": [3, 4]},
+                            {"x": [-1, -2], "y": [-3, -4]}
+                          ]
+                        }
+                    +
+                    This flag accepts "-" for stdin.
+                model-dir: Path to the model.
+                signature-name: |-
+                    Name of the signature defined in the SavedModel to use for
+                    this job. Defaults to DEFAULT_SERVING_SIGNATURE_DEF_KEY in
+                    https://www.tensorflow.org/api_docs/python/tf/compat/v1/saved_model/signature_constants,
+                    which is "serving_default". Only applies to TensorFlow models.
+                text-instances: |-
+                    Path to a local file from which instances are read.
+                    Instances are in UTF-8 encoded text format; newline delimited.
+                    +
+                    An example of the text instances file:
+                    +
+                        107,4.9,2.5,4.5,1.7
+                        100,5.7,2.8,4.1,1.3
+                        ...
+                    +
+                    This flag accepts "-" for stdin.
+        - name: train
+          description: Run an AI Platform training job locally.
+          documentation:
+            command: |-
+                This command runs the specified module in an environment
+                similar to that of a live AI Platform Training Job.
+
+                This is especially useful in the case of testing distributed models,
+                as it allows you to validate that you are properly interacting with the
+                AI Platform cluster configuration. If your model expects a specific
+                number of parameter servers or workers (i.e. you expect to use the CUSTOM
+                machine type), use the --parameter-server-count and --worker-count flags to
+                further specify the desired cluster configuration, just as you would in
+                your cloud training job configuration:
+
+                    $ gcloud ai-platform local train --module-name trainer.task \
+                            --package-path /path/to/my/code/trainer \
+                            --distributed \
+                            --parameter-server-count 4 \
+                            --worker-count 8
+
+                Unlike submitting a training job, the --package-path parameter can be
+                omitted, and will use your current working directory.
+
+                AI Platform Training sets a TF_CONFIG environment variable on each VM in
+                your training job. You can use TF_CONFIG to access the cluster description
+                and the task description for each VM.
+
+                Learn more about TF_CONFIG:
+                https://cloud.google.com/ai-platform/training/docs/distributed-training-details.
+            flag:
+                distributed: Runs the provided code in distributed mode by providing cluster configurations as environment variables to subprocesses
+                evaluator-count: 'Number of evaluators with which to run. Ignored if --distributed is not specified. Default: 0'
+                job-dir: |-
+                    Cloud Storage path or local_directory in which to store training outputs and other data
+                    needed for training.
+                    +
+                    This path will be passed to your TensorFlow program as the `--job-dir` command-line
+                    arg. The benefit of specifying this field is that AI Platform will validate
+                    the path for use in training. However, note that your training program will need
+                    to parse the provided `--job-dir` argument.
+                module-name: Name of the module to run.
+                package-path: |-
+                    Path to a Python package to build. This should point to a *local* directory
+                    containing the Python source for the job. It will be built using *setuptools*
+                    (which must be installed) using its *parent* directory as context. If the parent
+                    directory contains a `setup.py` file, the build will use that; otherwise,
+                    it will use a simple built-in one.
+                parameter-server-count: 'Number of parameter servers with which to run. Ignored if --distributed is not specified. Default: 2'
+                start-port: |-
+                    Start of the range of ports reserved by the local cluster. This command will use
+                    a contiguous block of ports equal to parameter-server-count + worker-count + 1.
+                    +
+                    If --distributed is not specified, this flag is ignored.
+                worker-count: 'Number of workers with which to run. Ignored if --distributed is not specified. Default: 2'
+      documentation:
+        command: AI Platform Local commands.
+    - name: models
+      description: AI Platform Models commands.
+      commands:
+        - name: add-iam-policy-binding
+          description: Add IAM policy binding for a model.
+          documentation:
+            command: Add IAM policy binding to a model.
+            flag:
+                member: |-
+                    The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    For the global endpoint, the region needs to be specified as `global`.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+                role: |-
+                    Role name to assign to the principal. The role name is the complete path of
+                    a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                    custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
+        - name: create
+          description: Create a new AI Platform model.
+          documentation:
+            command: Create a new AI Platform model.
+            flag:
+                description: Description of the model.
+                enable-logging: If set, enables StackDriver Logging for online prediction. These logs are like standard server access logs, containing information such as timestamps and latency for each request.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    +
+                    If you specify this flag, do not specify `--regions`.
+                    +
+                    If you specify `--region=global`, the model will be deployed to 'us-central1'
+                    by default using the global endpoint. Please use `--regions` only if you want
+                    to change the region where the model will be deployed against the global
+                    endpoint.
+                    +
+                    If both flags are unspecified and you don't set ``ai_platform/region'', you will
+                    be prompted for region of the regional endpoint.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+                regions: |-
+                    The Google Cloud region where the model will be deployed (currently only a
+                    single region is supported) against the global endpoint.
+                    +
+                    If you specify this flag, do not specify `--region`.
+                    +
+                    Defaults to 'us-central1' while using the global endpoint.
+        - name: delete
+          description: Delete an existing AI Platform model.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To delete all models matching the regular expression `vision[0-9]+`, run:
+
+                    $ gcloud ai-platform models list --uri \
+                          --filter 'name ~ vision[0-9]+' |
+                          xargs -n 1 gcloud ai-platform models delete
+            flag:
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    For the global endpoint, the region needs to be specified as `global`.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+        - name: describe
+          description: Describe an existing AI Platform model.
+          documentation:
+            command: |-
+                Describe an existing AI Platform model.
+
+                If you would like to see all versions of a model, use
+                `gcloud ai-platform versions list`.
+            flag:
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    For the global endpoint, the region needs to be specified as `global`.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+        - name: get-iam-policy
+          description: Get the IAM policy for a model.
+          documentation:
+            command: |-
+                Gets the IAM policy for the given model.
+
+                Returns an empty policy if the resource does not have a policy set.
+
+                ## EXAMPLES
+
+                The following command gets the IAM policy for the model `my_model`:
+
+                  $ gcloud ai-platform models get-iam-policy my_model
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    For the global endpoint, the region needs to be specified as `global`.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: list
+          description: List existing AI Platform models.
+          documentation:
+            command: List existing AI Platform models.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    For the global endpoint, the region needs to be specified as `global`.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: remove-iam-policy-binding
+          description: Remove IAM policy binding for a model.
+          documentation:
+            command: |-
+                Removes a policy binding from an AI Platform Model. One
+                binding consists of a member, a role and an optional condition.
+                See $ gcloud ai-platform models get-iam-policy for examples of how to
+                specify a model resource.
+            flag:
+                member: |-
+                    The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                    where ``UID'' is a unique identifier for the principal. Example:
+                    `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    For the global endpoint, the region needs to be specified as `global`.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+                role: The role to remove the principal from.
+        - name: set-iam-policy
+          description: Set the IAM policy for a model.
+          documentation:
+            command: |-
+                Sets the IAM policy for the given model as defined in a JSON or YAML file.
+
+                See https://cloud.google.com/iam/docs/managing-policies for details of
+                the policy file format and contents.
+
+                ## EXAMPLES
+                The following command will read am IAM policy defined in a JSON file
+                'policy.json' and set it for the model `my_model`:
+
+                  $ gcloud ai-platform models set-iam-policy my_model policy.json
+            flag:
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    For the global endpoint, the region needs to be specified as `global`.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+        - name: update
+          description: Update an existing AI Platform model.
+          documentation:
+            command: Update an existing AI Platform model.
+            flag:
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                description: Description of the model.
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    For the global endpoint, the region needs to be specified as `global`.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: |-
+            An AI Platform model is a container representing an ML application or
+            service. A model may contain multiple versions which act as the
+            implementation of the service. See also:
+
+                $ gcloud ai-platform versions --help.
+
+            For more information, please see
+            https://cloud.google.com/ml/docs/concepts/technical-overview#model
+    - name: operations
+      description: Manage AI Platform operations.
+      commands:
+        - name: cancel
+          description: Cancel an AI Platform operation.
+          documentation:
+            command: Cancel an AI Platform operation.
+            flag:
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    If unspecified, the command uses the global endpoint of the AI Platform Training
+                    and Prediction API.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+        - name: describe
+          description: Describe an AI Platform operation.
+          documentation:
+            command: Describe an AI Platform operation.
+            flag:
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    If unspecified, the command uses the global endpoint of the AI Platform Training
+                    and Prediction API.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+        - name: list
+          description: List existing AI Platform jobs.
+          documentation:
+            command: List existing AI Platform jobs.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    If unspecified, the command uses the global endpoint of the AI Platform Training
+                    and Prediction API.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: wait
+          description: Wait for an AI Platform operation to complete.
+          documentation:
+            command: |
+                Wait for an AI Platform operation to complete.
+
+                Given an operation ID, this command polls the operation and blocks
+                until it completes. At completion, the operation message is printed
+                (which includes the operation response).
+            flag:
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    If unspecified, the command uses the global endpoint of the AI Platform Training
+                    and Prediction API.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+      documentation:
+        command: Manage AI Platform operations.
+    - name: predict
+      description: Run AI Platform online prediction.
+      documentation:
+        command: |-
+            `gcloud ai-platform predict` sends a prediction request to AI Platform for the given
+            instances. This command will read up to 100 instances, though the service
+            itself will accept instances up to the payload limit size (currently,
+            1.5MB). If you are predicting on more instances, you should use batch
+            prediction via
+
+                $ gcloud ai-platform jobs submit prediction.
+        flag:
+            json-instances: |-
+                Path to a local file from which instances are read.
+                Instances are in JSON format; newline delimited.
+                +
+                An example of the JSON instances file:
+                +
+                    {"images": [0.0, ..., 0.1], "key": 3}
+                    {"images": [0.0, ..., 0.1], "key": 2}
+                    ...
+                +
+                This flag accepts "-" for stdin.
+            json-request: |-
+                Path to a local file containing the body of JSON request.
+                +
+                An example of a JSON request:
+                +
+                    {
+                      "instances": [
+                        {"x": [1, 2], "y": [3, 4]},
+                        {"x": [-1, -2], "y": [-3, -4]}
+                      ]
+                    }
+                +
+                This flag accepts "-" for stdin.
+            model: Name of the model.
+            region: |-
+                Google Cloud region of the regional endpoint to use for this command.
+                For the global endpoint, the region needs to be specified as `global`.
+                +
+                Learn more about regional endpoints and see a list of available regions:
+                 https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                +
+                _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+            signature-name: |-
+                Name of the signature defined in the SavedModel to use for
+                this job. Defaults to DEFAULT_SERVING_SIGNATURE_DEF_KEY in
+                https://www.tensorflow.org/api_docs/python/tf/compat/v1/saved_model/signature_constants,
+                which is "serving_default". Only applies to TensorFlow models.
+            text-instances: |-
+                Path to a local file from which instances are read.
+                Instances are in UTF-8 encoded text format; newline delimited.
+                +
+                An example of the text instances file:
+                +
+                    107,4.9,2.5,4.5,1.7
+                    100,5.7,2.8,4.1,1.3
+                    ...
+                +
+                This flag accepts "-" for stdin.
+    - name: versions
+      description: AI Platform Versions commands.
+      commands:
+        - name: create
+          description: Create a new AI Platform version.
+          documentation:
+            command: |-
+                Creates a new version of an AI Platform model.
+
+                For more details on managing AI Platform models and versions see
+                https://cloud.google.com/ai-platform/prediction/docs/managing-models-jobs
+            flag:
+                accelerator: |-
+                    Manage the accelerator config for GPU serving. When deploying a model with
+                    Compute Engine Machine Types, a GPU accelerator may also
+                    be selected.
+                    +
+                    *type*::: The type of the accelerator. Choices are 'nvidia-tesla-a100', 'nvidia-tesla-k80', 'nvidia-tesla-p100', 'nvidia-tesla-p4', 'nvidia-tesla-t4', 'nvidia-tesla-v100'.
+                    +
+                    *count*::: The number of accelerators to attach to each machine running the job.
+                     If not specified, the default value is 1. Your model must be specially designed
+                    to accommodate more than 1 accelerator per machine. To configure how many
+                    replicas your model has, set the `manualScaling` or `autoScaling`
+                    parameters.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                config: |-
+                    Path to a YAML configuration file containing configuration parameters
+                    for the
+                    [Version](https://cloud.google.com/ai-platform/prediction/docs/reference/rest/v1/projects.models.versions)
+                    to create.
+                    +
+                    The file is in YAML format. Note that not all attributes of a version
+                    are configurable; available attributes (with example values) are:
+                    +
+                        description: A free-form description of the version.
+                        deploymentUri: gs://path/to/source
+                        runtimeVersion: '2.1'
+                        #  Set only one of either manualScaling or autoScaling.
+                        manualScaling:
+                          nodes: 10  # The number of nodes to allocate for this model.
+                        autoScaling:
+                          minNodes: 0  # The minimum number of nodes to allocate for this model.
+                        labels:
+                          user-defined-key: user-defined-value
+                    +
+                    The name of the version must always be specified via the required
+                    VERSION argument.
+                    +
+                    Only one of manualScaling or autoScaling can be specified. If both
+                    are specified in same yaml file an error will be returned.
+                    +
+                    If an option is specified both in the configuration file and via
+                    command-line arguments, the command-line arguments override the
+                    configuration file.
+                description: Description of the version.
+                framework: 'ML framework used to train this version of the model. If not specified, defaults to ''tensorflow''. _FRAMEWORK_ must be one of: *scikit-learn*, *tensorflow*, *xgboost*.'
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                machine-type: |-
+                    Type of machine on which to serve the model. Currently only applies to online prediction. For available machine types,
+                    see https://cloud.google.com/ai-platform/prediction/docs/machine-types-online-prediction#available_machine_types.
+                max-nodes: The maximum number of nodes to scale this model under load.
+                metric-targets: |-
+                    List of key-value pairs to set as metrics' target for autoscaling.
+                    Autoscaling could be based on CPU usage or GPU duty cycle, valid key could be
+                    cpu-usage or gpu-duty-cycle.
+                min-nodes: The minimum number of nodes to scale this model under load.
+                model: Name of the model.
+                origin: |-
+                    Location of ```model/``` "directory" (see
+                    https://cloud.google.com/ai-platform/prediction/docs/deploying-models#upload-model).
+                    +
+                    This overrides `deploymentUri` in the `--config` file. If this flag is
+                    not passed, `deploymentUri` *must* be specified in the file from
+                    `--config`.
+                    +
+                    Can be a Cloud Storage (`gs://`) path or local file path (no
+                    prefix). In the latter case the files will be uploaded to Cloud
+                    Storage and a `--staging-bucket` argument is required.
+                python-version: |-
+                    Version of Python used when creating the version. Choices are 3.7, 3.5, and 2.7.
+                    However, this value must be compatible with the chosen runtime version
+                    for the job.
+                    +
+                    Must be used with a compatible runtime version:
+                    +
+                    * 3.7 is compatible with runtime versions 1.15 and later.
+                    * 3.5 is compatible with runtime versions 1.4 through 1.14.
+                    * 2.7 is compatible with runtime versions 1.15 and earlier.
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    For the global endpoint, the region needs to be specified as `global`.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+                runtime-version: 'AI Platform runtime version for this job. Must be specified unless --master-image-uri is specified instead. It is defined in documentation along with the list of supported versions: https://cloud.google.com/ai-platform/prediction/docs/runtime-version-list'
+                staging-bucket: |-
+                    Bucket in which to stage training archives.
+                    +
+                    Required only if a file upload is necessary (that is, other flags
+                    include local paths) and no other flags implicitly specify an upload
+                    path.
+        - name: delete
+          description: Delete an existing AI Platform version.
+          documentation:
+            command: Delete an existing AI Platform version.
+            flag:
+                model: Name of the model.
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    For the global endpoint, the region needs to be specified as `global`.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+        - name: describe
+          description: Describe an existing AI Platform version.
+          documentation:
+            command: Describe an existing AI Platform version.
+            flag:
+                model: Name of the model.
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    For the global endpoint, the region needs to be specified as `global`.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+        - name: list
+          description: List existing AI Platform versions.
+          documentation:
+            command: List existing AI Platform versions.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                model: Name of the model.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    For the global endpoint, the region needs to be specified as `global`.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: set-default
+          description: Sets an existing AI Platform version as the default for its model.
+          documentation:
+            command: |
+                Sets an existing AI Platform version as the default for its model.
+
+                *gcloud ai-platform versions set-default* sets an existing AI Platform version as the default for its
+                model.  Only one version may be the default for a given version.
+            flag:
+                model: Name of the model.
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    For the global endpoint, the region needs to be specified as `global`.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+        - name: update
+          description: Update an AI Platform version.
+          documentation:
+            command: Update an AI Platform version.
+            flag:
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                config: |-
+                    Path to a YAML configuration file containing configuration parameters
+                    for the
+                    [version](https://cloud.google.com/ml/reference/rest/v1/projects.models.versions)
+                    to create.
+                    +
+                    The file is in YAML format. Note that not all attributes of a version
+                    are configurable; available attributes (with example values) are:
+                    +
+                        description: A free-form description of the version.
+                        manualScaling:
+                          nodes: 10  # The number of nodes to allocate for this model.
+                        autoScaling:
+                          minNodes: 0  # The minimum number of nodes to allocate for this model.
+                          maxNodes: 1  # The maxinum number of nodes to allocate for this model.
+                        requestLoggingconfig:
+                          bigqueryTableName: someTable  # Fully qualified BigQuery table name.
+                          samplingPercentage: 0.5  # Percentage of requests to be logged.
+                    +
+                    The name of the version must always be specified via the required
+                    VERSION argument.
+                    +
+                    Only one of manualScaling or autoScaling can be specified. If both
+                    are specified in same yaml file, an error will be returned.
+                    +
+                    Labels cannot currently be set in the config.yaml; please use
+                    the command-line flags to alter them.
+                    +
+                    If an option is specified both in the configuration file and via
+                    command-line arguments, the command-line arguments override the
+                    configuration file.
+                description: Description of the version.
+                model: |-
+                    Model for the version.
+                    +
+                    To set the `model` attribute:
+                    * provide the argument `version` on the command line with a fully specified name;
+                    * provide the argument `--model` on the command line.
+                region: |-
+                    Google Cloud region of the regional endpoint to use for this command.
+                    For the global endpoint, the region needs to be specified as `global`.
+                    +
+                    Learn more about regional endpoints and see a list of available regions:
+                     https://cloud.google.com/ai-platform/prediction/docs/regional-endpoints
+                    +
+                    _REGION_ must be one of: *global*, *asia-east1*, *asia-northeast1*, *asia-southeast1*, *australia-southeast1*, *europe-west1*, *europe-west2*, *europe-west3*, *europe-west4*, *northamerica-northeast1*, *us-central1*, *us-east1*, *us-east4*, *us-west1*.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: |-
+            A version is an implementation of a model, represented as a serialized
+            TensorFlow graph with trained parameters.
+
+            When you communicate with AI Platform services, you use the
+            combination of the model, version, and current project to identify a
+            specific model implementation that is deployed in the cloud.
+documentation:
+    command: |-
+        The gcloud ai-platform command group lets you manage AI Platform jobs and
+        training models.
+
+        AI Platform is a managed service that enables you to easily build
+        machine
+        learning models, that work on any type of data, of any size. Create your model
+        with the powerful TensorFlow framework that powers many Google products, from
+        Google Photos to Google Cloud Speech.
+
+        More information on AI Platform can be found here:
+        https://cloud.google.com/ml
+        and detailed documentation can be found here:
+        https://cloud.google.com/ml/docs/

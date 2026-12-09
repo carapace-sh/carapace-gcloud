@@ -1,0 +1,1998 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: edge-cloud
+description: Manage edge-cloud resources.
+commands:
+    - name: api-keys
+      description: Read and manipulate API keys for Google Distributed Cloud.
+      commands:
+        - name: create
+          description: Create a Google Distributed Cloud API key.
+          documentation:
+            command: Creates a Google Distributed Cloud API key.
+            flag:
+                api-target: |-
+                    API target restriction. Can be specified multiple times.
+                    Each instance is a comma-separated list of key=value pairs.
+                     - Required keys: 'service'.
+                     - Optional keys: 'methods'. 'methods' should be a pipe-separated string.
+                    Omit the 'methods' key to allow all methods.
+                    +
+                    Examples:
+                      * `--api-target service="compute.test-api.com",methods="*"`
+                      * `--api-target service="storage.test-api.com",methods="GET|LIST"`
+                      * `--api-target service="pubsub.test-api.com"`
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `api_key` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                service-account: The ID of the service account to bind the API key to.
+                validity: The validity duration for the key (e.g., 3600s, 1h, 1d). Default and maximum allowed is 366d.
+                zone: The Google Distributed Cloud zone ID where the API key will be created.
+        - name: delete
+          description: Delete a Google Distributed Cloud API key.
+          documentation:
+            command: Deletes the specified Google Distributed Cloud API key.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `api_key` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+        - name: describe
+          description: Describe a Google Distributed Cloud API key.
+          documentation:
+            command: Show details of a specific Google Distributed Cloud API key.
+            flag:
+                location: |-
+                    The location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `api_key` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+        - name: list
+          description: List Google Distributed Cloud API keys.
+          documentation:
+            command: Lists Google Distributed Cloud API keys.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: Read and manipulate API keys for Google Distributed Cloud.
+    - name: container
+      description: Manage Edge Container resources.
+      commands:
+        - name: clusters
+          description: Manage Kubernetes Edge clusters.
+          commands:
+            - name: create
+              description: Create an Edge Container cluster.
+              documentation:
+                command: Create an Edge Container cluster.
+                flag:
+                    admin-users: |-
+                        Username (Google email address) of the user who should be granted
+                        cluster-admin initially. This currently supports exactly one admin. If
+                        not set, the account issuing the creation request will be used by
+                        default.
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    cluster-ipv4-cidr: |-
+                        All pods in the cluster are assigned an RFC1918 IPv4 address from this
+                        block. This field cannot be changed after creation.
+                    container-default-runtime-class: |-
+                        Name of the default runtime class for containers. It supports two values
+                        RUNC and GVISOR.
+                    control-plane-kms-key: |-
+                        Google Cloud KMS key that will be used to secure persistent disks of the
+                        control plane VMs of a remote control plane cluster. The Edge Container
+                        service account for this project must have
+                        `roles/cloudkms.cryptoKeyEncrypterDecrypter` on the key.
+                        +
+                        If not provided, a Google-managed key will be used by default.
+                    control-plane-machine-filter: |-
+                        Only machines matching this filter will be allowed to host
+                        local control plane nodes.
+                        The filtering language accepts strings like "name=<name>",
+                        and is documented here: [AIP-160](https://google.aip.dev/160).
+                    control-plane-node-count: |-
+                        The number of local control plane nodes in a cluster. Use one to create
+                        a single-node control plane or use three to create a high availability
+                        control plane.
+                        Any other numbers of nodes will not be accepted.
+                    control-plane-node-location: |-
+                        Google Edge Cloud zone where the local control plane nodes
+                        will be created.
+                    control-plane-node-storage-schema: Name for the storage schema of control plane nodes.
+                    control-plane-node-system-partition-size-gib: |-
+                        Specifies the system partition size in GiB for the control plane nodes.
+                        This parameter is optional. Valid values are 100 and 300 to set the system
+                        partition size to 100GiB and 300GiB, respectively. If this parameter is
+                        not specified, the system partition is created using the default size
+                        specified in the system storage schema applicable to the control plane
+                        nodes. _CONTROL_PLANE_NODE_SYSTEM_PARTITION_SIZE_GIB_ must be one of: *100*, *300*.
+                    control-plane-shared-deployment-policy: |-
+                        Policy configuration about how user application is deployed for
+                        local control plane cluster. It supports two values, ALLOWED and
+                        DISALLOWED. ALLOWED means that user application can be deployed on
+                        control plane nodes. DISALLOWED means that user application can not be
+                        deployed on control plane nodes. Instead, it can only be deployed on
+                        worker nodes. By default, this value is DISALLOWED. The input is case
+                        insensitive.
+                    default-max-pods-per-node: The default maximum number of pods per node.
+                    enable-google-group-authentication: If set, the cluster will be configured to use Google Group authentication.
+                    external-lb-ipv4-address-pools: |-
+                        IPv4 address pools that are used for data plane load balancing of
+                        local control plane clusters. Existing pools cannot be updated
+                        after cluster creation; only adding new pools is allowed.
+                        Each address pool must be specified as one of the following
+                        two types of values:
+                          1. A IPv4 address range, for example, "10.0.0.1-10.0.0.10". A range that contains a single IP (e.g. "10.0.0.1-10.0.0.1") is allowed.
+                          2. A IPv4 CIDR block, for example, "10.0.0.1/24"
+                        Use comma when specifying multiple address pools, for example:
+                          --external-lb-ipv4-address-pools 10.0.0.1-10.0.0.10,10.0.0.1/24
+                    fleet-project: Name of the Fleet host project where the cluster is registered.
+                    labels: |-
+                        List of label KEY=VALUE pairs to add.
+                        +
+                        Keys must start with a lowercase character and contain only hyphens
+                        (-), underscores (```_```), lowercase characters, and numbers. Values must
+                        contain only hyphens (-), underscores (```_```), lowercase characters, and
+                        numbers.
+                    location: |-
+                        Google Cloud location for the cluster.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `cluster` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    lro-timeout: Overwrite the default LRO maximum timeout.
+                    maintenance-window-end: |-
+                        End time of the recurring cluster maintenance window in the RFC 3339
+                        (https://www.rfc-editor.org/rfc/rfc3339.txt) format. E.g.
+                        "2021-01-01T00:00:00Z" or "2021-01-01T00:00:00-05:00"
+                    maintenance-window-recurrence: |-
+                        An RFC 5545 (https://tools.ietf.org/html/rfc5545#section-3.8.5.3)
+                          recurrence rule for how the cluster maintenance window recurs. They go
+                          on for the span of time between the start and the end time. E.g.
+                          FREQ=WEEKLY;BYDAY=SU.
+                    maintenance-window-start: |-
+                        Start time of the recurring cluster maintenance window in the RFC 3339
+                        (https://www.rfc-editor.org/rfc/rfc3339.txt) format. E.g.
+                        "2021-01-01T00:00:00Z" or "2021-01-01T00:00:00-05:00"
+                    offline-reboot-ttl: |-
+                        Specifies the maximum duration a node can reboot offline (without
+                        connection to Google) and then rejoin its cluster to resume its
+                        designated workloads. This duration is relative to the machine's most
+                        recent connection to Google. The maximum allowed duration is 7 days.
+                        To disallow offline reboot, set the duration to "PT0S". The parameter
+                        should be an ISO 8601 duration string, for example, "P1DT1H2M3S".
+                    release-channel: |-
+                        Release channel a cluster is subscribed to. It supports two values,
+                        NONE and REGULAR. NONE is used to opt out of any release channel. Clusters
+                        subscribed to the REGULAR channel will be automatically upgraded to
+                        versions that are considered GA quality, and cannot be manually upgraded.
+                        Additionally, if the REGULAR channel is used, a specific target version
+                        cannot be set with the 'version' flag. If left unspecified, the release
+                        channel will default to REGULAR.
+                    services-ipv4-cidr: |-
+                        All services in the cluster are assigned an RFC1918 IPv4 address from
+                        this block. This field cannot be changed after creation.
+                    system-addons-config: |-
+                        If specified as a YAML/JSON file, customized configuration in this file
+                        will be applied to the system add-ons.
+                        +
+                        For example,
+                        +
+                        {
+                          "systemAddonsConfig": {
+                            "ingress": {
+                              "disabled": true,
+                              "ipv4_vip": "10.0.0.1"
+                            }
+                          }
+                        }
+                    zone-storage-kms-key: |-
+                        Google Cloud KMS key that will be used to encrypt and decrypt the root key
+                        for zone storage encryption. The zone storage KMS key is only
+                        applicable to the storage infra cluster. The Edge Container service
+                        account for this project must have
+                        `roles/cloudkms.cryptoKeyEncrypterDecrypter` on the key.
+                        +
+                        If not provided, a Google-managed key will be used by default.
+            - name: delete
+              description: Delete an Edge Container cluster.
+              documentation:
+                command: |
+                    Delete an Edge Container cluster.
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `cluster` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `edge_container/location`.
+            - name: describe
+              description: Show details about the cluster.
+              documentation:
+                command: Show details about the cluster.
+                flag:
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `cluster` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `edge_container/location`.
+            - name: get-credentials
+              description: Get credentials of an edge-container cluster.
+              documentation:
+                command: |4
+                    Fetch credentials for a running Edge Container cluster.
+                    This command updates a kubeconfig file with appropriate credentials and
+                    endpoint information to point kubectl at a specific Edge Container cluster.
+                    By default, credentials are written to ``HOME/.kube/config''.
+                    You can provide an alternate path by setting the ``KUBECONFIG'' environment
+                    variable. If ``KUBECONFIG'' contains multiple paths, the first one is used.
+                    This command enables switching to a specific cluster, when working
+                    with multiple clusters. It can also be used to access a previously created
+                    cluster from a new workstation.
+                    The command will configure kubectl to automatically refresh its
+                    credentials using the same identity as the gcloud command-line tool.
+                    See [](https://cloud.google.com/kubernetes-engine/docs/kubectl) for
+                    kubectl documentation.
+                flag:
+                    auth-provider-cmd-path: Path to the gcloud executable for the auth provider field in kubeconfig.
+                    location: |-
+                        Google Cloud location for the cluster.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `cluster` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    offline-credential: Once specified, an offline credential will be generated for the cluster.
+            - name: list
+              description: List Edge Container clusters.
+              documentation:
+                command: |
+                    List Edge Container clusters.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        ID of the location or fully qualified identifier for the location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--location` on the command line;
+                        * set the property `edge_container/location`.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+            - name: node-pools
+              description: Manage Kubernetes Edge node pools.
+              commands:
+                - name: create
+                  description: Create an Edge Container node pool.
+                  documentation:
+                    command: Create an Edge Container node pool.
+                    flag:
+                        async: |-
+                            Return immediately, without waiting for the operation in progress to
+                            complete.
+                        cluster: |-
+                            Cluster of the node pool.
+                            +
+                            To set the `cluster` attribute:
+                            * provide the argument `node_pool` on the command line with a fully specified name;
+                            * provide the argument `--cluster` on the command line.
+                        labels: |-
+                            List of label KEY=VALUE pairs to add.
+                            +
+                            Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                        local-disk-kms-key: |-
+                            Google Cloud KMS key that will be used to secure local disks on nodes
+                            in this node pool. The Edge Container service account for this project
+                            must have `roles/cloudkms.cryptoKeyEncrypterDecrypter` on the key.
+                            +
+                            If not provided, a Google-managed key will be used instead.
+                        location: |-
+                            Google Cloud location for the node pool.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `node_pool` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line.
+                        lro-timeout: Overwrite the default LRO maximum timeout.
+                        machine-filter: |-
+                            Only machines matching this filter will be allowed to join the node
+                            pool. The filtering language accepts strings like "name=<name>", and is
+                            documented in more detail at https://google.aip.dev/160.
+                        node-count: Default nodeCount used by this node pool.
+                        node-labels: |-
+                            Comma-delimited list of key-value pairs that comprise labels for the
+                            individual nodes in the node pool. This flag sets the Kubernetes
+                            labels, unlike `--labels` which sets the cloud resource labels.
+                        node-location: Google Edge Cloud zone where nodes in this node pool will be created.
+                        node-storage-schema: Name for the storage schema of worker nodes.
+                - name: delete
+                  description: Delete an Edge Container nodePool.
+                  documentation:
+                    command: |
+                        Delete an Edge Container nodePool.
+                    flag:
+                        async: |-
+                            Return immediately, without waiting for the operation in progress to
+                            complete.
+                        cluster: |-
+                            Kubernetes cluster.
+                            +
+                            To set the `cluster` attribute:
+                            * provide the argument `node_pool` on the command line with a fully specified name;
+                            * provide the argument `--cluster` on the command line.
+                        location: |-
+                            The global location name.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `node_pool` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `edge_container/location`.
+                - name: describe
+                  description: Show details about the nodePool.
+                  documentation:
+                    command: Show details about the nodePool.
+                    flag:
+                        cluster: |-
+                            Kubernetes cluster.
+                            +
+                            To set the `cluster` attribute:
+                            * provide the argument `node_pool` on the command line with a fully specified name;
+                            * provide the argument `--cluster` on the command line.
+                        location: |-
+                            The global location name.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `node_pool` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `edge_container/location`.
+                - name: list
+                  description: List Edge Container nodePools.
+                  documentation:
+                    command: |
+                        List Edge Container nodePools.
+                    flag:
+                        cluster: |-
+                            ID of the cluster or fully qualified identifier for the cluster.
+                            +
+                            To set the `cluster` attribute:
+                            * provide the argument `--cluster` on the command line;
+                            * provide the argument --cluster on the command line.
+                        filter: |-
+                            Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                            If the expression evaluates `True`, then that item is listed. For more
+                            details and examples of filter expressions, run $ gcloud topic filters. This
+                            flag interacts with other flags that are applied in this order: *--flatten*,
+                            *--sort-by*, *--filter*, *--limit*.
+                        limit: |-
+                            Maximum number of resources to list. The default is *unlimited*.
+                            This flag interacts with other flags that are applied in this order:
+                            *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                        location: |-
+                            The global location name.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `--cluster` on the command line with a fully specified name;
+                            * provide the argument --cluster on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line;
+                            * set the property `edge_container/location`.
+                        page-size: |-
+                            Some services group resource list output into pages. This flag specifies
+                            the maximum number of resources per page. The default is determined by the
+                            service if it supports paging, otherwise it is *unlimited* (no paging).
+                            Paging may be applied before or after *--filter* and *--limit* depending
+                            on the service.
+                        sort-by: |-
+                            Comma-separated list of resource field key names to sort by. The
+                            default order is ascending. Prefix a field with ``~'' for descending
+                            order on that field. This flag interacts with other flags that are applied
+                            in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                        uri: |-
+                            Print a list of resource URIs instead of the default output, and change the
+                            command output to a list of URIs. If this flag is used with *--format*,
+                            the formatting is applied on this URI list. To display URIs alongside other
+                            keys instead, use the *uri()* transform.
+                - name: update
+                  description: Updates an Edge Container node pool.
+                  documentation:
+                    command: Updates an Edge Container node pool.
+                    flag:
+                        async: |-
+                            Return immediately, without waiting for the operation in progress to
+                            complete.
+                        clear-labels: |-
+                            Remove all labels. If `--update-labels` is also specified then
+                            `--clear-labels` is applied first.
+                            +
+                            For example, to remove all labels:
+                            +
+                                $ {command} --clear-labels
+                            +
+                            To remove all existing labels and create two new labels,
+                            ``foo'' and ``baz'':
+                            +
+                                $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                        cluster: |-
+                            Cluster of the node pool.
+                            +
+                            To set the `cluster` attribute:
+                            * provide the argument `node_pool` on the command line with a fully specified name;
+                            * provide the argument `--cluster` on the command line.
+                        local-disk-kms-key: |-
+                            Google Cloud KMS key that will be used to secure local disks on nodes
+                            in this node pool. The Edge Container service account for this project
+                            must have `roles/cloudkms.cryptoKeyEncrypterDecrypter` on the key.
+                            +
+                            If not provided, a Google-managed key will be used instead.
+                        location: |-
+                            Google Cloud location for the node pool.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `node_pool` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line.
+                        lro-timeout: Overwrite the default LRO maximum timeout.
+                        machine-filter: |-
+                            Only machines matching this filter will be allowed to join the node
+                            pool. The filtering language accepts strings like "name=<name>", and is
+                            documented in more detail at https://google.aip.dev/160.
+                        node-count: Default nodeCount used by this node pool.
+                        node-labels: |-
+                            Comma-delimited list of key-value pairs that comprise labels for the
+                            individual nodes in the node pool. This flag updates the Kubernetes
+                            labels, unlike `--update-labels`, `--remove-labels`, and `--clear-labels`
+                            which update the cloud resource labels.
+                        remove-labels: |-
+                            List of label keys to remove. If a label does not exist it is
+                            silently ignored. If `--update-labels` is also specified then
+                            `--update-labels` is applied first.
+                        update-labels: |-
+                            List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                            +
+                            Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                        use-google-managed-key: |-
+                            Once specified, a Google-managed key will be used for the control plane
+                            disk encryption.
+              documentation:
+                command: Manage Kubernetes Edge node pools.
+            - name: print-access-token
+              description: Generate an access token for an Edge Container cluster.
+              documentation:
+                command: Generate an access token for an Edge Container cluster.
+                flag:
+                    location: |-
+                        Google Cloud location for the cluster.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `cluster` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+            - name: update
+              description: Update an Edge Container cluster.
+              documentation:
+                command: |
+                    Update an Edge Container cluster.
+                flag:
+                    add-maintenance-exclusion-end: |-
+                        End time of the maintenance exclusion window in the RFC 3339
+                        (https://www.rfc-editor.org/rfc/rfc3339.txt) format. E.g.
+                        "2021-01-01T00:00:00Z" or "2021-01-01T00:00:00-05:00".
+                    add-maintenance-exclusion-name: Unique name (per cluster) of the maintenance exclusion window that can be used to remove it.
+                    add-maintenance-exclusion-start: |-
+                        Start time of the maintenance exclusion window (can occur in the past) in the RFC 3339
+                        (https://www.rfc-editor.org/rfc/rfc3339.txt) format. E.g.
+                        "2021-01-01T00:00:00Z" or "2021-01-01T00:00:00-05:00".
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    clear-maintenance-window: If set, removes the maintenance window setting from the cluster. If any exclusion windows exist, they must be removed beforehand as a maintenance policy cannot exist without a maintenance window.
+                    container-default-runtime-class: If set, use the specified default container runtime class for the cluster.
+                    control-plane-kms-key: If set, use the specified KMS key for the cluster control plane nodes encryption.
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `cluster` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `edge_container/location`.
+                    maintenance-window-end: |-
+                        End time of the recurring cluster maintenance window in the [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339.txt)
+                        format. E.g. "2021-01-01T00:00:00Z" or "2021-01-01T00:00:00-05:00"
+                    maintenance-window-recurrence: |-
+                        An [RFC 5545](https://tools.ietf.org/html/rfc5545#section-3.8.5.3)
+                        recurrence rule for how the cluster maintenance window recurs. They go
+                        on for the span of time between the start and the end time. E.g. FREQ=WEEKLY;BYDAY=SU.
+                    maintenance-window-start: |-
+                        Start time of the recurring cluster maintenance window in the [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339.txt)
+                        format. E.g. "2021-01-01T00:00:00Z" or "2021-01-01T00:00:00-05:00"
+                    offline-reboot-ttl: |-
+                        Specifies the maximum duration a node can reboot offline (without connection to Google) and
+                        then rejoin its cluster to resume its designated workloads. This duration is relative to the
+                        machine's most recent connection to Google. The maximum allowed duration is 7 days. If left
+                        unspecified, the default 0 means not allowed. The parameter should be an ISO 8601 duration
+                        string, for example, "P1DT1H2M3S".
+                    release-channel: |-
+                        Release channel a cluster is subscribed to. It supports two values, NONE and REGULAR. NONE
+                        is used to opt out of any release channel. Clusters subscribed to the REGULAR channel will
+                        be automatically upgraded to versions that are considered GA quality, and cannot be manually
+                        upgraded. _RELEASE_CHANNEL_ must be one of: *none*, *regular*, *release-channel-unspecified*.
+                    remove-maintenance-exclusion-window: Name of the maintenance exclusion to remove.
+                    use-google-managed-key: If set, use Google managed key for the cluster control plane nodes encryption.
+                    use-google-managed-zone-key: If set, use Google managed key for zone storage encryption.
+                    zone-storage-kms-key: If set, use the specified KMS key for zone storage encryption.
+            - name: upgrade
+              description: Upgrade an Edge Container cluster.
+              documentation:
+                command: Upgrade an Edge Container cluster.
+                flag:
+                    location: |-
+                        Google Cloud location for the cluster.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `cluster` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    schedule: |-
+                        Schedule to upgrade a cluster after the request is acknowledged by Google.
+                        Support values: IMMEDIATELY.
+          documentation:
+            command: Manage Kubernetes Edge clusters.
+        - name: get-server-config
+          description: Get server config.
+          documentation:
+            command: |
+                *gcloud edge-cloud container get-server-config* gets the server configuration for an Edge Container location. This configuration
+                includes the default cluster version, the supported cluster versions and version configuration
+                for each release channel.
+            flag:
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * set the property `edge_container/location`.
+        - name: machines
+          description: Manage Kubernetes Edge machines.
+          commands:
+            - name: describe
+              description: Show details about the machine.
+              documentation:
+                command: Show details about the machine.
+                flag:
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `machine` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `edge_container/location`.
+            - name: list
+              description: List Edge Container machines.
+              documentation:
+                command: |
+                    List Edge Container machines.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        ID of the location or fully qualified identifier for the location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--location` on the command line;
+                        * set the property `edge_container/location`.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+          documentation:
+            command: Manage Kubernetes Edge machines.
+        - name: operations
+          description: Command group for working with Kubernetes Edge operations.
+          commands:
+            - name: describe
+              description: Get description of a long-running edge container operation.
+              documentation:
+                command: |
+                    Get information about a long-running edge container operation.
+                flag:
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `operation` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `edge_container/location`.
+            - name: wait
+              description: Poll long-running edge container operation until it completes.
+              documentation:
+                command: |
+                    Poll a long-running edge container operation until it completes. When
+                    the operation is complete, this command will display the results of the
+                    analysis.
+                flag:
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `operation` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `edge_container/location`.
+          documentation:
+            command: Command group for working with Kubernetes Edge operations.
+        - name: regions
+          description: Manages Edge Container regions.
+          commands:
+            - name: describe
+              description: Describe an Edge Container region (location).
+              documentation:
+                command: |
+                    Describe an Edge Container region (location).
+            - name: list
+              description: List Edge Container regions.
+              documentation:
+                command: |
+                    List all regions (locations) where Edge Container clusters can be created.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+          documentation:
+            command: Manages Edge Container regions.
+        - name: zones
+          description: Inspect Edge Container zones.
+          commands:
+            - name: describe
+              description: Describe an Edge Container zone.
+              documentation:
+                command: |
+                    Describe an Edge Container zone.
+            - name: list
+              description: List Edge Container zones.
+              documentation:
+                command: |
+                    List all zones where Edge Container node pools can be created.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+          documentation:
+            command: Inspect Edge Container zones.
+      documentation:
+        command: Manage Edge Container resources.
+    - name: networking
+      description: Manage Distributed Cloud Edge Network resources.
+      commands:
+        - name: interconnects
+          description: Manage Distributed Cloud Edge Network interconnects.
+          commands:
+            - name: attachments
+              description: Manage Distributed Cloud Edge Network interconnect attachments.
+              commands:
+                - name: dedicated
+                  description: Manage Distributed Cloud Edge Network dedicated interconnect attachments.
+                  commands:
+                    - name: create
+                      description: Create a Distributed Cloud Edge Network interconnect attachment.
+                      documentation:
+                        command: |
+                            Create a new dedicated Distributed Cloud Edge Network interconnect attachment.
+                        flag:
+                            async: |-
+                                Return immediately, without waiting for the operation in progress to
+                                complete.
+                            description: An optional, textual description for the interconnect attachment.
+                            interconnect: The underlying interconnect object that this attachment's traffic will traverse through.
+                            labels: |-
+                                List of label KEY=VALUE pairs to add.
+                                +
+                                Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                            location: |-
+                                The global location name.
+                                +
+                                To set the `location` attribute:
+                                * provide the argument `interconnect_attachment` on the command line with a fully specified name;
+                                * provide the argument `--location` on the command line.
+                            mtu: |-
+                                Maximum transmission unit (MTU) is the size of the largest
+                                IP packet that can be transmitted on this attachment. Default
+                                value is 1500 bytes, and the valid values are 1500 and 9000.
+                            network: The network to use for dynamic routing.
+                            vlan-id: The ID of the vlan to tag the subnetwork. Default value is 0.
+                            zone: |-
+                                The name of the Google Distributed Cloud Edge zone.
+                                +
+                                To set the `zone` attribute:
+                                * provide the argument `interconnect_attachment` on the command line with a fully specified name;
+                                * provide the argument `--zone` on the command line.
+                  documentation:
+                    command: Manage Distributed Cloud Edge Network dedicated interconnect attachments.
+                - name: delete
+                  description: Delete a Distributed Cloud Edge Network interconnect attachment.
+                  documentation:
+                    command: |
+                        Delete a Distributed Cloud Edge Network interconnect attachment.
+                    flag:
+                        async: |-
+                            Return immediately, without waiting for the operation in progress to
+                            complete.
+                        location: |-
+                            The global location name.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `interconnect_attachment` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line.
+                        zone: |-
+                            The name of the Google Distributed Cloud Edge zone.
+                            +
+                            To set the `zone` attribute:
+                            * provide the argument `interconnect_attachment` on the command line with a fully specified name;
+                            * provide the argument `--zone` on the command line.
+                - name: describe
+                  description: Show details about a Distributed Cloud Edge Network interconnect attachment.
+                  documentation:
+                    command: |
+                        Show details about a Distributed Cloud Edge Network interconnect attachment.
+                    flag:
+                        location: |-
+                            The global location name.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `interconnect_attachment` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line.
+                        zone: |-
+                            The name of the Google Distributed Cloud Edge zone.
+                            +
+                            To set the `zone` attribute:
+                            * provide the argument `interconnect_attachment` on the command line with a fully specified name;
+                            * provide the argument `--zone` on the command line.
+                - name: list
+                  description: List Distributed Cloud Edge Network interconnect attachments.
+                  documentation:
+                    command: |
+                        List Distributed Cloud Edge Network interconnect attachments.
+                    flag:
+                        filter: |-
+                            Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                            If the expression evaluates `True`, then that item is listed. For more
+                            details and examples of filter expressions, run $ gcloud topic filters. This
+                            flag interacts with other flags that are applied in this order: *--flatten*,
+                            *--sort-by*, *--filter*, *--limit*.
+                        limit: |-
+                            Maximum number of resources to list. The default is *unlimited*.
+                            This flag interacts with other flags that are applied in this order:
+                            *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                        location: |-
+                            The global location name.
+                            +
+                            To set the `location` attribute:
+                            * provide the argument `--zone` on the command line with a fully specified name;
+                            * provide the argument `--location` on the command line.
+                        page-size: |-
+                            Some services group resource list output into pages. This flag specifies
+                            the maximum number of resources per page. The default is determined by the
+                            service if it supports paging, otherwise it is *unlimited* (no paging).
+                            Paging may be applied before or after *--filter* and *--limit* depending
+                            on the service.
+                        sort-by: |-
+                            Comma-separated list of resource field key names to sort by. The
+                            default order is ascending. Prefix a field with ``~'' for descending
+                            order on that field. This flag interacts with other flags that are applied
+                            in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                        uri: |-
+                            Print a list of resource URIs instead of the default output, and change the
+                            command output to a list of URIs. If this flag is used with *--format*,
+                            the formatting is applied on this URI list. To display URIs alongside other
+                            keys instead, use the *uri()* transform.
+                        zone: |-
+                            ID of the zone or fully qualified identifier for the zone.
+                            +
+                            To set the `zone` attribute:
+                            * provide the argument `--zone` on the command line.
+              documentation:
+                command: Manage Distributed Cloud Edge Network interconnect attachments.
+            - name: describe
+              description: Show details about the Distributed Cloud Edge Network interconnect.
+              documentation:
+                command: Show details about the Distributed Cloud Edge Network interconnect.
+                flag:
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `interconnect` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    zone: |-
+                        The name of the Google Distributed Cloud Edge zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `interconnect` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: get-diagnostics
+              description: Get the diagnostics of a specified Distributed Cloud Edge Network interconnect.
+              documentation:
+                command: Get the diagnostics of a specified Distributed Cloud Edge Network interconnect.
+                flag:
+                    location: |-
+                        The Cloud location for the interconnect.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `interconnect` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    zone: |-
+                        The zone of the interconnect.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `interconnect` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: list
+              description: List Distributed Cloud Edge Network interconnects.
+              documentation:
+                command: |
+                    List Distributed Cloud Edge Network interconnects.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--zone` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    zone: |-
+                        ID of the zone or fully qualified identifier for the zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `--zone` on the command line.
+          documentation:
+            command: Manage Distributed Cloud Edge Network interconnects.
+        - name: networks
+          description: Manage Distributed Cloud Edge Network networks.
+          commands:
+            - name: create
+              description: Create a Distributed Cloud Edge Network network.
+              documentation:
+                command: |
+                    Create a new Distributed Cloud Edge Network network resource.
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    description: An optional, textual description for the network.
+                    labels: |-
+                        List of label KEY=VALUE pairs to add.
+                        +
+                        Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `network` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    mtu: |-
+                        Maximum transmission unit (MTU) is the size of the largest
+                        IP packet that can be transmitted on this network. Default value
+                        is 1500 bytes, and the valid values are 1500 and 9000.
+                    zone: |-
+                        The name of the Google Distributed Cloud Edge zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `network` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: delete
+              description: Delete a Distributed Cloud Edge Network network.
+              documentation:
+                command: |
+                    Delete a Distributed Cloud Edge Network network.
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `network` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    zone: |-
+                        The name of the Google Distributed Cloud Edge zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `network` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: describe
+              description: Show details about the Distributed Cloud Edge Network network.
+              documentation:
+                command: Show details about the Distributed Cloud Edge Network network.
+                flag:
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `network` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    zone: |-
+                        The name of the Google Distributed Cloud Edge zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `network` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: get-status
+              description: Get the status of a specified Distributed Cloud Edge Network network.
+              documentation:
+                command: Get the status of a specified Distributed Cloud Edge Network network.
+                flag:
+                    location: |-
+                        The Cloud location for the network.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `network` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    zone: |-
+                        The zone of the network.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `network` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: list
+              description: List Distributed Cloud Edge Network networks.
+              documentation:
+                command: |
+                    List Distributed Cloud Edge Network networks.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--zone` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    zone: |-
+                        ID of the zone or fully qualified identifier for the zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `--zone` on the command line.
+          documentation:
+            command: Manage Distributed Cloud Edge Network networks.
+        - name: operations
+          description: Command group for working with Distributed Cloud Edge Network operations.
+          commands:
+            - name: describe
+              description: Get description of a long-running edge network operation.
+              documentation:
+                command: |
+                    Get information about a long-running edge network operation.
+                flag:
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `operation` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+            - name: wait
+              description: Poll long-running edge network operation until it completes.
+              documentation:
+                command: |
+                    Poll a long-running edge network operation until it completes. When
+                    the operation is complete, this command will display the results of the
+                    analysis.
+                flag:
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `operation` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+          documentation:
+            command: Command group for working with Distributed Cloud Edge Network operations.
+        - name: routers
+          description: Manage Distributed Cloud Edge Network routers.
+          commands:
+            - name: add-bgp-peer
+              description: Add a BGP peer to a Distributed Cloud Edge Network router.
+              documentation:
+                command: Create a BGP peer to a Distributed Cloud Edge Network router
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    interface: The name of the interface for this BGP peer.
+                    location: |-
+                        The Cloud location for the router.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    peer-asn: The BGP autonomous system number (ASN) for this BGP peer. Must be a 16-bit or 32-bit private ASN as defined in https://tools.ietf.org/html/rfc6996, for example `--asn=64512`.
+                    peer-ipv4-range: The IPv4 link-local address range of the peer router.
+                    peer-name: The name of the new BGP peer being added.
+                    zone: |-
+                        The zone of the router.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: add-interface
+              description: Add an interface to a Distributed Cloud Edge Network router.
+              documentation:
+                command: Create an interface to a Distributed Cloud Edge Network router.
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    interconnect-attachment: Interconnect attachment of the interface being added.
+                    interface-name: The name of the interface being added.
+                    ip-address: Link-local address of the router for this interface.
+                    ip-mask-length: Subnet mask for the link-local IP range of the interface. The interface IP address and BGP peer IP address must be selected from the subnet defined by this link-local range.
+                    location: |-
+                        The Cloud location for the router.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    loopback-ip-addresses: The list of ip ranges for the loopback interface.
+                    subnetwork: Subnetwork of the interface being added.
+                    zone: |-
+                        The zone of the router.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: create
+              description: Create a Distributed Cloud Edge Network router.
+              documentation:
+                command: |
+                    Create a new Distributed Cloud Edge Network router.
+                flag:
+                    asn: The locally assigned BGP ASN.
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    description: An optional, textual description for the router.
+                    labels: |-
+                        List of label KEY=VALUE pairs to add.
+                        +
+                        Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    network: The network that this subnetwork belongs to.
+                    zone: |-
+                        The name of the Google Distributed Cloud Edge zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: delete
+              description: Delete a Distributed Cloud Edge Network router.
+              documentation:
+                command: |
+                    Delete a Distributed Cloud Edge Network router.
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    zone: |-
+                        The name of the Google Distributed Cloud Edge zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: describe
+              description: Show details about the Distributed Cloud Edge Network router.
+              documentation:
+                command: |
+                    Show details about the Distributed Cloud Edge Network router.
+                flag:
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    zone: |-
+                        The name of the Google Distributed Cloud Edge zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: get-status
+              description: Get the status of a specified Distributed Cloud Edge Network router.
+              documentation:
+                command: Get the status of a specified Distributed Cloud Edge Network router.
+                flag:
+                    location: |-
+                        The Cloud location for the router.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    zone: |-
+                        The zone of the router.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: list
+              description: List Distributed Cloud Edge Network routers.
+              documentation:
+                command: |
+                    List Distributed Cloud Edge Network routers.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--zone` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    zone: |-
+                        ID of the zone or fully qualified identifier for the zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `--zone` on the command line.
+            - name: remove-bgp-peer
+              description: Remove a BGP peer from a Distributed Cloud Edge Network router.
+              documentation:
+                command: Delete a list of BGP peer from a Distributed Cloud Edge Network router
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    location: |-
+                        The Cloud location for the router.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    peer-name: The name of the BGP peer being removed.
+                    peer-names: |-
+                        The list of names for peers being removed.
+                                Only single value allowed currently.
+                    zone: |-
+                        The zone of the router.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: remove-interface
+              description: remove an interface on a Distributed Cloud Edge Network router.
+              documentation:
+                command: Remove an interface on a Distributed Cloud Edge Network router.
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    interface-name: The name of the interface being removed.
+                    interface-names: The list of names for interfaces being removed.
+                    location: |-
+                        The Cloud location for the router.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    zone: |-
+                        The zone of the router.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `router` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+          documentation:
+            command: Manage Distributed Cloud Edge Network routers.
+        - name: subnets
+          description: Manage Distributed Cloud Edge Network subnets.
+          commands:
+            - name: create
+              description: Create a Distributed Cloud Edge Network subnet.
+              documentation:
+                command: |
+                    Create a new Distributed Cloud Edge Network subnet.
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    description: An optional, textual description for the subnet.
+                    ipv4-range: The ranges of ipv4 addresses that are owned by this subnetwork in CIDR format.
+                    ipv6-range: The ranges of ipv6 addresses that are owned by this subnetwork in CIDR format.
+                    labels: |-
+                        List of label KEY=VALUE pairs to add.
+                        +
+                        Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `subnet` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    network: The network that this subnetwork belongs to.
+                    vlan-id: The ID of the VLAN to tag the subnetwork. If not specified we assign one automatically.
+                    zone: |-
+                        The name of the Google Distributed Cloud Edge zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `subnet` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: delete
+              description: Delete a Distributed Cloud Edge Network subnet.
+              documentation:
+                command: |
+                    Delete a Distributed Cloud Edge Network subnet.
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `subnet` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    zone: |-
+                        The name of the Google Distributed Cloud Edge zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `subnet` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: describe
+              description: Show details about the Distributed Cloud Edge Network subnet.
+              documentation:
+                command: |
+                    Show details about the Distributed Cloud Edge Network subnet.
+                flag:
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `subnet` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    zone: |-
+                        The name of the Google Distributed Cloud Edge zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `subnet` on the command line with a fully specified name;
+                        * provide the argument `--zone` on the command line.
+            - name: list
+              description: List Distributed Cloud Edge Network subnets.
+              documentation:
+                command: |
+                    List Distributed Cloud Edge Network subnets.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--zone` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    zone: |-
+                        ID of the zone or fully qualified identifier for the zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `--zone` on the command line.
+          documentation:
+            command: Manage Distributed Cloud Edge Network subnets.
+        - name: zones
+          description: Manage Distributed Cloud Edge Network zones.
+          commands:
+            - name: init
+              description: Initialize a specified Distributed Cloud Edge Network zone.
+              documentation:
+                command: Initialize a specified Distributed Cloud Edge Network zone.
+                flag:
+                    location: |-
+                        The Cloud location for the zone.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `zone` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+          documentation:
+            command: Manage Distributed Cloud Edge Network zones.
+      documentation:
+        command: Manage Distributed Cloud Edge Network resources.
+    - name: projects
+      description: Google Distributed Cloud Connected Project gcloud commands.
+      commands:
+        - name: describe
+          description: Describe a Google Cloud Platform project enabled on Google Distributed Cloud zone.
+          documentation:
+            command: Describe a Google Cloud Platform project enabled on Google Distributed Cloud Connected zone.
+            flag:
+                location: |-
+                    The location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `zonal_project` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                organization: |-
+                    The organization name.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `zonal_project` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line.
+                zone: |-
+                    The name of the Google Distributed Cloud Edge zone.
+                    +
+                    To set the `zone` attribute:
+                    * provide the argument `zonal_project` on the command line with a fully specified name;
+                    * provide the argument `--zone` on the command line.
+        - name: enable
+          description: Enables a Google Cloud Platform project on Google Distributed Cloud zone.
+          documentation:
+            command: Enables a Google Cloud Platform project on Google Distributed Cloud zone.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: For resources [location, zonal_project, zone], provides fallback value for resource location attribute. When the resource's full URI path is not provided, location will fallback to this flag value.
+                organization: For resources [location, organization, zonal_project, zone], provides fallback value for resource organization attribute. When the resource's full URI path is not provided, organization will fallback to this flag value.
+                zone: For resources [zonal_project, zone], provides fallback value for resource zone attribute. When the resource's full URI path is not provided, zone will fallback to this flag value.
+        - name: list
+          description: List the Google Cloud Platform projects enabled on Google Distributed Cloud zone.
+          documentation:
+            command: List the Google Cloud Platform projects enabled on Google Distributed Cloud zone.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    The location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--zone` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                organization: |-
+                    The organization name.
+                    +
+                    To set the `organization` attribute:
+                    * provide the argument `--zone` on the command line with a fully specified name;
+                    * provide the argument `--organization` on the command line.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+                zone: |-
+                    ID of the zone or fully qualified identifier for the zone.
+                    +
+                    To set the `zone` attribute:
+                    * provide the argument `--zone` on the command line.
+      documentation:
+        command: Google Distributed Cloud Connected Project gcloud commands.
+    - name: service-accounts
+      description: Google Distributed Cloud Service Account gcloud commands.
+      commands:
+        - name: create
+          description: Creates a Service Account on a Google Distributed Cloud zone.
+          documentation:
+            command: Creates a Service Account on a Google Distributed Cloud zone.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `service_account` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                zone: Google Distributed Cloud zone name.
+        - name: delete
+          description: Deletes a Service Account on a Google Distributed Cloud zone.
+          documentation:
+            command: Deletes a service account on a Google Distributed Cloud zone.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `service_account` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+        - name: describe
+          description: Describes a Service Account on a Google Distributed Cloud zone.
+          documentation:
+            command: Describes a service account on a Google Distributed Cloud zone.
+            flag:
+                location: |-
+                    The location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `service_account` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+        - name: keys
+          description: Google Distributed Cloud Service Account Keys gcloud commands.
+          commands:
+            - name: create
+              description: Create service account key for a service account on a Google Distributed Cloud zone.
+              documentation:
+                command: Create service account key for a service account on a Google Distributed Cloud zone.
+                flag:
+                    ca-cert-path: File that contains the CA certificate of the Google Distributed Cloud zone.
+                    location: |-
+                        The location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--service-account` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    service-account: |-
+                        ID of the Service Account or fully qualified identifier for the Service Account.
+                        +
+                        To set the `service-account` attribute:
+                        * provide the argument `--service-account` on the command line.
+                    validity: Validity of the service account key.
+            - name: describe
+              description: Describe a service account key for a service account on a Google Distributed Cloud zone.
+              documentation:
+                command: Describe a service account key for a service account on a Google Distributed Cloud zone.
+                flag:
+                    location: |-
+                        The location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--service-account` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    service-account: |-
+                        ID of the Service Account or fully qualified identifier for the Service Account.
+                        +
+                        To set the `service-account` attribute:
+                        * provide the argument `--service-account` on the command line.
+            - name: disable
+              description: Disable a service account key for a service account on a Google Distributed Cloud zone.
+              documentation:
+                command: Disable a service account key for a service account on a Google Distributed Cloud zone.
+                flag:
+                    location: |-
+                        The location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--service-account` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    service-account: |-
+                        ID of the Service Account or fully qualified identifier for the Service Account.
+                        +
+                        To set the `service-account` attribute:
+                        * provide the argument `--service-account` on the command line.
+            - name: list
+              description: List service account keys for a service account on a Google Distributed Cloud zone.
+              documentation:
+                command: List service account keys for a service account on a Google Distributed Cloud zone.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--service-account` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    service-account: |-
+                        ID of the Service Account or fully qualified identifier for the Service Account.
+                        +
+                        To set the `service-account` attribute:
+                        * provide the argument `--service-account` on the command line.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+          documentation:
+            command: Google Distributed Cloud Service Account Keys gcloud commands.
+        - name: list
+          description: List Service Accounts in a given project and location on a Google Distributed Cloud zone.
+          documentation:
+            command: List Service Accounts in a given project and location on a Google Distributed Cloud zone.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: Google Distributed Cloud Service Account gcloud commands.
+    - name: services
+      description: GDC Connected Service gcloud commands.
+      commands:
+        - name: describe
+          description: Describe a Google Cloud Platform service enabled on a Google Distributed Cloud zone.
+          documentation:
+            command: Describe a Google Cloud Platform service enabled on a Google Distributed Cloud zone.
+            flag:
+                location: |-
+                    The location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `zonal_service` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+        - name: enable
+          description: Enables a Google Cloud Platform service on a Google Distributed Cloud zone.
+          documentation:
+            command: Enables a Google Cloud Platform service on a Google Distributed Cloud zone.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                id: Service ID.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+                zone: Google Distributed Cloud zone.
+        - name: list
+          description: List Google Cloud Platform services enabled on a Google Distributed Cloud zone.
+          documentation:
+            command: List Google Cloud Platform services enabled on a Google Distributed Cloud zone.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: GDC Connected Service gcloud commands.
+    - name: zones
+      description: Manage zone operations for Google Distributed Cloud.
+      commands:
+        - name: describe
+          description: Describe a Google Distributed Cloud zone.
+          documentation:
+            command: Displays details about a specific Google Distributed Cloud zone.
+            flag:
+                location: Google Cloud Platform location.
+                organization: Google Distributed Cloud organization number for the zone.
+        - name: get-iam-policy
+          description: Get IAM policy for a project on the Google Distributed Cloud zone.
+          documentation:
+            command: Gets the IAM policy for a project on the Google Distributed Cloud zone.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    The global location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `zone` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: list
+          description: List Google Distributed Cloud zones.
+          documentation:
+            command: Lists Google Distributed Cloud zones enabled in a given location for either an organization or a project.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: Google Cloud Platform location.
+                organization: Google Distributed Cloud organization number to list zones for.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: roles
+          description: Manage roles for Google Distributed Cloud Zones.
+          commands:
+            - name: list
+              description: Lists the roles for a project on the Google Distributed Cloud zone.
+              documentation:
+                command: Lists the roles for a project on the Google Distributed Cloud zone.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        The global location name.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--zone` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+                    zone: |-
+                        ID of the zone or fully qualified identifier for the zone.
+                        +
+                        To set the `zone` attribute:
+                        * provide the argument `--zone` on the command line.
+          documentation:
+            command: Manage roles for Google Distributed Cloud Zones.
+        - name: set-iam-policy
+          description: Set IAM policy for a project on the Google Distributed Cloud zone.
+          documentation:
+            command: Sets the IAM policy for a project on the Google Distributed Cloud zone.
+            flag:
+                location: |-
+                    The global location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--zone` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                zone: |-
+                    ID of the zone or fully qualified identifier for the zone.
+                    +
+                    To set the `zone` attribute:
+                    * provide the argument `--zone` on the command line.
+      documentation:
+        command: Manage zone operations for Google Distributed Cloud.
+documentation:
+    command: Manage edge-cloud resources.

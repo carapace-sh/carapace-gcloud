@@ -1,0 +1,753 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: scheduler
+description: Manage Cloud Scheduler jobs and schedules.
+commands:
+    - name: cmek-config
+      description: Manage CMEK configuration for Cloud Scheduler.
+      commands:
+        - name: describe
+          description: Get CMEK configuration for Cloud Scheduler in the specified location.
+          documentation:
+            command: |
+                Get CMEK configuration for Cloud Scheduler in the specified location.
+            flag:
+                location: Google Cloud location for the KMS key.
+        - name: update
+          description: Update CMEK configuration for Cloud Scheduler in the specified location.
+          documentation:
+            command: |
+                Update CMEK configuration for Cloud Scheduler in the specified location.
+            flag:
+                clear-kms-key: Disables CMEK for Cloud Scheduler in the specified location by clearing the Cloud KMS cryptokey from the Cloud Scheduler project and CMEK configuration.
+                kms-key-name: Fully qualified identifier for the key or just the key ID. The latter requires that the --kms-keyring and --kms-project flags be provided too.
+                kms-keyring: KMS keyring of the KMS key.
+                kms-project: Google Cloud project for the KMS key.
+                location: Google Cloud location for the KMS key.
+      documentation:
+        command: Manage CMEK configuration for Cloud Scheduler.
+    - name: jobs
+      description: Manage Cloud Scheduler jobs.
+      commands:
+        - name: create
+          description: Create Cloud Scheduler jobs for various types of targets.
+          commands:
+            - name: app-engine
+              description: Create a Cloud Scheduler job with an App Engine target.
+              documentation:
+                command: Create a Cloud Scheduler job with an App Engine target.
+                flag:
+                    attempt-deadline: |-
+                        The deadline for job attempts. If the request handler doesn't respond by this dealine,
+                        the request is cancelled and the attempt is marked as failed. For example, 20s.
+                    description: Human-readable description of the job.
+                    headers: |-
+                        KEY=VALUE pairs of HTTP headers to include in the request.
+                        *Cannot be repeated*. For example:
+                        `--headers Accept-Language=en-us,Accept=text/plain`
+                    http-method: 'HTTP method to use for the request. _HTTP_METHOD_ must be one of: *delete*, *get*, *head*, *post*, *put*.'
+                    location: |-
+                        The location of the job. By default, uses the location of the current project's App Engine app
+                        if there is an associated app.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `job` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * defaults to App Engine's app location if not provided & an app exists.
+                    max-backoff: |-
+                        Maximum amount of time to wait before retrying a job after it
+                        fails. For example, `60s`. Default is `3600s` (1 hour).
+                    max-doublings: |-
+                        Maximum number of times that the interval between failed job
+                        retries will be doubled before the increase becomes constant.
+                    max-retry-attempts: |-
+                        Number of times to retry the request if it fails or times out. Must
+                        be in range 0-5 inclusive. Default is 0.
+                    max-retry-duration: |-
+                        Time limit for retrying a failed job, measured from when the job was
+                        first run. If specified with `--max-retry-attempts` greater than 0, the
+                        job will be retried until both limits are reached. Default is 0 seconds
+                        (which means unlimited); however, if `--max-retry-attempts` is also 0, a
+                        job attempt won't be retried if it fails.
+                    message-body: |-
+                        Data payload to be included as the body of the HTTP
+                        request. May only be given with compatible HTTP methods (PUT
+                        or POST).
+                    message-body-from-file: |-
+                        Path to file containing the data payload to be included as the
+                        body of the HTTP request. May only be given with compatible HTTP
+                        methods (PUT or POST). Use a full or relative path to a local file containing the value of message_body.
+                    min-backoff: |-
+                        Minimum amount of time to wait before retrying a job after it
+                        fails. For example, `10s`. Default is `5s`.
+                    relative-url: Relative URL to use for the request (beginning with "/").
+                    schedule: |-
+                        Schedule on which the job will be executed.
+                        +
+                        As a general rule, execution `n + 1` of a job will not begin until
+                        execution `n` has finished. Cloud Scheduler will never allow two
+                        simultaneously outstanding executions. For example, this implies that if
+                        the `n+1` execution is scheduled to run at `16:00` but the `n`
+                        execution takes until `16:15`, the `n+1` execution will not start
+                        until `16:15`. A scheduled start time will be delayed if the previous
+                        execution has not ended when its scheduled time occurs. Learn more about the
+                        [cron job format](https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules).
+                        +
+                        If `--retry-count` > 0 and a job attempt fails, the job will be tried a
+                        total of `--retry-count` times, with exponential backoff, until the job
+                        succeeds or the number of retries is exhausted. Note that the next
+                        scheduled execution time might be skipped if the retries continue
+                        through that time. For more information, see
+                        [Retry jobs](https://cloud.google.com/scheduler/docs/configuring/retry-jobs).
+                    service: ID of the App Engine service to send the request to.
+                    time-zone: |-
+                        Specifies the time zone to be used in interpreting --schedule. The value
+                        of this field must be a time zone name from the tz database
+                        (https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+                        +
+                        Note that some time zones include a provision for
+                        daylight savings time. The rules for daylight saving time are
+                        determined by the chosen time zone.
+                        +
+                        For UTC use the string "utc". Default is "utc".
+            - name: http
+              description: Create a Cloud Scheduler job that triggers an action via HTTP.
+              documentation:
+                command: Create a Cloud Scheduler job that triggers an action via HTTP.
+                flag:
+                    attempt-deadline: |-
+                        The deadline for job attempts. If the request handler doesn't respond by this dealine,
+                        the request is cancelled and the attempt is marked as failed. For example, 20s.
+                    description: Human-readable description of the job.
+                    headers: |-
+                        KEY=VALUE pairs of HTTP headers to include in the request.
+                        *Cannot be repeated*. For example:
+                        `--headers Accept-Language=en-us,Accept=text/plain`
+                    http-method: 'HTTP method to use for the request. _HTTP_METHOD_ must be one of: *delete*, *get*, *head*, *post*, *put*.'
+                    location: |-
+                        The location of the job. By default, uses the location of the current project's App Engine app
+                        if there is an associated app.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `job` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * defaults to App Engine's app location if not provided & an app exists.
+                    max-backoff: |-
+                        Maximum amount of time to wait before retrying a job after it
+                        fails. For example, `60s`. Default is `3600s` (1 hour).
+                    max-doublings: |-
+                        Maximum number of times that the interval between failed job
+                        retries will be doubled before the increase becomes constant.
+                    max-retry-attempts: |-
+                        Number of times to retry the request if it fails or times out. Must
+                        be in range 0-5 inclusive. Default is 0.
+                    max-retry-duration: |-
+                        Time limit for retrying a failed job, measured from when the job was
+                        first run. If specified with `--max-retry-attempts` greater than 0, the
+                        job will be retried until both limits are reached. Default is 0 seconds
+                        (which means unlimited); however, if `--max-retry-attempts` is also 0, a
+                        job attempt won't be retried if it fails.
+                    message-body: |-
+                        Data payload to be included as the body of the HTTP
+                        request. May only be given with compatible HTTP methods (PUT
+                        or POST).
+                    message-body-from-file: |-
+                        Path to file containing the data payload to be included as the
+                        body of the HTTP request. May only be given with compatible HTTP
+                        methods (PUT or POST). Use a full or relative path to a local file containing the value of message_body.
+                    min-backoff: |-
+                        Minimum amount of time to wait before retrying a job after it
+                        fails. For example, `10s`. Default is `5s`.
+                    oauth-service-account-email: |-
+                        The service account email to be used for generating an OAuth2
+                        access token to be included in the request sent to the target
+                        when executing the job. The service account must be within the
+                        same project as the job. The caller must have
+                        iam.serviceAccounts.actAs permission for the service account. The
+                        token must be OAuth if the target is a Google APIs service
+                        with URL `*.googleapis.com`.
+                    oauth-token-scope: |-
+                        The scope to be used when generating an OAuth2 access token to
+                        be included in the request sent to the target when executing the
+                        job. If not specified,
+                        "https://www.googleapis.com/auth/cloud-platform" will be used.
+                    oidc-service-account-email: |-
+                        The service account email to be used for generating an OpenId
+                        Connect token to be included in the request sent to the target
+                        when executing the job. The service account must be within the
+                        same project as the job. The caller must have
+                        iam.serviceAccounts.actAs permission for the service account. The
+                        OIDC token is generally used *except* for Google APIs hosted on
+                        `*.googleapis.com`: these APIs expect an OAuth token.
+                    oidc-token-audience: |-
+                        The audience to be used when generating an OpenId Connect token
+                        to be included in the request sent to the target when executing
+                        the job. If not specified, the URI specified in target will be
+                        used.
+                    schedule: |-
+                        Schedule on which the job will be executed.
+                        +
+                        As a general rule, execution `n + 1` of a job will not begin until
+                        execution `n` has finished. Cloud Scheduler will never allow two
+                        simultaneously outstanding executions. For example, this implies that if
+                        the `n+1` execution is scheduled to run at `16:00` but the `n`
+                        execution takes until `16:15`, the `n+1` execution will not start
+                        until `16:15`. A scheduled start time will be delayed if the previous
+                        execution has not ended when its scheduled time occurs. Learn more about the
+                        [cron job format](https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules).
+                        +
+                        If `--retry-count` > 0 and a job attempt fails, the job will be tried a
+                        total of `--retry-count` times, with exponential backoff, until the job
+                        succeeds or the number of retries is exhausted. Note that the next
+                        scheduled execution time might be skipped if the retries continue
+                        through that time. For more information, see
+                        [Retry jobs](https://cloud.google.com/scheduler/docs/configuring/retry-jobs).
+                    time-zone: |-
+                        Specifies the time zone to be used in interpreting --schedule. The value
+                        of this field must be a time zone name from the tz database
+                        (https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+                        +
+                        Note that some time zones include a provision for
+                        daylight savings time. The rules for daylight saving time are
+                        determined by the chosen time zone.
+                        +
+                        For UTC use the string "utc". Default is "utc".
+                    uri: |-
+                        The full URI path that the request will be sent to. This string must
+                        begin with either "http://" or "https://". For example,
+                        `http://acme.com` or `https://acme.com/sales:8080`. Cloud Scheduler will
+                        encode some characters for safety and compatibility. The maximum allowed
+                        URL length is 2083 characters after encoding.
+            - name: pubsub
+              description: Create a Cloud Scheduler job with a Pub/Sub target.
+              documentation:
+                command: Create a Cloud Scheduler job with a Pub/Sub target.
+                flag:
+                    attributes: |-
+                        Comma-separated list of attributes. Each attribute has the form
+                        "NAME=VALUE". You can specify up to 100 attributes.
+                    description: Human-readable description of the job.
+                    location: |-
+                        The location of the job. By default, uses the location of the current project's App Engine app
+                        if there is an associated app.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `job` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * defaults to App Engine's app location if not provided & an app exists.
+                    max-backoff: |-
+                        Maximum amount of time to wait before retrying a job after it
+                        fails. For example, `60s`. Default is `3600s` (1 hour).
+                    max-doublings: |-
+                        Maximum number of times that the interval between failed job
+                        retries will be doubled before the increase becomes constant.
+                    max-retry-attempts: |-
+                        Number of times to retry the request if it fails or times out. Must
+                        be in range 0-5 inclusive. Default is 0.
+                    max-retry-duration: |-
+                        Time limit for retrying a failed job, measured from when the job was
+                        first run. If specified with `--max-retry-attempts` greater than 0, the
+                        job will be retried until both limits are reached. Default is 0 seconds
+                        (which means unlimited); however, if `--max-retry-attempts` is also 0, a
+                        job attempt won't be retried if it fails.
+                    message-body: Body of the message.
+                    message-body-from-file: Path to a file containing the body of the message. Use a full or relative path to a local file containing the value of message_body.
+                    min-backoff: |-
+                        Minimum amount of time to wait before retrying a job after it
+                        fails. For example, `10s`. Default is `5s`.
+                    schedule: |-
+                        Schedule on which the job will be executed.
+                        +
+                        As a general rule, execution `n + 1` of a job will not begin until
+                        execution `n` has finished. Cloud Scheduler will never allow two
+                        simultaneously outstanding executions. For example, this implies that if
+                        the `n+1` execution is scheduled to run at `16:00` but the `n`
+                        execution takes until `16:15`, the `n+1` execution will not start
+                        until `16:15`. A scheduled start time will be delayed if the previous
+                        execution has not ended when its scheduled time occurs. Learn more about the
+                        [cron job format](https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules).
+                        +
+                        If `--retry-count` > 0 and a job attempt fails, the job will be tried a
+                        total of `--retry-count` times, with exponential backoff, until the job
+                        succeeds or the number of retries is exhausted. Note that the next
+                        scheduled execution time might be skipped if the retries continue
+                        through that time. For more information, see
+                        [Retry jobs](https://cloud.google.com/scheduler/docs/configuring/retry-jobs).
+                    time-zone: |-
+                        Specifies the time zone to be used in interpreting --schedule. The value
+                        of this field must be a time zone name from the tz database
+                        (https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+                        +
+                        Note that some time zones include a provision for
+                        daylight savings time. The rules for daylight saving time are
+                        determined by the chosen time zone.
+                        +
+                        For UTC use the string "utc". Default is "utc".
+                    topic: Name of the Google Cloud Pub/Sub topic to publish to when the job runs.
+          documentation:
+            command: Create Cloud Scheduler jobs for various types of targets.
+        - name: delete
+          description: Delete a job.
+          documentation:
+            command: Delete a job.
+            flag:
+                location: |-
+                    The location of the job. By default, uses the location of the current project's App Engine app
+                    if there is an associated app.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `job` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * defaults to App Engine's app location if not provided & an app exists.
+        - name: describe
+          description: Show details about a job.
+          documentation:
+            command: Show details about a job.
+            flag:
+                location: |-
+                    The location of the job. By default, uses the location of the current project's App Engine app
+                    if there is an associated app.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `job` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * defaults to App Engine's app location if not provided & an app exists.
+        - name: list
+          description: List jobs.
+          documentation:
+            command: List jobs.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * defaults to App Engine's app location if not provided & an app exists.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: pause
+          description: Pause the execution of a job.
+          documentation:
+            command: Pause the execution of a job.
+            flag:
+                location: |-
+                    The location of the job. By default, uses the location of the current project's App Engine app
+                    if there is an associated app.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `job` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * defaults to App Engine's app location if not provided & an app exists.
+        - name: resume
+          description: Resume execution of a paused job.
+          documentation:
+            command: Resume execution of a paused job.
+            flag:
+                location: |-
+                    The location of the job. By default, uses the location of the current project's App Engine app
+                    if there is an associated app.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `job` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * defaults to App Engine's app location if not provided & an app exists.
+        - name: run
+          description: Trigger an on-demand execution of a job.
+          documentation:
+            command: Trigger an on-demand execution of a job.
+            flag:
+                location: |-
+                    The location of the job. By default, uses the location of the current project's App Engine app
+                    if there is an associated app.
+                    +
+
+                    To set the `location` attribute:
+                    * provide the argument `job` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * defaults to App Engine's app location if not provided & an app exists.
+        - name: update
+          description: Update Cloud Scheduler jobs for various types of targets.
+          commands:
+            - name: app-engine
+              description: Update a Cloud Scheduler job with an App Engine target.
+              documentation:
+                command: Update a Cloud Scheduler job with an App Engine target.
+                flag:
+                    attempt-deadline: |-
+                        The deadline for job attempts. If the request handler doesn't respond by this dealine,
+                        the request is cancelled and the attempt is marked as failed. For example, 20s.
+                    clear-headers: Clear the list of HTTP headers.
+                    clear-max-backoff: Clear the field corresponding to `--max-backoff`.
+                    clear-max-doublings: Clear the field corresponding to `--max-doublings`.
+                    clear-max-retry-attempts: Clear the field corresponding to `--max-retry-attempts`.
+                    clear-max-retry-duration: Clear the field corresponding to `--max-retry-duration`.
+                    clear-message-body: Clear the field corresponding to `--message-body` or `--message-body-from-file`.
+                    clear-min-backoff: Clear the field corresponding to `--min-backoff`.
+                    clear-relative-url: Clear the field corresponding to `--relative-url`.
+                    clear-service: Clear the field corresponding to `--service`.
+                    clear-time-zone: Clear the field corresponding to `--time-zone`.
+                    description: Human-readable description of the job.
+                    http-method: 'HTTP method to use for the request. _HTTP_METHOD_ must be one of: *delete*, *get*, *head*, *post*, *put*.'
+                    location: |-
+                        The location of the job. By default, uses the location of the current project's App Engine app
+                        if there is an associated app.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `job` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * defaults to App Engine's app location if not provided & an app exists.
+                    max-backoff: |-
+                        Maximum amount of time to wait before retrying a job after it
+                        fails. For example, `60s`. Default is `3600s` (1 hour).
+                    max-doublings: |-
+                        Maximum number of times that the interval between failed job
+                        retries will be doubled before the increase becomes constant.
+                    max-retry-attempts: |-
+                        Number of times to retry the request if it fails or times out. Must
+                        be in range 0-5 inclusive. Default is 0.
+                    max-retry-duration: |-
+                        Time limit for retrying a failed job, measured from when the job was
+                        first run. If specified with `--max-retry-attempts` greater than 0, the
+                        job will be retried until both limits are reached. Default is 0 seconds
+                        (which means unlimited); however, if `--max-retry-attempts` is also 0, a
+                        job attempt won't be retried if it fails.
+                    message-body: |-
+                        Data payload to be included as the body of the HTTP
+                        request. May only be given with compatible HTTP methods (PUT
+                        or POST).
+                    message-body-from-file: |-
+                        Path to file containing the data payload to be included as the
+                        body of the HTTP request. May only be given with compatible HTTP
+                        methods (PUT or POST). Use a full or relative path to a local file containing the value of message_body.
+                    min-backoff: |-
+                        Minimum amount of time to wait before retrying a job after it
+                        fails. For example, `10s`. Default is `5s`.
+                    relative-url: Relative URL to use for the request (beginning with "/").
+                    remove-headers: |-
+                        KEY1,KEY2 list of HTTP headers to remove from the request.
+                        `--remove-headers Accept-Language,Accept`
+                    schedule: |-
+                        Schedule on which the job will be executed.
+                        +
+                        As a general rule, execution `n + 1` of a job will not begin until
+                        execution `n` has finished. Cloud Scheduler will never allow two
+                        simultaneously outstanding executions. For example, this implies that if
+                        the `n+1` execution is scheduled to run at `16:00` but the `n`
+                        execution takes until `16:15`, the `n+1` execution will not start
+                        until `16:15`. A scheduled start time will be delayed if the previous
+                        execution has not ended when its scheduled time occurs. Learn more about the
+                        [cron job format](https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules).
+                        +
+                        If `--retry-count` > 0 and a job attempt fails, the job will be tried a
+                        total of `--retry-count` times, with exponential backoff, until the job
+                        succeeds or the number of retries is exhausted. Note that the next
+                        scheduled execution time might be skipped if the retries continue
+                        through that time. For more information, see
+                        [Retry jobs](https://cloud.google.com/scheduler/docs/configuring/retry-jobs).
+                    service: ID of the App Engine service to send the request to.
+                    time-zone: |-
+                        Specifies the time zone to be used in interpreting --schedule. The value
+                        of this field must be a time zone name from the tz database
+                        (https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+                        +
+                        Note that some time zones include a provision for
+                        daylight savings time. The rules for daylight saving time are
+                        determined by the chosen time zone.
+                        +
+                        For UTC use the string "utc". Default is "utc".
+                    update-headers: |-
+                        KEY=VALUE pairs of HTTP headers to include in the request.
+                        *Cannot be repeated*. For example:
+                        `--update-headers Accept-Language=en-us,Accept=text/plain`
+            - name: http
+              description: Update a Cloud Scheduler job that triggers an action via HTTP.
+              documentation:
+                command: Update a Cloud Scheduler job that triggers an action via HTTP.
+                flag:
+                    attempt-deadline: |-
+                        The deadline for job attempts. If the request handler doesn't respond by this dealine,
+                        the request is cancelled and the attempt is marked as failed. For example, 20s.
+                    clear-auth-token: |-
+                        Clear the auth token fields: `--oidc-service-account-email`,
+                        `--oidc-token-audience`, `--oauth-service-account-email`,
+                        and `--oauth-token-scope`.
+                    clear-headers: Clear the list of HTTP headers.
+                    clear-max-backoff: Clear the field corresponding to `--max-backoff`.
+                    clear-max-doublings: Clear the field corresponding to `--max-doublings`.
+                    clear-max-retry-attempts: Clear the field corresponding to `--max-retry-attempts`.
+                    clear-max-retry-duration: Clear the field corresponding to `--max-retry-duration`.
+                    clear-message-body: Clear the field corresponding to `--message-body` or `--message-body-from-file`.
+                    clear-min-backoff: Clear the field corresponding to `--min-backoff`.
+                    clear-time-zone: Clear the field corresponding to `--time-zone`.
+                    description: Human-readable description of the job.
+                    http-method: 'HTTP method to use for the request. _HTTP_METHOD_ must be one of: *delete*, *get*, *head*, *post*, *put*.'
+                    location: |-
+                        The location of the job. By default, uses the location of the current project's App Engine app
+                        if there is an associated app.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `job` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * defaults to App Engine's app location if not provided & an app exists.
+                    max-backoff: |-
+                        Maximum amount of time to wait before retrying a job after it
+                        fails. For example, `60s`. Default is `3600s` (1 hour).
+                    max-doublings: |-
+                        Maximum number of times that the interval between failed job
+                        retries will be doubled before the increase becomes constant.
+                    max-retry-attempts: |-
+                        Number of times to retry the request if it fails or times out. Must
+                        be in range 0-5 inclusive. Default is 0.
+                    max-retry-duration: |-
+                        Time limit for retrying a failed job, measured from when the job was
+                        first run. If specified with `--max-retry-attempts` greater than 0, the
+                        job will be retried until both limits are reached. Default is 0 seconds
+                        (which means unlimited); however, if `--max-retry-attempts` is also 0, a
+                        job attempt won't be retried if it fails.
+                    message-body: |-
+                        Data payload to be included as the body of the HTTP
+                        request. May only be given with compatible HTTP methods (PUT
+                        or POST).
+                    message-body-from-file: |-
+                        Path to file containing the data payload to be included as the
+                        body of the HTTP request. May only be given with compatible HTTP
+                        methods (PUT or POST). Use a full or relative path to a local file containing the value of message_body.
+                    min-backoff: |-
+                        Minimum amount of time to wait before retrying a job after it
+                        fails. For example, `10s`. Default is `5s`.
+                    oauth-service-account-email: |-
+                        The service account email to be used for generating an OAuth2
+                        access token to be included in the request sent to the target
+                        when executing the job. The service account must be within the
+                        same project as the job. The caller must have
+                        iam.serviceAccounts.actAs permission for the service account. The
+                        token must be OAuth if the target is a Google APIs service
+                        with URL `*.googleapis.com`.
+                    oauth-token-scope: |-
+                        The scope to be used when generating an OAuth2 access token to
+                        be included in the request sent to the target when executing the
+                        job. If not specified,
+                        "https://www.googleapis.com/auth/cloud-platform" will be used.
+                    oidc-service-account-email: |-
+                        The service account email to be used for generating an OpenId
+                        Connect token to be included in the request sent to the target
+                        when executing the job. The service account must be within the
+                        same project as the job. The caller must have
+                        iam.serviceAccounts.actAs permission for the service account. The
+                        OIDC token is generally used *except* for Google APIs hosted on
+                        `*.googleapis.com`: these APIs expect an OAuth token.
+                    oidc-token-audience: |-
+                        The audience to be used when generating an OpenId Connect token
+                        to be included in the request sent to the target when executing
+                        the job. If not specified, the URI specified in target will be
+                        used.
+                    remove-headers: |-
+                        KEY1,KEY2 list of HTTP headers to remove from the request.
+                        `--remove-headers Accept-Language,Accept`
+                    schedule: |-
+                        Schedule on which the job will be executed.
+                        +
+                        As a general rule, execution `n + 1` of a job will not begin until
+                        execution `n` has finished. Cloud Scheduler will never allow two
+                        simultaneously outstanding executions. For example, this implies that if
+                        the `n+1` execution is scheduled to run at `16:00` but the `n`
+                        execution takes until `16:15`, the `n+1` execution will not start
+                        until `16:15`. A scheduled start time will be delayed if the previous
+                        execution has not ended when its scheduled time occurs. Learn more about the
+                        [cron job format](https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules).
+                        +
+                        If `--retry-count` > 0 and a job attempt fails, the job will be tried a
+                        total of `--retry-count` times, with exponential backoff, until the job
+                        succeeds or the number of retries is exhausted. Note that the next
+                        scheduled execution time might be skipped if the retries continue
+                        through that time. For more information, see
+                        [Retry jobs](https://cloud.google.com/scheduler/docs/configuring/retry-jobs).
+                    time-zone: |-
+                        Specifies the time zone to be used in interpreting --schedule. The value
+                        of this field must be a time zone name from the tz database
+                        (https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+                        +
+                        Note that some time zones include a provision for
+                        daylight savings time. The rules for daylight saving time are
+                        determined by the chosen time zone.
+                        +
+                        For UTC use the string "utc". Default is "utc".
+                    update-headers: |-
+                        KEY=VALUE pairs of HTTP headers to include in the request.
+                        *Cannot be repeated*. For example:
+                        `--update-headers Accept-Language=en-us,Accept=text/plain`
+                    uri: |-
+                        The full URI path that the request will be sent to. This string must
+                        begin with either "http://" or "https://". For example,
+                        `http://acme.com` or `https://acme.com/sales:8080`. Cloud Scheduler will
+                        encode some characters for safety and compatibility. The maximum allowed
+                        URL length is 2083 characters after encoding.
+            - name: pubsub
+              description: Update a Cloud Scheduler job with a Pub/Sub target.
+              documentation:
+                command: Update a Cloud Scheduler job with a Pub/Sub target.
+                flag:
+                    clear-attributes: Clear the field corresponding to `--attributes`.
+                    clear-max-backoff: Clear the field corresponding to `--max-backoff`.
+                    clear-max-doublings: Clear the field corresponding to `--max-doublings`.
+                    clear-max-retry-attempts: Clear the field corresponding to `--max-retry-attempts`.
+                    clear-max-retry-duration: Clear the field corresponding to `--max-retry-duration`.
+                    clear-min-backoff: Clear the field corresponding to `--min-backoff`.
+                    clear-time-zone: Clear the field corresponding to `--time-zone`.
+                    description: Human-readable description of the job.
+                    location: |-
+                        The location of the job. By default, uses the location of the current project's App Engine app
+                        if there is an associated app.
+                        +
+
+                        To set the `location` attribute:
+                        * provide the argument `job` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * defaults to App Engine's app location if not provided & an app exists.
+                    max-backoff: |-
+                        Maximum amount of time to wait before retrying a job after it
+                        fails. For example, `60s`. Default is `3600s` (1 hour).
+                    max-doublings: |-
+                        Maximum number of times that the interval between failed job
+                        retries will be doubled before the increase becomes constant.
+                    max-retry-attempts: |-
+                        Number of times to retry the request if it fails or times out. Must
+                        be in range 0-5 inclusive. Default is 0.
+                    max-retry-duration: |-
+                        Time limit for retrying a failed job, measured from when the job was
+                        first run. If specified with `--max-retry-attempts` greater than 0, the
+                        job will be retried until both limits are reached. Default is 0 seconds
+                        (which means unlimited); however, if `--max-retry-attempts` is also 0, a
+                        job attempt won't be retried if it fails.
+                    message-body: Body of the message.
+                    message-body-from-file: Path to a file containing the body of the message. Use a full or relative path to a local file containing the value of message_body.
+                    min-backoff: |-
+                        Minimum amount of time to wait before retrying a job after it
+                        fails. For example, `10s`. Default is `5s`.
+                    remove-attributes: |-
+                        Comma-separated list of attribute keys to remove with the form
+                        "KEY1,KEY2".
+                    schedule: |-
+                        Schedule on which the job will be executed.
+                        +
+                        As a general rule, execution `n + 1` of a job will not begin until
+                        execution `n` has finished. Cloud Scheduler will never allow two
+                        simultaneously outstanding executions. For example, this implies that if
+                        the `n+1` execution is scheduled to run at `16:00` but the `n`
+                        execution takes until `16:15`, the `n+1` execution will not start
+                        until `16:15`. A scheduled start time will be delayed if the previous
+                        execution has not ended when its scheduled time occurs. Learn more about the
+                        [cron job format](https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules).
+                        +
+                        If `--retry-count` > 0 and a job attempt fails, the job will be tried a
+                        total of `--retry-count` times, with exponential backoff, until the job
+                        succeeds or the number of retries is exhausted. Note that the next
+                        scheduled execution time might be skipped if the retries continue
+                        through that time. For more information, see
+                        [Retry jobs](https://cloud.google.com/scheduler/docs/configuring/retry-jobs).
+                    time-zone: |-
+                        Specifies the time zone to be used in interpreting --schedule. The value
+                        of this field must be a time zone name from the tz database
+                        (https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+                        +
+                        Note that some time zones include a provision for
+                        daylight savings time. The rules for daylight saving time are
+                        determined by the chosen time zone.
+                        +
+                        For UTC use the string "utc". Default is "utc".
+                    topic: Name of the Google Cloud Pub/Sub topic to publish to when the job runs.
+                    update-attributes: |-
+                        Comma-separated list of attributes. Each attribute has the form
+                        "NAME=VALUE". You can specify up to 100 attributes.
+          documentation:
+            command: Update Cloud Scheduler jobs for various types of targets.
+      documentation:
+        command: Manage Cloud Scheduler jobs.
+    - name: locations
+      description: Get information about Cloud Scheduler locations.
+      commands:
+        - name: describe
+          description: Show details about a location.
+          documentation:
+            command: |
+                Show details about a location.
+        - name: list
+          description: Lists the locations where Cloud Scheduler is available.
+          documentation:
+            command: |
+                Lists the locations where Cloud Scheduler is available.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: Get information about Cloud Scheduler locations.
+    - name: operations
+      description: Get information about Cloud Scheduler operations.
+      commands:
+        - name: describe
+          description: Show the latest status of an operation.
+          documentation:
+            command: |
+                Show the latest status of an operation.
+            flag:
+                name: 'The full name of the Cloud Scheduler operation to describe. Format: projects/{project}/locations/{location}/operations/{operation}'
+      documentation:
+        command: Get information about Cloud Scheduler operations.
+documentation:
+    command: Manage Cloud Scheduler jobs and schedules.

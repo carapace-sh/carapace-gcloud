@@ -1,0 +1,800 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: app
+description: Manage your App Engine deployments.
+commands:
+    - name: browse
+      description: Open the current app in a web browser.
+      documentation:
+        command: |
+            Open the current app in a web browser.
+        flag:
+            launch-browser: Launch a browser if possible. When disabled, only displays the URL. Enabled by default, use *--no-launch-browser* to disable.
+            service: The service that should be opened. If not specified, use the default service. May be used in conjunction with `--version`.
+    - name: create
+      description: Create an App Engine app within the current Google Cloud Project.
+      documentation:
+        command: |
+            Create an App Engine app within the current Google Cloud Project.
+        flag:
+            region: The region to create the app within.  Use `gcloud app regions list` to list available regions.  If not provided, select region interactively.
+            service-account: |-
+                The app-level default service account to create the app with.
+                Note that you can specify a distinct service account for each
+                App Engine version with `gcloud app deploy --service-account`.
+                However if you do not specify a version-level service account,
+                this default will be used. If this parameter is not provided for app
+                creation, the app-level default will be set to be the out-of-box
+                App Engine Default Service Account,
+                https://cloud.google.com/appengine/docs/standard/python3/service-account
+                outlines the limitation of that service account.
+            ssl-policy: 'The app-level SSL policy to create the app with. _SSL_POLICY_ must be one of: *TLS_VERSION_1_0*, *TLS_VERSION_1_2*.'
+    - name: deploy
+      description: Deploy the local code and/or configuration of your app to App Engine.
+      documentation:
+        command: |
+            This command is used to deploy both code and configuration to the App
+            Engine server. As an input it takes one or more DEPLOYABLES that should be
+            uploaded. A DEPLOYABLE can be a service's .yaml file or a configuration's
+            .yaml file (for more information about configuration files specific to your
+            App Engine environment, refer to
+            https://cloud.google.com/appengine/docs/standard/configuration-files
+            or
+            https://cloud.google.com/appengine/docs/flexible/configuration-files).
+            Note, for Java 8 Standard apps or Java 11/17/21 Standard apps using bundled
+            services, you must add the path to the appengine-web.xml file inside the
+            WEB-INF directory. gcloud app deploy skips files specified in the
+            .gcloudignore file (see gcloud topic gcloudignore for more information).
+            For Java 11 Standard, you can either use the yaml file, a Maven pom.xml, or
+            a Gradle build.gradle. Alternatively, if the application is a single
+            self-contained jar, you can give the path to the jar and a simple service
+            configuration will be generated. You can deploy Java 11 Maven source
+            projects by specifying the location of your project's pom.xml file, and it
+            will be built and deployed using App Engine Buildpacks.
+        flag:
+            appyaml: Deploy with a specific app.yaml that will replace the one defined in the DEPLOYABLE.
+            bucket: The Google Cloud Storage bucket used to stage files associated with the deployment. If this argument is not specified, the application's default code bucket is used.
+            cache: Enable caching mechanisms involved in the deployment process, particularly in the build step. Enabled by default, use *--no-cache* to disable.
+            ignore-file: Override the .gcloudignore file and use the specified file instead.
+            image-url: (App Engine flexible environment only.) Deploy with a specific Docker image. Docker url must be from one of the valid Artifact Registry hostnames.
+            promote: Promote the deployed version to receive all traffic. Overrides the default *app/promote_by_default* property value for this command invocation. Use *--no-promote* to disable.
+            service-account: The service account that this deployed version will run as. If this argument is not specified, the App Engine default service account will be used for your current deployed version.
+            stop-previous-version: |-
+                Stop the previously running version when deploying a new version that
+                receives all traffic.
+                +
+                Note that if the version is running on an instance
+                of an auto-scaled service in the App Engine Standard
+                environment, using `--stop-previous-version` will not work
+                and the previous version will continue to run because auto-scaled service
+                instances are always running.
+                +
+                Overrides the default *app/stop_previous_version* property value for this command invocation. Use *--no-stop-previous-version* to disable.
+    - name: describe
+      description: Display all data about an existing service.
+      documentation:
+        command: Display all data about an existing service.
+    - name: domain-mappings
+      description: View and manage your App Engine domain mappings.
+      commands:
+        - name: create
+          description: Creates a domain mapping.
+          documentation:
+            command: Creates a domain mapping.
+            flag:
+                certificate-id: A certificate id to use for this domain. May not be used on a domain mapping with automatically managed certificates. Use the `gcloud app ssl-certificates list` to see available certificates for this app.
+                certificate-management: 'Type of certificate management. ''automatic'' will provision an SSL certificate automatically while ''manual'' requires the user to provide a certificate id to provision. _CERTIFICATE_MANAGEMENT_ must be one of: *automatic*, *manual*.'
+        - name: delete
+          description: Deletes a specified domain mapping.
+          documentation:
+            command: Deletes a specified domain mapping.
+        - name: describe
+          description: Describes a specified domain mapping.
+          documentation:
+            command: Describes a specified domain mapping.
+        - name: list
+          description: Lists domain mappings.
+          documentation:
+            command: Lists domain mappings.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: update
+          description: Updates a domain mapping.
+          documentation:
+            command: Updates a domain mapping.
+            flag:
+                certificate-id: A certificate id to use for this domain. May not be used on a domain mapping with automatically managed certificates. Use the `gcloud app ssl-certificates list` to see available certificates for this app.
+                certificate-management: 'Type of certificate management. ''automatic'' will provision an SSL certificate automatically while ''manual'' requires the user to provide a certificate id to provision. _CERTIFICATE_MANAGEMENT_ must be one of: *automatic*, *manual*.'
+                no-certificate-id: Do not associate any certificate with this domain.
+      documentation:
+        command: |-
+            This set of commands can be used to view and manage your app's
+            domain mappings.
+
+            App Engine Domain Mappings allow an application to be served via one or many
+            custom domains, such as `example.com`, instead of the default
+            `https://<PROJECT-ID>.<REGION-ID>.r.appspot.com` address. You can use a
+            custom domain with or without SSL.
+
+            Use the AUTOMATIC management type to automatically provision an SSL
+            certificate for your domain. Use the MANUAL management type to provide
+            your own certificate or omit SSL.
+    - name: firewall-rules
+      description: View and manage your App Engine firewall rules.
+      commands:
+        - name: create
+          description: Creates a firewall rule.
+          documentation:
+            command: Creates a firewall rule.
+            flag:
+                action: 'Allow or deny matched traffic. _ACTION_ must be one of: *ALLOW*, *DENY*.'
+                description: A text description of the rule.
+                source-range: An IP address or range in CIDR notation or the ```*``` wildcard to match all traffic.
+        - name: delete
+          description: Deletes a specified firewall rule.
+          documentation:
+            command: Deletes a specified firewall rule.
+        - name: describe
+          description: Prints the fields of a specified firewall rule.
+          documentation:
+            command: Prints the fields of a specified firewall rule.
+        - name: list
+          description: Lists the firewall rules.
+          documentation:
+            command: Lists the firewall rules.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: test-ip
+          description: Display firewall rules that match a given IP.
+          documentation:
+            command: Display firewall rules that match a given IP.
+        - name: update
+          description: Updates a firewall rule.
+          documentation:
+            command: Updates a firewall rule.
+            flag:
+                action: 'Allow or deny matched traffic. _ACTION_ must be one of: *ALLOW*, *DENY*.'
+                description: A text description of the rule.
+                source-range: An IP address or range in CIDR notation or the ```*``` wildcard to match all traffic.
+      documentation:
+        command: This set of commands can be used to view and manage your app's firewall rules.
+    - name: gen-repo-info-file
+      description: '[DEPRECATED] Saves repository information in a file.'
+      documentation:
+        command: |
+            DEPRECATED, use `gcloud beta debug source gen-repo-info-file`
+            instead.
+
+            This command generates a source-context.json file, containing information on the
+            source revision and remote repository associated with the given
+            source directory.
+
+            source-context.json contains information on the remote repository: the associated
+            Cloud Repository if there is one, or the remote Git repository if
+            there is no Cloud Repository.
+        flag:
+            output-directory: The directory in which to create the source context file. Defaults to the current directory, or the directory containing --output-file if that option is provided with a file name that includes a directory path.
+            output-file: (Deprecated; use --output-directory instead.) Specifies the full name of the output file to contain a single source context.  The file name must be "source-context.json" in order to work with cloud diagnostic tools.
+            source-directory: The path to directory containing the source code for the build.
+    - name: instances
+      description: View and manage your App Engine instances.
+      commands:
+        - name: delete
+          description: Delete a specified instance.
+          documentation:
+            command: Delete a specified instance.
+            flag:
+                service: The service ID.
+        - name: describe
+          description: Display all data about an existing instance.
+          documentation:
+            command: Display all data about an existing instance.
+            flag:
+                service: The service ID.
+        - name: disable-debug
+          description: Disable debug mode for an instance.
+          documentation:
+            command: |-
+                When not in debug mode, SSH will be disabled on the VMs. They will be included
+                in the health checking pools.
+
+                Note that any local changes to an instance will be *lost* if debug mode is
+                disabled on the instance. New instance(s) may spawn depending on the app's
+                scaling settings.
+            flag:
+                service: |-
+                    If specified, only match instances belonging to the given service.
+                    This affects both interactive and non-interactive selection.
+        - name: enable-debug
+          description: Enable debug mode for an instance (only works on the flexible environment).
+          documentation:
+            command: |-
+                When in debug mode, SSH will be enabled on the VMs, and you can use
+                `gcloud compute ssh` to login to them. They will be removed from the health
+                checking pools, but they still receive requests.
+
+                Note that any local changes to an instance will be *lost* if debug mode is
+                disabled on the instance. New instance(s) may spawn depending on the app's
+                scaling settings.
+
+                Additionally, debug mode doesn't work for applications using the
+                App Engine standard environment.
+            flag:
+                service: |-
+                    If specified, only match instances belonging to the given service.
+                    This affects both interactive and non-interactive selection.
+        - name: list
+          description: List the instances affiliated with the current App Engine project.
+          documentation:
+            command: List the instances affiliated with the current App Engine project.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                service: If specified, only list instances belonging to the given service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: scp
+          description: SCP from or to the VM of an App Engine Flexible instance.
+          documentation:
+            command: |-
+                *gcloud app instances scp* lets you remotely copy files to or from an App Engine
+                Flexible instance.
+
+                *gcloud app instances scp* resolves the instance's IP address and pre-populates the
+                VM with a public key managed by gcloud. If the gcloud managed key pair
+                does not exist, it is generated the first time an SSH command is run,
+                which may prompt you for a passphrase for the private key encryption.
+
+                All SSH commands require the OpenSSH client suite to be installed on
+                Linux and Mac OS X. On Windows, the Google Cloud CLI comes with a bundled
+                PuTTY suite instead, so it has no external dependencies.
+            flag:
+                compress: Enable compression.
+                recurse: Upload directories recursively.
+                service: The service ID.
+                tunnel-through-iap: |-
+                    Tunnel the ssh connection through Identity-Aware Proxy for TCP forwarding.
+                    +
+                    To learn more, see the
+                    [IAP for TCP forwarding documentation](https://cloud.google.com/iap/docs/tcp-forwarding-overview).
+        - name: ssh
+          description: SSH into the VM of an App Engine Flexible instance.
+          documentation:
+            command: |-
+                *gcloud app instances ssh* lets you remotely log in to your running App Engine Flexible
+                instances under two conditions:
+                * The instance is running.
+                * The instance has an external IP address. To check from the Cloud
+                Console, go to the Instances page and confirm that there is an IP
+                address listed in the VM IP column. To check from your app.yaml, open
+                your app.yaml and look at the network settings. The *instance_ip_mode*
+                field must be either not listed or set to ``external''.
+
+                *gcloud app instances ssh* resolves the instance's IP address and pre-populates the
+                VM with a public key managed by gcloud. If the gcloud managed key pair
+                does not exist, it is generated the first time an SSH command is run,
+                which may prompt you for a passphrase for the private key encryption.
+
+                All SSH commands require the OpenSSH client suite to be installed on
+                Linux and Mac OS X. On Windows, the Google Cloud CLI comes with a bundled
+                PuTTY suite instead, so it has no external dependencies.
+            flag:
+                container: Name of the container within the VM to connect to.
+                service: The service ID.
+                tunnel-through-iap: |-
+                    Tunnel the ssh connection through Identity-Aware Proxy for TCP forwarding.
+                    +
+                    To learn more, see the
+                    [IAP for TCP forwarding documentation](https://cloud.google.com/iap/docs/tcp-forwarding-overview).
+      documentation:
+        command: |-
+            This set of commands can be used to view and manage your existing App Engine
+            instances.
+
+            For more information on App Engine instances, see:
+            https://cloud.google.com/appengine/docs/python/an-overview-of-app-engine
+    - name: logs
+      description: Manage your App Engine logs.
+      commands:
+        - name: read
+          description: Reads log entries for the current App Engine app.
+          documentation:
+            command: |
+                Display the latest log entries from stdout, stderr and crash log for the
+                current Google App Engine app in a human readable format. This command
+                requires that the caller have the logging.logEntries.list
+                permission.
+            flag:
+                level: 'Filter entries with severity equal to or higher than a given level. _LEVEL_ must be one of: *critical*, *error*, *warning*, *info*, *debug*, *any*.'
+                limit: Number of log entries to show.
+                logs: Filter entries from a particular set of logs. Must be a comma-separated list of log names (request_log, stdout, stderr, etc).
+                service: Limit to specific service.
+        - name: tail
+          description: Streams logs for App Engine apps.
+          documentation:
+            command: Streams logs for App Engine apps.
+            flag:
+                level: 'Filter entries with severity equal to or higher than a given level. _LEVEL_ must be one of: *critical*, *error*, *warning*, *info*, *debug*, *any*.'
+                logs: Filter entries from a particular set of logs. Must be a comma-separated list of log names (request_log, stdout, stderr, etc).
+                service: Limit to specific service.
+      documentation:
+        command: This set of commands can be used to view your existing App Engine logs.
+    - name: open-console
+      description: Open the App Engine dashboard, or log viewer, in a web browser.
+      documentation:
+        command: |
+            Open the App Engine dashboard, or log viewer, in a web browser.
+        flag:
+            logs: Open the log viewer instead of the App Engine dashboard.
+            service: The service to consider. If not specified, use the default service.
+    - name: operations
+      description: View and manage your App Engine Operations.
+      commands:
+        - name: describe
+          description: Describes the operation.
+          documentation:
+            command: Describes the operation.
+        - name: list
+          description: List the operations.
+          documentation:
+            command: List the operations.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                pending: Only display pending operations
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: wait
+          description: Polls an operation until completion.
+          documentation:
+            command: Polls an operation until completion.
+      documentation:
+        command: |-
+            This set of commands can be used to view and manage your existing App Engine
+            operations.
+    - name: regions
+      description: View regional availability of App Engine runtime environments.
+      commands:
+        - name: list
+          description: List the availability of flex and standard environments for each region.
+          documentation:
+            command: List the availability of flex and standard environments for each region.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: |-
+            This command can be used to view availability of App Engine standard and
+            flexible runtime environments in all geographic regions.
+    - name: runtimes
+      description: List runtimes available to Google App Engine.
+      commands:
+        - name: list
+          description: List the available runtimes.
+          documentation:
+            command: |-
+                This command lists all the available runtimes and their current stages, for
+                example,
+                GA, BETA or END OF SUPPORT.
+            flag:
+                environment: 'Environment for the application. _ENVIRONMENT_ must be (only one value is supported): *standard*.'
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: List runtimes available to Google App Engine.
+    - name: services
+      description: View and manage your App Engine services.
+      commands:
+        - name: browse
+          description: Open the specified service(s) in a browser.
+          documentation:
+            command: Open the specified service(s) in a browser.
+            flag:
+                launch-browser: Launch a browser if possible. When disabled, only displays the URL. Enabled by default, use *--no-launch-browser* to disable.
+        - name: delete
+          description: Delete services in the current project.
+          documentation:
+            command: Delete services in the current project.
+        - name: describe
+          description: Display all data about an existing service.
+          documentation:
+            command: Display all data about an existing service.
+        - name: list
+          description: List your existing services.
+          documentation:
+            command: |-
+                This command lists all services that are currently deployed to the App Engine
+                server.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: set-traffic
+          description: Set traffic splitting settings.
+          documentation:
+            command: This command sets the traffic split of versions across a service or a project.
+            flag:
+                migrate: |-
+                    The migrate flag determines whether or not to use traffic migration
+                    during the operation. Traffic migration will attempt to automatically
+                    migrate traffic from the previous version to the new version, giving
+                    the autoscaler time to respond. See the documentation here:
+                    [](https://cloud.google.com/appengine/docs/python/console/trafficmigration)
+                    for more information.
+                split-by: 'Whether to split traffic based on cookie, IP address or random. _SPLIT_BY_ must be one of: *cookie*, *ip*, *random*.'
+                splits: |-
+                    Key-value pairs describing what proportion of traffic should go to
+                    each version. The split values are added together and used as
+                    weights. The exact values do not matter, only their relation to each
+                    other. For example, v1=2,v2=2 is equivalent to v1=.5,v2=.5
+        - name: update
+          description: Update service-level settings.
+          documentation:
+            command: Update ingress traffic settings for an app.
+            flag:
+                ingress: 'Control what traffic can reach the app. _INGRESS_ must be one of: *all*, *internal-only*, *internal-and-cloud-load-balancing*.'
+      documentation:
+        command: |-
+            This set of commands can be used to view and manage your existing App Engine
+            services.
+
+            To create new deployments, use `gcloud app deploy`.
+
+            For more information on App Engine services, see:
+            https://cloud.google.com/appengine/docs/python/an-overview-of-app-engine
+    - name: ssl-certificates
+      description: View and manage your App Engine SSL certificates.
+      commands:
+        - name: create
+          description: Uploads a new SSL certificate.
+          documentation:
+            command: |-
+                The user must be the verified owner of the certificate domain(s). Use the
+                gcloud domains command group to manage domain ownership and verification.
+            flag:
+                certificate: |-
+                    The file path for the new certificate to upload. Must be in PEM
+                    x.509 format including the header and footer.
+                display-name: A display name for this certificate.
+                private-key: |-
+                    The file path to a local RSA private key file. The private key must be
+                    PEM encoded with header and footer and must be 2048 bits
+                    or fewer.
+        - name: delete
+          description: Deletes an SSL certificate.
+          documentation:
+            command: Deletes an SSL certificate.
+        - name: describe
+          description: Describes a specified SSL certificate.
+          documentation:
+            command: Describes a specified SSL certificate.
+        - name: list
+          description: Lists the SSL certificates.
+          documentation:
+            command: Lists the SSL certificates.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: update
+          description: Updates an SSL certificate.
+          documentation:
+            command: Updates an SSL certificate.
+            flag:
+                certificate: |-
+                    The file path for the new certificate to upload. Must be in PEM
+                    x.509 format including the header and footer.
+                display-name: A display name for this certificate.
+                private-key: |-
+                    The file path to a local RSA private key file. The private key must be
+                    PEM encoded with header and footer and must be 2048 bits
+                    or fewer.
+      documentation:
+        command: |-
+            This set of commands can be used to view and manage your app's
+            SSL certificates.
+    - name: update
+      description: Updates an App Engine application.
+      documentation:
+        command: |4+
+            This command is used to update settings on an app engine application.
+
+        flag:
+            service-account: The app-level default service account to update the app with.
+            split-health-checks: Enables/disables split health checks by default on new deployments. Use *--split-health-checks* to enable and *--no-split-health-checks* to disable.
+            ssl-policy: 'The app-level SSL policy to update the app with. _SSL_POLICY_ must be one of: *TLS_VERSION_1_0*, *TLS_VERSION_1_2*.'
+    - name: versions
+      description: View and manage your App Engine versions.
+      commands:
+        - name: browse
+          description: Open the specified versions in a browser.
+          documentation:
+            command: Open the specified versions in a browser.
+            flag:
+                launch-browser: Launch a browser if possible. When disabled, only displays the URL. Enabled by default, use *--no-launch-browser* to disable.
+                service: If specified, only open versions from the given service. If not specified, use the default service.
+        - name: delete
+          description: Delete a specified version.
+          documentation:
+            command: You cannot delete a version of a service that is currently receiving traffic.
+            flag:
+                service: If specified, only delete versions from the given service.
+        - name: describe
+          description: Display all data about an existing version.
+          documentation:
+            command: Display all data about an existing version.
+            flag:
+                service: The service corresponding to the version to show.
+        - name: list
+          description: List your existing versions.
+          documentation:
+            command: |-
+                This command lists all the versions of all services that are currently
+                deployed to the App Engine server.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                hide-no-traffic: Only show versions that are receiving traffic.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                service: Only show versions from this service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: migrate
+          description: Migrate traffic from one version to another for a set of services.
+          documentation:
+            command: Migrate traffic from one version to another for a set of services.
+            flag:
+                service: If specified, only migrate versions from the given service.
+        - name: start
+          description: Start serving specified versions.
+          documentation:
+            command: |-
+                This command starts serving the specified versions. It may only be used if the
+                scaling module for your service has been set to manual.
+            flag:
+                service: If specified, only start versions from the given service.
+        - name: stop
+          description: Stop serving specified versions.
+          documentation:
+            command: |-
+                This command stops serving the specified versions. It may only be used if the
+                scaling module for your service has been set to manual.
+            flag:
+                service: If specified, only stop versions from the given service.
+      documentation:
+        command: |-
+            This set of commands can be used to view and manage your existing App Engine
+            versions.
+
+            To create new deployments, use `gcloud app deploy`.
+
+            For more information on App Engine versions, see:
+            https://cloud.google.com/appengine/docs/python/an-overview-of-app-engine
+
+            ## EXAMPLES
+
+            To list your deployed versions, run:
+
+              $ gcloud app versions list
+documentation:
+    command: |4
+        The gcloud app command group lets you deploy and manage your Google App
+        Engine apps. These commands replace their equivalents in the appcfg
+        tool.
+
+        App Engine is a platform for building scalable web applications
+        and mobile backends. App Engine provides you with built-in services and
+        APIs such as NoSQL datastores, memcache, and a user authentication API,
+        common to most applications.
+
+        More information on App Engine can be found here:
+        https://cloud.google.com/appengine and detailed documentation can be
+        found here: https://cloud.google.com/appengine/docs/

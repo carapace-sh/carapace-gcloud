@@ -1,0 +1,1029 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: domains
+description: Manage domains for your Google Cloud projects.
+commands:
+    - name: list-user-verified
+      description: Lists the user's verified domains.
+      documentation:
+        command: Lists the user's verified domains.
+    - name: registrations
+      description: Manage Cloud Domains registrations.
+      commands:
+        - name: authorization-code
+          description: Manage Cloud Domains registration's authorization code.
+          commands:
+            - name: get
+              description: Get authorization code of a specific Cloud Domains registration.
+              documentation:
+                command: |-
+                    Get authorization code of a specific registration.
+
+                    You can call this API only after 60 days have elapsed since initial
+                    registration.
+
+                    ## EXAMPLES
+
+                    To get authorization code of ``example.com'', run:
+
+                      $ gcloud domains registrations authorization-code get example.com
+            - name: reset
+              description: Resets authorization code of a specific Cloud Domains registration.
+              documentation:
+                command: |-
+                    Resets authorization code of a specific registration.
+
+                    You can call this API only after 60 days have elapsed since initial
+                    registration.
+
+                    ## EXAMPLES
+
+                    To reset authorization code of ``example.com'', run:
+
+                      $ gcloud domains registrations authorization-code reset example.com
+          documentation:
+            command: Commands for managing Cloud Domains registration's authorization code.
+        - name: configure
+          description: Configure Cloud Domains registrations' management, DNS or contact settings.
+          commands:
+            - name: contacts
+              description: Configure contact settings of a Cloud Domains registration.
+              documentation:
+                command: |-
+                    Configure registration's contact settings: email, phone number, postal
+                    address and also contact privacy.
+
+                    In some cases such changes have to be confirmed through an email sent to
+                    the registrant before they take effect. In order to resend the email, execute
+                    this command again.
+
+                    NOTE: Please consider carefully any changes to contact privacy settings when
+                    changing from "redacted-contact-data" to "public-contact-data."
+                    There may be a delay in reflecting updates you make to registrant
+                    contact information such that any changes you make to contact privacy
+                    (including from "redacted-contact-data" to "public-contact-data")
+                    will be applied without delay but changes to registrant contact
+                    information may take a limited time to be publicized. This means that
+                    changes to contact privacy from "redacted-contact-data" to
+                    "public-contact-data" may make the previous registrant contact
+                    data public until the modified registrant contact details are published.
+
+                    ## EXAMPLES
+
+                    To start an interactive flow to configure contact settings for
+                    ``example.com'', run:
+
+                      $ gcloud domains registrations configure contacts example.com
+
+                    To enable contact privacy for ``example.com'', run:
+
+                      $ gcloud domains registrations configure contacts example.com --contact-privacy=private-contact-data
+
+                    To change contact data for ``example.com'' according to information from a
+                    YAML file ``contacts.yaml'', run:
+
+                      $ gcloud domains registrations configure contacts example.com --contact-data-from-file=contacts.yaml
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    contact-data-from-file: |-
+                        A YAML file containing the contact data for the domain's three contacts:
+                        registrant, admin, and technical.
+                        +
+                        The file can either specify a single set of contact data with label
+                        'allContacts', or three separate sets of contact data with labels
+                        'adminContact' and 'technicalContact'.
+                        +
+                        If 'registrantContact', 'adminContact' or 'technicalContact' labels are used
+                        then only the specified contacts are updated.
+                        +
+                        Each contact data must contain values for all required fields: email,
+                        phoneNumber and postalAddress in google.type.PostalAddress format.
+                        +
+                        For more guidance on how to specify postalAddress, please see:
+                        https://support.google.com/business/answer/6397478
+                        +
+                        Examples of file contents:
+                        +
+                        ```
+                        allContacts:
+                          email: 'example@example.com'
+                          phoneNumber: '+1.8005550123'
+                          postalAddress:
+                            regionCode: 'US'
+                            postalCode: '94043'
+                            administrativeArea: 'CA'
+                            locality: 'Mountain View'
+                            addressLines: ['1600 Amphitheatre Pkwy']
+                            recipients: ['Jane Doe']
+                        ```
+                        +
+                        ```
+                        adminContact:
+                          email: 'admin@example.com'
+                          phoneNumber: '+1.8005550123'
+                          postalAddress:
+                            regionCode: 'US'
+                            postalCode: '94043'
+                            administrativeArea: 'CA'
+                            locality: 'Mountain View'
+                            addressLines: ['1600 Amphitheatre Pkwy']
+                            recipients: ['Admin Jane Doe']
+                        ```
+                        +
+                        ```
+                        registrantContact:
+                          email: 'registrant@example.com'
+                          phoneNumber: '+1.8005550123'
+                          postalAddress:
+                            regionCode: 'US'
+                            postalCode: '94043'
+                            administrativeArea: 'CA'
+                            locality: 'Mountain View'
+                            addressLines: ['1600 Amphitheatre Pkwy']
+                            recipients: ['Registrant Jane Doe']
+                        adminContact:
+                          email: 'admin@example.com'
+                          phoneNumber: '+1.8005550123'
+                          postalAddress:
+                            regionCode: 'US'
+                            postalCode: '94043'
+                            administrativeArea: 'CA'
+                            locality: 'Mountain View'
+                            addressLines: ['1600 Amphitheatre Pkwy']
+                            recipients: ['Admin Jane Doe']
+                        technicalContact:
+                          email: 'technical@example.com'
+                          phoneNumber: '+1.8005550123'
+                          postalAddress:
+                            regionCode: 'US'
+                            postalCode: '94043'
+                            administrativeArea: 'CA'
+                            locality: 'Mountain View'
+                            addressLines: ['1600 Amphitheatre Pkwy']
+                            recipients: ['Technic Jane Doe']
+                        ```
+                    contact-privacy: |-
+                        The contact privacy mode to use. Supported privacy modes depend on the domain. _CONTACT_PRIVACY_ must be one of:
+                        +
+                        *private-contact-data*::: (DEPRECATED) Your contact info won't be available to the public. To help protect your info and prevent spam, a third party provides alternate (proxy) contact info for your domain in the public directory at no extra cost. They will forward received messages to you. The private-contact-data option is deprecated; See https://cloud.google.com/domains/docs/deprecations/feature-deprecations.
+                        *public-contact-data*::: All the data from contact config is publicly available. To set this value, you must also pass the --notices flag with value public-contact-data-acknowledgement or agree to the notice interactively.
+                        *redacted-contact-data*::: Limited personal information will be available to the public. The actual information redacted depends on the domain. For more information see https://support.google.com/domains/answer/3251242.
+                        :::
+                        +
+                    notices: |-
+                        Notices about special properties of contacts. _NOTICE_ must be (only one value is supported):
+                        +
+                        *public-contact-data-acknowledgement*::: By sending this notice you acknowledge that using public-contact-data contact privacy makes all the data from contact config publicly available.
+                        :::
+                        +
+                    validate-only: Don't actually configure contact settings of the registration. Only validate arguments.
+            - name: dns
+              description: Configure DNS settings of a Cloud Domains registration.
+              documentation:
+                command: |-
+                    Configure DNS settings of a Cloud Domains registration.
+
+                    In most cases, this command is used for changing the authoritative name
+                    servers and DNSSEC options for the given domain. However, advanced options
+                    like glue records are available.
+
+                    ## EXAMPLES
+
+                    To start an interactive flow to configure DNS settings for ``example.com'',
+                    run:
+
+                      $ gcloud domains registrations configure dns example.com
+
+                    To use Cloud DNS managed-zone ``example-zone'' for ``example.com'', run:
+
+                      $ gcloud domains registrations configure dns example.com --cloud-dns-zone=example-zone
+
+                    DNSSEC will not be enabled as it may not be safe to enable it (e.g. when the
+                    Cloud DNS managed-zone was signed less than 24h ago).
+
+                    To use a signed Cloud DNS managed-zone ``example-zone'' for ``example.com''
+                    and enable DNSSEC, run:
+
+                      $ gcloud domains registrations configure dns example.com --cloud-dns-zone=example-zone --no-disable-dnssec
+
+                    To change DNS settings for ``example.com'' according to information from a
+                    YAML file ``dns_settings.yaml'', run:
+
+                      $ gcloud domains registrations configure dns example.com --dns-settings-from-file=dns_settings.yaml
+
+                    To disable DNSSEC, run:
+
+                      $ gcloud domains registrations configure dns example.com --disable-dnssec
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    cloud-dns-zone: |-
+                        The name of the Cloud DNS managed-zone to set as the name server for the domain.
+                        If it's in the same project, you can use short name. If not, use the full resource name, e.g.: --cloud-dns-zone=projects/example-project/managedZones/example-zone.
+                    disable-dnssec: |-
+                        Use this flag to disable DNSSEC, or to skip enabling it when switching
+                        to a Cloud DNS Zone or Google Domains nameservers.
+                    dns-settings-from-file: |-
+                        A YAML file containing the required DNS settings.
+                        If specified, its content will replace the values currently used in the
+                        registration resource. If the file is missing some of the dns_settings
+                        fields, those fields will be cleared.
+                        +
+                        Examples of file contents:
+                        +
+                        ```
+                        googleDomainsDns:
+                          dsState: DS_RECORDS_PUBLISHED
+                        glueRecords:
+                        - hostName: ns1.example.com
+                          ipv4Addresses:
+                          - 8.8.8.8
+                        - hostName: ns2.example.com
+                          ipv4Addresses:
+                          - 8.8.8.8
+                        ```
+                        +
+                        ```
+                        customDns:
+                          nameServers:
+                          - new.ns1.com
+                          - new.ns2.com
+                          dsRecords:
+                          - keyTag: 24
+                            algorithm: RSASHA1
+                            digestType: SHA256
+                            digest: 2e1cfa82b035c26cbbbdae632cea070514eb8b773f616aaeaf668e2f0be8f10d
+                          - keyTag: 42
+                            algorithm: RSASHA1
+                            digestType: SHA256
+                            digest: 2e1cfa82bf35c26cbbbdae632cea070514eb8b773f616aaeaf668e2f0be8f10d
+                        ```
+                    name-servers: List of DNS name servers for the domain.
+                    unsafe-dns-update: |-
+                        (DEPRECATED) Use this flag to allow DNS changes that may make your domain stop serving.
+                        +
+                        The --unsafe-dns-update option is deprecated. To complete an unsafe DNS operation first disable DNSSEC, then change name servers, then (optionally) enable DNSSEC.
+                    use-google-domains-dns: |-
+                        (DEPRECATED) Use free name servers provided by Google Domains.
+                        +
+                        The --use-google-domains-dns option is deprecated; See https://cloud.google.com/domains/docs/deprecations/feature-deprecations.
+                    validate-only: Don't actually configure DNS settings of the registration. Only validate arguments.
+            - name: management
+              description: Configure management settings of a Cloud Domains registration.
+              documentation:
+                command: |-
+                    Configure management settings of a registration. This includes settings
+                    related to transfers, billing and renewals of a registration.
+
+                    ## EXAMPLES
+
+                    To start an interactive flow to configure management settings for
+                    ``example.com'', run:
+
+                      $ gcloud domains registrations configure management example.com
+
+                    To unlock a transfer lock of a registration for ``example.com'', run:
+
+                      $ gcloud domains registrations configure management example.com --transfer-lock-state=unlocked
+
+                    To disable automatic renewals for ``example.com'', run:
+
+                      $ gcloud domains registrations configure management example.com --preferred-renewal-method=renewal-disabled
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    preferred-renewal-method: |-
+                        Preferred Renewal Method of a registration. It defines how the registration should be renewed. The actual Renewal Method can be set to renewal-disabled in case of e.g. problems with the Billing Account or reporeted domain abuse. _PREFERRED_RENEWAL_METHOD_ must be one of:
+                        +
+                        *automatic-renewal*::: The domain is automatically renewed each year.
+                        *renewal-disabled*::: The domain won't be renewed and will expire at its expiration time.
+                        :::
+                        +
+                    transfer-lock-state: |-
+                        Transfer Lock of a registration. It needs to be unlocked in order to transfer the domain to another registrar. _TRANSFER_LOCK_STATE_ must be one of:
+                        +
+                        *locked*::: The transfer lock is locked.
+                        *unlocked*::: The transfer lock is unlocked.
+                        :::
+                        +
+          documentation:
+            command: |-
+                Commands for configuring Cloud Domains registrations' management, DNS or
+                contact settings.
+        - name: delete
+          description: Delete a Cloud Domains registration.
+          documentation:
+            command: |-
+                Delete a registration resource.
+
+                Delete can only be called on registrations in state EXPORTED with expire_time
+                in the past.
+                It also works for registrations in state REGISTRATION_FAILED, TRANSFER_FAILED,
+                and TRANSFER_PENDING.
+
+                ## EXAMPLES
+
+                To delete a registration for ``example.com'', run:
+
+                  $ gcloud domains registrations delete example.com
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+        - name: describe
+          description: Describe an existing Cloud Domains registration.
+          documentation:
+            command: |-
+                Print information about an existing registration.
+
+                ## EXAMPLES
+
+                To describe a registration for ``example.com'', run:
+
+                  $ gcloud domains registrations describe example.com
+        - name: export
+          description: '*(REMOVED)*  Export a Cloud Domains registration.'
+          documentation:
+            command: |-
+                *(REMOVED)*  Export a Cloud Domains registration.
+
+                This command has been removed. See https://cloud.google.com/domains/docs/deprecations/feature-deprecations.
+
+                Export the domain to direct management by Google Domains. The domain remains
+                valid until expiry.
+
+                After you export a registered domain, the auto-renewal will be disabled, but
+                you will continue to incur billing charges until the next yearly renewal date.
+                You will also become the sole owner of the domain in Google Domains, and Cloud
+                IAM is not used anymore.
+
+                To manage your domain after exporting, visit Google Domains at
+                https://domains.google.com/registrar, or see
+                https://support.google.com/domains/answer/3251174 for more information.
+
+                ## EXAMPLES
+
+                To export a registration for ``example.com'', run:
+
+                  $ gcloud domains registrations export example.com
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+        - name: get-register-parameters
+          description: Get register parameters (including availability) of a specific domain.
+          documentation:
+            command: |-
+                Get parameters needed to register a new domain, including
+                price, availability, supported privacy modes and notices.
+
+                In contrast to the search-domains command, this command returns up-to-date
+                domain name availability information.
+
+                ## EXAMPLES
+
+                To check if ``example.com'' is available for registration, run:
+
+                  $ gcloud domains registrations get-register-parameters example.com
+        - name: get-transfer-parameters
+          description: '*(REMOVED)*  Get transfer parameters of a specific domain.'
+          documentation:
+            command: |-
+                *(REMOVED)*  Get transfer parameters of a specific domain.
+
+                This command has been removed. See https://cloud.google.com/domains/docs/deprecations/feature-deprecations.
+
+                Get parameters needed to transfer an existing domain from a different
+                registrar. The parameters include the current registrar, name servers,
+                transfer lock state, price, and supported privacy modes.
+
+                ## EXAMPLES
+
+                To check if ``example.com'' is available for transfer, run:
+
+                  $ gcloud domains registrations get-transfer-parameters example.com
+        - name: google-domains-dns
+          description: Manage deprecated Google Domains DNS configuration.
+          commands:
+            - name: export-dns-record-sets
+              description: Export your registration's Google Domains DNS zone's record-sets into a file.
+              documentation:
+                command: |-
+                    Export your registration's Google Domains DNS (deprecated) zone's record-sets
+                    into a file.
+                    The formats you can export to are YAML records format (default) and
+                    BIND zone file format.
+
+                    ## EXAMPLES
+
+                    To export DNS record-sets of ``example.com'' into a YAML file, run:
+
+                      $ gcloud domains registrations google-domains-dns export-dns-record-sets
+                      example.com --records-file=records.yaml
+
+                    To export DNS record-sets of ``example.com'' into a BIND zone formatted file,
+                    run:
+
+                      $ gcloud domains registrations google-domains-dns export-dns-record-sets
+                      example.com --records-file=records.zonefile --zone-file-format
+                flag:
+                    records-file: File to which record-sets should be exported.
+                    zone-file-format: Indicates that records-file should be in the zone file format. When using this flag, expect the record-set to be exported to a BIND zone formatted file. If you omit this flag, the record-set is exported into a YAML formatted records file. Note, this format flag determines the format of the output recorded in the records-file; it is different from the global `--format` flag which affects console output alone.
+            - name: get-forwarding-config
+              description: Get forwarding configuration of a specific Cloud Domains registration.
+              documentation:
+                command: |-
+                    Get forwarding configuration (deprecated) of a specific registration.
+
+                    ## EXAMPLES
+
+                    To get forwarding configuration of ``example.com'', run:
+
+                      $ gcloud domains registrations google-domains-dns get-forwarding-config
+                      example.com
+          documentation:
+            command: |-
+                Commands for managing DNS records and forwarding configuration of Cloud
+                Domains registrations that use deprecated Google Domains DNS.
+        - name: import
+          description: '*(REMOVED)*  Import a domain from Google Domains registrar to Cloud Domains.'
+          documentation:
+            command: |-
+                *(REMOVED)*  Import a domain from Google Domains registrar to Cloud Domains.
+
+                This command has been removed. See https://cloud.google.com/domains/docs/deprecations/feature-deprecations.
+
+                Create a new Cloud Domains registration resource by importing an existing
+                domain from Google Domains registrar.
+                The new resource's ID will be equal to the domain name.
+
+                After this command executes, a resource is created with state ACTIVE,
+                indicating that the import was successful. Cloud Domains will automatically
+                renew your domain as long as your Cloud Billing account is active. If this
+                command fails, no resource is created.
+
+                Other users may lose access to the domain and will need IAM permissions on the
+                Cloud project containing the registration resource to regain access.
+
+                ## EXAMPLES
+
+                To import ``example.com'', run:
+
+                  $ gcloud domains registrations import example.com
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+        - name: initiate-push-transfer
+          description: Initiates the push transfer process.
+          documentation:
+            command: |-
+                Initiates the `Push Transfer` process to transfer the domain to another
+                registrar. The process might complete instantly or might require confirmation
+                or additional work. Check the emails sent to the email address of the
+                registrant. The process is aborted after a timeout if it's not completed.
+
+                This method is only supported for domains that have the
+                `REQUIRE_PUSH_TRANSFER` property in the list of `domain_properties`. The
+                domain must also be unlocked before it can be transferred to a different
+                registrar.
+
+                ## EXAMPLES
+
+                To initiate a push transfer for ``example.co.uk'', run:
+
+                  $ gcloud domains registrations initiate-push-transfer example.co.uk --tag=NEW_REGISTRY_TAG
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                tag: The Tag of the new registrar. Can be found at https://nominet.uk/registrar-list/
+        - name: list
+          description: List Cloud Domains registrations.
+          documentation:
+            command: |-
+                List Cloud Domains registrations in the project.
+
+                ## EXAMPLES
+
+                To list all registrations in the project, run:
+
+                  $ gcloud domains registrations list
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: list-importable-domains
+          description: '*(REMOVED)*  List Google Domains registrations importable into Cloud Domains.'
+          documentation:
+            command: |-
+                *(REMOVED)*  List Google Domains registrations importable into Cloud Domains.
+
+                This command has been removed. See https://cloud.google.com/domains/docs/deprecations/feature-deprecations.
+
+                List Google Domains registrations that can be imported to a Cloud Domains
+                project.
+
+                Registrations with an IMPORTABLE resource state can be imported from
+                Google Domains registrar to Cloud Domains.
+
+                Registrations with a SUSPENDED, EXPIRED, or DELETED resource state must have
+                their states resolved with Google Domains registrar to be imported.
+
+                Registrations with an UNSUPPORTED resource state are not currently supported
+                for import.
+
+                ## EXAMPLES
+
+                To list Google Domains registrations that can be imported, run:
+
+                  $ gcloud domains registrations list-importable-domains
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: operations
+          description: Manage Cloud Domains operations.
+          commands:
+            - name: describe
+              description: Show details about a Cloud Domains operation.
+              documentation:
+                command: |-
+                    Print information about a Cloud Domains operation.
+
+                    ## EXAMPLES
+
+                    To describe an operation ``operation-id'', run:
+
+                      $ gcloud domains registrations operations describe operation-id
+            - name: list
+              description: List Cloud Domains operations.
+              documentation:
+                command: |-
+                    List Cloud Domains operations in the project.
+
+                    ## EXAMPLES
+
+                    To list all operations in the project, run:
+
+                      $ gcloud domains registrations operations list
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+            - name: wait
+              description: Wait for asynchronous operation to complete.
+              documentation:
+                command: |-
+                    Wait for a specified Cloud Domains operation to complete.
+
+                    ## EXAMPLES
+
+                    To wait for an operation ``operation-id'', run:
+
+                      $ gcloud domains registrations operations wait operation-id
+          documentation:
+            command: Commands for managing Cloud Domains operations.
+        - name: register
+          description: Register a new domain.
+          documentation:
+            command: |-
+                Create a new Cloud Domains registration resource by registering a new domain.
+                The new resource's ID will be equal to the domain name.
+
+                After this command executes, the resource will be in state
+                REGISTRATION_PENDING. The registration process should complete in less than 5
+                minutes. After that the resource will be in state ACTIVE. In rare
+                cases this process can take much longer due, for example, to a downtime of the
+                domain registry.
+
+                Also in rare cases, the domain may end up in state REGISTRATION_FAILED. In
+                that case, delete the registration resource and try again.
+
+                When using Cloud DNS Zone DNSSEC will be enabled by default whenever the Zone
+                is DNSSEC signed. You can choose to not enable DNSSEC by using the
+                --disable-dnssec flag.
+
+                ## EXAMPLES
+
+                To register ``example.com'' interactively, run:
+
+                  $ gcloud domains registrations register example.com
+
+                To register ``example.com'' using contact data from a YAML file
+                ``contacts.yaml'', run:
+
+                  $ gcloud domains registrations register example.com --contact-data-from-file=contacts.yaml
+
+                To register ``example.com'' with interactive prompts disabled, provide
+                --contact-data-from-file, --contact-privacy, --yearly-price flags and one of
+                the flags for setting authoritative name servers. Sometimes also --notices
+                flag is required. For example, run:
+
+                  $ gcloud domains registrations register example.com --contact-data-from-file=contacts.yaml --contact-privacy=private-contact-data --yearly-price="12.00 USD" --cloud-dns-zone=example-com --quiet
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                cloud-dns-zone: |-
+                    The name of the Cloud DNS managed-zone to set as the name server for the domain.
+                    If it's in the same project, you can use short name. If not, use the full resource name, e.g.: --cloud-dns-zone=projects/example-project/managedZones/example-zone.
+                    If the zone is signed, DNSSEC will be enabled by default unless you pass --disable-dnssec.
+                contact-data-from-file: |-
+                    A YAML file containing the contact data for the domain's three contacts:
+                    registrant, admin, and technical.
+                    +
+                    The file can either specify a single set of contact data with label
+                    'allContacts', or three separate sets of contact data with labels
+                    'adminContact' and 'technicalContact'.
+                    +
+                    Each contact data must contain values for all required fields: email,
+                    phoneNumber and postalAddress in google.type.PostalAddress format.
+                    +
+                    For more guidance on how to specify postalAddress, please see:
+                    https://support.google.com/business/answer/6397478
+                    +
+                    Examples of file contents:
+                    +
+                    ```
+                    allContacts:
+                      email: 'example@example.com'
+                      phoneNumber: '+1.8005550123'
+                      postalAddress:
+                        regionCode: 'US'
+                        postalCode: '94043'
+                        administrativeArea: 'CA'
+                        locality: 'Mountain View'
+                        addressLines: ['1600 Amphitheatre Pkwy']
+                        recipients: ['Jane Doe']
+                    ```
+                    +
+                    ```
+                    registrantContact:
+                      email: 'registrant@example.com'
+                      phoneNumber: '+1.8005550123'
+                      postalAddress:
+                        regionCode: 'US'
+                        postalCode: '94043'
+                        administrativeArea: 'CA'
+                        locality: 'Mountain View'
+                        addressLines: ['1600 Amphitheatre Pkwy']
+                        recipients: ['Registrant Jane Doe']
+                    adminContact:
+                      email: 'admin@example.com'
+                      phoneNumber: '+1.8005550123'
+                      postalAddress:
+                        regionCode: 'US'
+                        postalCode: '94043'
+                        administrativeArea: 'CA'
+                        locality: 'Mountain View'
+                        addressLines: ['1600 Amphitheatre Pkwy']
+                        recipients: ['Admin Jane Doe']
+                    technicalContact:
+                      email: 'technical@example.com'
+                      phoneNumber: '+1.8005550123'
+                      postalAddress:
+                        regionCode: 'US'
+                        postalCode: '94043'
+                        administrativeArea: 'CA'
+                        locality: 'Mountain View'
+                        addressLines: ['1600 Amphitheatre Pkwy']
+                        recipients: ['Technic Jane Doe']
+                    ```
+                contact-privacy: |-
+                    The contact privacy mode to use. Supported privacy modes depend on the domain. _CONTACT_PRIVACY_ must be one of:
+                    +
+                    *private-contact-data*::: (DEPRECATED) Your contact info won't be available to the public. To help protect your info and prevent spam, a third party provides alternate (proxy) contact info for your domain in the public directory at no extra cost. They will forward received messages to you. The private-contact-data option is deprecated; See https://cloud.google.com/domains/docs/deprecations/feature-deprecations.
+                    *public-contact-data*::: All the data from contact config is publicly available. To set this value, you must also pass the --notices flag with value public-contact-data-acknowledgement or agree to the notice interactively.
+                    *redacted-contact-data*::: Limited personal information will be available to the public. The actual information redacted depends on the domain. For more information see https://support.google.com/domains/answer/3251242.
+                    :::
+                    +
+                disable-dnssec: |-
+                    Use this flag to disable DNSSEC, or to skip enabling it when switching
+                    to a Cloud DNS Zone or Google Domains nameservers.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                name-servers: List of DNS name servers for the domain.
+                notices: |-
+                    Notices about special properties of certain domains or contacts. _NOTICE_ must be one of:
+                    +
+                    *public-contact-data-acknowledgement*::: By sending this notice you acknowledge that using public-contact-data contact privacy makes all the data from contact config publicly available.
+                    *hsts-preloaded*::: By sending this notice you acknowledge that the domain is preloaded on the HTTP Strict Transport Security list in browsers. Serving a website on such domain will require an SSL certificate. See https://support.google.com/domains/answer/7638036 for details.
+                    :::
+                    +
+                use-google-domains-dns: |-
+                    (REMOVED) Use free name servers provided by Google Domains.
+                    If the zone is signed, DNSSEC will be enabled by default unless you pass --disable-dnssec.
+                    +
+                    Flag --use-google-domains-dns has been removed.
+                validate-only: Don't actually create registration. Only validate arguments.
+                yearly-price: Accept the domain's yearly price in the interactive flow or by using this flag. Use a number followed by a currency code, for example, "12.00 USD". Get the price using the get-register-parameters command.
+        - name: renew-domain
+          description: Renew a recently expired Cloud Domains registration.
+          documentation:
+            command: |-
+                Use this method to renew domains that expired within the last 30 days.
+                Renewing your domain extends it for one year from the previous expiration date
+                and you are charged the yearly renewal price.
+
+                ## EXAMPLES
+
+                To renew a registration for ``example.com'' interactively, run:
+
+                  $ gcloud domains registrations renew-domain example.com
+
+                To renew ``example.com'' with interactive prompts disabled, provide the
+                --yearly-price flag. For example, run:
+
+                  $ gcloud domains registrations renew-domain example.com --yearly-price="12.00 USD" --quiet
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                validate-only: Don't actually renew registration. Only validate arguments.
+                yearly-price: Accept the domain's yearly price in the interactive flow or by using this flag. Use a number followed by a currency code, for example, "12.00 USD". Get the price by calling the renew-domain command without the --yearly-price flag.
+        - name: search-domains
+          description: Search for available domains.
+          documentation:
+            command: |-
+                Search for available domains relevant to a specified query.
+
+                This command uses cached domain name availability information. Use the
+                get-register-params command to get up-to-date availability information.
+
+                ## EXAMPLES
+
+                To search for domains for ``my-new-project'', run:
+
+                  $ gcloud domains registrations search-domains my-new-project
+
+                To search for a specific domain, like ``example.com'', and get suggestions for
+                other domain endings, run:
+
+                  $ gcloud domains registrations search-domains example.com
+        - name: transfer
+          description: '*(REMOVED)*  Transfer a domain from another registrar.'
+          documentation:
+            command: |-
+                *(REMOVED)*  Transfer a domain from another registrar.
+
+                This command has been removed. See https://cloud.google.com/domains/docs/deprecations/feature-deprecations.
+
+                Create a new Cloud Domains registration resource by transferring an existing
+                domain from another registrar.
+                The new resource's ID will be equal to the domain name.
+
+                After this command executes, the resource will be in state
+                TRANSFER_PENDING. To complete the transfer, the registrant may need to approve
+                the transfer through an email sent by the current registrar. Domain transfers
+                can take 5-7 days to complete. After the transfer is completed, the resource
+                transitions to state ACTIVE, indicating that the transfer was successful. If
+                the transfer is rejected or the request expires without being approved, the
+                resource ends up in state TRANSFER_FAILED. If the transfer fails, you can
+                safely delete the resource and retry the transfer. Transfers in state
+                TRANSFER_PENDING can also be cancelled with the delete command.
+
+                ## EXAMPLES
+
+                To transfer ``example.com'' interactively, run:
+
+                  $ gcloud domains registrations transfer example.com
+
+                To transfer ``example.com'' using contact data from a YAML file
+                ``contacts.yaml'', run:
+
+                  $ gcloud domains registrations transfer example.com --contact-data-from-file=contacts.yaml
+
+                To transfer ``example.com'' with interactive prompts disabled, provide
+                --authorization-code-from-file, --contact-data-from-file, --contact-privacy,
+                --yearly-price flags and one of the flags for setting authoritative name
+                servers. Sometimes also --notices flag is required.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                authorization-code-from-file: |-
+                    A file containing the authorizaton code. In most cases, you must provide an
+                    authorization code from the domain's current registrar to transfer the
+                    domain.
+                    +
+                    Examples of file contents:
+                    +
+                    ```
+                    5YcCd!X&W@q0Xozj
+                    ```
+                cloud-dns-zone: |-
+                    The name of the Cloud DNS managed-zone to set as the name server for the domain.
+                    If it's in the same project, you can use short name. If not, use the full resource name, e.g.: --cloud-dns-zone=projects/example-project/managedZones/example-zone. To avoid downtime following transfer, make sure the zone is configured correctly before proceeding.
+                    DNSSEC will be disabled and will need to be enabled after the transfer completes, if desired.
+                contact-data-from-file: |-
+                    A YAML file containing the contact data for the domain's three contacts:
+                    registrant, admin, and technical.
+                    +
+                    The file can either specify a single set of contact data with label
+                    'allContacts', or three separate sets of contact data with labels
+                    'adminContact' and 'technicalContact'.
+                    +
+                    Each contact data must contain values for all required fields: email,
+                    phoneNumber and postalAddress in google.type.PostalAddress format.
+                    +
+                    For more guidance on how to specify postalAddress, please see:
+                    https://support.google.com/business/answer/6397478
+                    +
+                    Examples of file contents:
+                    +
+                    ```
+                    allContacts:
+                      email: 'example@example.com'
+                      phoneNumber: '+1.8005550123'
+                      postalAddress:
+                        regionCode: 'US'
+                        postalCode: '94043'
+                        administrativeArea: 'CA'
+                        locality: 'Mountain View'
+                        addressLines: ['1600 Amphitheatre Pkwy']
+                        recipients: ['Jane Doe']
+                    ```
+                    +
+                    ```
+                    registrantContact:
+                      email: 'registrant@example.com'
+                      phoneNumber: '+1.8005550123'
+                      postalAddress:
+                        regionCode: 'US'
+                        postalCode: '94043'
+                        administrativeArea: 'CA'
+                        locality: 'Mountain View'
+                        addressLines: ['1600 Amphitheatre Pkwy']
+                        recipients: ['Registrant Jane Doe']
+                    adminContact:
+                      email: 'admin@example.com'
+                      phoneNumber: '+1.8005550123'
+                      postalAddress:
+                        regionCode: 'US'
+                        postalCode: '94043'
+                        administrativeArea: 'CA'
+                        locality: 'Mountain View'
+                        addressLines: ['1600 Amphitheatre Pkwy']
+                        recipients: ['Admin Jane Doe']
+                    technicalContact:
+                      email: 'technical@example.com'
+                      phoneNumber: '+1.8005550123'
+                      postalAddress:
+                        regionCode: 'US'
+                        postalCode: '94043'
+                        administrativeArea: 'CA'
+                        locality: 'Mountain View'
+                        addressLines: ['1600 Amphitheatre Pkwy']
+                        recipients: ['Technic Jane Doe']
+                    ```
+                contact-privacy: |-
+                    The contact privacy mode to use. Supported privacy modes depend on the domain. _CONTACT_PRIVACY_ must be one of:
+                    +
+                    *private-contact-data*::: (DEPRECATED) Your contact info won't be available to the public. To help protect your info and prevent spam, a third party provides alternate (proxy) contact info for your domain in the public directory at no extra cost. They will forward received messages to you. The private-contact-data option is deprecated; See https://cloud.google.com/domains/docs/deprecations/feature-deprecations.
+                    *public-contact-data*::: All the data from contact config is publicly available. To set this value, you must also pass the --notices flag with value public-contact-data-acknowledgement or agree to the notice interactively.
+                    *redacted-contact-data*::: Limited personal information will be available to the public. The actual information redacted depends on the domain. For more information see https://support.google.com/domains/answer/3251242.
+                    :::
+                    +
+                keep-dns-settings: Keep the domain's current DNS configuration from its current registrar. Use this option only if you are sure that the domain's current DNS service will not cease upon transfer, as is often the case for DNS services provided for free by the registrar.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                notices: |-
+                    Notices about special properties of certain domains or contacts. _NOTICE_ must be (only one value is supported):
+                    +
+                    *public-contact-data-acknowledgement*::: By sending this notice you acknowledge that using public-contact-data contact privacy makes all the data from contact config publicly available.
+                    :::
+                    +
+                use-google-domains-dns: |-
+                    (DEPRECATED) Use free name servers provided by Google Domains. This blank-slate option cannot be configured before transfer.
+                    DNSSEC will be disabled and will need to be enabled after the transfer completes, if desired.
+                    +
+                    The --use-google-domains-dns option is deprecated; See https://cloud.google.com/domains/docs/deprecations/feature-deprecations.
+                validate-only: Don't actually transfer domain. Only validate arguments.
+                yearly-price: Accept the domain's yearly price in the interactive flow or by using this flag. Use a number followed by a currency code, for example, "12.00 USD". Get the price using the get-transfer-parameters command.
+        - name: update
+          description: Update a Cloud Domains registration.
+          documentation:
+            command: |-
+                Update an existing registration. Currently used for updating labels only.
+                Run:
+
+                  $ gcloud help alpha domains registrations configure
+
+                to see how to change management, DNS or contact settings.
+
+                ## EXAMPLES
+
+                To add a label with key ``environment'' and value ``test'' for
+                ``example.com'', run:
+
+                  $ gcloud domains registrations update example.com --update-labels="project=example,environment=test"
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: Commands for managing Cloud Domains registrations.
+    - name: verify
+      description: Verifies a domain via an in-browser workflow.
+      documentation:
+        command: Verifies a domain via an in-browser workflow.
+documentation:
+    command: |4
+        The gcloud domains command group lets you view and manage your
+        custom domains for use across Google projects.

@@ -1,0 +1,266 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: identity
+description: Manage Cloud Identity Groups and Memberships resources.
+commands:
+    - name: groups
+      description: Manage Cloud Identity Groups.
+      commands:
+        - name: create
+          description: Create a new group.
+          documentation:
+            command: Create a new group.
+            flag:
+                customer: |-
+                    The customer ID for the customer\'s G Suite account.
+                    Example of customer: "C01k1e9nw"
+                description: |-
+                    An extended description to help users determine the purpose of a Group. For
+                    example, you can include information about who should join the Group, the
+                    types of messages to send to the Group, links to FAQs about the Group, or
+                    related Groups. Maximum length is 4,096 characters.
+                display-name: The Group's display name.
+                dynamic-user-query: |-
+                    Query that determines the memberships of the dynamic group.
+                    +
+                    Example of a query:
+                    --dynamic-user-query="user.organizations.exists(org,org.title=='SWE')"
+                group-type: |-
+                    The type of group to create. Setting group-type will add the
+                    appropriate labels for the type of group being created. _GROUP_TYPE_ must be one of:
+                    +
+                    *discussion*::: Creates a Google Groups discussion group.
+                    *dynamic*::: Creates a dynamic group.
+                    *security*::: Creates a security group.
+                    :::
+                    +
+                labels: |-
+                    Labels for group resource.
+                    Example of labels "--labels cloudidentity.googleapis.com/groups.discussion_forum"
+                organization: |-
+                    The organization the Group being created belongs to. This can be
+                    specified either as an ID ("123456789") or as the associated domain
+                    ("example.com").
+                with-initial-owner: |-
+                    If specified the user making the request will be added as the initial owner of the group being
+                    created. _WITH_INITIAL_OWNER_ must be one of:
+                    +
+                    *empty*::: The creator of the group will not be the owner of the group. This is
+                    the default for dynamic groups.
+                    +
+                    *with-initial-owner*::: The creator of the group will be the owner of the group. This is
+                    the default for non-dynamic groups.
+                    +
+                    :::
+                    +
+        - name: delete
+          description: Delete an existing group.
+          documentation:
+            command: Delete an existing group.
+        - name: describe
+          description: Describe an existing group.
+          documentation:
+            command: Describe an existing group.
+        - name: memberships
+          description: Manage Cloud Identity Groups Memberships.
+          commands:
+            - name: add
+              description: Create a new membership in an existing group.
+              documentation:
+                command: Create a new membership in an existing group.
+                flag:
+                    expiration: |-
+                        Optional time of expiration for the membership. This is given as a duration from now, for
+                        example '30d', '6m', '3y' for 30 days, 6 months, or 3 years respectively.
+                    group-email: The email address of the group the new membership is being added to.
+                    member-email: The email address of the group or user being added to a group.
+                    roles: |-
+                        A comma-separated list of roles for a member within the Group. If not specified,
+                        MEMBER will be used as a default value.
+            - name: check-transitive-membership
+              description: Check a potential member for transitive membership in a group.
+              documentation:
+                command: Check a potential member for transitive membership in a group.
+                flag:
+                    group-email: The email address of the group to check transitive membership for.
+                    member-email: The email address of the member to check transitive membership for.
+            - name: delete
+              description: Delete a membership from an existing group.
+              documentation:
+                command: Delete a membership from an existing group.
+                flag:
+                    group-email: The email address of the group the new membership is being removed from.
+                    member-email: The email address of the group or user being removed from the group identified by group-email.
+            - name: describe
+              description: Describe a membership in a group.
+              documentation:
+                command: Describe a membership in a group.
+                flag:
+                    group-email: The email address of the group whose membership is being described.
+                    member-email: The email address of the member whose membership is being described.
+            - name: get-membership-graph
+              description: Get a membership graph of just a member or both a member and a group.
+              documentation:
+                command: Get a membership graph of just a member or both a member and a group.
+                flag:
+                    group-email: The email address of the group to constrain the membership graph with.
+                    labels: The labels of the groups in the membership graph.
+                    member-email: The email address of the member to get the membership graph for.
+            - name: list
+              description: List memberships in an existing group.
+              documentation:
+                command: List memberships in an existing group.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    group-email: The email address of the group to show members for.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    page-token: The next_page_token value returned from a previous list request, if any.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    view: |-
+                        There are two possible views, 'basic' and 'full', default is 'basic'. _VIEW_ must be one of:
+                        +
+                        *basic*::: Response only basic information of the Groups. (e.g. 'display_name', 'name')
+                        +
+                        *full*::: Response includes all the fields of the Groups
+                        +
+                        :::
+                        +
+            - name: modify-membership-roles
+              description: Add/remove/modify membership roles of a membership in a group.
+              documentation:
+                command: Add/remove/modify membership roles OR update expiry details of membership in a group.
+                flag:
+                    add-roles: |-
+                        Membership roles to be added.
+                        Currently supported MembershipRole: 'MEMBER', 'OWNER', 'MANAGER'.
+                    group-email: The email address of the group that member-email belongs to.
+                    member-email: The email address of the group or user that is being updated
+                    remove-roles: |-
+                        Membership role names to be removed.
+                        Currently supported MembershipRole: 'OWNER', 'MANAGER'.
+                        MEMBER-less owner is not supported so removing just MEMBER role won't be possible.
+                    update-roles-params: |-
+                        Resource representing the parameters to update membership roles.
+                        An example would be ``--update-roles-params MEMBER=expiry_details.expire_time''.
+            - name: search-transitive-groups
+              description: Search transitive groups of a member.
+              documentation:
+                command: Search transitive groups of a member.
+                flag:
+                    labels: The labels of the transitive groups.
+                    member-email: The email address of the member to search transitive groups for.
+                    page-size: The maximum number of results to return.
+                    page-token: The next_page_token value returned from a previous search request, if any.
+            - name: search-transitive-memberships
+              description: Search transitive memberships of a group.
+              documentation:
+                command: Search transitive memberships of a group.
+                flag:
+                    group-email: The email address of the group to search transitive memberships for.
+                    page-size: The maximum number of results to return.
+                    page-token: The next_page_token value returned from a previous search request, if any.
+          documentation:
+            command: Commands for managing Cloud Identity Groups Memberships.
+        - name: search
+          description: Searches for Groups matching a specified query.
+          documentation:
+            command: Searches for Groups matching a specified query.
+            flag:
+                customer: |-
+                    The customer ID for the customer's G Suite account.
+                    Example of customer: "C01k1e9nw"
+                labels: |-
+                    One or more label entries that apply to the Group. Currently supported labels contain a key
+                    with an empty value.
+                    +
+                    Google Groups are the default type of group and have a label with a key of
+                    'cloudidentity.googleapis.com/groups.discussion_forum' and an empty value.
+                    +
+                    Existing Google Groups can have an additional label with a key of
+                    'cloudidentity.googleapis.com/groups.security' and an empty value added to them.
+                    *This is an immutable change and the security label cannot be removed once added.*
+                    +
+                    POSIX groups have a label with a key of 'cloudidentity.googleapis.com/groups.posix'.
+                    +
+                    Dynamic groups have a label with a key of 'cloudidentity.googleapis.com/groups.dynamic'.
+                    +
+                    Identity-mapped groups for Cloud Search have a label with a key of 'system/groups/external'
+                    and an empty value.
+                    +
+                    Examples: {"cloudidentity.googleapis.com/groups.discussion_forum": ""} or
+                    {"system/groups/external": ""}.
+                organization: The organization ID for the groups being searched.
+                page-size: |-
+                    The maximum number of results to return.
+                    +
+                    Note that the number of results returned may be less than this value even if there are more
+                    available results. To fetch all results, clients must continue calling this method
+                    repeatedly until the response no longer contains a nextPageToken.
+                    +
+                    If unspecified, defaults to 200 'basic' view and to 50 for 'full' view.
+                    +
+                    Must not be greater than 1000 for 'basic' view or 500 for 'full' view.
+                page-token: The nextPageToken value returned from a previous search request, if any.
+                view: |-
+                    The level of detail to be returned. There are two possible views: 'basic' and 'full'.
+                    If unspecified, default to 'basic'. _VIEW_ must be one of:
+                    +
+                    *basic*::: Default. Only basic group information is returned.
+                    +
+                    *full*::: All group information is returned.
+                    +
+                    :::
+                    +
+        - name: update
+          description: Update a group.
+          documentation:
+            command: Update a group.
+            flag:
+                clear-description: Clear existing description on group being updated.
+                clear-display-name: Clear existing display name on group being updated.
+                description: Replace existing description on group being updated.
+                display-name: Replace existing display name on group being updated.
+                dynamic-user-query: |-
+                    Query that determines the memberships of the dynamic group.
+                    +
+                    Example of a query:
+                    `--dynamic-user-query="user.organizations.exists(org,org.title=='SWE')"`
+                labels: |-
+                    One or more label entries that apply to the group. Currently supported labels contain a key
+                    with an empty value.
+                    +
+                    Google Groups are the default type of group and have a label with a key of
+                    'cloudidentity.googleapis.com/groups.discussion_forum' and an empty value.
+                    +
+                    Existing Google Groups can have an additional label with a key of
+                    'cloudidentity.googleapis.com/groups.security' and an empty value added to them.
+                    *This is an immutable change and the security label cannot be removed once added.*
+                    +
+                    Dynamic groups have a label with a key of 'cloudidentity.googleapis.com/groups.dynamic'.
+                    +
+                    Identity-mapped groups for Cloud Search have a label with a key of 'system/groups/external'
+                    and an empty value.
+                    +
+                    Examples: {"cloudidentity.googleapis.com/groups.discussion_forum": ""} or
+                    {"system/groups/external": ""}.
+      documentation:
+        command: Commands for managing Cloud Identity Groups.
+documentation:
+    command: Commands for managing Cloud Identity Groups and Memberships resources.

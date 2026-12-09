@@ -1,0 +1,389 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: endpoints
+description: Create, enable and manage API services.
+commands:
+    - name: configs
+      description: View configurations for various services.
+      commands:
+        - name: describe
+          description: Describes the configuration for a given version of a service.
+          documentation:
+            command: |-
+                This command prints out the configuration for the given version of a
+                given service. You specify the name of the service and the ID of the
+                configuration, and the command will print out the specified config.
+
+                ## EXAMPLES
+
+                To print the configuration with ID ``2017-01-01R0'' for the service
+                called ``my-service'', run:
+
+                  $ gcloud endpoints configs describe --service=my-service 2017-01-01R0
+            flag:
+                service: The name of the service from which to retrieve the configuration..
+        - name: list
+          description: Lists the configurations for a given service.
+          documentation:
+            command: |-
+                This command lists all the configurations for a given service by ID.
+
+                To get more detailed information about a specific configuration, run:
+
+                  $ gcloud endpoints configs describe
+
+                ## EXAMPLES
+
+                To list the configurations for a service named `my-service`, run:
+
+                  $ gcloud endpoints configs list --service=my-service
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                service: The name of service for which to list existing configurations.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: View configurations for various services.
+    - name: operations
+      description: Manage Operation for various services.
+      commands:
+        - name: describe
+          description: Describes an operation resource for a given operation name.
+          documentation:
+            command: |-
+                This command will return information about an operation given the name
+                of that operation.
+
+                Note that the `operations/` prefix of the operation name is optional
+                and may be omitted.
+
+                ## EXAMPLES
+                To describe an operation resource named
+                `operations/serviceConfigs.my-service.1`, run:
+
+                  $ gcloud endpoints operations describe serviceConfigs.my-service.1
+        - name: list
+          description: List operations for a project.
+          documentation:
+            command: |-
+                This command will list operations for a service, optionally matching
+                a particular filter.
+
+                ## EXAMPLES
+                To list all operations for a service named
+                `api.endpoints.proj.cloud.goog`, run:
+
+                  $ gcloud endpoints operations list --service=api.endpoints.proj.cloud.goog
+
+                To list only operations which are complete, add the `--filter` argument
+                with a status filter:
+
+                  $ gcloud endpoints operations list --service=api.endpoints.proj.cloud.goog --filter='done = true'
+
+                To list only operations begun after a certain point in time, add the
+                `--filter` argument with an ISO 8601 datetime startTime filter:
+
+                  $ gcloud endpoints operations list --service=api.endpoints.proj.cloud.goog --filter='startTime >= "2017-02-01"'
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates as True then that item is listed.
+                    +
+                    The available filter fields are startTime and done. Unrecognized fields will
+                    cause an error.
+                    +
+                    startTime is an ISO 8601 datetime and supports >=, >, <=, and < operators. The
+                    datetime value must be wrapped in quotation marks. For example:
+                    +
+                      --filter='startTime < "2017-03-20T16:02:32"'
+                    +
+                    done is a boolean value and supports = and != operators.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                service: The name of the service for which to list operations.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: wait
+          description: Waits for an operation to complete.
+          documentation:
+            command: |-
+                This command will block until an operation has been marked as complete.
+
+                Note that the `operations/` prefix of the operation name is optional
+                and may be omitted.
+
+                ## EXAMPLES
+                To wait on an operation named `operations/serviceConfigs.my-service.1`
+                to complete, run:
+
+                  $ gcloud endpoints operations wait serviceConfigs.my-service.1
+      documentation:
+        command: Manage Operation for various services.
+    - name: services
+      description: Manage Services.
+      commands:
+        - name: add-iam-policy-binding
+          description: Add IAM policy binding to a service.
+          documentation:
+            command: |
+                Add an IAM policy binding to a service.
+
+                Note: The 'roles/servicemanagement.serviceConsumer' role can only be added to a member which is
+                a user, group, or service account.
+            flag:
+                member: |-
+                    The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: |-
+                    Role name to assign to the principal. The role name is the complete path of
+                    a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                    custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
+        - name: check-iam-policy
+          description: Returns information about a principal's permissions on a service.
+          documentation:
+            command: |-
+                This command lists the permissions that the current authenticated
+                gcloud user has for a service. For example, if the authenticated user is
+                able to delete the service, `servicemanagement.services.delete` will
+                be among the returned permissions.
+
+                ## EXAMPLES
+
+                To check the permissions for the currently authenticated gcloud, run:
+
+                  $ gcloud endpoints services check-iam-policy my_produced_service_name
+        - name: delete
+          description: Deletes a service from Google Service Management.
+          documentation:
+            command: |-
+                Services that are deleted will be retained in the system for 30 days.
+                If a deleted service is still within this retention window, it can be
+                undeleted with the undelete command.
+
+                ## EXAMPLES
+                To delete a service named `my-service`, run:
+
+                  $ gcloud endpoints services delete my-service
+
+                To run the same command asynchronously (non-blocking), run:
+
+                  $ gcloud endpoints services delete my-service --async
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+        - name: deploy
+          description: Deploys a service configuration for the given service name.
+          documentation:
+            command: |-
+                This command is used to deploy a service configuration for a service
+                to Google Service Management. As input, it takes one or more paths
+                to service configurations that should be uploaded. These configuration
+                files can be Proto Descriptors, Open API (Swagger) specifications,
+                or Google Service Configuration files in JSON or YAML formats.
+
+                If a service name is present in multiple configuration files (given
+                in the `host` field in OpenAPI specifications or the `name` field in
+                Google Service Configuration files), the first one will take precedence.
+
+                This command will block until deployment is complete unless the
+                `--async` flag is passed.
+
+                ## EXAMPLES
+                To deploy a single Open API service configuration, run:
+
+                  $ gcloud endpoints services deploy ~/my_app/openapi.json
+
+                To run the deployment asynchronously (non-blocking), run:
+
+                  $ gcloud endpoints services deploy ~/my_app/openapi.json --async
+
+                To deploy a service config with a Proto, run:
+
+                  $ gcloud endpoints services deploy ~/my_app/service-config.yaml ~/my_app/service-protos.pb
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                force: Force the deployment even if any hazardous changes to the service configuration are detected.
+                validate-only: If included, the command validates the service configuration(s), but does not deploy them. The service must exist in order to validate the configuration(s).
+        - name: describe
+          description: Describes a service given a service name.
+          documentation:
+            command: Describes a service given a service name.
+        - name: get-iam-policy
+          description: Describes the IAM policy for a service.
+          documentation:
+            command: |-
+                Gets the IAM policy for a produced service, given the service name.
+
+                ## EXAMPLES
+
+                To print the IAM policy for a service named `my-service`, run:
+
+                  $ gcloud endpoints services get-iam-policy my-service
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: list
+          description: List services for a project.
+          documentation:
+            command: |-
+                This command lists the services that are produced by a project.
+
+                ## EXAMPLES
+
+                To list the services the current project produces, run:
+
+                  $ gcloud endpoints services list
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: remove-iam-policy-binding
+          description: Remove IAM policy binding from a service.
+          documentation:
+            command: |
+                Remove an IAM policy binding from a service.
+
+                Note: The 'roles/servicemanagement.serviceConsumer' role can only exist on a member which is a
+                user, group, or service account.
+            flag:
+                member: |-
+                    The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                    where ``UID'' is a unique identifier for the principal. Example:
+                    `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: The role to remove the principal from.
+        - name: undelete
+          description: Undeletes a service configuration that was previously deleted.
+          documentation:
+            command: |-
+                Services that are deleted will be retained in the system for 30 days.
+                If a deleted service is still within this retention window, it can be
+                undeleted with this command.
+
+                Note that this means that this command will not be effective for
+                service configurations marked for deletion more than 30 days ago.
+
+                ## EXAMPLES
+                To undelete a service named `my-service`, run:
+
+                  $ gcloud endpoints services undelete my-service
+
+                To run the same command asynchronously (non-blocking), run:
+
+                  $ gcloud endpoints services undelete my-service --async
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+      documentation:
+        command: Manage Services.
+documentation:
+    command: |-
+        Google Service Management is an infrastructure service of Google Cloud
+        Platform that manages other APIs and services, including Google's own Cloud
+        Platform services and their APIs, and services created using Google Cloud
+        Endpoints.
+
+        More information on Service Management can be found here:
+        https://cloud.google.com/service-management and detailed documentation can be
+        found here: https://cloud.google.com/service-management/docs/

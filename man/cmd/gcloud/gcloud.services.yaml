@@ -1,0 +1,879 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: services
+description: List, enable and disable APIs and services.
+commands:
+    - name: api-keys
+      description: Manage API keys.
+      commands:
+        - name: create
+          description: Create an API key.
+          documentation:
+            command: Create an API key.
+            flag:
+                allowed-application: Repeatable. Specify multiple allowed applications. The accepted keys are `sha1_fingerprint` and `package_name`. `sha1_fingerprint` accepts both a 20-byte colon-delimited hex string (e.g. `DA:39:A3:EE:5E:6B:4B:0D:32:55:BF:EF:95:60:18:90:AF:D8:07:09`) and a 40-character non-delimited hex string (e.g. `DA39A3EE5E6B4B0D3255BFEF95601890AFD80709`).
+                allowed-bundle-ids: iOS app's bundle ids that are allowed to use the key.
+                allowed-ips: A list of the caller IP addresses that are allowed to make API calls with this key.
+                allowed-referrers: A list of regular expressions for the referrer URLs that are allowed to make API calls with this key.
+                annotations: |-
+                    Annotations are key resource. Specify annotations as
+                                a key-value dictionary for small amounts of arbitrary client data.
+                api-target: |-
+                    Repeatable. Specify service and optionally one or multiple specific
+                    methods. Both fields are case insensitive.
+                    Methods can be specified as a colon-separated list (e.g.,
+                    `--api-target="service=foo.service.com,methods=method1:method2"`),
+                    or using `--flags-file` (see $ gcloud topic flags-file for details).
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                display-name: Display name of the key to create.
+                key-id: User-specified ID of the key to create.
+                service-account: The email of the service account the key is bound to. If this field is specified, the key is a service account bound key and auth enabled.
+        - name: delete
+          description: Delete an API key.
+          documentation:
+            command: |-
+                Delete an API key.
+
+                ## EXAMPLES
+
+                 Delete an API Key :
+
+                 $ gcloud services api-keys delete projects/myproject/locations/global/keys/1234
+
+                 $ gcloud services api-keys delete 1234
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                check-existing-usage: If true, existing usage will be checked before the key is deleted. If the key has traffic in the last 7 days that is incompatible with the requested change, the request fails with an error. Defaults to true. Set to false (--no-check-existing-usage) to skip the check. Use *--check-existing-usage* to enable and *--no-check-existing-usage* to disable.
+                location: |-
+                    Location of the key.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `key` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * location will default to global.
+        - name: describe
+          description: Describe an API key's metadata.
+          documentation:
+            command: Describe an API key's metadata.
+            flag:
+                location: |-
+                    Location of the key.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `key` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * location will default to global.
+        - name: get-key-string
+          description: Get the key string of an API key.
+          documentation:
+            command: |-
+                Get the key string of an API key
+
+                ## EXAMPLES
+
+
+                  To get the key string of API key `1234`, run:
+
+                   $ gcloud services api-keys get-key-string 1234
+
+                  To get the key string of API key `1234` in project
+                  `myproject` using the fully qualified API key name, run:
+
+                   $ gcloud services api-keys get-key-string projects/myproject/locations/global/keys/1234
+            flag:
+                location: |-
+                    Location of the key.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `key` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * location will default to global.
+        - name: list
+          description: Lists API keys.
+          documentation:
+            command: |-
+                Lists the API keys of a given project.
+
+                ## EXAMPLES
+
+                 List keys of a given project:
+
+                  $ gcloud services api-keys list
+
+                 List keys of a given project, including keys that were soft-deleted in the
+                 past 30 days.:
+
+                  $ gcloud services api-keys list --show-deleted --project=my_project
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                show-deleted: Show soft-deleted keys by specifying this flag.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: lookup
+          description: Look up resource name of a key string.
+          documentation:
+            command: |-
+                Look up resource name of a key string.
+
+                ## EXAMPLES
+
+                 Look up resource name of a key string named my-key-string:
+
+                  $ gcloud services api-keys lookup my-key-string
+        - name: undelete
+          description: Undelete an API key.
+          documentation:
+            command: |-
+                API Keys that are deleted will be retained in the system for 30 days. If a
+                key is still within this retention window, it can be undeleted with this
+                command.
+
+                ## EXAMPLES
+                UnDelete an API Key (Key or key-string should be specified):
+
+                To undelete with key `1234`, run:
+
+                    $ gcloud services api-keys undelete 1234
+
+                To undelete with `1234` in project `myproject` using the fully qualified API
+                key name, run:
+
+                    $ gcloud services api-keys undelete projects/myproject/locations/global/keys/1234
+
+                To undelete using a Key-string, run:
+
+                  $ gcloud services api-keys undelete --key-string='my-key-string'
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                key-string: Key String of the key.
+                location: |-
+                    Location of the key.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `key` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * location will default to global.
+        - name: update
+          description: Update an API key's metadata.
+          documentation:
+            command: Update an API key's metadata.
+            flag:
+                allowed-application: Repeatable. Specify multiple allowed applications. The accepted keys are `sha1_fingerprint` and `package_name`. `sha1_fingerprint` accepts both a 20-byte colon-delimited hex string (e.g. `DA:39:A3:EE:5E:6B:4B:0D:32:55:BF:EF:95:60:18:90:AF:D8:07:09`) and a 40-character non-delimited hex string (e.g. `DA39A3EE5E6B4B0D3255BFEF95601890AFD80709`).
+                allowed-bundle-ids: iOS app's bundle ids that are allowed to use the key.
+                allowed-ips: A list of the caller IP addresses that are allowed to make API calls with this key.
+                allowed-referrers: A list of regular expressions for the referrer URLs that are allowed to make API calls with this key.
+                annotations: |-
+                    Annotations are key resource. Specify annotations as
+                                a key-value dictionary for small amounts of arbitrary client data.
+                api-target: |-
+                    Repeatable. Specify service and optionally one or multiple specific
+                    methods. Both fields are case insensitive.
+                    Methods can be specified as a colon-separated list (e.g.,
+                    `--api-target="service=foo.service.com,methods=method1:method2"`),
+                    or using `--flags-file` (see $ gcloud topic flags-file for details).
+                append: If specified, merge the new restrictions with the current restrictions of the key instead of replacing them.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                check-existing-usage: If true, existing usage will be checked before the key is updated. If the key has traffic in the last 7 days that is incompatible with the requested change, the request fails with an error. Defaults to true. Set to false (--no-check-existing-usage) to skip the check. Use *--check-existing-usage* to enable and *--no-check-existing-usage* to disable.
+                clear-annotations: If set, clear all annotations on the key.
+                display-name: Display name of the key to update.
+                location: |-
+                    Location of the key.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `key` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * location will default to global.
+      documentation:
+        command: Manage API keys.
+    - name: catalogs
+      description: Manage service catalogs.
+      commands:
+        - name: list-members
+          description: List members of a specific catalog.
+          documentation:
+            command: |-
+                List members of a specific catalog. Currently, only `default-cloud-services`
+                is supported.
+
+                ## EXAMPLES
+
+                 List members of catalog `default-cloud-services`:
+
+                  $ gcloud services catalogs list-members --name=default-cloud-services
+
+                 List members of catalog `default-cloud-services` for a specific project
+                 `12345678`:
+
+                  $ gcloud services catalogs list-members --name=default-cloud-services --project=12345678
+            flag:
+                endpoint-mode: |-
+                    Specifies endpoint mode for a given command. Regional endpoints
+                    provide enhanced data residency and reliability by ensuring your
+                    request is handled entirely within the specified Google Cloud region.
+                    This differs from global endpoints, which may process parts of the
+                    request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                    +
+                    *global*::: (Default) Use global rather than regional endpoints.
+                    *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                    *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                    :::
+                    +
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                folder: The Google Cloud Platform folder ID to use for this invocation.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                name: Name of the catalog. Currently, only 'default-cloud-services' is supported.
+                organization: The Google Cloud Platform organization ID to use for this invocation.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is *50*.
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+      documentation:
+        command: Manage service catalogs.
+    - name: disable
+      description: Disable a service for consumption for a project.
+      documentation:
+        command: |-
+            This command disables one or more previously-enabled services for
+            consumption.
+
+            To see a list of the enabled services for a project, run:
+
+              $ gcloud services list
+
+            More information on listing services can be found at:
+            https://cloud.google.com/service-usage/docs/list-services and on
+            disabling a service at:
+            https://cloud.google.com/service-usage/docs/enable-disable
+
+            ## EXAMPLES
+            To disable a service called `my-consumed-service` for the active
+            project, run:
+
+              $ gcloud services disable my-consumed-service
+
+            To run the same command asynchronously (non-blocking), run:
+
+              $ gcloud services disable my-consumed-service --async
+        flag:
+            async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            force: If specified, the disable call will proceed even if there are enabled services which depend on the service to be disabled or disable the service used in last 30 days or was enabled in recent 3 days. Forcing the call means that the services which depend on the service to be disabled will also be disabled.
+    - name: enable
+      description: Enables a service for consumption for a project.
+      documentation:
+        command: |4
+               This command enables a service for consumption for a project.
+
+               To see a list of available services for a project, run:
+
+                 $ gcloud services list --available
+
+            More information on listing services can be found at:
+            https://cloud.google.com/service-usage/docs/list-services and on
+            disabling a service at:
+            https://cloud.google.com/service-usage/docs/enable-disable
+        flag:
+            async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+    - name: groups
+      description: View service group information.
+      commands:
+        - name: list-expanded-members
+          description: List expanded members of a specific service and group.
+          documentation:
+            command: |-
+                List expanded members of a specific service and group.
+
+                ## EXAMPLES
+
+                 List expanded members of service my-service and group my-group:
+
+                 $ gcloud services groups list-expanded-members my-service my-group
+
+                 List expanded members of service my-service and group my-group
+                 for a specific project '12345678':
+
+                  $ gcloud services groups list-expanded-members my-service my-group --project=12345678
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                folder: The Google Cloud Platform folder ID to use for this invocation.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                organization: The Google Cloud Platform organization ID to use for this invocation.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is *50*.
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: list-members
+          description: List members of a specific service group.
+          documentation:
+            command: |-
+                List members of a specific service group.
+
+                ## EXAMPLES
+
+                 List members of service my-service and group my-group:
+
+                 $ gcloud services groups list-members my-service my-group
+
+                 List members of service my-service and group my-group
+                 for a specific project '12345678':
+
+                  $ gcloud services groups list-members my-service my-group --project=12345678
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                folder: The Google Cloud Platform folder ID to use for this invocation.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                organization: The Google Cloud Platform organization ID to use for this invocation.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is *50*.
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+      documentation:
+        command: View service group information.
+    - name: list
+      description: List services for a project.
+      documentation:
+        command: |-
+            This command lists the services that are enabled or available to be enabled
+            by a project. You can choose the mode in which the command will list
+            services by using exactly one of the `--enabled` or `--available` flags.
+            `--enabled` is the default.
+
+            ## EXAMPLES
+
+            To list the services for  the current project has enabled for consumption,
+            run:
+
+              $ gcloud services list --enabled
+
+            To list the services for the current project can enable for consumption, run:
+
+              $ gcloud services list --available
+
+            To list the services for project `my-project` has enabled for consumption,
+            run:
+
+              $ gcloud services list --enabled --project=my-project
+
+            To list the services the project `my-project` can enable for consumption, run:
+
+              $ gcloud services list --available --project=my-project
+        flag:
+            available: Return the services available to the project to enable. This list will include any services that the project has already enabled.
+            enabled: (DEFAULT) Return the services which the project has enabled.
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is *200*.
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+    - name: list-dependents
+      description: List services that depend on a specific service.
+      documentation:
+        command: |-
+            List services that depend on a specific service.
+
+            ## EXAMPLES
+
+             List services that depend on service `my-service`:
+
+              $ gcloud services list-dependents my-service
+
+             List services that depend on service `my-service` for a specific project
+             `12345678`:
+
+              $ gcloud services list-dependents my-service --project=12345678
+        flag:
+            endpoint-mode: |-
+                Specifies endpoint mode for a given command. Regional endpoints
+                provide enhanced data residency and reliability by ensuring your
+                request is handled entirely within the specified Google Cloud region.
+                This differs from global endpoints, which may process parts of the
+                request outside the target region. Overrides the default *regional/endpoint_mode* property value for this command invocation. _ENDPOINT_MODE_ must be one of:
+                +
+                *global*::: (Default) Use global rather than regional endpoints.
+                *regional*::: Only use regional endpoints. An error will be raised if a regional endpoint is not available for a given command.
+                *regional-preferred*::: Use regional endpoints when available, otherwise use global endpoints. Recommended for most users.
+                :::
+                +
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            folder: The Google Cloud Platform folder ID to use for this invocation.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            organization: The Google Cloud Platform organization ID to use for this invocation.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is *50*.
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+    - name: operations
+      description: Manage Operation for various services.
+      commands:
+        - name: describe
+          description: Describes an operation resource for a given operation name.
+          documentation:
+            command: |-
+                This command will return information about an operation given the name
+                of that operation.
+
+                ## EXAMPLES
+                To describe an operation resource named
+                `operations/abc`, run:
+
+                  $ gcloud services operations describe operations/abc
+            flag:
+                full: |-
+                    (DEPRECATED) This flag is deprecated.
+                    +
+                    This flag is deprecated.
+        - name: wait
+          description: Waits for an operation to complete for a given operation name.
+          documentation:
+            command: |-
+                This command will block until an operation has been marked as complete.
+
+                ## EXAMPLES
+                To wait on an operation named `operations/abc`
+                to complete, run:
+
+                  $ gcloud services operations wait operations/abc
+      documentation:
+        command: Manage Operation for various services.
+    - name: peered-dns-domains
+      description: Peered DNS domains for various private service connections.
+      commands:
+        - name: create
+          description: Create a peered DNS domain for a private service connection.
+          documentation:
+            command: |
+                This command creates a peered DNS domain for a private service
+                connection which sends requests for records in a given namespace
+                originating in the service producer VPC network to the consumer
+                VPC network to be resolved.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                dns-suffix: The DNS domain name suffix of the peered DNS domain.
+                network: The network in the consumer project peered with the service.
+                service: The name of the service to create a peered DNS domain for.
+        - name: delete
+          description: Delete a peered DNS domain for a private service connection.
+          documentation:
+            command: |
+                This command deletes a peered DNS domain from a private service
+                connection.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                network: The network in the consumer project peered with the service.
+                service: The name of the service to delete a peered DNS domain for.
+        - name: list
+          description: List the peered DNS domains for a private service connection.
+          documentation:
+            command: |
+                This command lists the peered DNS domains for a private service
+                connection.
+            flag:
+                network: Network in the consumer project peered with the service.
+                service: Name of the service to list the peered DNS domains for.
+      documentation:
+        command: Peered DNS domains for various private service connections.
+    - name: policies
+      description: Get/update consumer policies and get the effective policy.
+      commands:
+        - name: get
+          description: Get the consumer policy for a project, folder or organization.
+          documentation:
+            command: |-
+                Get the consumer policy for a project, folder or
+                organization.
+
+                ## EXAMPLES
+
+                 Get consumer policy for default policy on current project:
+
+                 $ gcloud services policies get
+
+                    OR
+
+                 $ gcloud services policies get --policy-name=default
+
+                 Get consumer policy for default policy on current project and save the
+                 content in an output file:
+
+                 $ gcloud services policies get --output-file=/path/to/the/file.yaml
+
+                    OR
+
+                 $ gcloud services policies get --output-file=/path/to/the/file.json
+            flag:
+                folder: The Google Cloud Platform folder ID to use for this invocation.
+                organization: The Google Cloud Platform organization ID to use for this invocation.
+                output-file: 'Path to the file to write policy contents to. Supported format: .yaml or .json.'
+                policy-name: Name of the consumer policy. Currently only "default" is supported.
+        - name: get-effective
+          description: Get the effective policy for a project, folder or organization.
+          documentation:
+            command: |-
+                Get the effective policy for a project, folder or organization.
+
+                ## EXAMPLES
+
+                 Get effective policy for the current project:
+
+                 $ gcloud services policies get-effective
+
+                 Get effective policy for project `my-project`:
+
+                 $ gcloud services policies get-effective --project=my-project
+            flag:
+                folder: The Google Cloud Platform folder ID to use for this invocation.
+                organization: The Google Cloud Platform organization ID to use for this invocation.
+                view: 'The view of the effective policy. BASIC includes basic metadata about the effective policy. FULL includes every information related to effective policy. _VIEW_ must be one of: *BASIC*, *FULL*.'
+        - name: test-enabled
+          description: Test a value against the result of merging consumer policies in the resource hierarchy.
+          documentation:
+            command: |-
+                Test a value against the result of merging consumer policies in the resource
+                hierarchy.
+
+                ## EXAMPLES
+
+                Test for service my-service for current project:
+
+                  $ gcloud services policies test-enabled my-service
+
+                Test for service my-service for project `my-project`:
+
+                  $ gcloud services policies test-enabled my-service --project=my-project
+
+                Test for catalog `catalogs/default-cloud-services` for project `my-project`:
+
+                  $ gcloud services policies test-enabled catalogs/default-cloud-services --project=my-project
+            flag:
+                folder: The Google Cloud Platform folder ID to use for this invocation.
+                organization: The Google Cloud Platform organization ID to use for this invocation.
+        - name: update
+          description: Update the consumer policy for a project, folder or organization.
+          documentation:
+            command: |-
+                Update the consumer policy for a project, folder or organization.
+
+                ## EXAMPLES
+
+                Update the consumer policy
+
+                 $ gcloud services policies update --consumer-policy-file=/path/to/the/file.yaml
+
+                Validate the update action on the policy:
+
+                 $ gcloud services policies update --consumer-policy-file=/path/to/the/file.yaml --validate-only
+
+                Update consumer policy and bypass dependency check:
+
+                 $ gcloud services policies update --consumer-policy-file=/path/to/the/file.yaml
+                 --bypass-dependency-check
+            flag:
+                bypass-dependency-check: This flag controls dependency management within the consumer policy. If false, dependencies are enforced. When adding a new service, it verifies that all the services dependencies are already present in the policy. When removing a service, the system will ensure that no other services in the policy depend on it. If the policy lacks any required dependencies, the update will not succeed, and an error will be returned.
+                consumer-policy-file: Path to the file that contains the consumer policy in the YAML format.
+                validate-only: Validate the to update action, but don't actually perform it
+      documentation:
+        command: Get/update consumer policies and get the effective policy.
+    - name: vpc-peerings
+      description: VPC Peerings to various services.
+      commands:
+        - name: connect
+          description: Connect to a service via VPC peering for a project network.
+          documentation:
+            command: |
+                This command connects a private service connection to a service via a
+                VPC network.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                network: The network in the current project to be peered with the service
+                ranges: The names of IP CIDR ranges for service to use.
+                service: The service to connect to
+        - name: delete
+          description: Delete a private service connection to a service for a project network.
+          documentation:
+            command: |
+                This command deletes a private service connection to a service via a
+                VPC network.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                network: The network in the current project which is peered with the service
+                service: The service to connect to
+        - name: disable-vpc-service-controls
+          description: Disable VPC Service Controls for the peering connection.
+          documentation:
+            command: |
+                This command disables VPC Service Controls for the peering connection.
+
+                The local default route (destination 0.0.0.0/0, next hop default
+                internet gateway) is recreated in the service producer VPC network.
+                After the route is recreated, the service producer VPC network cannot
+                import a custom default route from the peering connection to the
+                customer VPC network.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                network: The network in the current project that is peered with the service.
+                service: The service to enable VPC service controls for.
+        - name: enable-vpc-service-controls
+          description: Enable VPC Service Controls for the peering connection.
+          documentation:
+            command: |
+                This command configures IPv4 routes and DNS zones applicable to a
+                service producer VPC network (for example, servicenetworking). The
+                route and DNS configuration match those recommended for using the
+                restricted.googleapis.com VIP:
+
+                When enabled, Google Cloud makes the following route configuration
+                changes in the service producer VPC network: Google Cloud removes the
+                IPv4 default route (destination 0.0.0.0/0, next hop default internet
+                gateway). Google Cloud then creates an IPv4 route for destination
+                199.36.153.4/30 using the default internet gateway next hop.
+
+                When enabled, Google Cloud also creates Cloud DNS managed private
+                zones and authorizes those zones for the service producer VPC network.
+                The zones include googleapis.com, pkg.dev, gcr.io, and other necessary
+                domains or host names for Google APIs and services that are compatible
+                with VPC Service Controls. Record data in the zones resolves all host
+                names to 199.36.153.4, 199.36.153.5, 199.36.153.6, and 199.36.153.7.
+
+                When disabled, Google Cloud makes the following route configuration
+                changes in the service producer VPC network: Google Cloud restores a
+                default route (destination 0.0.0.0/0, next hop default internet
+                gateway). Google Cloud also deletes the Cloud DNS managed private
+                zones that provided the host name overrides.
+
+                While enabled, the service producer VPC network can still import
+                static and dynamic routes from the peered customer network if you
+                enable custom route export. These custom routes can include a default
+                route. For this reason, this command is not to be used solely as a
+                means for preventing access to the internet.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                network: The network in the current project that is peered with the service.
+                service: The service to enable VPC service controls for.
+        - name: get-vpc-service-controls
+          description: Get VPC state of Service Controls for the peering connection.
+          documentation:
+            command: |
+                This command provides the state of the VPC Service Controls for a
+                connection.  The state can be enabled or disabled.
+
+                When enabled, Google Cloud makes the following route configuration
+                changes in the service producer VPC network: Google Cloud removes the
+                IPv4 default route (destination 0.0.0.0/0, next hop default internet
+                gateway), Google Cloud then creates an IPv4 route for destination
+                199.36.153.4/30 using the default internet gateway next hop.
+
+                When enabled, Google Cloud also creates Cloud DNS managed private
+                zones and authorizes those zones for the service producer VPC network.
+                The zones include googleapis.com, gcr.io, pkg.dev,
+                notebooks.cloud.google.com, kernels.googleusercontent.com,
+                backupdr.cloud.google.com, and backupdr.googleusercontent.com
+                as necessary domains or host names for Google APIs and services that are
+                compatible with VPC Service Controls. Record data in the zones resolves
+                all host names to 199.36.153.4, 199.36.153.5, 199.36.153.6, and
+                199.36.153.7.
+
+                When disabled, Google Cloud makes the following route configuration
+                changes in the service producer VPC network: Google Cloud restores a
+                default route (destination 0.0.0.0/0, next hop default internet
+                gateway), Google Cloud also deletes the Cloud DNS managed private
+                zones that provided the host name overrides.
+
+                While enabled, the service producer VPC network can still import
+                static and dynamic routes from the peered customer network if you
+                enable custom route export. These custom routes can include a default
+                route. For this reason, this command is not to be used solely as a
+                means for preventing access to the internet.
+            flag:
+                network: The network in the current project that is peered with the service.
+                service: The service to get VPC service controls for.
+        - name: list
+          description: List connections to a service via VPC peering for a project network.
+          documentation:
+            command: |
+                This command lists connections of a network to a service via VPC peering
+                for a project.
+            flag:
+                network: The network in the current project to list connections with the service
+                service: The service to list connections
+        - name: operations
+          description: Manage VPC Peering operations.
+          commands:
+            - name: describe
+              description: Describes an operation resource for a given operation name.
+              documentation:
+                command: |-
+                    This command will return information about an operation given the name
+                    of that operation.
+
+                    ## EXAMPLES
+                    To describe an operation resource named
+                    `operations/abc`, run:
+
+                      $ gcloud services vpc-peerings operations describe --name=operations/abc
+                flag:
+                    name: The name of operation to describe
+            - name: wait
+              description: Waits for an operation to complete  for a given operation name.
+              documentation:
+                command: |-
+                    This command will block until an operation has been marked as complete.
+
+                    ## EXAMPLES
+                    To wait on an operation named `operations/abc`
+                    to complete, run:
+
+                      $ gcloud services vpc-peerings operations wait --name=operations/abc
+                flag:
+                    name: The name of operation to wait
+          documentation:
+            command: Manage VPC Peering operations.
+        - name: update
+          description: Update a private service connection to a service for a project network.
+          documentation:
+            command: |
+                This command updates a private service connection to a service via a
+                VPC network.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                force: If specified, the update call will proceed even if the update can be destructive.
+                network: The network in the current project to be peered with the service
+                ranges: The names of IP CIDR ranges for service to use.
+                service: The service to connect to
+      documentation:
+        command: VPC Peerings to various services.
+documentation:
+    command: |-
+        The gcloud services command group lets you manage your project's access to
+        services provided by Google and third parties.
+
+        ## EXAMPLES
+
+        To see how to enable a service, run:
+
+          $ gcloud services enable --help
+
+        To see how to list services, run:
+
+          $ gcloud services list --help
+
+        To see how to disable a service, run:
+
+          $ gcloud services disable --help

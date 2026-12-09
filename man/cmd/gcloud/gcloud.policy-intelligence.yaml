@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: policy-intelligence
+description: A platform to help administrators better understand, use, and manage policies at scale.
+commands:
+    - name: query-activity
+      description: Query activities on cloud resource.
+      documentation:
+        command: |
+            Query activities with certain types of specific container resource. For --activity-type, supported values are:
+            - serviceAccountLastAuthentication
+            - serviceAccountKeyLastAuthentication
+        flag:
+            activity-type: 'Type of the activities. _ACTIVITY_TYPE_ must be one of: *serviceAccountLastAuthentication*, *serviceAccountKeyLastAuthentication*.'
+            limit: Max number of query result. Default to be 1000 and max to be unlimited, i.e., --limit=unlimited.
+            page-size: Max page size for each http response. Default to be 500 and max to be 1000.
+            query-filter: Filter on activities, separated by "OR" if multiple filters are specified. At most 10 filter restrictions are supported in the query-filter. e.g. --query-filter='activities.full_resource_name="//iam.googleapis.com/projects/project-id/serviceAccounts/service-account-name-1@project-id.iam.gserviceaccount.com" OR activities.full_resource_name="//iam.googleapis.com/projects/project-id/serviceAccounts/service-account-name-2@project-id.iam.gserviceaccount.com"'
+    - name: simulate
+      description: Simulate changes to organization policies.
+      commands:
+        - name: orgpolicy
+          description: Understand how changes to organization policies could affect your       resources.
+          documentation:
+            command: |
+                Understand how changes to organization policies could affect your
+                resources.
+            flag:
+                custom-constraints: |-
+                    Path to the JSON or YAML file that contains the custom constraints
+                          to simulate. Multiple custom constraints can be simulated by providing
+                          multiple, comma-separated paths. For example:
+                          `--custom-constraints=constraint1.json,constraint2.json`
+                organization: Organization ID.
+                policies: |-
+                    Path to the JSON or YAML file that contains the organization
+                          policy to simulate. Multiple policies can be simulated by providing
+                          multiple, comma-separated paths. For example: `--policies=p1.json,p2.json`
+      documentation:
+        command: |
+            Simulate changes to organization policies.
+    - name: troubleshoot-policy
+      description: Troubleshoot IAM policies.
+      commands:
+        - name: iam
+          description: Troubleshoot IAM allow and deny policies.
+          documentation:
+            command: |
+                Uses a resource's effective IAM allow policy and IAM deny policy to
+                check whether a principal has a specific permission on the resource.
+            flag:
+                destination-ip: The request destination IP address to use when checking conditional bindings. For example, `198.1.1.1`.
+                destination-port: The request destination port to use when checking conditional bindings. For example, 8080.
+                permission: |-
+                    IAM permission to check. The permssion can be in the `v1` or `v2`
+                          format. For example, `resourcemanager.projects.get` or
+                          `cloudresourcemanager.googleapis.com/projects.get`.
+                          For a list of permissions, see https://cloud.google.com/iam/docs/permissions-reference and https://cloud.google.com/iam/docs/deny-permissions-support
+                principal-email: |-
+                    Email address that identifies the principal to check. Only Google Accounts and
+                          service accounts are supported.
+                request-time: |-
+                    The request timestamp to use when checking conditional bindings. This string must adhere to UTC format
+                          (RFC 3339). For example,2021-01-01T00:00:00Z. For more information, see:
+                          https://tools.ietf.org/html/rfc3339
+                resource-name: |-
+                    The resource name value to use when checking conditional bindings.
+                          For accepted values, see: https://cloud.google.com/iam/docs/conditions-resource-attributes#resource-name.
+                resource-service: |-
+                    The resource service value to use when checking conditional bindings.
+                          For accepted values, see: https://cloud.google.com/iam/docs/conditions-resource-attributes#resource-service
+                resource-type: |-
+                    The resource type value to use when checking conditional bindings.
+                          For accepted values, see: https://cloud.google.com/iam/docs/conditions-resource-attributes#resource-type
+      documentation:
+        command: |
+            Troubleshoot IAM policies.
+
+            More information can be found here:
+            https://cloud.google.com/iam/docs/troubleshooting-access
+documentation:
+    command: A platform to help administrators better understand, use, and manage policies at scale.

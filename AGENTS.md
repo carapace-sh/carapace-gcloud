@@ -23,13 +23,14 @@ There are two separate binaries:
 - **Entry point**: `cmd/carapace-spec-gcloud/main.go`
 - **Root command**: `cmd/carapace-spec-gcloud/cmd/root.go` — reads a JSON file (gcloud's internal command model from `gcloud alpha interactive`), converts it to `carapace-spec` YAML, and writes one file per service group.
 - **Command model**: `cmd/carapace-spec-gcloud/cmd/command.go` — defines `Cli` and `Command` structs matching gcloud's JSON schema, with `ToSpecCommand()` converting to `carapace-spec` format. Uses `sentences` tokenizer to extract first sentence of flag descriptions.
-- **Flags**: `--target` (output directory), `--stdout` (print to stdout), `--no-doc` (strip documentation). `--target` and `--stdout` are mutually exclusive.
+- **Flags**: `--target` (output directory), `--stdout` (print to stdout), `--no-doc` (strip documentation), `--docs-only` (keep only name, description and documentation). `--target` and `--stdout` are mutually exclusive; `--no-doc` and `--docs-only` are mutually exclusive.
 
 ### Data flow
 
-1. **Spec generation**: `gcloud alpha interactive` produces JSON → `carapace-spec-gcloud` converts it to YAML specs in `cmd/gcloud/`
+1. **Spec generation**: `gcloud alpha interactive` produces JSON → `carapace-spec-gcloud` converts it to YAML specs in `cmd/gcloud/` (with `--no-doc`) and YAML documentation specs in `man/cmd/gcloud/` (with `--docs-only`)
 2. **Code generation**: `go generate` scans YAML files and produces `gcloud_generated.go` with the service map
 3. **Runtime**: `carapace-gcloud` embeds YAML specs, registers cobra commands from the service map, loads specs lazily in `PreRun`, converts them to cobra commands via `spec.Command.ToCobra()`, and bridges dynamic completions to gcloud's native completer
+4. **Release**: goreleaser compiles `man/cmd/gcloud/` into `gcloud.db.zst` (see below) and ships it alongside the binaries
 
 ## Commands
 
@@ -49,6 +50,18 @@ go test ./...
 # Docker: build image that runs `gcloud alpha interactive` to produce the JSON command model
 docker compose build
 docker compose run --rm gcloud
+
+# Regenerate specs and man documentation from a fresh JSON command model
+# (`gcloud.json` is printed by the docker compose run above)
+go run ./cmd/carapace-spec-gcloud --no-doc --target cmd/carapace-gcloud/cmd/gcloud gcloud.json
+go run ./cmd/carapace-spec-gcloud --docs-only --target man/cmd/gcloud gcloud.json
+
+# Compile man documentation specs into the release database
+carapace-man compile man gcloud.db.zst
+
+# Validate a compiled database
+carapace-man inspect gcloud.db.zst
+carapace-man 'cmd://gcloud/compute/instances/list?flag=filter'
 ```
 
 ## The `go generate` pipeline
@@ -58,6 +71,20 @@ docker compose run --rm gcloud
 2. Extracts `name` and `description` from each
 3. Writes `gcloud_generated.go` with an `init()` that populates the `services` map
 4. Runs `go fmt` on the generated file
+
+## Man documentation database
+
+The `man/cmd/gcloud/` directory holds one documentation spec per service (`gcloud.<service>.yaml`). Each spec keeps only name, description, documentation and the subcommand tree (`--docs-only` output of `carapace-spec-gcloud`): `documentation.command` holds the command description and `documentation.flag` maps flag names (without dashes) to their descriptions.
+
+At release time, goreleaser's `before` hook compiles the whole tree into a completer-named database:
+
+```sh
+carapace-man compile man gcloud.db.zst
+```
+
+`gcloud.db.zst` is zstd-compressed and not committed (`*.db.zst` is gitignored); it is shipped next to the binaries in the archives, the deb/rpm/apk packages (`/usr/share/carapace/man/gcloud.db.zst`), the AUR package, and as a GitHub release asset. carapace-bin imports the release asset into its own `carapace.db.zst` at its release.
+
+The committed man specs were initially bootstrapped from the (documentation-stripped) command specs, so their `documentation.flag` entries contain the first-sentence flag descriptions. Regenerating with `--docs-only` from a fresh JSON command model restores the full-length descriptions.
 
 ## Key Dependencies
 
@@ -74,6 +101,7 @@ docker compose run --rm gcloud
 - **Bridge arg passthrough**: `bridge.go` uses `os.Args[4:]` to reconstruct the completion context — this is fragile and depends on the caller's argument structure.
 - **`root.go` has incomplete TODOs**: Flag completion, positional completion, and deeper subcommand bridging are partially implemented (see comments in `root.go`).
 - **`carapace-spec-gcloud` uses temp dirs with wrong prefix**: `os.MkdirTemp("", "carapace-spec-botocore-*")` — the temp dir prefix says "botocore" (likely copy-pasted from another project) but this is a gcloud project.
+- **Man specs are consumed by external tooling**: `man/cmd/gcloud/` files are parsed by carapace-man (and downstream catalogs); they are marshalled by Go's yaml package, so avoid hand-editing them. Flag description scalars containing `": "` must stay quoted if edited manually.
 - **No test files**: The project currently has no tests.
 - **Go version**: `go.mod` specifies `go 1.25.1`.
 - **Docker/compose**: The `Dockerfile` and `compose.yaml` are for generating the gcloud command model JSON, not for running the completer.

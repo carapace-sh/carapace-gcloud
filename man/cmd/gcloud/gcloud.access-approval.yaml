@@ -1,0 +1,131 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: access-approval
+description: Manage Access Approval requests and settings.
+commands:
+    - name: requests
+      description: Manage Access Approval requests.
+      commands:
+        - name: approve
+          description: Approve an Access Approval request.
+          documentation:
+            command: |-
+                Approve an Access Approval request. This will raise an error if the request
+                does not exist or is not in a pending state.
+        - name: dismiss
+          description: Dismiss an Access Approval request.
+          documentation:
+            command: |-
+                Dismiss an Access Approval request. Note: this does not deny access to the
+                resource if another request has been made and approved for the same resource.
+                This will raise an error if the request does not exist.
+        - name: get
+          description: Get an Access Approval request.
+          documentation:
+            command: Get an Access Approval Request. Raise error if the request does not exist.
+        - name: invalidate
+          description: Invalidate an Access Approval request.
+          documentation:
+            command: |-
+                Invalidate an Access Approval request. This will raise an error if the request
+                does not exist or is not in an approved state.
+        - name: list
+          description: List Access Approval requests.
+          documentation:
+            command: List Access Approval requests by parent (project/folder/organization).
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                folder: Folder number. Only one of --project, --folder, or --organization can be provided. If none are provided then it uses config property [core/project].
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                organization: Organization number. Either --project, --folder, or --organization must be provided. If none are provided then it uses config property [core/project].
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                state: filter for request state
+      documentation:
+        command: |-
+            Approval requests are created by Google personnel to request approval from
+            Access Approval customers prior to making administrative accesses to their
+            resources. Customers can act on these requests using the commands in this
+            command group.
+    - name: service-account
+      description: Manage Access Approval service account.
+      commands:
+        - name: get
+          description: Get Access Approval service account.
+          documentation:
+            command: |-
+                Retrieves the service account that is used by Access Approval to access KMS
+                keys for signing approved approval requests.
+            flag:
+                folder: Folder number. Only one of --project, --folder, or --organization can be provided. If none are provided then it uses config property [core/project].
+                organization: Organization number. Either --project, --folder, or --organization must be provided. If none are provided then it uses config property [core/project].
+      documentation:
+        command: |-
+            Access Approval uses a unique service account when accessing custom keys for
+            signing approvals for a project, folder, or organization.
+    - name: settings
+      description: Manage Access Approval settings.
+      commands:
+        - name: delete
+          description: Delete Access Approval settings.
+          documentation:
+            command: |-
+                Delete the Access Approval settings associated with a project, a folder, or
+                organization.
+            flag:
+                folder: Folder number. Only one of --project, --folder, or --organization can be provided. If none are provided then it uses config property [core/project].
+                organization: Organization number. Either --project, --folder, or --organization must be provided. If none are provided then it uses config property [core/project].
+        - name: get
+          description: Get Access Approval settings.
+          documentation:
+            command: |-
+                Get the Access Approval settings associated with a project, a folder, or
+                organization.
+            flag:
+                folder: Folder number. Only one of --project, --folder, or --organization can be provided. If none are provided then it uses config property [core/project].
+                organization: Organization number. Either --project, --folder, or --organization must be provided. If none are provided then it uses config property [core/project].
+        - name: update
+          description: Update Access Approval settings.
+          documentation:
+            command: |-
+                Update the Access Approval settings associated with a project, a folder, or
+                organization. Partial updates are supported (for example, you can update the
+                notification emails without modifying the enrolled services).
+            flag:
+                active-key-version: The asymmetric crypto key version to use for signing approval requests. Use '' to remove the custom signing key.
+                approval-policy: 'The preference to configure the approval policy for access requests. _APPROVAL_POLICY_ must be one of: *transparency*, *streamlined-support*, *access-approval*, *inherit-policy-from-parent*.'
+                enrolled-services: Comma-separated list of services to enroll for Access Approval or 'all' for all supported services. Note for project and folder enrollments, only 'all' is supported. Use '' to clear all enrolled services.
+                folder: Folder number. Only one of --project, --folder, or --organization can be provided. If none are provided then it uses config property [core/project].
+                notification-emails: Comma-separated list of email addresses to which notifications relating to approval requests should be sent or '' to clear all saved notification emails.
+                notification-pubsub-topic: The pubsub topic to publish notifications to when approval requests are made.
+                organization: Organization number. Either --project, --folder, or --organization must be provided. If none are provided then it uses config property [core/project].
+                prefer-no-broad-approval-requests: If set to true it will communicate the preference to Google personnel to request access with as targeted a resource scope as possible.
+                preferred-request-expiration-days: The default expiration time for approval requests. This value must be between 1 and 30. Note that this can be overridden at time of Approval Request creation and modified by the customer at approval time.
+                request-scope-max-width-preference: 'The preference for the broadest scope of access for access requests without a specific method. _REQUEST_SCOPE_MAX_WIDTH_PREFERENCE_ must be one of: *ORGANIZATION*, *FOLDER*, *PROJECT*.'
+                require-customer-visible-justification: The preference to configure if a customer visible justification (i.e. Vector Case) is required for a Googler to create an Access Ticket to send to the customer when attempting to access customer resources.
+      documentation:
+        command: |-
+            Access Approval settings can be set on projects, folders, or
+            organizations. The settings apply hierarchically. For example, enabling
+            Access Approval at the organization level enables it for all folders and
+            projects under the organization.
+documentation:
+    command: |-
+        Access Approval enables customers to require explicit approval whenever
+        Google support and engineering needs to access customer data.

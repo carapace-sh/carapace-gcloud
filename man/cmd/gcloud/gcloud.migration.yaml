@@ -1,0 +1,404 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: migration
+description: The root group for various Cloud Migration teams.
+commands:
+    - name: vms
+      description: Provides Migrate to Virtual Machines (VM migration) service functionality.
+      commands:
+        - name: image-imports
+          description: Imports images to Google Compute Engine from Google Cloud Storage.
+          commands:
+            - name: create
+              description: import Virtual Disk images to Google Compute Engine.
+              documentation:
+                command: |
+                    gcloud migration vms image-imports create imports images such as VMWare VMDK files and VHD files, from a Google Cloud Storage
+                    file (gs://...) to Google Compute Engine, using the Migrate to Virtual Machines service API.
+                    This command creates an Image Import resource with a nested Image Import Job
+                    resource. The Image Import Job resource tracks the image import progress.
+                    To use this command, you must enable VM Migration API in your project.
+                flag:
+                    adaptation-modifiers: |-
+                        A map of flags to pass to the OS adaptation process.
+                        The actual value depends on the modifier and can also be empty.
+                        e.g. --adaptation-modifiers=flag1=value1,flag2
+                    additional-licenses: Comma-separated list of the additional licenses to assign to the image.
+                    boot-conversion: |-
+                        This property will trigger an internal process which will convert the
+                         image from using the existing boot option to another.
+                         The size of the boot disk might be increased to allow the conversion.
+                         Currently only support BIOS_TO_EFI.
+                        +
+                        _BOOT_CONVERSION_ must be one of: *bios-to-efi*, *boot-conversion-unspecified*, *none*.
+                    description: A description of the image.
+                    family-name: The name of the image family to which the new image belongs.
+                    generalize: |-
+                        If true, generalize the imported image. Default false.
+                        The generalization process enables co-existence of multiple VMs created from the same image.
+                        For Windows, generalizing the image removes computer-specific information such as
+                        installed drivers and the computer security identifier (SID).
+                    guest-os-features: |-
+                        Guest OS features to enable on the imported image.
+                        This field does not change the OS of the image; it only marks the image with the specified features, so ensure they are compatible with the OS.
+                        If specified, --skip-os-adaptation must be specified.
+                    image-name: |-
+                        The name of the image that will be imported to Google Compute Engine.
+                        Default is the Image Import name.
+                    kms-key: Fully qualified identifier for the Cloud KMS (Key Management Service) cryptokey that will be used to protect the image.
+                    labels: A map of labels to associate with the image.
+                    license-type: 'The license to use post migration. _LICENSE_TYPE_ must be one of: *compute-engine-license-type-byol*, *compute-engine-license-type-default*, *compute-engine-license-type-payg*.'
+                    location: |-
+                        Resource location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `image_import_name` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `compute/region`.
+                    rootfs-uuid: Identifies the file system to adapt.
+                    single-region-storage: If true, the location of the imported image will be the region of the import job. Otherwise the closest multi-region is selected. Default is false.
+                    skip-os-adaptation: If true, skip OS adaptation. Default false.
+                    source-file: The path to the Google Cloud Storage file from which the image should be imported.
+                    target-project: |-
+                        The target project resource path to which the image will be imported.
+                        Default is the customer project.
+                        To get a list of the target projects run the gcloud alpha migration vms target-projects list command.
+            - name: delete
+              description: delete an Image Import resource.
+              documentation:
+                command: |
+                    gcloud migration vms image-imports delete deletes an Image Import resource.
+                    To use this command, you must enable VM Migration API in your project.
+
+                    This command does not delete any images imported to Google Compute Engine.
+                flag:
+                    location: |-
+                        Resource location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `image_import_name` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `compute/region`.
+            - name: describe
+              description: describe an Image Import.
+              documentation:
+                command: |
+                    gcloud migration vms image-imports describe describes an Image Import resource with a nested Image Import Job.
+                    The Image Import Job resource tracks the image import progress.
+                    To use this command, you must enable VM Migration API in your project.
+                flag:
+                    location: |-
+                        Resource location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `image_import_name` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `compute/region`.
+            - name: list
+              description: list Image Imports.
+              documentation:
+                command: |
+                    gcloud migration vms image-imports list prints a detailed list of Image Import resources.
+                    To use this command, you must enable VM Migration API in your project.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        ID of the location or fully qualified identifier for the location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--location` on the command line;
+                        * set the property `compute/region`.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+          documentation:
+            command: |-
+                gcloud migration vms image-imports provides a more robust and better
+                supported method for importing images to Google Compute Engine.
+                Other image-related operations (for example, list) can be done using
+                gcloud compute images, as usual.
+
+                The commands use VM Migration API which supports importing of an image from
+                a Google Cloud Storage file (gs://...) to a target project.
+                VM Migration API must be enabled in your project.
+
+                gcloud migration vms image-imports create creates an Image Import resource
+                with a nested Image Import Job resource. The Image Import Job resource tracks
+                the image import progress. After the Image Import Job completes, successfully
+                or otherwise, there's no further use for the Image Import resource.
+
+                The image is imported to a Google Cloud Project, designated by the
+                Target Project resource. To get a list of Target Projects, run the
+                gcloud alpha migration vms target-projects list command.
+                Use the Google Cloud console to add target project resources.
+                For information on adding target projects, see
+                https://cloud.google.com/migrate/virtual-machines/docs/5.0/how-to/target-project.
+
+                A project can support a maximum of 1000 Image Import resources per project.
+                Hence it's recommended to delete an Image Import resource after the Image
+                Import Job is complete to avoid reaching the Image Import resources limit.
+                Deletion of Image Import resource does not affect the imported image.
+
+                ## Import Image
+                $ gcloud migration vms image-imports create IMAGE_IMPORT_NAME \
+                  --source-file=GCS_FILE_NAME \
+                  --image-name=IMPORTED_IMAGE_NAME \
+                  --location=REGION \
+                  --target-project=TARGET_PROJECT_RESOURCE_PATH
+
+                ## Delete Image Import resource
+                $ gcloud migration vms image-imports delete IMAGE_IMPORT_NAME \
+                  --location=REGION
+        - name: machine-image-imports
+          description: Imports machine images to Google Compute Engine from Google Cloud Storage.
+          commands:
+            - name: create
+              description: import machine images to Google Compute Engine.
+              documentation:
+                command: |
+                    gcloud migration vms machine-image-imports create Imports machine images such as OVA and OVF files, from a Google Cloud Storage file
+                    (gs://...) to Google Compute Engine, using the Migrate to Virtual Machines service API.
+                    This command creates an Image Import resource with a nested Image Import Job resource.
+                    The Image Import Job resource tracks the image import progress. To use this command, you
+                    must enable VM Migration API in your project.
+                flag:
+                    adaptation-modifiers: |-
+                        A map of flags to pass to the OS adaptation process.
+                        The actual value depends on the modifier and can also be empty.
+                        e.g. --adaptation-modifiers=flag1=value1,flag2
+                    additional-licenses: Comma-separated list of the additional licenses to assign to the machine image.
+                    boot-conversion: |-
+                        This property will trigger an internal process which will convert the
+                        image from using the existing boot option to another.
+                        The size of the boot disk might be increased to allow the conversion.
+                        Currently only support BIOS_TO_EFI. _BOOT_CONVERSION_ must be one of: *bios-to-efi*, *boot-conversion-unspecified*, *none*.
+                    description: A description of the machine image.
+                    enable-integrity-monitoring: Defines whether the instance created by the machine image has integrity monitoring enabled. This can be set to true only if the image boot option is EFI, and vTPM is enabled.
+                    enable-vtpm: Defines whether the instance created by the machine image has vTPM enabled. This can be set to true only if the image boot option is EFI.
+                    generalize: |-
+                        If true, generalize the imported machine image. Default false.
+                        The generalization process enables co-existence of multiple VMs created from the same machine image.
+                        For Windows, generalizing the machine image removes computer-specific information such as
+                        installed drivers and the computer security identifier (SID).
+                    kms-key: Fully qualified identifier for the Cloud KMS (Key Management Service) cryptokey that will be used to protect the image.
+                    labels: A map of labels to associate with the machine image.
+                    license-type: 'The license to use post migration. _LICENSE_TYPE_ must be one of: *compute-engine-license-type-byol*, *compute-engine-license-type-default*, *compute-engine-license-type-payg*.'
+                    location: |-
+                        Resource location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `image_import_name` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `compute/region`.
+                    machine-image-name: |-
+                        The name of the machine image that will be imported to Google Compute Engine.
+                        Default is the Image Import name.
+                    machine-type: The machine type to create the machine image with. If not provided, the service will choose a relevant machine type series based on the information from the source image.
+                    network-interface: |-
+                        The network interface to use for the instance created by the machine image.
+                        This is a dicionary with the following keys:
+                        - network: The network to use for this network interface.
+                        - subnetwork: The subnetwork to use for this network interface.
+                        - network-tier: The network tier to use for this network interface.
+                        This argument can be specified multiple times in case of multiple nics.
+                    rootfs-uuid: Identifies the file system to adapt.
+                    scopes: The list of scopes to be made available for the service account.
+                    secure-boot: 'Defines whether the instance created by the machine image has Secure Boot enabled. This can be set to true only if the image boot option is EFI. If not specified we will use the configuration of the source. _SECURE_BOOT_ must be one of: *false*, *secure-boot-unspecified*, *true*.'
+                    service-account: The email address of the service account.
+                    single-region-storage: If true, the location of the imported machine image will be the region of the import job. Otherwise the closest multi-region is selected. Default is false.
+                    skip-os-adaptation: If true, skip OS adaptation. Default false.
+                    source-file: The path to the Google Cloud Storage file from which the image should be imported.
+                    tags: The tags to apply to the instance created by the machine image.
+                    target-project: |-
+                        The target project resource path to which the machine image will be imported.
+                        Default is the host project.
+                        To get a list of the target projects run the gcloud alpha migration vms target-projects list command.
+            - name: delete
+              description: delete an Image Import resource.
+              documentation:
+                command: |
+                    gcloud migration vms machine-image-imports delete deletes an Image Import resource.
+                    To use this command, you must enable VM Migration API in your project.
+
+                    This command does not delete any machine images imported to Google Compute Engine.
+                flag:
+                    location: |-
+                        Resource location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `image_import_name` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `compute/region`.
+            - name: describe
+              description: describe an Image Import.
+              documentation:
+                command: |
+                    gcloud migration vms machine-image-imports describe describes an Image Import resource with a nested Image Import Job.
+                    The Image Import Job resource tracks the image import progress.
+                    To use this command, you must enable VM Migration API in your project.
+                flag:
+                    location: |-
+                        Resource location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `image_import_name` on the command line with a fully specified name;
+                        * provide the argument `--location` on the command line;
+                        * set the property `compute/region`.
+            - name: list
+              description: list Image Imports.
+              documentation:
+                command: |
+                    gcloud migration vms machine-image-imports list prints a detailed list of Image Import resources.
+                    To use this command, you must enable VM Migration API in your project.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    location: |-
+                        ID of the location or fully qualified identifier for the location.
+                        +
+                        To set the `location` attribute:
+                        * provide the argument `--location` on the command line;
+                        * set the property `compute/region`.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+          documentation:
+            command: |-
+                gcloud migration vms machine-image-imports provides a more robust and better
+                supported method for importing machine images to Google Compute Engine.
+                Other image-related operations (for example, list) can be done using
+                gcloud compute images, as usual.
+
+                The commands use VM Migration API which supports importing of a machine image from
+                a Google Cloud Storage file (gs://...) to a target project.
+                VM Migration API must be enabled in your project.
+
+                `gcloud migration vms machine-image-imports create` creates a machine Image Import resource
+                with a nested Image Import Job resource. The Image Import Job resource tracks
+                the machine image import progress. After the Image Import Job completes, successfully
+                or otherwise, there's no further use for the Image Import resource.
+
+                The machine image is imported to a Google Cloud Project, desginated by the
+                Target Project resource. To get a list of Target Projects, run the
+                gcloud alpha migration vms target-projects list command.
+                Use the Google Cloud console to add target project resources.
+                For information on adding target projects, see
+                https://cloud.google.com/migrate/virtual-machines/docs/5.0/how-to/target-project.
+
+                A project can support up to a certain number of Image Import resources per project.
+                Hence it's recommended to delete an Image Import resource after the Image
+                Import Job is complete to avoid reaching the Image Import resources limit.
+                Deletion of Image Import resource does not affect the imported machine image.
+                For more information about the image import resource, see
+                https://cloud.google.com/migrate/virtual-machines/docs/5.0/migrate/image_import.
+
+                ## Import Image
+                $ gcloud migration vms machine-image-imports create MACHINE_IMAGE_IMPORT_NAME \
+                  --source-file=GCS_FILE_NAME \
+                  --image-name=IMPORTED_IMAGE_NAME \
+                  --location=REGION \
+                  --target-project=TARGET_PROJECT_RESOURCE_PATH
+
+                ## Delete Image Import resource
+                $ gcloud migration vms machine-image-imports delete MACHINE_IMAGE_IMPORT_NAME \
+                  --location=REGION
+        - name: target-projects
+          description: Manage Target Projects.
+          commands:
+            - name: list
+              description: list Target Projects.
+              documentation:
+                command: |
+                    gcloud migration vms target-projects list lists Target Project resources, which are required for setting the target project for migration.
+                    Target projects are defined for each customer project in the global location.
+                    To use this command, you must enable VM Migration API in your project.
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+          documentation:
+            command: |-
+                target-projects sub-group is used to manage Target Project resources of the
+                Migrate to Virtual Machines service.
+                Target projects are defined for each customer project in the global location.
+                A Target Project could be used as the target project of various migration
+                commands.
+                VM Migration API must be enabled in your project.
+
+                ## List Target Projects
+                gcloud alpha migration vms target-projects list
+      documentation:
+        command: |-
+            The gcloud alpha migration vms command group provides the CLI for
+            the Migrate to Virtual Machines API.
+            Google Cloud Migrate to Virtual Machines migrates VMs from on-premises data
+            center and other cloud providers to Google Compute Engine virtual machine (VM)
+            instances.
+            VM Migration API must be enabled in your project.
+documentation:
+    command: Each team must have its own sub-group.

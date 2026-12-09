@@ -1,0 +1,1690 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: firestore
+description: Manage your Cloud Firestore resources.
+commands:
+    - name: backups
+      description: The set of commands to manage backups for Cloud Firestore.
+      commands:
+        - name: delete
+          description: Deletes a Cloud Firestore backup.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To delete `cf9f748a-7980-4703-b1a1-d1ffff591db0` backup in us-east1.
+
+                    $ gcloud firestore backups delete --location=us-east1
+                    --backup=cf9f748a-7980-4703-b1a1-d1ffff591db0
+            flag:
+                backup: |-
+                    The backup to operate on.
+                    +
+                    For example, to operate on backup `cf9f748a-7980-4703-b1a1-d1ffff591db0`:
+                    +
+                      $ {command} --backup='cf9f748a-7980-4703-b1a1-d1ffff591db0'
+                location: |-
+                    The location to operate on. Available locations are listed at
+                    https://cloud.google.com/firestore/docs/locations.
+                    +
+                    For example, to operate on location `us-east1`:
+                    +
+                      $ {command} --location='us-east1'
+        - name: describe
+          description: Retrieves information about a Cloud Firestore backup.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To retrieve information about the `cf9f748a-7980-4703-b1a1-d1ffff591db0`
+                backup in us-east1.
+
+                    $ gcloud firestore backups describe --location=us-east1
+                    --backup=cf9f748a-7980-4703-b1a1-d1ffff591db0
+            flag:
+                backup: |-
+                    The backup to operate on.
+                    +
+                    For example, to operate on backup `cf9f748a-7980-4703-b1a1-d1ffff591db0`:
+                    +
+                      $ {command} --backup='cf9f748a-7980-4703-b1a1-d1ffff591db0'
+                location: |-
+                    The location to operate on. Available locations are listed at
+                    https://cloud.google.com/firestore/docs/locations.
+                    +
+                    For example, to operate on location `us-east1`:
+                    +
+                      $ {command} --location='us-east1'
+        - name: list
+          description: List backups available to Cloud Firestore.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To list all backups in location us-east1.
+
+                    $ gcloud firestore backups list --location=us-east1 --format="table(name, database, state)"
+
+                To list all backups in all location.
+
+                    $ gcloud firestore backups list --format="table(name, database, state)"
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    The location to operate on. Available locations are listed at
+                    https://cloud.google.com/firestore/docs/locations.
+                    +
+                    For example, to operate on location `us-east1`:
+                    +
+                      $ {command} --location='us-east1'
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: schedules
+          description: Manage the backup schedules for a Cloud Firestore Database.
+          commands:
+            - name: create
+              description: Creates a Cloud Firestore backup schedule.
+              documentation:
+                command: |-
+                    ## EXAMPLES
+
+                    To create a backup schedule with 7 days retention and daily recurrence under
+                    database testdb.
+
+                        $ gcloud firestore backups schedules create --database=testdb
+                        --retention=7d
+                        --recurrence=daily
+
+                    To create a backup schedule with 7 days retention and weekly recurrence on
+                    Monday under database testdb.
+
+                        $ gcloud firestore backups schedules create --database=testdb
+                        --retention=7d
+                        --recurrence=weekly
+                        --day-of-week=MON
+                flag:
+                    database: |-
+                        The database to operate on.
+                        +
+                        For example, to operate on database `foo`:
+                        +
+                          $ {command} --database='foo'
+                    day-of-week: |-
+                        The day of week (UTC time zone) of when backups are created.
+                        +
+                         The available values are: `MON`, `TUE`, `WED`, `THU`, `FRI`, `SAT`,`SUN`.
+                         Values are case insensitive.
+                        +
+                         This is required when creating a weekly backup schedule.
+                        +
+                        _DAY_OF_WEEK_ must be one of: *SUN*, *MON*, *TUE*, *WED*, *THU*, *FRI*, *SAT*.
+                    recurrence: |-
+                        The recurrence settings of a backup schedule.
+                        +
+                        Currently only daily and weekly backup schedules are supported.
+                        +
+                        When a weekly backup schedule is created, day-of-week is needed.
+                        +
+                        For example, to create a weekly backup schedule which creates backups on
+                        Monday.
+                        +
+                          $ {command} --recurrence=weekly --day-of-week=MON
+                    retention: |-
+                        The rention of the backup. At what relative time in the future,
+                        compared to the creation time of the backup should the backup be
+                        deleted, i.e. keep backups for 7 days.
+                        +
+                        For example, to set retention as 7 days.
+                        +
+                        $ {command} --retention=7d
+            - name: delete
+              description: Deletes a Cloud Firestore backup schedule.
+              documentation:
+                command: |-
+                    ## EXAMPLES
+
+                    To delete backup schedule 'cf9f748a-7980-4703-b1a1-d1ffff591db0' under
+                    database testdb.
+
+                        $ gcloud firestore backups schedules delete --database='testdb'
+                        --backup-schedule='cf9f748a-7980-4703-b1a1-d1ffff591db0'
+                flag:
+                    backup-schedule: |-
+                        The backup schedule to operate on.
+                        +
+                        For example, to operate on backup schedule `091a49a0-223f-4c98-8c69-a284abbdb26b`:
+                        +
+                          $ {command} --backup-schedule='091a49a0-223f-4c98-8c69-a284abbdb26b'
+                    database: |-
+                        The database to operate on.
+                        +
+                        For example, to operate on database `foo`:
+                        +
+                          $ {command} --database='foo'
+            - name: describe
+              description: Describes a Cloud Firestore backup schedule.
+              documentation:
+                command: |-
+                    ## EXAMPLES
+
+                    To describe backup schedule 'cf9f748a-7980-4703-b1a1-d1ffff591db0' under
+                    database testdb.
+
+                        $ gcloud firestore backups schedules describe --database='testdb'
+                        --backup-schedule='cf9f748a-7980-4703-b1a1-d1ffff591db0'
+                flag:
+                    backup-schedule: |-
+                        The backup schedule to operate on.
+                        +
+                        For example, to operate on backup schedule `091a49a0-223f-4c98-8c69-a284abbdb26b`:
+                        +
+                          $ {command} --backup-schedule='091a49a0-223f-4c98-8c69-a284abbdb26b'
+                    database: |-
+                        The database to operate on.
+                        +
+                        For example, to operate on database `foo`:
+                        +
+                          $ {command} --database='foo'
+            - name: list
+              description: Lists backup schedules under a Cloud Firestore database.
+              documentation:
+                command: |-
+                    ## EXAMPLES
+
+                    To list all backup schedules under database testdb.
+
+                        $ gcloud firestore backups schedules list --database='testdb'
+                flag:
+                    database: |-
+                        The database to operate on.
+                        +
+                        For example, to operate on database `foo`:
+                        +
+                          $ {command} --database='foo'
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+            - name: update
+              description: Updates a Cloud Firestore backup schedule.
+              documentation:
+                command: |-
+                    ## EXAMPLES
+
+                    To update backup schedule 'cf9f748a-7980-4703-b1a1-d1ffff591db0' under
+                    database testdb to 7 days retention.
+
+                        $ gcloud firestore backups schedules update --database='testdb'
+                        --backup-schedule='cf9f748a-7980-4703-b1a1-d1ffff591db0'
+                        --retention='7d'
+                flag:
+                    backup-schedule: |-
+                        The backup schedule to operate on.
+                        +
+                        For example, to operate on backup schedule `091a49a0-223f-4c98-8c69-a284abbdb26b`:
+                        +
+                          $ {command} --backup-schedule='091a49a0-223f-4c98-8c69-a284abbdb26b'
+                    database: |-
+                        The database to operate on.
+                        +
+                        For example, to operate on database `foo`:
+                        +
+                          $ {command} --database='foo'
+                    retention: |-
+                        The rention of the backup. At what relative time in the future,
+                        compared to the creation time of the backup should the backup be
+                        deleted, i.e. keep backups for 7 days.
+                        +
+                        For example, to set retention as 7 days.
+                        +
+                        $ {command} --retention=7d
+          documentation:
+            command: Manage the backup schedules for a Cloud Firestore Database.
+      documentation:
+        command: The set of commands to manage backups for Cloud Firestore.
+    - name: bulk-delete
+      description: bulk delete Cloud Firestore documents.
+      documentation:
+        command: bulk delete Cloud Firestore documents.
+        flag:
+            async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            collection-ids: |-
+                List specifying which collection groups will be included in the operation.
+                When omitted, all collection groups are included.
+                +
+                For example, to operate on only the `customers` and `orders`
+                collections groups:
+                +
+                  $ {command} --collection-ids='customers','orders'
+            database: |-
+                The database to operate on. The default value is `(default)`.
+                +
+                For example, to operate on database `foo`:
+                +
+                  $ {command} --database='foo'
+            namespace-ids: |-
+                List specifying which namespaces will be included in the operation.
+                When omitted, all namespaces are included.
+                +
+                This is only supported for Datastore Mode databases.
+                +
+                For example, to operate on only the `customers` and `orders` namespaces:
+                +
+                  $ {command} --namespaces-ids='customers','orders'
+    - name: change-streams
+      description: Manage Cloud Firestore ChangeStreams.
+      commands:
+        - name: create
+          description: Create a Cloud Firestore change stream.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To create a database-scoped change stream named `my-stream` in database
+                `my-db`:
+
+                    $ gcloud firestore change-streams create my-stream --database=my-db --database-scope
+
+                To create a collection-group-scoped change stream named `my-cg-stream` for
+                collection group `my-cg` in database `my-db` with a retention period of 1
+                day:
+
+                    $ gcloud firestore change-streams create my-cg-stream --database=my-db \
+                        --collection-group-scope=my-cg --retention=1d
+            flag:
+                collection-group-scope: Create a collection-group-scoped change stream for the specified collection group (e.g., --collection-group-scope=my-collection-group).
+                database: |-
+                    The database to operate on. The default value is `(default)`.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+                database-scope: Create a database-scoped change stream.
+                retention: The retention period of the change stream (e.g. 1d, 7d). Must be between 1 and 7 days, in day granularity. Default is 7d.
+        - name: delete
+          description: Delete a Cloud Firestore change stream.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To delete a change stream named `my-stream` in database `my-db`:
+
+                    $ gcloud firestore change-streams delete my-stream --database=my-db
+            flag:
+                database: |-
+                    The database to operate on.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+                etag: |-
+                    The current etag of the change stream. If an etag is provided and
+                    does not match the current etag of the change stream, deletion will
+                    be blocked and a FAILED_PRECONDITION error will be returned.
+        - name: describe
+          description: Describe a Cloud Firestore change stream.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To describe a change stream named `my-stream` in database `my-db`:
+
+                    $ gcloud firestore change-streams describe my-stream --database=my-db
+            flag:
+                database: |-
+                    The database to operate on.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+        - name: list
+          description: List change streams under a Firestore database.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To list all change streams in database `my-db`:
+
+                    $ gcloud firestore change-streams list --database=my-db
+            flag:
+                database: |-
+                    The database to operate on.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: Change streams are only available on Enterprise edition databases.
+    - name: databases
+      description: Manage Creation of Cloud Firestore in Native mode Database.
+      commands:
+        - name: clone
+          description: Clone a Google Cloud Firestore database from another.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To clone a database from another:
+
+                    $ gcloud firestore databases clone
+                    --source-database=projects/PROJECT_ID/databases/SOURCE_DATABASE
+                    --snapshot-time=2025-05-26T10:20:00.00Z
+                    --destination-database=DATABASE_ID
+
+                To clone to a CMEK-enabled database:
+
+                    $ gcloud firestore databases clone
+                    --source-database=projects/PROJECT_ID/databases/SOURCE_DATABASE
+                    --snapshot-time=2025-05-26T10:20:00.00Z
+                    --destination-database=DATABASE_ID
+                    --encryption-type=customer-managed-encryption
+                    --kms-key-name=projects/PROJECT_ID/locations/LOCATION_ID/keyRings/KEY_RING_ID/cryptoKeys/CRYPTO_KEY_ID
+            flag:
+                destination-database: |-
+                    Destination database to clone to. Destination database will be created in the same location as the source database.
+                    +
+                    This value should be 4-63 characters. Valid characters are /[a-z][0-9]-/
+                    with first character a letter and the last a letter or a number. Must
+                    not be UUID-like /[0-9a-f]8(-[0-9a-f]4)3-[0-9a-f]12/.
+                    +
+                    Using "(default)" database ID is also allowed.
+                    +
+                    For example, to clone to database `testdb`:
+                    +
+                    $ {command} --destination-database=testdb
+                encryption-type: 'The encryption type of the destination database. _ENCRYPTION_TYPE_ must be one of: *use-source-encryption*, *customer-managed-encryption*, *google-default-encryption*.'
+                kms-key-name: |-
+                    The resource ID of a Cloud KMS key. If set, the database created will be a Customer-Managed Encryption Key (CMEK) database encrypted with this key.
+                    This feature is allowlist only in initial launch.
+                    +
+                    Only a key in the same location as this database is allowed to be used for encryption.
+                    For Firestore's nam5 multi-region, this corresponds to Cloud KMS location us.
+                    For Firestore's eur3 multi-region, this corresponds to Cloud KMS location europe.
+                    See https://cloud.google.com/kms/docs/locations.
+                    +
+                    This value should be the KMS key resource ID in the format of `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.
+                    How to retrieve this resource ID is listed at https://cloud.google.com/kms/docs/getting-resource-ids#getting_the_id_for_a_key_and_version.
+                    +
+
+                    This flag must only be specified when encryption-type is `customer-managed-encryption`.
+                snapshot-time: |-
+                    Snapshot time at which to clone. This must be a whole minute, in the past, and not earlier than the source database's earliest_version_time.
+                    Additionally, if older than one hour in the past, PITR must be enabled on the source database.
+                    +
+                    For example, to restore from snapshot `2025-05-26T10:20:00.00Z` of source database `source-db`:
+                    +
+                    $ {command} --source-database=projects/PROJECT_ID/databases/source-db --snapshot-time=2025-05-26T10:20:00.00Z
+                source-database: |-
+                    The source database to clone from.
+                    +
+                    For example, to clone from database
+                    source-db:
+                    +
+                    $ {command} --source-database=projects/PROJECT_ID/databases/source-db
+                tags: |-
+                    Tags to attach to the destination database. Example: --tags=key1=value1,key2=value2
+                    +
+                    For example, to attach tags to a database:
+                    +
+                    $ --tags=key1=value1,key2=value2
+        - name: connection-string
+          description: Prints the mongo connection string for the given Firestore database.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To get the connection string for a Firestore database with a databaseId
+                `testdb` without auth configuration.
+
+                    $ gcloud firestore databases connection-string --database=testdb --auth=none
+
+                To get the connection string for a Firestore database with a databaseId
+                `testdb` with Google Compute Engine VM auth.
+
+                    $ gcloud firestore databases connection-string --database=testdb --auth=gce-vm
+            flag:
+                auth: |-
+                    The auth configuration for the connection string.
+                    +
+                    If connecting from a Google Compute Engine VM, use `gce-vm`. For short
+                    term access using the gcloud CLI's access token, use `access-token`.
+                    For password auth use scram-sha-256. Otherwise, use `none` and configure
+                    auth manually.
+                    +
+                    _AUTH_ must be one of: *none*, *gce-vm*, *access-token*, *scram-sha-256*.
+                database: |-
+                    The database to operate on.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+                validate: |-
+                    Validate the specified connection string for the current database. This
+                    command checks that the connection string is well formed, contains the
+                    required parameters, and specifies correct configuration values for the
+                    current database.
+        - name: create
+          description: Create a Google Cloud Firestore database via Firestore API.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To create a Firestore Enterprise database named foo in nam5 for use with
+                MongoDB Compatible API with Data Access Mode enabled.
+
+                    $ gcloud firestore databases create
+                    --database=foo
+                    --edition=enterprise
+                    --location=nam5
+                    --enable-mongodb-compatible-data-access
+
+                To create a Firestore Enterprise database named foo in nam5 for use with
+                Firestore API Data Access Mode enabled and Realtime Updates disabled.
+
+                    $ gcloud firestore databases create
+                    --database=foo
+                    --edition=enterprise
+                    --location=nam5
+                    --enable-firestore-data-access
+
+                To create a Firestore Enterprise database named foo in nam5 for use with
+                Firestore API Data Access Mode enabled and Realtime Updates enabled.
+
+                    $ gcloud firestore databases create
+                    --database=foo
+                    --edition=enterprise
+                    --location=nam5
+                    --enable-firestore-data-access
+                    --enable-realtime-updates
+
+                To create a Firestore Native database in `nam5`.
+
+                    $ gcloud firestore databases create --location=nam5
+
+                To create a Firestore Native database in `us-central1` with tags.
+
+                    $ gcloud firestore databases create --location=us-central1 --tags=key1=value1,key2=value2
+
+                To create a Datastore Mode database in `us-east1`.
+
+                    $ gcloud firestore databases create --location=us-east1 --type=datastore-mode
+
+                To create a Datastore Mode database in `us-east1` with a databaseId `foo`.
+
+                    $ gcloud firestore databases create --database=foo --location=us-east1 --type=datastore-mode
+
+                To create a Firestore Native database in `nam5` with delete protection
+                enabled.
+
+                    $ gcloud firestore databases create --location=nam5 --delete-protection
+
+                To create a Firestore Native database in `nam5` with Point In Time Recovery
+                (PITR) enabled.
+
+                    $ gcloud firestore databases create --location=nam5 --enable-pitr
+
+                To create a Firestore Native database in `nam5` encrypted by a
+                Customer-managed encryption key (CMEK).
+
+                    $ gcloud firestore databases create
+                    --location=nam5
+                    --kms-key-name=projects/PROJECT_ID/locations/us/keyRings/KEY_RING_ID/cryptoKeys/CRYPTO_KEY_ID
+            flag:
+                concurrency-mode: |-
+                    The concurrency control mode to use for this database.
+                    +
+                    When not specified, Firestore will pick a default concurrency mode
+                    based on the database edition.
+                    +
+                    _CONCURRENCY_MODE_ must be one of: *optimistic*, *pessimistic*.
+                database: |-
+                    The ID to use for the database, which will become the final
+                    component of the database's resource name. If database ID is not
+                    provided, (default) will be used as database ID.
+                    +
+                    This value should be 4-63 characters. Valid characters are /[a-z][0-9]-/
+                    with first character a letter and the last a letter or a number. Must
+                    not be UUID-like /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/.
+                    +
+                    Using "(default)" database ID is also allowed.
+                delete-protection: |-
+                    Whether to enable delete protection on the created database.
+                    +
+                    If set to true, delete protection of the new database will be enabled
+                    and delete operations will fail unless delete protection is disabled.
+                    +
+                    Default to false.
+                edition: 'The edition of the database. _EDITION_ must be one of: *standard*, *enterprise*.'
+                enable-firestore-data-access: |-
+                    Whether to enable Firestore API Data Access on the created
+                    database.
+                    +
+                    If set to true, Firestore API Data Access on the new database will
+                    be enabled. By default, this feature is disabled for Enterprise
+                    edition databases. To explicitly disable,
+                    use --no-enable-firestore-data-access.
+                enable-mongodb-compatible-data-access: |-
+                    Whether to enable MongoDB Compatible API Data Access on the
+                    created database.
+                    +
+                    If set to true, MongoDB Compatible API Data Access on the new
+                    database will be enabled. By default, this feature is enabled for
+                    Enterprise edition databases.
+                    To disable, use --no-enable-mongodb-compatible-data-access.
+                enable-pitr: |-
+                    Whether to enable Point In Time Recovery (PITR) on the created database.
+                    +
+                    If set to true, PITR on the new database will be enabled. By default, this feature is not enabled.
+                enable-realtime-updates: |-
+                    Whether to enable Realtime Updates feature on the created database.
+                    +
+                    If set to true, Realtime Updates feature on the new database will
+                    be enabled. By default, this feature is disabled for Enterprise
+                    edition databases. To explicitly disable,
+                    use --no-enable-realtime-updates.
+                kms-key-name: |-
+                    The resource ID of a Cloud KMS key. If set, the database created will be a Customer-Managed Encryption Key (CMEK) database encrypted with this key.
+                    This feature is allowlist only in initial launch.
+                    +
+                    Only a key in the same location as this database is allowed to be used for encryption.
+                    For Firestore's nam5 multi-region, this corresponds to Cloud KMS location us.
+                    For Firestore's eur3 multi-region, this corresponds to Cloud KMS location europe.
+                    See https://cloud.google.com/kms/docs/locations.
+                    +
+                    This value should be the KMS key resource ID in the format of `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.
+                    How to retrieve this resource ID is listed at https://cloud.google.com/kms/docs/getting-resource-ids#getting_the_id_for_a_key_and_version.
+                location: |-
+                    The location to operate on. Available locations are listed at
+                    https://cloud.google.com/firestore/docs/locations.
+                    +
+                    For example, to operate on location `us-east1`:
+                    +
+                      $ {command} --location='us-east1'
+                tags: |-
+                    Tags to attach to the destination database. Example: --tags=key1=value1,key2=value2
+                    +
+                    For example, to attach tags to a database:
+                    +
+                    $ --tags=key1=value1,key2=value2
+                type: 'The type of the database. _TYPE_ must be one of: *firestore-native*, *datastore-mode*.'
+        - name: delete
+          description: Delete a Google Cloud Firestore database.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To delete a Firestore database test.
+
+                    $ gcloud firestore databases delete --database=test
+
+                To delete the Firestore (default) database.
+
+                    $ gcloud firestore databases delete --database=(default)
+
+                To delete a Firestore database test providing etag.
+
+                    $ gcloud firestore databases delete --database=test --etag=etag
+            flag:
+                database: The database to operate on.
+                etag: The current etag of the Database. If an etag is provided and does not match the current etag of the database, deletion will be blocked and a FAILED_PRECONDITION error will be returned.
+        - name: describe
+          description: Describes information about a Cloud Firestore database.
+          documentation:
+            command: |-
+                The following command describes a Google Cloud Firestore database.
+
+                ## EXAMPLES
+
+                To describe a Firestore database with a databaseId `testdb`.
+
+                    $ gcloud firestore databases describe --database=testdb
+
+                If databaseId is not specified, the command will describe information about
+                the `(default)` database.
+
+                    $ gcloud firestore databases describe
+            flag:
+                database: |-
+                    The database to operate on. The default value is `(default)`.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+        - name: list
+          description: Lists all Firestore databases under the project.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To list all active Firestore databases.
+
+                    $ gcloud firestore databases list
+
+                To list all Firestore databases including deleted databases.
+
+                    $ gcloud firestore databases list --show-deleted
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                show-deleted: Show the deleted databases.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: ping
+          description: Times the connection and ping time for a Firestore with MongoDB compatibility database.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To time the connection and ping times for a Firestore with MongoDB
+                compatibility database `testdb`:
+
+                    $ gcloud firestore databases ping --database=testdb
+            flag:
+                database: |-
+                    The database to operate on.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+        - name: restore
+          description: Restores a Cloud Firestore database from a backup.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To restore a database from a backup.
+
+                    $ gcloud firestore databases restore
+                    --source-backup=projects/PROJECT_ID/locations/LOCATION_ID/backups/BACKUP_ID
+                    --destination-database=DATABASE_ID
+
+                To restore a database from a backup with tags.
+
+                    $ gcloud firestore databases restore
+                    --source-backup=projects/PROJECT_ID/locations/LOCATION_ID/backups/BACKUP_ID
+                    --destination-database=DATABASE_ID
+                    --tags=key1=value1,key2=value2
+
+                To restore to a CMEK-enabled database.
+
+                    $ gcloud firestore databases restore
+                    --source-backup=projects/PROJECT_ID/locations/LOCATION_ID/backups/BACKUP_ID
+                    --destination-database=DATABASE_ID
+                    --encryption-type=customer-managed-encryption
+                    --kms-key-name=projects/PROJECT_ID/locations/LOCATION_ID/keyRings/KEY_RING_ID/cryptoKeys/CRYPTO_KEY_ID
+            flag:
+                destination-database: |-
+                    Destination database to restore to. Destination database will be created in the same location as the source backup.
+                    +
+                    This value should be 4-63 characters. Valid characters are /[a-z][0-9]-/
+                    with first character a letter and the last a letter or a number. Must
+                    not be UUID-like /[0-9a-f]8(-[0-9a-f]4)3-[0-9a-f]12/.
+                    +
+                    Using "(default)" database ID is also allowed.
+                    +
+                    For example, to restore to database `testdb`:
+                    +
+                    $ {command} --destination-database=testdb
+                encryption-type: 'The encryption type of the destination database. _ENCRYPTION_TYPE_ must be one of: *use-source-encryption*, *customer-managed-encryption*, *google-default-encryption*.'
+                kms-key-name: |-
+                    The resource ID of a Cloud KMS key. If set, the database created will be a Customer-Managed Encryption Key (CMEK) database encrypted with this key.
+                    This feature is allowlist only in initial launch.
+                    +
+                    Only a key in the same location as this database is allowed to be used for encryption.
+                    For Firestore's nam5 multi-region, this corresponds to Cloud KMS location us.
+                    For Firestore's eur3 multi-region, this corresponds to Cloud KMS location europe.
+                    See https://cloud.google.com/kms/docs/locations.
+                    +
+                    This value should be the KMS key resource ID in the format of `projects/{project_id}/locations/{kms_location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.
+                    How to retrieve this resource ID is listed at https://cloud.google.com/kms/docs/getting-resource-ids#getting_the_id_for_a_key_and_version.
+                    +
+
+                    This flag must only be specified when encryption-type is `customer-managed-encryption`.
+                source-backup: |-
+                    The source backup to restore from.
+                    +
+                    For example, to restore from backup `cf9f748a-7980-4703-b1a1-d1ffff591db0` in us-east1:
+                    +
+                    $ {command} --source-backup=projects/PROJECT_ID/locations/us-east1/backups/cf9f748a-7980-4703-b1a1-d1ffff591db0
+                tags: |-
+                    Tags to attach to the destination database. Example: --tags=key1=value1,key2=value2
+                    +
+                    For example, to attach tags to a database:
+                    +
+                    $ --tags=key1=value1,key2=value2
+        - name: update
+          description: Update the database configuration of a Cloud Firestore database.
+          documentation:
+            command: |
+                Update the database configuration of a Cloud Firestore database.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                concurrency-mode: 'The concurrency control mode to use for this database. _CONCURRENCY_MODE_ must be one of: *optimistic*, *pessimistic*.'
+                database: |-
+                    ID of the database or fully qualified identifier for the database.
+                    +
+                    To set the `database` attribute:
+                    * provide the argument `--database` on the command line;
+                    * the default value of argument [--database] is `(default)`.
+                delete-protection: |-
+                    If set to true, the Firestore database will be updated to have database delete protection
+                    enabled. A database with delete protection enabled cannot be deleted. You can disable the
+                    delete protection via --no-delete-protection.
+                enable-pitr: |-
+                    If set to true, the Firestore database will be updated to enable Point In Time Recovery. You can
+                    disable the this feature via --no-enable-pitr.
+                type: 'The database type. _TYPE_ must be one of: *datastore-mode*, *firestore-native*.'
+      documentation:
+        command: Manage Creation of Cloud Firestore in Native mode Database.
+    - name: export
+      description: export Cloud Firestore documents to Google Cloud Storage.
+      documentation:
+        command: export Cloud Firestore documents to Google Cloud Storage.
+        flag:
+            async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            collection-ids: |-
+                List specifying which collection groups will be included in the operation.
+                When omitted, all collection groups are included.
+                +
+                For example, to operate on only the `customers` and `orders`
+                collections groups:
+                +
+                  $ {command} --collection-ids='customers','orders'
+            database: |-
+                The database to operate on. The default value is `(default)`.
+                +
+                For example, to operate on database `foo`:
+                +
+                  $ {command} --database='foo'
+            namespace-ids: |-
+                List specifying which namespaces will be included in the operation.
+                When omitted, all namespaces are included.
+                +
+                This is only supported for Datastore Mode databases.
+                +
+                For example, to operate on only the `customers` and `orders` namespaces:
+                +
+                  $ {command} --namespaces-ids='customers','orders'
+            snapshot-time: |-
+                The version of the database to export.
+                +
+                The timestamp must be in the past, rounded to the minute and not older
+                than `earliestVersionTime`. If specified, then the exported documents will
+                represent a consistent view of the database at the provided time.
+                Otherwise, there are no guarantees about the consistency of the exported
+                documents.
+                +
+                For example, to operate on snapshot time `2023-05-26T10:20:00.00Z`:
+                +
+                  $ {command} --snapshot-time='2023-05-26T10:20:00.00Z'
+    - name: fields
+      description: Manage field metadata for Cloud Firestore.
+      commands:
+        - name: ttls
+          description: Manage Time-to-live metadata for Cloud Firestore.
+          commands:
+            - name: list
+              description: List all fields used as a Time To Live expiration setting.
+              documentation:
+                command: |
+                    List fields that give an expiration timestamp for documents in a collection group or kind.
+                flag:
+                    collection-group: |-
+                        ID of the collection group or fully qualified identifier for the collection group.
+                        +
+                        To set the `collection-group` attribute:
+                        * provide the argument `--collection-group` on the command line;
+                        * provide the argument [--collection-group] on the command line.
+                    database: |-
+                        Database of the collection group.
+                        +
+
+                        To set the `database` attribute:
+                        * provide the argument `--collection-group` on the command line with a fully specified name;
+                        * provide the argument [--collection-group] on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line;
+                        * the default value of argument [--database] is `(default)`.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+            - name: update
+              description: Update the TTL configuration of the given field.
+              documentation:
+                command: |
+                    Update the TTL configuration of the given field.
+
+                    This enables or disables using a field as the TTL field for its collection group or kind. Note
+                    that only one field can be the TTL field for a collection group.
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    collection-group: |-
+                        Collection group of the field.
+                        +
+
+                        To set the `collection-group` attribute:
+                        * provide the argument `field` on the command line with a fully specified name;
+                        * provide the argument `--collection-group` on the command line.
+                    database: |-
+                        Database of the field.
+                        +
+
+                        To set the `database` attribute:
+                        * provide the argument `field` on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line;
+                        * the default value of argument [--database] is `(default)`.
+                    disable-ttl: Set to make this field no longer the TTL for its collection group.
+                    enable-ttl: Set to enable this field as the TTL for its collection group.
+                    expiration-offset: |-
+                        The offset, relative to the timestamp value from the TTL-enabled field, used to
+                        determine the document's expiration time. If unset, defaults to 0.
+          documentation:
+            command: Manage Time-to-live metadata for Cloud Firestore.
+      documentation:
+        command: Manage field metadata for Cloud Firestore.
+    - name: import
+      description: import Cloud Firestore documents from Google Cloud Storage.
+      documentation:
+        command: import Cloud Firestore documents from Google Cloud Storage.
+        flag:
+            async: |-
+                Return immediately, without waiting for the operation in progress to
+                complete.
+            collection-ids: |-
+                List specifying which collection groups will be included in the operation.
+                When omitted, all collection groups are included.
+                +
+                For example, to operate on only the `customers` and `orders`
+                collections groups:
+                +
+                  $ {command} --collection-ids='customers','orders'
+            database: |-
+                The database to operate on. The default value is `(default)`.
+                +
+                For example, to operate on database `foo`:
+                +
+                  $ {command} --database='foo'
+            namespace-ids: |-
+                List specifying which namespaces will be included in the operation.
+                When omitted, all namespaces are included.
+                +
+                This is only supported for Datastore Mode databases.
+                +
+                For example, to operate on only the `customers` and `orders` namespaces:
+                +
+                  $ {command} --namespaces-ids='customers','orders'
+    - name: indexes
+      description: Manage indexes for Cloud Firestore.
+      commands:
+        - name: composite
+          description: Manage composite indexes for Cloud Firestore.
+          commands:
+            - name: create
+              description: Create a new composite index.
+              documentation:
+                command: Create a new composite index.
+                flag:
+                    api-scope: 'Api scope the index applies to. _API_SCOPE_ must be one of: *any-api*, *datastore-mode-api*, *mongodb-compatible-api*.'
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    collection-group: |-
+                        ID of the collection group or fully qualified identifier for the collection group.
+                        +
+                        To set the `collection-group` attribute:
+                        * provide the argument `--collection-group` on the command line.
+                    database: |-
+                        Database of the collection group.
+                        +
+                        To set the `database` attribute:
+                        * provide the argument `--collection-group` on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line;
+                        * the default value of argument [--database] is `(default)`.
+                    density: 'Density of the index. _DENSITY_ must be one of: *dense*, *density-unspecified*, *sparse-all*, *sparse-any*.'
+                    field-config: |-
+                        Required, Configuration for an index field.
+                        +
+                        *array-config*:::
+                        Specifies the configuration for an array field. The only valid option is 'contains'. Exactly one of 'order', 'array-config', or 'vector-config' must be specified.
+                        +
+                        *field-path*:::
+                        Required, specifies the field path (e.g. address.city).
+                        +
+                        *order*:::
+                        Specifies the order. Valid options are 'ascending', 'descending'. Exactly one of 'order', 'array-config', or 'vector-config' must be specified.
+                        +
+                        *search-config*:::
+                        Specifies the configuration for a search field. An index definition
+                        must contain either only 'search-config' fields or only non
+                        'search-config' fields.
+                        +
+                        The following shorthand aliases are supported instead of a full 'search-config':
+                          * `TEXT_TOKENIZED_MATCH_GLOBALLY`: Tokenized text search with global matching.
+                          * `GEO_POINT`: Geo search.
+                        +
+                        Examples:
+                        +
+                        With alias:
+                        +
+                            --field-config=field-path=title,search-config=TEXT_TOKENIZED_MATCH_GLOBALLY
+                        +
+                        Text search:
+                        +
+                            --field-config=field-path=title,search-config='{"text-spec": {"index-specs": [{"index-type": "tokenized", "match-type": "match-globally"}]}}'
+                        +
+                        Geo search:
+                        +
+                            --field-config=field-path=location,search-config='{"geo-spec": {"geo-json-indexing-disabled": true}}'
+                        +
+                        With file:
+                        +
+                            --field-config=field-path=text,search-config='/path/to/configs/search-config.json'
+                        +
+                        For complex configurations, it is recommended to use a file.
+                        +
+                        *geo-spec*::::
+                        Optional. The specification for building a geo search index for a field.
+                        +
+                        *geo-json-indexing-disabled*:::::
+                        Optional. Disables geoJSON indexing for the field. By default, geoJSON points are indexed.
+                        +
+                        *text-spec*::::
+                        Optional. The specification for building a text search index for a field.
+                        +
+                        *index-specs*:::::
+                        Optional. Array of specifications for how the field should be indexed.
+                        +
+                        *index-type*::::::
+                        Required. How to index the text field value.
+                        +
+                        *match-type*::::::
+                        Required. How to match the text field value.
+                        +
+                        *vector-config*:::
+                        Specifies the configuration for a vector field. Exactly one of 'order', 'array-config', or 'vector-config' must be specified.
+                        +
+                        *dimension*::::
+                        Required, sets `dimension` value.
+                        +
+                        *flat*::::
+                        Sets `flat` value.
+                        +
+                        :::
+                        *Shorthand Example:*
+                        +
+                        ```
+                        +
+                        --field-config=array-config=string,field-path=string,order=string,search-config=geo-spec={geo-json-indexing-disabled=boolean},text-spec={index-specs=[{index-type=string,match-type=string}]},vector-config={dimension=int,flat} --field-config=array-config=string,field-path=string,order=string,search-config=geo-spec={geo-json-indexing-disabled=boolean},text-spec={index-specs=[{index-type=string,match-type=string}]},vector-config={dimension=int,flat}
+                        +
+                        ```
+                        +
+                        *JSON Example:*
+                        +
+                        ```
+                        +
+                        --field-config='[{"array-config": "string", "field-path": "string", "order": "string", "search-config": {"geo-spec": {"geo-json-indexing-disabled": boolean}, "text-spec": {"index-specs": [{"index-type": "string", "match-type": "string"}]}}, "vector-config": {"dimension": int, "flat": {}}}]'
+                        +
+                        ```
+                        +
+                        *File Example:*
+                        +
+                        ```
+                        +
+                        --field-config=path_to_file.(yaml|json)
+                        +
+                        ```
+                    multikey: |-
+                        Optional. Whether the index is multikey. By default, the index
+                        is not multikey. For non-multikey indexes, none of the paths in the
+                        index definition reach or traverse an array, except via an explicit
+                        array index. For multikey indexes, at most one of the paths in the index
+                        definition reach or traverse an array, except via an explicit array
+                        index. Violations will result in errors. Note this field only applies to
+                        index with 'mongodb-compatible-api' ApiScope.
+                    query-scope: 'Query scope the index applies to. _QUERY_SCOPE_ must be one of: *collection*, *collection-group*, *collection-recursive*, *query-scope-unspecified*.'
+                    search-index-options: |-
+                        Optional. Configuration options for search indexes.
+                        +
+                        *text-language*:::
+                        Optional. The language to use for text search indexes. Used as the default language if not overridden at the document level by specifying the 'text-language-override-field-path'. The language is specified as a BCP 47 language code. For indexes with 'mongodb-compatible-api' ApiScope: If unspecified, the default language is English. For indexes with 'any-api' ApiScope: If unspecified, the default behavior is autodetect.
+                        +
+                        *text-language-override-field-path*:::
+                        Optional. The field in the document that specifies which language to use for that specific document. If unspecified, the language is taken from the 'language' document field if it exists or from 'text-language' if it does not.
+                        +
+                        :::
+                        *Shorthand Example:*
+                        +
+                        ```
+                        +
+                        --search-index-options=text-language=string,text-language-override-field-path=string
+                        +
+                        ```
+                        +
+                        *JSON Example:*
+                        +
+                        ```
+                        +
+                        --search-index-options='{"text-language": "string", "text-language-override-field-path": "string"}'
+                        +
+                        ```
+                        +
+                        *File Example:*
+                        +
+                        ```
+                        +
+                        --search-index-options=path_to_file.(yaml|json)
+                        +
+                        ```
+                    unique: |-
+                        Optional. Whether it is an unique index. Unique index ensures all values for
+                        the indexed field(s) are unique across documents.
+            - name: delete
+              description: Delete the given composite index.
+              documentation:
+                command: Delete the given composite index.
+                flag:
+                    database: |-
+                        Database of the composite index.
+                        +
+
+                        To set the `database` attribute:
+                        * provide the argument `index` on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line;
+                        * the default value of argument [--database] is `(default)`.
+            - name: describe
+              description: Describe the given composite index.
+              documentation:
+                command: |
+                    Describe the given composite index.
+
+                    By default, this command pretty prints a summary of the index specification.
+                    For the full index specification, please specify a format using the
+                    `--format=json|yaml|text|etc.` flag. For more information about format, run
+                    `$ gcloud topic formats`.
+                flag:
+                    database: |-
+                        Database of the composite index.
+                        +
+
+                        To set the `database` attribute:
+                        * provide the argument `index` on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line;
+                        * the default value of argument [--database] is `(default)`.
+            - name: list
+              description: List composite indexes.
+              documentation:
+                command: |
+                    List composite indexes.
+
+                    By default, this command pretty prints a summary of the index specification.
+                    For the full index specification, please specify a format using the
+                    `--format=json|yaml|text|etc.` flag. For more information about format, run
+                    `$ gcloud topic formats`.
+                flag:
+                    database: |-
+                        Database of the collection group.
+                        +
+
+                        To set the `database` attribute:
+                        * provide the argument [--collection-group] on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line;
+                        * the default value of argument [--database] is `(default)`.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+          documentation:
+            command: Manage composite indexes for Cloud Firestore.
+        - name: fields
+          description: Manage single-field indexes for Cloud Firestore.
+          commands:
+            - name: describe
+              description: Describe the index configuration of the given field.
+              documentation:
+                command: Describe the index configuration of the given field.
+                flag:
+                    collection-group: |-
+                        Collection group of the field.
+                        +
+
+                        To set the `collection-group` attribute:
+                        * provide the argument `field` on the command line with a fully specified name;
+                        *   with a fully specified name;
+                        * provide the argument `--collection-group` on the command line;
+                        *  .
+                    database: |-
+                        Database of the field.
+                        +
+
+                        To set the `database` attribute:
+                        * provide the argument `field` on the command line with a fully specified name;
+                        *   with a fully specified name;
+                        * provide the argument `--database` on the command line;
+                        * the default value of argument [--database] is `(default)`.
+            - name: list
+              description: List fields with non-default index settings.
+              documentation:
+                command: |
+                    List fields that have had their index configurations exempted from the automatic settings.
+                    This includes the field describing the database-wide default index settings, unless otherwise
+                    filtered out.
+                flag:
+                    collection-group: |-
+                        ID of the collection group or fully qualified identifier for the collection group.
+                        +
+                        To set the `collection-group` attribute:
+                        * provide the argument `--collection-group` on the command line;
+                        * provide the argument [--collection-group] on the command line.
+                    database: |-
+                        Database of the collection group.
+                        +
+
+                        To set the `database` attribute:
+                        * provide the argument `--collection-group` on the command line with a fully specified name;
+                        * provide the argument [--collection-group] on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line;
+                        * the default value of argument [--database] is `(default)`.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    limit: |-
+                        Maximum number of resources to list. The default is *unlimited*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    uri: |-
+                        Print a list of resource URIs instead of the default output, and change the
+                        command output to a list of URIs. If this flag is used with *--format*,
+                        the formatting is applied on this URI list. To display URIs alongside other
+                        keys instead, use the *uri()* transform.
+            - name: update
+              description: Update the index configuration of the given field.
+              documentation:
+                command: |
+                    Update the index configuration of the given field.
+
+                    This creates an exemption for the field in question, allowing one to modify the field's index
+                    settings and override the defaults.
+                flag:
+                    async: |-
+                        Return immediately, without waiting for the operation in progress to
+                        complete.
+                    clear-exemption: |-
+                        If provided, the field's current index configuration will be
+                        reverted to inherit from its ancestor index configurations.
+                    collection-group: |-
+                        Collection group of the field.
+                        +
+
+                        To set the `collection-group` attribute:
+                        * provide the argument `field` on the command line with a fully specified name;
+                        * provide the argument `--collection-group` on the command line.
+                    database: |-
+                        Database of the field.
+                        +
+
+                        To set the `database` attribute:
+                        * provide the argument `field` on the command line with a fully specified name;
+                        * provide the argument `--database` on the command line;
+                        * the default value of argument [--database] is `(default)`.
+                    disable-indexes: If provided, the field will no longer be indexed at all.
+                    index: |-
+                        An index for the field.
+                        +
+                        This flag can be repeated to provide multiple indexes. Any existing indexes will
+                        be overwritten with the ones provided. Any omitted indexes will be deleted if
+                        they currently exist.
+                        +
+                        The following keys are allowed:
+                        +
+                        *order*:::: Specifies the order. Valid options are: 'ascending', 'descending'.
+                        Exactly one of 'order' or 'array-config' must be specified.
+                        +
+                        *array-config*:::: Specifies the configuration for an array field. The only
+                        valid option is 'contains'. Exactly one of 'order' or 'array-config' must be
+                        specified.
+          documentation:
+            command: |-
+                Changes here apply to index settings for individual fields, and won't affect
+                any composite indexes using those fields.
+      documentation:
+        command: Manage indexes for Cloud Firestore.
+    - name: locations
+      description: The set of commands to manage Locations for Cloud Firestore.
+      commands:
+        - name: list
+          description: List locations available to Google Cloud Firestore.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To list all Firestore locations with table.
+
+                    $ gcloud firestore locations list --format="table(locationId, displayName)"
+
+                To list Firestore locations with a filter.
+
+                    $ gcloud firestore locations list --filter="locationId:us-west1"
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: The set of commands to manage Locations for Cloud Firestore.
+    - name: operations
+      description: Manage Long Running Operations for Cloud Firestore.
+      commands:
+        - name: cancel
+          description: Cancel a currently-running Cloud Firestore admin operation.
+          documentation:
+            command: Cancel a currently-running Cloud Firestore admin operation.
+            flag:
+                database: |-
+                    The database to operate on. The default value is `(default)`.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+        - name: delete
+          description: Delete a completed Cloud Firestore admin operation.
+          documentation:
+            command: Delete a completed Cloud Firestore admin operation.
+            flag:
+                database: |-
+                    The database to operate on. The default value is `(default)`.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+        - name: describe
+          description: Retrieves information about a Cloud Firestore admin operation.
+          documentation:
+            command: Retrieves information about a Cloud Firestore admin operation.
+            flag:
+                database: |-
+                    The database to operate on. The default value is `(default)`.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+        - name: list
+          description: List pending Cloud Firestore admin operations and their status.
+          documentation:
+            command: |-
+                Filters are case-sensitive and have the following syntax:
+
+                  field = value [AND [field = value]] ...
+
+                Only the logical `AND` operator is
+                supported; space-separated items are treated as having an implicit `AND`
+                operator.
+            flag:
+                database: |-
+                    The database to operate on. The default value is `(default)`.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *100*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is *100*.
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: Manage Long Running Operations for Cloud Firestore.
+    - name: user-creds
+      description: Manage the user creds for a Cloud Firestore Database.
+      commands:
+        - name: create
+          description: Creates a Cloud Firestore user creds.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To create a user creds called test-user-creds-id under database testdb.
+
+                    $ gcloud firestore user-creds create test-user-creds-id --database=testdb
+            flag:
+                database: |-
+                    The database to operate on.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+        - name: delete
+          description: Deletes a Cloud Firestore user creds.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To delete user creds 'test-user-creds-id' under
+                database testdb.
+
+                    $ gcloud firestore user-creds delete test-user-creds-id --database='testdb'
+            flag:
+                database: |-
+                    The database to operate on.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+        - name: describe
+          description: Describes a Cloud Firestore user creds.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To describe user creds 'test-user-creds-id' under
+                database testdb.
+
+                    $ gcloud firestore user-creds describe test-user-creds-id --database='testdb'
+            flag:
+                database: |-
+                    The database to operate on.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+        - name: disable
+          description: Disables a Cloud Firestore user creds.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To disable user creds 'test-user-creds-id' under database testdb.
+
+                    $ gcloud firestore user-creds disable test-user-creds-id --database='testdb'
+            flag:
+                database: |-
+                    The database to operate on.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+        - name: enable
+          description: Enables a Cloud Firestore user creds.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To enable user creds 'test-user-creds-id' under database testdb.
+
+                    $ gcloud firestore user-creds enable test-user-creds-id --database='testdb'
+            flag:
+                database: |-
+                    The database to operate on.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+        - name: list
+          description: Lists user creds under a Cloud Firestore database.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To list all user creds under database testdb.
+
+                    $ gcloud firestore user-creds list --database='testdb'
+            flag:
+                database: |-
+                    The database to operate on.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: reset-password
+          description: Resets a Cloud Firestore user creds.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To reset password for user creds 'test-user-creds-id' under database testdb.
+
+                    $ gcloud firestore user-creds reset-password test-user-creds-id --database='testdb'
+            flag:
+                database: |-
+                    The database to operate on.
+                    +
+                    For example, to operate on database `foo`:
+                    +
+                      $ {command} --database='foo'
+      documentation:
+        command: Manage the user creds for a Cloud Firestore Database.
+documentation:
+    command: |-
+        export -- Export data to Google Cloud Storage
+
+        import -- Import data from Google Cloud Storage
+
+        bulk-delete -- Bulk delete documents from Cloud Firestore
+
+        indexes -- Manage your Cloud Firestore indexes
+
+        operations -- Manage Long Running Operations for Cloud Firestore

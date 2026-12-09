@@ -1,0 +1,452 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: recaptcha
+description: Manage reCAPTCHA Enterprise Keys.
+commands:
+    - name: firewall-policies
+      description: Managed reCAPTCHA Firewall Policies.
+      commands:
+        - name: create
+          description: Create a Firewall Policy.
+          documentation:
+            command: Create a reCAPTCHA Firewall Policy.
+            flag:
+                actions: |-
+                    The actions that the caller should take regarding the user. There should be at most 1
+                    terminal action. A terminal action is any action that forces a response, such as Allow,
+                    Block or Substitute. If it makes sense for it to happen multple times, such as SetHeader,
+                    the action is non-terminal.
+                    +
+                    Examples:
+                    * Block and set the header with key foo to value bar
+                      ** --actions=block,set_header=foo=bar
+                    * Substitute with path google.com and set two headers, one with key key1 to value value1 and
+                    one with key key2 to value value2
+                      ** --actions=substitute=google.com,set_header=key1=value1,set_header=key2=value2
+                condition: |-
+                    A CEL (Common Expression Language) conditional expression that specifies if this policy
+                    applies to an incoming user request. If this condition evaluates to true and the requested
+                    path matched the path pattern, the associated actions should be executed by the caller. The
+                    condition string is checked for CEL syntax correctness on creation. For more information,
+                    see the CEL spec: https://github.com/google/cel-spec and its language definition:
+                    https://github.com/google/cel-spec/blob/master/doc/langdef.md
+                description: |-
+                    A description of what this policy aims to achieve, for convenience purposes. The description
+                    can at most include 256 UTF-8 characters.
+                path: |-
+                    The path for which this policy applies, specified as a glob pattern. For more information on
+                    glob, see the manual page: https://man7.org/linux/man-pages/man7/glob.7.html.
+        - name: delete
+          description: Delete one or more reCAPTCHA Firewall Policies.
+          documentation:
+            command: Delete one or more reCAPTCHA Firewall Policies from a given cloud project.
+        - name: describe
+          description: Describe reCAPTCHA Firewall Policy.
+          documentation:
+            command: Get the details of a reCAPTCHA Firewall Policy.
+        - name: list
+          description: List reCAPTCHA Firewall Policies.
+          documentation:
+            command: List all of the reCAPTCHA Firewall Policies that exist in a given project.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: reorder
+          description: Reorder all Firewall Policies.
+          documentation:
+            command: Reorder all reCAPTCHA Firewall Policies.
+            flag:
+                names: Names of all firewall policies in desired order.
+        - name: update
+          description: Update a Firewall Policy.
+          documentation:
+            command: Update a reCAPTCHA Firewall Policy.
+            flag:
+                actions: |-
+                    The actions that the caller should take regarding the user. There should be at most 1
+                    terminal action. A terminal action is any action that forces a response, such as Allow,
+                    Block or Substitute. If it makes sense for it to happen multple times, such as SetHeader,
+                    the action is non-terminal.
+                    +
+                    Examples:
+                    * Block and set the header with key foo to value bar
+                      ** --actions=block,set_header=foo=bar
+                    * Substitute with path google.com and set two headers, one with key key1 to value value1 and
+                    one with key key2 to value value2
+                      ** --actions=substitute=google.com,set_header=key1=value1,set_header=key2=value2
+                condition: |-
+                    A CEL (Common Expression Language) conditional expression that specifies if this policy
+                    applies to an incoming user request. If this condition evaluates to true and the requested
+                    path matched the path pattern, the associated actions should be executed by the caller. The
+                    condition string is checked for CEL syntax correctness on creation. For more information,
+                    see the CEL spec: https://github.com/google/cel-spec and its language definition:
+                    https://github.com/google/cel-spec/blob/master/doc/langdef.md
+                description: |-
+                    A description of what this policy aims to achieve, for convenience purposes. The description
+                    can at most include 256 UTF-8 characters.
+                path: |-
+                    The path for which this policy applies, specified as a glob pattern. For more information on
+                    glob, see the manual page: https://man7.org/linux/man-pages/man7/glob.7.html.
+      documentation:
+        command: Managed reCAPTCHA Firewall Policies.
+    - name: keys
+      description: Managed reCAPTCHA Keys.
+      commands:
+        - name: add-ip-override
+          description: Add an IP override to a key.
+          documentation:
+            command: Add an IP override to a key.
+            flag:
+                ip: IP address to override for the key.
+                override: 'If set to allow, the IP address/CIDR range will be allowlisted for the key. _OVERRIDE_ must be one of: *allow*, *override-type-unspecified*.'
+        - name: create
+          description: Create a Key.
+          documentation:
+            command: Create a reCAPTCHA Key.
+            flag:
+                action-score-thresholds: |-
+                    The action to score threshold used for POLICY_BASED_CHALLENGE. For example:
+                    --action-score-thresholds=login='{"scoreThreshold": "0.3"}',signup='{"scoreThreshold": "0.1"}'
+                    or --action-score-thresholds=file_path.(json|yaml).
+                    +
+                    *KEY*:::
+                    Sets `KEY` value.
+                    +
+                    *VALUE*:::
+                    Sets `VALUE` value.
+                    +
+                    *scoreThreshold*::::
+                    Sets `scoreThreshold` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --action-score-thresholds=string={scoreThreshold=float}
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --action-score-thresholds='{"string": {"scoreThreshold": float}}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --action-score-thresholds=path_to_file.(yaml|json)
+                    +
+                    ```
+                allow-all-bundle-ids: If set, bundle id enforcement will NOT be enabled on this key.
+                allow-all-domains: If set, domain name enforcement will NOT be enabled on this key.
+                allow-all-package-names: If set, package name enforcement will NOT be enabled on this key.
+                allow-amp-traffic: Whether this key can be used on AMP (Accelerated Mobile Pages) websites.
+                android: Creates a Key configured for Android devices.
+                bundle-ids: |-
+                    iOS bundle ids of apps allowed to use the key.
+                    +
+                    Example of a valid bundle id:
+                       'com.companyname.productname.appname'
+                default-score-threshold: The global threshold to be used for POLICY_BASED_CHALLENGE if no action specific one exists.
+                display-name: A human-readable name for the key. Typically a site or app name.
+                domains: |-
+                    Domains or subdomains of websites allowed to use the key. All subdomains of an
+                    allowed domain are automatically allowed. A valid domain requires a host and must
+                    not include any path, port, query or fragment.
+                    +
+                    Examples of valid domains:
+                         'example.com'
+                         'subdomain.example.com'
+                express: Creates a Key configured for Express assessments.
+                integration-type: |-
+                    Configures how reCAPTCHA will operate on your site. This only applies to 'web'
+                    platform. _INTEGRATION_TYPE_ must be one of:
+                    +
+                    *checkbox*::: Renders the classic "I'm not a robot" checkbox, and a captcha challenge
+                    for low scoring events
+                    +
+                    *invisible*::: Does not display the "I'm not a robot" checkbox, but may show CAPTCHA
+                    challenges after risk analysis
+                    +
+                    *policy-based-challenge*::: Conditionally displays a challenge based on the score
+                    +
+                    *score*::: Shows no CAPTCHA challenge on the page
+                    +
+                    :::
+                    +
+                ios: Creates a Key configured for iOS devices.
+                key-id: The Apple developer key ID (10-character string).
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                package-names: |-
+                    Android package names of apps allowed to use the key.
+                    +
+                    Example of a valid package name:
+                       'com.companyname.appname'
+                private-key-file: |-
+                    File path to a private key (downloaded as a text file with a .p8 file extension)
+                    generated for your Apple Developer account. Ensure that DeviceCheck is
+                    enabled for the private key. Use a full or relative path to a local file containing the value of private_key_file.
+                security-preference: |-
+                    Represents the possible challenge frequency and difficulty configurations for a web
+                    key.
+                                usability: show fewer and easier challenges.
+                                balance: show balanced (in amount and difficulty) challenges.
+                                security: show more and harder challenges.
+                    +
+                    _SECURITY_PREFERENCE_ must be one of: *balance*, *challenge-security-preference-unspecified*, *security*, *usability*.
+                support-non-google-app-store-distribution: |-
+                    If set, this key can be used in an Android application that is
+                    available for download in app stores other than the Google Play Store.
+                    +
+                    This setting allows your key to accept traffic from devices without Google
+                    Mobile Services (GMS) installed.
+                team-id: |-
+                    The Apple team ID (10-character string) owning the provisioning profile
+                    used to build your application.
+                testing-challenge: |-
+                    For CHECKBOX and INVISIBLE Keys only, this option configures
+                    whether challenges will be issued for execute requests. _TESTING_CHALLENGE_ must be one of:
+                    +
+                    *challenge*::: Execute requests for this key will always return an unsolvable
+                    challenge consisting of a message about this testing key.
+                    +
+                    *nocaptcha*::: Execute requests for this key will always return nocaptcha.
+                    +
+                    :::
+                    +
+                testing-score: |-
+                    If set, all assessments for this key will return this score. Must be between 0
+                    (likely not legitimate) and 1 (likely legitimate) inclusive.
+                universal: Creates a Universal site key.
+                waf-feature: |-
+                    The WAF feature to use. For more information, see
+                    https://cloud.google.com/recaptcha-enterprise/docs/usecase#comparison_of_features. _WAF_FEATURE_ must be one of:
+                    +
+                    *action-token*::: Use reCAPTCHA action-tokens to protect user actions.
+                    +
+                    *challenge-page*::: Redirects suspicious traffic to reCAPTCHA challenge page.
+                    +
+                    *express*::: Assesses requests without tokens or frontend integration. This option is deprecated, use --express instead.
+                    +
+                    *session-token*::: Use reCAPTCHA session-tokens to protect the whole user session on the
+                    site's domain.
+                    +
+                    :::
+                    +
+                waf-service: |-
+                    The WAF service provider to use. _WAF_SERVICE_ must be one of:
+                    +
+                    *akamai*::: Akamai
+                    +
+                    *ca*::: Cloud Armor
+                    +
+                    *cloudflare*::: Cloudflare
+                    +
+                    *fastly*::: Fastly
+                    +
+                    :::
+                    +
+                web: Creates a Key configured for websites.
+        - name: delete
+          description: Delete one or more reCAPTCHA Keys.
+          documentation:
+            command: Delete one or more reCAPTCHA Keys from a given cloud project.
+        - name: describe
+          description: Describe reCAPTCHA Key.
+          documentation:
+            command: Get the details of a reCAPTCHA Key.
+        - name: list
+          description: List reCAPTCHA Keys.
+          documentation:
+            command: List all of the reCAPTCHA Keys that exist in a given project.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: list-ip-overrides
+          description: List IP overrides for a key.
+          documentation:
+            command: List IP overrides for a key.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: migrate
+          description: Migrate a key to reCAPTCHA Enterprise.
+          documentation:
+            command: Migrate a key from reCAPTCHA to reCAPTCHA Enterprise.
+            flag:
+                skip-billing-check: |-
+                    If true, skips the billing check. If your usage of reCAPTCHA is under
+                    the free quota, you can safely skip the billing check.
+        - name: remove-ip-override
+          description: Remove an IP override from a key.
+          documentation:
+            command: Remove an IP override from a key.
+            flag:
+                ip: IP address to override for the key.
+                override: 'If set to allow, the IP address/CIDR range will be removed from the allowlisted IPs. _OVERRIDE_ must be one of: *allow*, *override-type-unspecified*.'
+        - name: update
+          description: Update a Key.
+          documentation:
+            command: Update a reCAPTCHA Key.
+            flag:
+                action-score-thresholds: |-
+                    The action to score threshold used for POLICY_BASED_CHALLENGE. For example:
+                    --action-score-thresholds=login='{"scoreThreshold": "0.3"}',signup='{"scoreThreshold": "0.1"}'
+                    or --action-score-thresholds=file_path.(json|yaml).
+                    +
+                    *KEY*:::
+                    Sets `KEY` value.
+                    +
+                    *VALUE*:::
+                    Sets `VALUE` value.
+                    +
+                    *scoreThreshold*::::
+                    Sets `scoreThreshold` value.
+                    +
+                    :::
+                    *Shorthand Example:*
+                    +
+                    ```
+                    +
+                    --action-score-thresholds=string={scoreThreshold=float}
+                    +
+                    ```
+                    +
+                    *JSON Example:*
+                    +
+                    ```
+                    +
+                    --action-score-thresholds='{"string": {"scoreThreshold": float}}'
+                    +
+                    ```
+                    +
+                    *File Example:*
+                    +
+                    ```
+                    +
+                    --action-score-thresholds=path_to_file.(yaml|json)
+                    +
+                    ```
+                allow-all-bundle-ids: If set, bundle id enforcement will NOT be enabled on this key.
+                allow-all-domains: If set, domain name enforcement will NOT be enabled on this key.
+                allow-all-package-names: If set, package name enforcement will NOT be enabled on this key.
+                allow-amp-traffic: Whether this key can be used on AMP (Accelerated Mobile Pages) websites.
+                android: Configures the Key for Android devices.
+                bundle-ids: |-
+                    iOS bundle ids of apps allowed to use the key.
+                    +
+                    Example of a valid bundle id:
+                       'com.companyname.productname.appname'
+                default-score-threshold: The global threshold to be used for POLICY_BASED_CHALLENGE if no action specific one exists.
+                display-name: A human-readable name for the key. Typically a site or app name.
+                domains: |-
+                    Domains or subdomains of websites allowed to use the key. All subdomains of an
+                    allowed domain are automatically allowed. A valid domain requires a host and must
+                    not include any path, port, query or fragment.
+                    +
+                    Examples of valid domains:
+                         'example.com'
+                         'subdomain.example.com'
+                express: Configures the Key for Express assessments.
+                ios: Configures the Key for iOS devices.
+                key-id: The Apple developer key ID (10-character string).
+                labels: List of label KEY=VALUE pairs to add.
+                package-names: |-
+                    Android package names of apps allowed to use the key.
+                    +
+                    Example of a valid package name:
+                         'com.companyname.appname'
+                private-key-file: |-
+                    File path to a private key (downloaded as a text file with a .p8 file extension)
+                    generated for your Apple Developer account. Ensure that DeviceCheck is
+                    enabled for the private key. Use a full or relative path to a local file containing the value of private_key_file.
+                security-preference: |-
+                    Represents the possible challenge frequency and difficulty configurations for a web key.
+                                usability: show fewer and easier challenges.
+                                balance: show balanced (in amount and difficulty) challenges.
+                                security: show more and harder challenges.
+                    +
+                    _SECURITY_PREFERENCE_ must be one of: *balance*, *challenge-security-preference-unspecified*, *security*, *usability*.
+                team-id: |-
+                    The Apple team ID (10-character string) owning the provisioning profile
+                    used to build your application.
+                universal: Configures the Key as Universal.
+                web: Configures the Key for websites.
+      documentation:
+        command: Managed reCAPTCHA Keys.
+documentation:
+    command: Commands for managing reCAPTCHA Enterprise Keys.

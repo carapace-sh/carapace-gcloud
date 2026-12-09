@@ -1,0 +1,397 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: config
+description: View and edit Google Cloud CLI properties.
+commands:
+    - name: config-helper
+      description: A helper for providing auth and config data to external tools.
+      documentation:
+        command: |
+            A helper for providing auth and config data to external tools.
+
+            Tools can call out to this command to get gcloud's current auth and
+            configuration context when needed. This is appropriate when external
+            tools want to operate within the context of the user's current
+            gcloud session.
+
+            This command returns a nested data structure with the following
+            schema:
+
+            *  credential
+               *  access_token - string, The current OAuth2 access token
+               *  token_expiry - string, The time the token will expire. This
+                  can be empty for some credential types. It is a UTC time
+                  formatted as: '%Y-%m-%dT%H:%M:%SZ'
+            *  configuration
+               *  active_configuration - string, The name of the active gcloud
+                  configuration
+               *  properties - {string: {string: string}}, The full set of
+                  active gcloud properties
+        flag:
+            force-auth-refresh: Force a refresh of the credentials even if they have not yet expired. By default, credentials will only refreshed when necessary.
+            min-expiry: If given, refresh the credentials if they are within MIN_EXPIRY from expiration.
+    - name: configurations
+      description: Manage the set of gcloud named configurations.
+      commands:
+        - name: activate
+          description: Activates an existing named configuration.
+          documentation:
+            command: |
+                Activates an existing named configuration.
+
+                See `gcloud topic configurations` for an overview of named
+                configurations.
+        - name: create
+          description: Creates a new named configuration.
+          documentation:
+            command: |
+                Creates a new named configuration.
+
+                Except for special cases (NONE), configuration names start with a
+                lower case letter and contain only lower case letters a-z, digits 0-9,
+                and hyphens '-'.
+
+                See `gcloud topic configurations` for an overview of named
+                configurations.
+            flag:
+                activate: If true, activate this configuration upon create. Enabled by default, use *--no-activate* to disable.
+        - name: delete
+          description: Deletes a named configuration.
+          documentation:
+            command: |
+                Deletes a named configuration. You cannot delete a configuration that is active, even
+                when overridden with the --configuration flag.  To delete the current
+                active configuration, first `gcloud config configurations activate`
+                another one.
+
+                See `gcloud topic configurations` for an overview of named
+                configurations.
+        - name: describe
+          description: Describes a named configuration by listing its properties.
+          documentation:
+            command: |
+                Describes a named configuration by listing its properties.
+
+                See `gcloud topic configurations` for an overview of named
+                configurations.
+            flag:
+                all: Include unset properties in output.
+        - name: list
+          description: Lists existing named configurations.
+          documentation:
+            command: |
+                Lists existing named configurations.
+
+                Run `$ gcloud topic configurations` for an overview of named
+                configurations.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: rename
+          description: Renames a named configuration.
+          documentation:
+            command: |
+                Renames a named configuration.
+
+                See `gcloud topic configurations` for an overview of named
+                configurations.
+            flag:
+                new-name: Specifies the new name of the configuration.
+      documentation:
+        command: |
+            Manage the set of gcloud named configurations.
+
+            The current configuration can be managed via the
+            CLOUDSDK_ACTIVE_CONFIG_NAME environment variable or a configuration
+            property. See `gcloud topic configurations` for an overview of named
+            configurations.
+    - name: get
+      description: Print the value of a Google Cloud CLI property.
+      documentation:
+        command: |-
+            gcloud config get prints the property value from your active client side configuration
+            only.
+
+            ## AVAILABLE PROPERTIES
+
+            {properties}
+
+            ## EXAMPLES
+
+            To print the project property in the core section, run:
+
+              $ gcloud config get project
+
+            To print the zone property in the compute section, run:
+
+              $ gcloud config get compute/zone
+    - name: get-value
+      description: Alias for `gcloud config get`, for backwards compatibility.
+      documentation:
+        command: Alias for `gcloud config get`, for backwards compatibility.
+    - name: list
+      description: List Google Cloud CLI properties for the currently active configuration.
+      documentation:
+        command: |-
+            gcloud config list lists the properties of the specified section using the
+            active configuration. These include the account used to authorize access to
+            Google Cloud, the current Google Cloud project, and the default Compute Engine
+            region and zone, if set. See `gcloud topic configurations` for more about
+            configurations.
+
+            ## AVAILABLE PROPERTIES
+
+            {properties}
+
+            ## EXAMPLES
+
+            To list the set project property in the core section, run:
+
+              $ gcloud config list project
+
+            To list the set zone property in the compute section, run:
+
+              $ gcloud config list compute/zone
+
+            To list all the set properties in the compute section, run:
+
+            $ gcloud config list compute/
+
+            To list all the properties in the compute section, run:
+
+            $ gcloud config list compute/ --all
+
+            To list all the properties, run:
+
+              $ gcloud config list --all
+
+            Note, you cannot specify both `--all` and a property name. Only a section name
+            and the `--all` flag can be used together in the format `gcloud config list
+            <SECTION>/ --all`.
+        flag:
+            all: List all set and unset properties that match the arguments.
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+    - name: set
+      description: Set a Google Cloud CLI property.
+      documentation:
+        command: |-
+            gcloud config set sets the specified property in your active configuration only. A
+            property governs the behavior of a specific aspect of Google Cloud CLI such as
+            the service account to use or the verbosity level of logs. To
+            set the property across all configurations, use the `--installation` flag. For
+            more information regarding creating and using configurations, see
+            `gcloud topic configurations`.
+
+            To view a list of properties currently in use, run `gcloud config list`.
+
+            To unset properties, use `gcloud config unset`.
+
+            Google Cloud CLI comes with a `default` configuration. To create multiple
+            configurations, use `gcloud config configurations create`, and
+            `gcloud config configurations activate` to switch between them.
+
+            Note: If you are using Cloud Shell, your gcloud command-line tool preferences
+            are stored in a temporary `tmp` folder, set for your current tab only, and do
+            not persist across sessions. For details on how to make these configurations
+            persist, refer to the Cloud Shell
+            guide on setting gcloud command-line tool preferences:
+            https://cloud.google.com/shell/docs/configuring-cloud-shell#gcloud_command-line_tool_preferences.
+
+            ## AVAILABLE PROPERTIES
+
+            {properties}
+
+            ## EXAMPLES
+
+            To set the `project` property in the core section, run:
+
+              $ gcloud config set project PROJECT_ID
+
+            To set the `zone` property in the `compute` section, run:
+
+              $ gcloud config set compute/zone ZONE_NAME
+
+            To disable prompting for scripting, run:
+
+              $ gcloud config set disable_prompts true
+
+            To set a proxy with the appropriate type, and specify the address and port on
+            which to reach it, run:
+
+              $ gcloud config set proxy/type http
+              $ gcloud config set proxy/address 1.234.56.78
+              $ gcloud config set proxy/port 8080
+
+            For a full list of accepted values, see
+            https://cloud.google.com/sdk/gcloud/reference/topic/configurations#AVAILABLE-PROPERTIES.
+        flag:
+            installation: |-
+                If set, the property is updated for the entire Google Cloud CLI
+                installation. Otherwise, by default, the property is updated only in the
+                currently active configuration.
+    - name: universe-descriptors
+      description: Manage the universe descriptor data.
+      commands:
+        - name: create
+          description: Create a new universe descriptor data entry.
+          documentation:
+            command: Create a new universe descriptor data entry.
+        - name: delete
+          description: Delete universe descriptor data.
+          documentation:
+            command: Delete universe descriptor data.
+        - name: describe
+          description: Describe universe descriptor data dict in the cache.
+          documentation:
+            command: Describe universe descriptor data dict in the cache.
+        - name: list
+          description: List cached universe descriptors.
+          documentation:
+            command: List cached universe descriptors.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: update
+          description: Update universe descriptor data in the cache.
+          documentation:
+            command: Update universe descriptor data in the cache.
+      documentation:
+        command: Manage the universe descriptor data.
+    - name: unset
+      description: Unset a Google Cloud CLI property.
+      documentation:
+        command: |-
+            By default, unsets the property in your active configuration only. Use the
+            `--installation` flag to unset the property across all configurations. See
+            `gcloud topic configurations` for more information.
+
+            ## AVAILABLE PROPERTIES
+
+            {properties}
+
+            ## EXAMPLES
+
+            To unset the project property in the core section, run:
+
+              $ gcloud config unset project
+
+            To unset the zone property in the compute section, run:
+
+              $ gcloud config unset compute/zone
+        flag:
+            installation: |-
+                If set, the property is updated for the entire Google Cloud CLI
+                installation. Otherwise, by default, the property is updated only in the
+                currently active configuration.
+    - name: virtualenv
+      description: Manage Cloud SDK virtual env setup.
+      commands:
+        - name: create
+          description: Create a virtualenv environment.
+          documentation:
+            command: |-
+                Create a virtual env context for gcloud to run in. Installs several
+                python modules into the virtual environment. The virtual env environment
+                can be inspected via the `gcloud config virtualenv describe` command. Note this
+                command does not enable the virtualenv environment, you must run
+                `gcloud config virtualenv enable` to do so.
+            flag:
+                enable-virtualenv: Enable gcloud virtualenv after creation.
+                force-create: Force creating gcloud virtualenv if it already exists.
+                python-to-use: Absolute path to python to use to create virtual env.
+        - name: delete
+          description: Delete a virtualenv environment.
+          documentation:
+            command: Delete a virtualenv environment.
+        - name: describe
+          description: Describe a virtualenv environment.
+          documentation:
+            command: Describe a virtualenv environment.
+        - name: disable
+          description: Disable a virtualenv environment.
+          documentation:
+            command: Disable a virtualenv environment.
+        - name: enable
+          description: Enable a virtualenv environment.
+          documentation:
+            command: Enable a virtualenv environment.
+        - name: update
+          description: Update modules installed in a virtualenv environment.
+          documentation:
+            command: Update modules installed in a virtualenv environment.
+      documentation:
+        command: Manage Cloud SDK virtual env setup.
+documentation:
+    command: |-
+        The gcloud config command group lets you set, view and unset properties used by
+        Google Cloud CLI.
+
+        A configuration is a set of properties that govern the behavior of `gcloud`
+        and other Google Cloud CLI tools. The initial `default` configuration is set
+        when `gcloud init` is run. You can create additional named configurations
+        using `gcloud init` or `gcloud config configurations create`.
+
+        To display the path of the active configuration along with information
+        about the current `gcloud` environment, run $ gcloud info.
+
+        To switch between configurations, use `gcloud config configurations activate`.
+
+        gcloud supports several flags that have the same effect as properties in
+        a configuration (for example, gcloud supports both the `--project` flag and
+        `project` property). Properties differ from flags in that flags affect command
+        behavior on a per-invocation basis. Properties allow you to maintain the same
+        settings across command executions.
+
+        In addition to setting properties in a configuration, and the use of flags, it
+        is possible to override the value of a property with an environment variable.
+        The matching environment variable for a property is of the form
+        'CLOUDSDK_CATEGORY_PROPERTY'. For example, to demonstrate overriding
+        the ``project'' property in the ``core'' category to ``my-project'', use a
+        command like:
+
+          $ CLOUDSDK_CORE_PROJECT=my-project gcloud config get core/project
+
+        For more information on configurations, see `gcloud topic configurations`.
+
+        ## AVAILABLE PROPERTIES
+
+        {properties}

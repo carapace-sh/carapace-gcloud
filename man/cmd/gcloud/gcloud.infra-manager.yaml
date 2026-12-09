@@ -1,0 +1,865 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: infra-manager
+description: Manage Infra Manager resources.
+commands:
+    - name: automigrationconfig
+      description: Manage auto migration config resources.
+      commands:
+        - name: describe
+          description: Describe an AutoMigrationConfig.
+          documentation:
+            command: |
+                Describe an AutoMigrationConfig.
+            flag:
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+        - name: disable-auto-migration
+          description: Disable AutoMigrationConfig.
+          documentation:
+            command: |
+                Disable AutoMigrationConfig.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+        - name: enable-auto-migration
+          description: Enable AutoMigrationConfig.
+          documentation:
+            command: |
+                Enable AutoMigrationConfig.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+      documentation:
+        command: Manage auto migration config resources.
+    - name: deployments
+      description: Manage Deployment resources.
+      commands:
+        - name: apply
+          description: Create or update a deployment.
+          documentation:
+            command: |-
+                This command updates a deployment when it already exists, otherwise the
+                deployment will be created.
+            flag:
+                annotations: |-
+                    Annotations to apply to the deployment. Existing values are overwritten. To retain
+                    the existing annotations on a deployment, do not specify this flag.
+                    +
+                    Examples:
+                    +
+                    Update annotations for an existing deployment:
+                    +
+                      $ {command} projects/p1/locations/us-central1/deployments/my-deployment --gcs-source="gs://my-bucket" --annotations="env=prod,team=finance"
+                    +
+                    Clear annotations for an existing deployment:
+                    +
+                      $ {command} projects/p1/locations/us-central1/deployments/my-deployment --gcs-source="gs://my-bucket" --annotations=""
+                    +
+                    Add an annotation to an existing deployment:
+                    +
+                      First, fetch the current annotations using the `describe` command, then follow the
+                      preceding example for updating annotations.
+                artifacts-gcs-bucket: 'user-defined location of Cloud Build logs, artifacts, and Terraform state files in Google Cloud Storage. Format: `gs://{bucket}/{folder}` A default bucket will be bootstrapped if the field is not set or empty'
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                gcs-source: |-
+                    URI of an object in Google Cloud Storage.
+                          e.g. `gs://{bucket}/{object}`
+                    +
+                    Examples:
+                    +
+                    Create a deployment from a storage my-bucket:
+                    +
+                      $ {command} projects/p1/location/us-central1/deployments/my-deployment --gcs-source="gs://my-bucket"
+                git-source-directory: |-
+                    Subdirectory inside the repository.
+                    Example: 'staging/my-package'
+                    +
+                    Use in conjunction with `--git-source-repo` and `--git-source-ref`
+                    +
+                    Examples:
+                    +
+                    Create a deployment from the "https://github.com/examples/repository.git" repo, "staging/compute" folder, "mainline" branch:
+                    +
+                      $ {command} projects/p1/location/us-central1/deployments/my-deployment --git-source-repo="https://github.com/examples/repository.git"
+                        --git-source-directory="staging/compute" --git-source-ref="mainline"
+                git-source-ref: |-
+                    Subdirectory inside the repository.
+                    Example: 'staging/my-package'
+                    +
+                    Use in conjunction with `--git-source-repo` and `--git-source-directory`
+                    +
+                    Examples:
+                    +
+                    Create a deployment from the "https://github.com/examples/repository.git" repo, "staging/compute" folder, "mainline" branch:
+                    +
+                      $ {command} projects/p1/location/us-central1/deployments/my-deployment --git-source-repo="https://github.com/examples/repository.git"
+                        --git-source-directory="staging/compute" --git-source-ref="mainline"
+                git-source-repo: |-
+                    Repository URL.
+                    Example: 'https://github.com/examples/repository.git'
+                    +
+                    Use in conjunction with `--git-source-directory` and `--git-source_ref`
+                    +
+                    Examples:
+                    +
+                    Create a deployment from the "https://github.com/examples/repository.git" repo, "staging/compute" folder, "mainline" branch:
+                    +
+                      $ {command} projects/p1/location/us-central1/deployments/my-deployment --git-source-repo="https://github.com/examples/repository.git"
+                        --git-source-directory="staging/compute" --git-source-ref="mainline"
+                ignore-file: Override the `.gcloudignore` file and use the specified file instead. See `gcloud topic gcloudignore` for more information.
+                import-existing-resources: By default, Infrastructure Manager will return a failure when Terraform encounters a 409 code (resource conflict error) during actuation. If this flag is set to true, Infrastructure Manager will instead attempt to automatically import the resource into the Terraform state (for supported resource types) and continue actuation.
+                input-values: |-
+                    Input variable values for the Terraform blueprint. It only
+                          accepts (key, value) pairs where value is a scalar value.
+                    +
+                    Examples:
+                    +
+                    Pass input values on command line:
+                    +
+                      $ {command} projects/p1/location/us-central1/deployments/my-deployment --gcs-source="gs://my-bucket" --input-values=projects=p1,region=r
+                inputs-file: |-
+                    A .tfvars file containing terraform variable values. --inputs-file flag is supported for python version 3.6 and above.
+                    +
+                    Examples:
+                    +
+                    Pass input values on the command line:
+                    +
+                      $ {command} projects/p1/location/us-central1/deployments/my-deployment --gcs-source="gs://my-bucket" --inputs-file=path-to-tfvar-file.tfvar
+                labels: |-
+                    Labels to apply to the deployment. Existing values are overwritten. To retain
+                    the existing labels on a deployment, do not specify this flag.
+                    +
+                    Examples:
+                    +
+                    Update labels for an existing deployment:
+                    +
+                      $ {command} projects/p1/locations/us-central1/deployments/my-deployment --gcs-source="gs://my-bucket" --labels="env=prod,team=finance"
+                    +
+                    Clear labels for an existing deployment:
+                    +
+                      $ {command} projects/p1/locations/us-central1/deployments/my-deployment --gcs-source="gs://my-bucket" --labels=""
+                    +
+                    Add a label to an existing deployment:
+                    +
+                      First, fetch the current labels using the `describe` command, then follow the
+                      preceding example for updating labels.
+                local-source: |-
+                    Local storage path where config files are stored. When using this option, Terraform config file references outside this storage path is not supported.
+                          e.g. `./path/to/blueprint`
+                    +
+                    Examples:
+                    +
+                    Create a deployment from a local storage path `./path/to/blueprint`:
+                    +
+                      $ {command} projects/p1/location/us-central1/deployments/my-deployment --local-source="./path/to/blueprint"
+                location: |-
+                    The Cloud location for the deployment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `DEPLOYMENT` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+                quota-validation: Input to control quota checks for resources in terraform configuration files. There are limited resources on which quota validation applies. Supported values are QUOTA_VALIDATION_UNSPECIFIED, ENABLED, ENFORCED
+                service-account: 'User-specified Service Account (SA) to be used as credential to manage resources. Format: `projects/{projectID}/serviceAccounts/{serviceAccount}`'
+                tf-version-constraint: User-specified Terraform version constraint, for example "=1.3.10".
+                worker-pool: 'User-specified Worker Pool resource in which the Cloud Build job will execute. Format: projects/{project}/locations/{location}/workerPools/{workerPoolId}'
+        - name: delete
+          description: Delete deployments.
+          documentation:
+            command: Delete a deployment
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                delete-policy: |-
+                    Policy on how resources actuated by the deployment should be deleted. The accepted values are DELETE, ABANDON.
+                    DELETE = Delete resources actuated by the deployment.
+                    ABANDON = Abandon resources and only delete deployment metadata. _DELETE_POLICY_ must be one of: *abandon*, *delete*, *delete-policy-unspecified*.
+                location: |-
+                    locations TBD
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `deployment` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+        - name: describe
+          description: Describe deployments.
+          documentation:
+            command: Describe a deployment
+            flag:
+                location: |-
+                    locations TBD
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `deployment` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+        - name: export-lock
+          description: Exports lock info of a deployment.
+          documentation:
+            command: This command exports lock info of a deployment.
+            flag:
+                location: |-
+                    The Cloud location for the deployment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `DEPLOYMENT` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+        - name: export-statefile
+          description: Export a terraform state file.
+          documentation:
+            command: This command generates a signed url to download a terraform state file.
+            flag:
+                draft: If this flag is set to true, the exported deployment state file will be the draft state
+                file: |-
+                    File name for statefile. It is optional and it specifies the filename or
+                    complete path for the downloaded statefile. If only a file path is
+                    provided, the statefile will be downloaded as "statefile" within that
+                    directory. If a filename is included, the statefile will be downloaded
+                    with that name.
+                location: |-
+                    The Cloud location for the deployment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `DEPLOYMENT` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+        - name: import-statefile
+          description: Import a terraform state file.
+          documentation:
+            command: This command generates a signed url to upload a terraform state file.
+            flag:
+                file: |-
+                    File path for importing statefile into a deployment. It specifies the
+                    local file path of an existing Terraform statefile to directly upload
+                    for a deployment.
+                location: |-
+                    The Cloud location for the deployment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `DEPLOYMENT` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+                lock-id: Lock ID of the lock file to verify person importing owns lock.
+        - name: list
+          description: List deployments.
+          documentation:
+            command: List deployments
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: lock
+          description: Locks the deployment.
+          documentation:
+            command: This command locks the deployment and generates a lockId.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The Cloud location for the deployment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `DEPLOYMENT` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+        - name: unlock
+          description: Unlocks the deployment.
+          documentation:
+            command: This command releases the lock on deployment.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    The Cloud location for the deployment.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `DEPLOYMENT` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+                lock-id: Lock ID of the lock file to verify person importing owns lock.
+      documentation:
+        command: Manage Deployment resources.
+    - name: previews
+      description: Manage Preview resources.
+      commands:
+        - name: create
+          description: Create a preview.
+          documentation:
+            command: This command creates a preview.
+            flag:
+                annotations: Preview annotations cannot be updated after creation.
+                artifacts-gcs-bucket: 'user-defined location of Cloud Build logs, artifacts, and Terraform state files in Google Cloud Storage. Format: `gs://{bucket}/{folder}` A default bucket will be bootstrapped if the field is not set or empty'
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                deployment: Deployment reference for preview.
+                gcs-source: |-
+                    URI of an object in Google Cloud Storage.
+                          e.g. `gs://{bucket}/{object}`
+                    +
+                    Examples:
+                    +
+                    Create a deployment from a storage my-bucket:
+                    +
+                      $ {command} projects/p1/location/us-central1/deployments/my-deployment --gcs-source="gs://my-bucket"
+                git-source-directory: |-
+                    Subdirectory inside the repository.
+                    Example: 'staging/my-package'
+                    +
+                    Use in conjunction with `--git-source-repo` and `--git-source-ref`
+                    +
+                    Examples:
+                    +
+                    Create a deployment from the "https://github.com/examples/repository.git" repo, "staging/compute" folder, "mainline" branch:
+                    +
+                      $ {command} projects/p1/location/us-central1/deployments/my-deployment --git-source-repo="https://github.com/examples/repository.git"
+                        --git-source-directory="staging/compute" --git-source-ref="mainline"
+                git-source-ref: |-
+                    Subdirectory inside the repository.
+                    Example: 'staging/my-package'
+                    +
+                    Use in conjunction with `--git-source-repo` and `--git-source-directory`
+                    +
+                    Examples:
+                    +
+                    Create a deployment from the "https://github.com/examples/repository.git" repo, "staging/compute" folder, "mainline" branch:
+                    +
+                      $ {command} projects/p1/location/us-central1/deployments/my-deployment --git-source-repo="https://github.com/examples/repository.git"
+                        --git-source-directory="staging/compute" --git-source-ref="mainline"
+                git-source-repo: |-
+                    Repository URL.
+                    Example: 'https://github.com/examples/repository.git'
+                    +
+                    Use in conjunction with `--git-source-directory` and `--git-source_ref`
+                    +
+                    Examples:
+                    +
+                    Create a deployment from the "https://github.com/examples/repository.git" repo, "staging/compute" folder, "mainline" branch:
+                    +
+                      $ {command} projects/p1/location/us-central1/deployments/my-deployment --git-source-repo="https://github.com/examples/repository.git"
+                        --git-source-directory="staging/compute" --git-source-ref="mainline"
+                ignore-file: Override the `.gcloudignore` file and use the specified file instead. See `gcloud topic gcloudignore` for more information.
+                input-values: |-
+                    Input variable values for the Terraform blueprint. It only
+                          accepts (key, value) pairs where value is a scalar value.
+                    +
+                    Examples:
+                    +
+                    Pass input values on command line:
+                    +
+                      $ {command} projects/p1/location/us-central1/deployments/my-deployment --gcs-source="gs://my-bucket" --input-values=projects=p1,region=r
+                inputs-file: |-
+                    A .tfvars file containing terraform variable values. --inputs-file flag is supported for python version 3.6 and above.
+                    +
+                    Examples:
+                    +
+                    Pass input values on the command line:
+                    +
+                      $ {command} projects/p1/location/us-central1/deployments/my-deployment --gcs-source="gs://my-bucket" --inputs-file=path-to-tfvar-file.tfvar
+                labels: Preview labels cannot be updated after creation.
+                local-source: |-
+                    Local storage path where config files are stored. When using this option, Terraform config file references outside this storage path is not supported.
+                          e.g. `./path/to/blueprint`
+                    +
+                    Examples:
+                    +
+                    Create a deployment from a local storage path `./path/to/blueprint`:
+                    +
+                      $ {command} projects/p1/location/us-central1/deployments/my-deployment --local-source="./path/to/blueprint"
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+                preview-mode: Preview mode to set it to either default or delete.
+                service-account: 'User-specified Service Account (SA) to be used as credential to manage resources. Format: `projects/{projectID}/serviceAccounts/{serviceAccount}`'
+                tf-version-constraint: User-specified Terraform version constraint, for example "=1.3.10".
+                worker-pool: 'User-specified Worker Pool resource in which the Cloud Build job will execute. Format: projects/{project}/locations/{location}/workerPools/{workerPoolId}'
+        - name: delete
+          description: Delete previews.
+          documentation:
+            command: Delete a preview
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    locations TBD
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `preview` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+        - name: describe
+          description: Describe previews.
+          documentation:
+            command: Describe a preview
+            flag:
+                location: |-
+                    locations TBD
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `preview` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+        - name: export
+          description: Export preview results.
+          documentation:
+            command: This command generates a signed url to download a preview results.
+            flag:
+                file: |-
+                    File name for preview export artifacts. It is optional and it specifies
+                    the filename or complete path for the downloaded preview export
+                    artifacts. If only a file path is provided, the artifacts will be
+                    downloaded as "preview" within that directory. If a filename is
+                    included, the artifacts will be downloaded with that name.
+                location: |-
+                    The Cloud location for the preview.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `PREVIEW` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+        - name: list
+          description: List previews.
+          documentation:
+            command: List previews
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: Manage Preview resources.
+    - name: resource-changes
+      description: Manage resource change resources.
+      commands:
+        - name: describe
+          description: Describe resource changes.
+          documentation:
+            command: Describe a resource change
+            flag:
+                location: |-
+                    locations TBD
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `resource_change` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+                preview: |-
+                    preview TBD
+                    +
+                    To set the `preview` attribute:
+                    * provide the argument `resource_change` on the command line with a fully specified name;
+                    * provide the argument `--preview` on the command line.
+        - name: list
+          description: List resource changes.
+          documentation:
+            command: List resource changes for a preview
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    locations TBD
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--preview` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                preview: |-
+                    ID of the preview or fully qualified identifier for the preview.
+                    +
+                    To set the `preview` attribute:
+                    * provide the argument `--preview` on the command line.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: Manage resource change resources.
+    - name: resource-drifts
+      description: Manage resource drift resources.
+      commands:
+        - name: describe
+          description: Describe resource drifts.
+          documentation:
+            command: Describe a resource drift
+            flag:
+                location: |-
+                    locations TBD
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `resource_drift` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+                preview: |-
+                    preview TBD
+                    +
+                    To set the `preview` attribute:
+                    * provide the argument `resource_drift` on the command line with a fully specified name;
+                    * provide the argument `--preview` on the command line.
+        - name: list
+          description: List resource drifts.
+          documentation:
+            command: List resource drifts for a preview
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    locations TBD
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--preview` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                preview: |-
+                    ID of the preview or fully qualified identifier for the preview.
+                    +
+                    To set the `preview` attribute:
+                    * provide the argument `--preview` on the command line.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: Manage resource drift resources.
+    - name: resources
+      description: List or describe resources under a Revision.
+      commands:
+        - name: describe
+          description: Describe resources.
+          documentation:
+            command: Describe a resource
+            flag:
+                deployment: |-
+                    deployments TBD
+                    +
+                    To set the `deployment` attribute:
+                    * provide the argument `resource` on the command line with a fully specified name;
+                    * provide the argument `--deployment` on the command line.
+                location: |-
+                    locations TBD
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `resource` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+                revision: |-
+                    revisions TBD
+                    +
+                    To set the `revision` attribute:
+                    * provide the argument `resource` on the command line with a fully specified name;
+                    * provide the argument `--revision` on the command line.
+        - name: list
+          description: List resources.
+          documentation:
+            command: List resources for a deployment revision
+            flag:
+                deployment: |-
+                    deployments TBD
+                    +
+                    To set the `deployment` attribute:
+                    * provide the argument `--revision` on the command line with a fully specified name;
+                    * provide the argument `--deployment` on the command line.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    locations TBD
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--revision` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                revision: |-
+                    ID of the revision or fully qualified identifier for the revision.
+                    +
+                    To set the `revision` attribute:
+                    * provide the argument `--revision` on the command line.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: List or describe resources under a Revision.
+    - name: revisions
+      description: Manage Revision resources.
+      commands:
+        - name: describe
+          description: Describe revisions.
+          documentation:
+            command: Describe a revision
+            flag:
+                deployment: |-
+                    deployments TBD
+                    +
+                    To set the `deployment` attribute:
+                    * provide the argument `revision` on the command line with a fully specified name;
+                    * provide the argument `--deployment` on the command line.
+                location: |-
+                    locations TBD
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `revision` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+        - name: export-statefile
+          description: Export a terraform state file.
+          documentation:
+            command: This command generates a signed url to download a terraform state file.
+            flag:
+                deployment: |-
+                    The deployment for the revision.
+                    +
+                    To set the `deployment` attribute:
+                    * provide the argument `REVISION` on the command line with a fully specified name;
+                    * provide the argument `--deployment` on the command line.
+                location: |-
+                    The Cloud location for the revision.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `REVISION` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+        - name: list
+          description: List revisions.
+          documentation:
+            command: List revisions for a deployment
+            flag:
+                deployment: |-
+                    ID of the deployment or fully qualified identifier for the deployment.
+                    +
+                    To set the `deployment` attribute:
+                    * provide the argument `--deployment` on the command line.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    locations TBD
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--deployment` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: Manage Revision resources.
+    - name: terraform-versions
+      description: Manage Terraform version resources.
+      commands:
+        - name: describe
+          description: Describe Terraform versions.
+          documentation:
+            command: Describe a Terraform version
+            flag:
+                location: |-
+                    locations TBD
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `terraform_version` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+        - name: list
+          description: List Terraform versions.
+          documentation:
+            command: List Terraform versions
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line;
+                    * set the property `infra-manager/location`.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: Manage Terraform version resources.
+documentation:
+    command: Manage Infra Manager resources.

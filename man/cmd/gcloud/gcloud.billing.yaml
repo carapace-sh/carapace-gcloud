@@ -1,0 +1,502 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: billing
+description: Manage billing accounts and associate them with projects.
+commands:
+    - name: accounts
+      description: Manage billing accounts.
+      commands:
+        - name: add-iam-policy-binding
+          description: Add an IAM policy binding to a Cloud Billing account.
+          documentation:
+            command: |
+                Add an IAM policy binding to the IAM policy of a Cloud Billing account. A
+                binding consists of a member and a role.
+            flag:
+                member: |-
+                    The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: |-
+                    Role name to assign to the principal. The role name is the complete path of
+                    a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                    custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
+        - name: describe
+          description: Show metadata for a billing account.
+          documentation:
+            command: |
+                This command shows info for a billing account, given its ID.
+
+                This call can fail for the following reasons:
+
+                * The account specified does not exist.
+                * The active user does not have permission to access the given
+                  account.
+        - name: get-iam-policy
+          description: Get the IAM policy for a Cloud Billing account.
+          documentation:
+            command: |
+                *gcloud billing accounts get-iam-policy* displays the IAM policy associated with a Cloud Billing
+                account. If formatted as JSON, the output can be edited and used as a
+                policy file for *set-iam-policy*. The output includes an "etag" field
+                identifying the version emitted and allowing detection of concurrent
+                policy updates; see
+                $ {parent} set-iam-policy for additional details.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: list
+          description: List all active billing accounts.
+          documentation:
+            command: |-
+                `gcloud billing accounts list` lists all billing accounts and subaccounts owned by the currently
+                authenticated user. Subaccounts have a non-empty MASTER_ACCOUNT_ID value.
+
+                ## EXAMPLES
+
+                To list only open billing accounts, run:
+
+                    $ gcloud billing accounts list --filter=open=true
+
+                ## API REFERENCE
+
+                This command uses the *cloudbilling/v1* API. The full documentation for this
+                API can be found at: https://cloud.google.com/billing/v1/getting-started
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: remove-iam-policy-binding
+          description: Remove an IAM policy binding from a Cloud Billing account.
+          documentation:
+            command: |
+                Remove an IAM policy binding to the IAM policy from a Cloud Billing
+                account. A binding consists of a member and a role.
+            flag:
+                member: |-
+                    The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                    where ``UID'' is a unique identifier for the principal. Example:
+                    `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: The role to remove the principal from.
+        - name: set-iam-policy
+          description: Set the IAM policy for a Cloud Billing account.
+          documentation:
+            command: |
+                *gcloud billing accounts set-iam-policy* sets the IAM policy for a Cloud Billing account given an
+                account ID and a JSON or YAML file that describes the IAM policy.
+
+                Note: Setting the IAM policy for a Cloud Billing account replaces existing IAM bindings for
+                that account.
+      documentation:
+        command: Manage billing accounts.
+    - name: budgets
+      description: Manage the budgets of your billing accounts.
+      commands:
+        - name: create
+          description: Create a budget.
+          documentation:
+            command: Create a budget.
+            flag:
+                billing-account: |-
+                    ID of the billing-account or fully qualified identifier for the billing-account.
+                    +
+                    To set the `billing-account` attribute:
+                    * provide the argument `--billing-account` on the command line.
+                budget-amount: |-
+                    Specify the amount of the budget. If a currency type is included, it must be the
+                    currency associated with the billing account. If excluded, the currency used will be the
+                    currency associated with the billing account.
+                calendar-period: 'Specified to track usage over recurring calendar period. If you''re creating a budget with a custom time period, omit this flag. _CALENDAR_PERIOD_ must be one of: *calendar-period-unspecified*, *month*, *quarter*, *year*.'
+                credit-types-treatment: |-
+                    Whether to include all credit types when calculating the actual spend against the budget. If
+                    this is not specified, then all credit types are used in the calculation. If this is set to
+                    include-specified-credits, then --filter-credit-types must be specified with a nonempty list
+                    of credits. _CREDIT_TYPES_TREATMENT_ must be one of: *credit-types-treatment-unspecified*, *exclude-all-credits*, *include-all-credits*, *include-specified-credits*.
+                disable-default-iam-recipients: |-
+                    When set to true, disables default notifications sent when a threshold is exceeded. Default
+                    notifications are sent to those with Billing Account Administrator and Billing Account User
+                    IAM roles for the target account.
+                display-name: User data for display name in UI. Must be less than or equal to 60 characters.
+                end-date: |-
+                    Specified to track usage before any end date. This time period is static, it does not
+                    recur. If specified, --start-date must also be specified.
+                filter-credit-types: |-
+                    Set of credit types, specifying that usage from only this set of credits should be included
+                    in the budget. If a nonempty list is specified, then --credit-types-treatment must be
+                    include-specified-credits.
+                filter-labels: |-
+                    Single label and value pair specifying that usage from only this set of labeled resources
+                    should be included in the budget. Currently, multiple entries or multiple values per entry
+                    are not allowed. If omitted, the report will include all labeled and unlabeled usage.
+                filter-projects: |-
+                    Set of projects in the form `projects/{project_id}`, specifying that usage from only this
+                    set of projects should be included in the budget. If omitted, all projects will be included.
+                filter-resource-ancestors: |-
+                    A set of folder and organization names of the form `folders/{folderId}` or
+                    `organizations/{organizationId}`, specifying that usage from only this set of folders and
+                    organizations should be included in the budget. If omitted, the budget includes all usage
+                    that the billing account pays for. If the folder or organization contains projects that are
+                    paid for by a different Cloud Billing account, the budget doesn't apply to those projects.
+                filter-services: |-
+                    Set of services of the form `services/{service_id}`, specifying that usage from only this
+                    set of services should be included in the budget. If omitted, the report will include usage
+                    for all services. The service names are available through the Catalog API:
+                    https://cloud.google.com/billing/v1/how-tos/catalog-api.
+                filter-subaccounts: |-
+                    Set of subaccounts of the form `billingAccounts/{account_id}`, specifying that usage from
+                    only this set of subaccounts should be included in the budget. If a subaccount is set to the
+                    name of the parent account, usage from the parent account will be included. If omitted, the
+                    report will include usage from the parent account and all subaccounts, if they exist.
+                last-period-amount: Use the amount of last period's budget.
+                notifications-rule-monitoring-notification-channels: |-
+                    Targets to send notifications to when a threshold is exceeded. This is in addition to
+                    default recipients who have billing account IAM roles. The value is the full REST resource
+                    name of a monitoring notification channel in the form
+                    `projects/{project_id}/notificationChannels/{channel_id}`. A maximum of 5 channels is
+                    allowed. See https://cloud.google.com/billing/docs/how-to/budgets-notification-recipients
+                    for more details.
+                notifications-rule-pubsub-topic: |-
+                    Name of the Cloud Pub/Sub topic where budget related messages will be published, in
+                    the form `projects/{project_id}/topics/{topic_id}`.
+                ownership-scope: |-
+                    Sets the ownership scope of the budget. The ownership scope and users' IAM permissions
+                    determine who has full access to the budget's data.
+                    +
+                    Must be one of: 'ALL_USERS' or 'BILLING_ACCOUNT'. Use 'ALL_USERS' to allow billing account-
+                    level users and project-level users to have full access to the budget (if the users have
+                    the required IAM permissions). Use 'BILLING_ACCOUNT' to allow only billing account-level
+                    users to have full access to the budget. Project-level users will have read-only access,
+                    even if they have the required IAM permissions.
+                    +
+                    _OWNERSHIP_SCOPE_ must be one of: *all-users*, *billing-account*, *ownership-scope-unspecified*.
+                start-date: |-
+                    Specified to track usage after any start date. This time period is static, it does not
+                    recur.
+                threshold-rule: |-
+                    Rule that triggers alerts (notifications of thresholds being crossed) when spend
+                    exceeds the specified percentages of the budget. This flag can be repeated to provide
+                    multiple thresholds above which an alert is sent.
+                    +
+                    *percent*::: Number between 0.0 and 1.0. This is a 1.0-based percentage; for example 0.5
+                    equals 50 percent. An alert is sent for anything above the value set.
+                    +
+                    *basis*::: Type of basis used to determine if spend has passed the threshold. Must be
+                    one of: 'current-spend' or 'forecasted-spend'. Behavior defaults to 'current-spend' if not
+                    set.
+        - name: delete
+          description: Delete a budget.
+          documentation:
+            command: Delete a budget.
+            flag:
+                billing-account: |-
+                    The billing account.
+                    +
+
+                    To set the `billing-account` attribute:
+                    * provide the argument `budget` on the command line with a fully specified name;
+                    * provide the argument `--billing-account` on the command line.
+        - name: describe
+          description: Describe a budget.
+          documentation:
+            command: Describe a budget.
+            flag:
+                billing-account: |-
+                    The billing account.
+                    +
+
+                    To set the `billing-account` attribute:
+                    * provide the argument `budget` on the command line with a fully specified name;
+                    * provide the argument `--billing-account` on the command line.
+        - name: list
+          description: List budgets.
+          documentation:
+            command: List budgets for the account.
+            flag:
+                billing-account: |-
+                    ID of the billing-account or fully qualified identifier for the billing-account.
+                    +
+                    To set the `billing-account` attribute:
+                    * provide the argument `--billing-account` on the command line.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: update
+          description: Update a budget.
+          documentation:
+            command: Update a budget.
+            flag:
+                add-threshold-rule: |-
+                    Rule that triggers alerts (notifications of thresholds being crossed) when spend
+                    exceeds the specified percentages of the budget. This flag can be repeated to
+                    provide multiple thresholds above which an alert is sent.
+                    +
+                    *percent*::: Integer between 0 and 100 above which an alert is sent.
+                    +
+                    *basis*::: Type of basis used to determine if spend has passed the threshold. Must
+                    be one of: 'current-spend' or 'forecasted-spend'. Behavior defaults to
+                    'current-spend' if not set.
+                billing-account: |-
+                    The billing account.
+                    +
+
+                    To set the `billing-account` attribute:
+                    * provide the argument `budget` on the command line with a fully specified name;
+                    * provide the argument `--billing-account` on the command line.
+                budget-amount: |-
+                    Specify the amount of the budget. If a currency type is included, it must be the
+                    existing currency associated with the budget.
+                calendar-period: 'Specified to track usage over recurring calendar period. If you''re creating a budget with a custom time period, omit this flag. _CALENDAR_PERIOD_ must be one of: *calendar-period-unspecified*, *month*, *quarter*, *year*.'
+                clear-threshold-rules: Removes all threshold rules from the budget.
+                credit-types-treatment: |-
+                    Whether to include all credit types when calculating the actual spend against the budget. If
+                    this is not specified, then all credit types are used in the calculation. If this is set to
+                    include-specified-credits, then --filter-credit-types must be specified with a nonempty list
+                    of credits. _CREDIT_TYPES_TREATMENT_ must be one of: *credit-types-treatment-unspecified*, *exclude-all-credits*, *include-all-credits*, *include-specified-credits*.
+                disable-default-iam-recipients: |-
+                    When set to true, disables default notifications sent when a threshold is exceeded. Default
+                    notifications are sent to those with Billing Account Administrator and Billing Account User
+                    IAM roles for the target account.
+                display-name: User data for display name in UI. Must be less than or equal to 60 characters.
+                end-date: |-
+                    Specified to track usage before any end date. This time period is static, it does not
+                    recur. If specified, --start-date must also be specified.
+                filter-credit-types: |-
+                    Set of credit types, specifying that usage from only this set of credits should be included
+                    in the budget. If a nonempty list is specified, then --credit-types-treatment must be
+                    include-specified-credits.
+                filter-labels: |-
+                    Single label and value pair specifying that usage from only this set of labeled resources
+                    should be included in the budget. Currently, multiple entries or multiple values per entry
+                    are not allowed. If omitted, the report will include all labeled and unlabeled usage.
+                filter-projects: |-
+                    Set of projects in the form `projects/{project_id}`, specifying that usage from only this
+                    set of projects should be included in the budget. If omitted, all projects will be included.
+                filter-resource-ancestors: |-
+                    A set of folder and organization names of the form `folders/{folderId}` or
+                    `organizations/{organizationId}`, specifying that usage from only this set of folders and
+                    organizations should be included in the budget. If omitted, the budget includes all usage
+                    that the billing account pays for. If the folder or organization contains projects that are
+                    paid for by a different Cloud Billing account, the budget doesn't apply to those projects.
+                filter-services: |-
+                    Set of services of the form `services/{service_id}`, specifying that usage from only this
+                    set of services should be included in the budget. If omitted, the report will include usage
+                    for all services. The service names are available through the Catalog API:
+                    https://cloud.google.com/billing/v1/how-tos/catalog-api.
+                filter-subaccounts: |-
+                    Set of subaccounts of the form `billingAccounts/{account_id}`, specifying that usage from
+                    only this set of subaccounts should be included in the budget. If a subaccount is set to the
+                    name of the parent account, usage from the parent account will be included. If omitted, the
+                    report will include usage from the parent account and all subaccounts, if they exist.
+                last-period-amount: Use the amount of last period's budget.
+                notifications-rule-monitoring-notification-channels: |-
+                    Targets to send notifications to when a threshold is exceeded. This is in addition to
+                    default recipients who have billing account roles. The value is the full REST resource name
+                    of a monitoring notification channel in the form
+                    `projects/{project_id}/notificationChannels/{channel_id}`. A maximum of 5 channels is
+                    allowed. See https://cloud.google.com/billing/docs/how-to/budgets-notification-recipients
+                    for more details.
+                notifications-rule-pubsub-topic: |-
+                    Name of the Cloud Pub/Sub topic where budget related messages will be published, in
+                    the form `projects/{project_id}/topics/{topic_id}`.
+                ownership-scope: |-
+                    Sets the ownership scope of the budget. The ownership scope and users' IAM permissions
+                    determine who has full access to the budget's data.
+                    +
+                    Must be one of: 'ALL_USERS' or 'BILLING_ACCOUNT'. Use 'ALL_USERS' to allow billing account-
+                    level users and project-level users to have full access to the budget (if the users have
+                    the required IAM permissions). Use 'BILLING_ACCOUNT' to allow only billing account-level
+                    users to have full access to the budget. Project-level users will have read-only access,
+                    even if they have the required IAM permissions.
+                    +
+                    _OWNERSHIP_SCOPE_ must be one of: *all-users*, *billing-account*, *ownership-scope-unspecified*.
+                start-date: |-
+                    Specified to track usage after any start date. This time period is static, it does not
+                    recur.
+                threshold-rules-from-file: |-
+                    Import a file with the updated threshold rules. The threshold rules in the file will
+                    replace the rules in the budget. This can be used to add or remove specific
+                    threshold rules. Use a full or relative path to a local file containing the value of threshold_rules.
+      documentation:
+        command: Manage the budgets of your billing accounts.
+    - name: projects
+      description: Manage the billing account configuration of your projects.
+      commands:
+        - name: describe
+          description: Show detailed billing information for a project.
+          documentation:
+            command: |
+                This command shows billing info for a project, given its ID.
+
+                This call can fail for the following reasons:
+
+                * The project specified does not exist.
+                * The active user does not have permission to access the given
+                  project.
+        - name: link
+          description: Link a project with a billing account.
+          documentation:
+            command: |
+                This command sets or updates the billing account associated with a
+                project.
+
+                Billing is enabled on a project when the project is linked to a valid,
+                active Cloud Billing account. The billing account accrues charges
+                for the usage of resources in all of the linked projects. If the
+                project is already linked to a billing account, this command moves
+                the project to the billing account you specify, updating the billing
+                account that is linked to the project.
+
+                Note that associating a project with a closed billing account has the
+                same effect as disabling billing on the project: any paid resources
+                in use by the project are shut down, and your application stops
+                functioning. Unless you want to disable billing, you should always
+                specify a valid, active Cloud Billing account when you run this
+                command. Learn how to confirm the status of a Cloud Billing account at
+                https://cloud.google.com/billing/docs/how-to/verify-billing-enabled#billing_account_status
+            flag:
+                billing-account: Specify a billing account ID. Billing account IDs are of the form `0X0X0X-0X0X0X-0X0X0X`. To see available IDs, run `$ gcloud billing accounts list`.
+        - name: list
+          description: List all active projects associated with the specified billing account.
+          documentation:
+            command: |-
+                *gcloud billing projects list* ACCOUNT_ID -- lists all active projects, for the specified
+                billing account id.
+
+                ## EXAMPLES
+
+                To list projects linked to billing account `0X0X0X-0X0X0X-0X0X0X`, run:
+
+                    $ gcloud billing projects list --billing-account=0X0X0X-0X0X0X-0X0X0X
+            flag:
+                billing-account: Specify a billing account ID. Billing account IDs are of the form `0X0X0X-0X0X0X-0X0X0X`. To see available IDs, run `$ gcloud billing accounts list`.
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: unlink
+          description: Unlink the account (if any) linked with a project.
+          documentation:
+            command: |
+                This command unlinks a project from its associated billing account.
+                This action disables billing on the project. Any billable resources
+                and services in use in your project are stopped, and your application
+                stops functioning. Any costs accrued prior to disabling billing on
+                the project are charged to the previously associated billing account.
+
+                Note: To link a project to a different billing account, use the
+                `billing projects link` command. You do not need to unlink the
+                project first.
+      documentation:
+        command: Manage the billing account configuration of your projects.
+documentation:
+    command: |-
+        Manage billing accounts and associate them with projects.
+
+        ## EXAMPLES
+
+        To list billing accounts associated with the current user, run:
+
+          $ gcloud billing accounts list
+
+        To link one of the billing accounts `0X0X0X-0X0X0X-0X0X0X` with a project
+        `my-project`, run:
+
+          $ gcloud billing projects link my-project --billing-account 0X0X0X-0X0X0X-0X0X0X

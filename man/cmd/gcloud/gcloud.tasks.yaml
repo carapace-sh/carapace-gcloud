@@ -1,0 +1,634 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: tasks
+description: Manage Cloud Tasks queues and tasks.
+commands:
+    - name: batch-create
+      description: Create multiple tasks from a file in a single batch operation.
+      documentation:
+        command: |
+            Create multiple tasks from a file in a single batch operation.
+        flag:
+            dry-run: If set to true, validates the task specifications without creating the tasks.
+            failed-tasks-file: Optional path to a file where a JSON record of failed tasks will be written.
+            location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+            queue: The queue the tasks belong to.
+            tasks-from-file: Path to a JSON or YAML file containing a list of tasks to create, or - to read from stdin.
+    - name: buffer
+      description: Buffers a task into a queue.
+      documentation:
+        command: |
+            Buffers a task into a queue.
+        flag:
+            location: The location where the queue exists.
+            queue: The queue the task belongs to.
+            task-id: The task ID for the task being created.
+    - name: cmek-config
+      description: Get or change CMEK configuration for Cloud Tasks.
+      commands:
+        - name: describe
+          description: Get CMEK configuration for Cloud Tasks in the specified location.
+          documentation:
+            command: |
+                Get CMEK configuration for Cloud Tasks in the specified location.
+            flag:
+                location: Google Cloud location for the KMS key.
+        - name: update
+          description: Enable, disable, or edit CMEK configuration for Cloud Tasks in the specified location.
+          documentation:
+            command: |
+                Enable, disable, or edit CMEK configuration for Cloud Tasks in the specified location.
+            flag:
+                clear-kms-key: Disables CMEK for Cloud Tasks in the specified location by clearing the Cloud KMS cryptokey from the Cloud Tasks project and CMEK configuration.
+                kms-key-name: Fully qualified identifier for the key or just the key ID. The latter requires that the --kms-keyring and --kms-project flags be provided too.
+                kms-keyring: KMS keyring of the KMS key.
+                kms-project: Google Cloud project for the KMS key.
+                location: Google Cloud location for the KMS key.
+      documentation:
+        command: Get or change CMEK configuration for Cloud Tasks.
+    - name: create-app-engine-task
+      description: Create and add a task that targets App Engine.
+      documentation:
+        command: |
+            Create and add a task that targets App Engine.
+        flag:
+            body-content: HTTP Body data sent to the task worker processing the task.
+            body-file: |-
+                File containing HTTP body data sent to the task worker processing
+                the task.
+            header: |-
+                An HTTP request header. Header values can contain commas. This flag
+                can be repeated. Repeated header fields will have their values
+                overridden.
+            location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+            max-attempts: The maximum number of times the system will attempt to run the task. Use 1 for no retries, and -1 for unlimited.
+            max-backoff: The maximum time to wait before retrying (e.g. 300s).
+            max-doublings: The maximum number of times the backoff period will double.
+            max-retry-duration: The maximum time window allowed for retrying a failed task (e.g. 3600s).
+            method: |-
+                The HTTP method to use for the request. If not specified, "POST" will
+                be used.
+            min-backoff: The minimum time to wait before retrying (e.g. 10s).
+            queue: The queue the task belongs to.
+            relative-uri: |-
+                The relative URI of the request. Must begin with "/" and must be a
+                valid HTTP relative URI. It can contain a path and query string
+                arguments. If not specified, then the root path "/" will be used.
+            routing: |-
+                The route to be used for this task. KEY must be at least one of:
+                [service, version, instance]. Any missing keys will use the default.
+                +
+                Routing can be overridden by the queue-level `--routing-override`
+                flag.
+            schedule-time: |-
+                The time when the task is scheduled to be first attempted. Defaults to
+                "now" if not specified.
+    - name: create-http-task
+      description: Create and add a task that targets a HTTP endpoint.
+      documentation:
+        command: |
+            Create and add a task that targets a HTTP endpoint.
+        flag:
+            body-content: HTTP Body data sent to the task worker processing the task.
+            body-file: |-
+                File containing HTTP body data sent to the task worker processing
+                the task.
+            header: |-
+                An HTTP request header. Header values can contain commas. This flag
+                can be repeated. Repeated header fields will have their values
+                overridden.
+            location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+            max-attempts: The maximum number of times the system will attempt to run the task. Use 1 for no retries, and -1 for unlimited.
+            max-backoff: The maximum time to wait before retrying (e.g. 300s).
+            max-doublings: The maximum number of times the backoff period will double.
+            max-retry-duration: The maximum time window allowed for retrying a failed task (e.g. 3600s).
+            method: |-
+                The HTTP method to use for the request. If not specified, "POST" will
+                be used.
+            min-backoff: The minimum time to wait before retrying (e.g. 10s).
+            oauth-service-account-email: |-
+                The service account email to be used for generating an OAuth2 access
+                token to be included in the request sent to the target when
+                executing the task. The service account must be within the same
+                project as the queue. The caller must have
+                'iam.serviceAccounts.actAs' permission for the service account.
+            oauth-token-scope: |-
+                The scope to be used when generating an OAuth2 access token to be
+                included in the request sent to the target when executing the task.
+                If not specified, 'https://www.googleapis.com/auth/cloud-platform'
+                will be used.
+            oidc-service-account-email: |-
+                The service account email to be used for generating an OpenID
+                Connect token to be included in the request sent to the target when
+                executing the task. The service account must be within the same
+                project as the queue. The caller must have
+                'iam.serviceAccounts.actAs' permission for the service account.
+            oidc-token-audience: |-
+                The audience to be used when generating an OpenID Connect token to
+                be included in the request sent to the target when executing the
+                task. If not specified, the URI specified in the target will be
+                used.
+            queue: The queue the task belongs to.
+            schedule-time: |-
+                The time when the task is scheduled to be first attempted. Defaults to
+                "now" if not specified.
+            url: |-
+                The full URL path that the request will be sent to. This string must
+                begin with either "http://" or "https://".
+    - name: delete
+      description: Delete a task or multiple tasks from a queue.
+      documentation:
+        command: |
+            Delete a task or multiple tasks from a queue.
+        flag:
+            failed-tasks-file: Path to a file to output JSON details of tasks that failed or were skipped during batch deletion.
+            location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+            queue: The queue the task belongs to.
+            tasks-from-file: Path to a file containing task IDs/names to delete, one per line or in JSON/YAML format.
+    - name: describe
+      description: Show details about a task.
+      documentation:
+        command: |
+            Show details about a task.
+        flag:
+            location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+            queue: The queue the task belongs to.
+            response-view: 'Task response view. _RESPONSE_VIEW_ must be one of: *basic*, *full*, *view-unspecified*.'
+    - name: list
+      description: List tasks.
+      documentation:
+        command: |
+            List tasks.
+        flag:
+            filter: |-
+                Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                If the expression evaluates `True`, then that item is listed. For more
+                details and examples of filter expressions, run $ gcloud topic filters. This
+                flag interacts with other flags that are applied in this order: *--flatten*,
+                *--sort-by*, *--filter*, *--limit*.
+            limit: |-
+                Maximum number of resources to list. The default is *unlimited*.
+                This flag interacts with other flags that are applied in this order:
+                *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+            page-size: |-
+                Some services group resource list output into pages. This flag specifies
+                the maximum number of resources per page. The default is *25*.
+                Paging may be applied before or after *--filter* and *--limit* depending
+                on the service.
+            queue: The queue the tasks belong to.
+            sort-by: |-
+                Comma-separated list of resource field key names to sort by. The
+                default order is ascending. Prefix a field with ``~'' for descending
+                order on that field. This flag interacts with other flags that are applied
+                in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            uri: |-
+                Print a list of resource URIs instead of the default output, and change the
+                command output to a list of URIs. If this flag is used with *--format*,
+                the formatting is applied on this URI list. To display URIs alongside other
+                keys instead, use the *uri()* transform.
+    - name: locations
+      description: Get information about Cloud Tasks locations.
+      commands:
+        - name: describe
+          description: Show details about a location.
+          documentation:
+            command: |
+                Show details about a location.
+        - name: list
+          description: Lists the locations where Cloud Tasks is available.
+          documentation:
+            command: |
+                Lists the locations where Cloud Tasks is available.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: Get information about Cloud Tasks locations.
+    - name: queues
+      description: Manage Cloud Tasks queues.
+      commands:
+        - name: add-iam-policy-binding
+          description: Add IAM policy binding for a tasks queue.
+          documentation:
+            command: |
+                Add an IAM policy binding to a tasks queue's access policy.
+            flag:
+                location: |-
+                    The location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `queue` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                member: |-
+                    The principal to add the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: |-
+                    Role name to assign to the principal. The role name is the complete path of
+                    a predefined role, such as `roles/logging.viewer`, or the role ID for a
+                    custom role, such as `organizations/{ORGANIZATION_ID}/roles/logging.viewer`.
+        - name: create
+          description: Create a Cloud Tasks queue.
+          documentation:
+            command: |
+                The flags available to this command represent the fields of a queue that are
+                mutable.
+            flag:
+                http-header-override: |-
+                    If provided, the specified HTTP headers override the existing
+                    headers for all tasks in the queue.
+                    If a task has a header with the same Key as a queue-level header
+                    override, then the value of the task header will be overriden with
+                    the value of the queue-level header. Otherwise, the queue-level
+                    header will be added to the task headers.
+                    Header values can contain commas. This flag can be repeated.
+                    Repeated header fields will have their values overridden.
+                http-method-override: |-
+                    If provided, the specified HTTP method type override is used for
+                    all tasks in the queue, no matter what is set at the task-level.
+                http-oauth-service-account-email-override: |-
+                    The service account email to be used for generating an OAuth2 access
+                    token to be included in the request sent to the target when
+                    executing the task. The service account must be within the same
+                    project as the queue. The caller must have
+                    'iam.serviceAccounts.actAs' permission for the service account.
+                http-oauth-token-scope-override: |-
+                    The scope to be used when generating an OAuth2 access token to be
+                    included in the request sent to the target when executing the task.
+                    If not specified, 'https://www.googleapis.com/auth/cloud-platform'
+                    will be used.
+                http-oidc-service-account-email-override: |-
+                    The service account email to be used for generating an OpenID
+                    Connect token to be included in the request sent to the target when
+                    executing the task. The service account must be within the same
+                    project as the queue. The caller must have
+                    'iam.serviceAccounts.actAs' permission for the service account.
+                http-oidc-token-audience-override: |-
+                    The audience to be used when generating an OpenID Connect token to
+                    be included in the request sent to the target when executing the
+                    task. If not specified, the URI specified in the target will be
+                    used.
+                http-uri-override: |-
+                    If provided, the specified HTTP target URI override is used for all
+                    tasks in the queue depending on what is set as the mode.
+                    Allowed values for mode are: ALWAYS, IF_NOT_EXISTS. If not set, mode
+                    defaults to ALWAYS.
+                    +
+                    KEY must be at least one of: [scheme, host, port, path, query, mode]. Any missing keys will use the
+                    default.
+                location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+                log-sampling-ratio: |-
+                    Specifies the fraction of operations to write to Cloud Logging.
+                    This field may contain any value between 0.0 and 1.0, inclusive. 0.0 is
+                    the default and means that no operations are logged.
+                max-attempts: The maximum number of attempts per task in the queue.
+                max-backoff: |-
+                    The maximum amount of time to wait before retrying a task after it
+                    fails. Must be a string that ends in 's', such as "5s".
+                max-concurrent-dispatches: |-
+                    The maximum number of concurrent tasks that Cloud Tasks allows to
+                    be dispatched for this queue. After this threshold has been reached,
+                    Cloud Tasks stops dispatching tasks until the number of outstanding
+                    requests decreases.
+                max-dispatches-per-second: The maximum rate at which tasks are dispatched from this queue.
+                max-doublings: |-
+                    The time between retries will double maxDoublings times.
+                    +
+                    A tasks retry interval starts at minBackoff, then doubles maxDoublings
+                    times, then increases linearly, and finally retries retries at
+                    intervals of maxBackoff up to maxAttempts times.
+                    +
+                    For example, if minBackoff is 10s, maxBackoff is 300s, and
+                    maxDoublings is 3, then the a task will first be retried in 10s. The
+                    retry interval will double three times, and then increase linearly by
+                    2^3 * 10s. Finally, the task will retry at intervals of maxBackoff
+                    until the task has been attempted maxAttempts times. Thus, the
+                    requests will retry at 10s, 20s, 40s, 80s, 160s, 240s, 300s, 300s.
+                max-retry-duration: |-
+                    The time limit for retrying a failed task, measured from when the task
+                    was first run. Once the `--max-retry-duration` time has passed and the
+                    task has been attempted --max-attempts times, no further attempts will
+                    be made and the task will be deleted.
+                    +
+                    Must be a string that ends in 's', such as "5s".
+                min-backoff: |-
+                    The minimum amount of time to wait before retrying a task after it
+                    fails. Must be a string that ends in 's', such as "5s".
+                routing-override: |-
+                    If provided, the specified App Engine route is used for all tasks
+                    in the queue, no matter what is set is at the task-level.
+                    +
+                    KEY must be at least one of: [service, version, instance]. Any missing keys will use the
+                    default.
+        - name: delete
+          description: Delete a queue.
+          documentation:
+            command: |
+                Delete a queue.
+            flag:
+                location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+        - name: describe
+          description: Show details about a queue.
+          documentation:
+            command: |
+                Show details about a queue.
+            flag:
+                location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+        - name: get-iam-policy
+          description: Get the IAM policy for a queue.
+          documentation:
+            command: |
+                *gcloud tasks queues get-iam-policy* displays the IAM policy associated with a queue.
+                If formatted as JSON, the output can be edited and used as
+                a policy file for *set-iam-policy*. The output includes an "etag"
+                field identifying the version emitted and allowing detection of
+                concurrent policy updates; see
+                $ gcloud tasks queues set-iam-policy for additional details.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    The location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `queue` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: list
+          description: List all queues.
+          documentation:
+            command: |
+                List all queues.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: pause
+          description: Pause a queue.
+          documentation:
+            command: |
+                If a queue is paused then the system will stop executing the tasks in the
+                queue until it is resumed. Tasks can still be added when the queue is paused.
+            flag:
+                location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+        - name: purge
+          description: Purge a queue by deleting all of its tasks.
+          documentation:
+            command: |
+                This command purges a queue by deleting all of its tasks. Purge operations can
+                take up to one minute to take effect. Tasks might be dispatched before the
+                purge takes effect. A purge is irreversible. All tasks created before this
+                command is run are permanently deleted.
+            flag:
+                location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+        - name: remove-iam-policy-binding
+          description: Remove IAM policy binding of tasks queue.
+          documentation:
+            command: |
+                Remove an IAM policy binding of a tasks queue's access policy.
+            flag:
+                location: |-
+                    The location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `queue` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                member: |-
+                    The principal to remove the binding for. Should be of the form `user|group|serviceAccount:email` or
+                    `domain:domain`.
+                    +
+                    Examples: `user:test-user@gmail.com`, `group:admins@example.com`,
+                    `serviceAccount:test123@example.domain.com`, or
+                    `domain:example.domain.com`.
+                    +
+                    Deleted principals have an additional `deleted:` prefix and a `?uid=UID` suffix,
+                    where ``UID'' is a unique identifier for the principal. Example:
+                    `deleted:user:test-user@gmail.com?uid=123456789012345678901`.
+                    +
+                    Some resources also accept the following special values:
+                    * `allUsers` - Special identifier that represents anyone who is on the internet,
+                       with or without a Google account.
+                    * `allAuthenticatedUsers` - Special identifier that represents anyone who is
+                       authenticated with a Google account or a service account.
+                role: The role to remove the principal from.
+        - name: resume
+          description: Request to resume a paused or disabled queue.
+          documentation:
+            command: |
+                Request to resume a paused or disabled queue.
+            flag:
+                location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+        - name: set-iam-policy
+          description: Set the IAM policy for a queue.
+          documentation:
+            command: |
+                This command replaces the existing IAM policy for a queue, given a queue
+                and a file encoded in JSON or YAML that contains the IAM policy. If the
+                given policy file specifies an "etag" value, then the replacement will
+                succeed only if the policy already in place matches that etag. (An etag
+                obtained via `get-iam-policy` will prevent the replacement if the policy
+                for the queue has been subsequently updated.) A policy file that does not
+                contain an etag value will replace any existing policy for the queue.
+            flag:
+                location: |-
+                    The location name.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `queue` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+        - name: update
+          description: Update a Cloud Tasks queue.
+          documentation:
+            command: |
+                The flags available to this command represent the fields of a queue that are
+                mutable.
+            flag:
+                clear-http-header-override: Clear the field corresponding to `--http-header-override`.
+                clear-http-method-override: Clear the field corresponding to `--http-method-override`.
+                clear-http-oauth-service-account-email-override: Clear the field corresponding to `--http-oauth-service-account-email-override`.
+                clear-http-oauth-token-scope-override: Clear the field corresponding to `--http-oauth-token-scope-override`.
+                clear-http-oidc-service-account-email-override: Clear the field corresponding to `--http-oidc-service-account-email-override`.
+                clear-http-oidc-token-audience-override: Clear the field corresponding to `--http-oidc-token-audience-override`.
+                clear-http-uri-override: Clear the field corresponding to `--http-uri-override`.
+                clear-log-sampling-ratio: Clear the field corresponding to `--log-sampling-ratio`.
+                clear-max-attempts: Clear the field corresponding to `--max-attempts`.
+                clear-max-backoff: Clear the field corresponding to `--max-backoff`.
+                clear-max-concurrent-dispatches: Clear the field corresponding to `--max-concurrent-dispatches`.
+                clear-max-dispatches-per-second: Clear the field corresponding to `--max-dispatches-per-second`.
+                clear-max-doublings: Clear the field corresponding to `--max-doublings`.
+                clear-max-retry-duration: Clear the field corresponding to `--max-retry-duration`.
+                clear-min-backoff: Clear the field corresponding to `--min-backoff`.
+                clear-routing-override: Clear the field corresponding to `--routing-override`.
+                http-header-override: |-
+                    If provided, the specified HTTP headers override the existing
+                    headers for all tasks in the queue.
+                    If a task has a header with the same Key as a queue-level header
+                    override, then the value of the task header will be overriden with
+                    the value of the queue-level header. Otherwise, the queue-level
+                    header will be added to the task headers.
+                    Header values can contain commas. This flag can be repeated.
+                    Repeated header fields will have their values overridden.
+                http-method-override: |-
+                    If provided, the specified HTTP method type override is used for
+                    all tasks in the queue, no matter what is set at the task-level.
+                http-oauth-service-account-email-override: |-
+                    The service account email to be used for generating an OAuth2 access
+                    token to be included in the request sent to the target when
+                    executing the task. The service account must be within the same
+                    project as the queue. The caller must have
+                    'iam.serviceAccounts.actAs' permission for the service account.
+                http-oauth-token-scope-override: |-
+                    The scope to be used when generating an OAuth2 access token to be
+                    included in the request sent to the target when executing the task.
+                    If not specified, 'https://www.googleapis.com/auth/cloud-platform'
+                    will be used.
+                http-oidc-service-account-email-override: |-
+                    The service account email to be used for generating an OpenID
+                    Connect token to be included in the request sent to the target when
+                    executing the task. The service account must be within the same
+                    project as the queue. The caller must have
+                    'iam.serviceAccounts.actAs' permission for the service account.
+                http-oidc-token-audience-override: |-
+                    The audience to be used when generating an OpenID Connect token to
+                    be included in the request sent to the target when executing the
+                    task. If not specified, the URI specified in the target will be
+                    used.
+                http-uri-override: |-
+                    If provided, the specified HTTP target URI override is used for all
+                    tasks in the queue depending on what is set as the mode.
+                    Allowed values for mode are: ALWAYS, IF_NOT_EXISTS. If not set, mode
+                    defaults to ALWAYS.
+                    +
+                    KEY must be at least one of: [scheme, host, port, path, query, mode]. Any missing keys will use the
+                    default.
+                location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+                log-sampling-ratio: |-
+                    Specifies the fraction of operations to write to Cloud Logging.
+                    This field may contain any value between 0.0 and 1.0, inclusive. 0.0 is
+                    the default and means that no operations are logged.
+                max-attempts: The maximum number of attempts per task in the queue.
+                max-backoff: |-
+                    The maximum amount of time to wait before retrying a task after it
+                    fails. Must be a string that ends in 's', such as "5s".
+                max-concurrent-dispatches: |-
+                    The maximum number of concurrent tasks that Cloud Tasks allows to
+                    be dispatched for this queue. After this threshold has been reached,
+                    Cloud Tasks stops dispatching tasks until the number of outstanding
+                    requests decreases.
+                max-dispatches-per-second: The maximum rate at which tasks are dispatched from this queue.
+                max-doublings: |-
+                    The time between retries will double maxDoublings times.
+                    +
+                    A tasks retry interval starts at minBackoff, then doubles maxDoublings
+                    times, then increases linearly, and finally retries retries at
+                    intervals of maxBackoff up to maxAttempts times.
+                    +
+                    For example, if minBackoff is 10s, maxBackoff is 300s, and
+                    maxDoublings is 3, then the a task will first be retried in 10s. The
+                    retry interval will double three times, and then increase linearly by
+                    2^3 * 10s. Finally, the task will retry at intervals of maxBackoff
+                    until the task has been attempted maxAttempts times. Thus, the
+                    requests will retry at 10s, 20s, 40s, 80s, 160s, 240s, 300s, 300s.
+                max-retry-duration: |-
+                    The time limit for retrying a failed task, measured from when the task
+                    was first run. Once the `--max-retry-duration` time has passed and the
+                    task has been attempted --max-attempts times, no further attempts will
+                    be made and the task will be deleted.
+                    +
+                    Must be a string that ends in 's', such as "5s".
+                min-backoff: |-
+                    The minimum amount of time to wait before retrying a task after it
+                    fails. Must be a string that ends in 's', such as "5s".
+                routing-override: |-
+                    If provided, the specified App Engine route is used for all tasks
+                    in the queue, no matter what is set is at the task-level.
+                    +
+                    KEY must be at least one of: [service, version, instance]. Any missing keys will use the
+                    default.
+      documentation:
+        command: Commands for managing Google Cloud Tasks queues.
+    - name: run
+      description: Force a task to run now.
+      documentation:
+        command: |
+            Force a task to run now.
+        flag:
+            location: The location where we want to manage the queue or task. If not specified, uses the location of the current project's App Engine app if there is an associated app.
+            queue: The queue the task belongs to.
+documentation:
+    command: Manage Cloud Tasks queues and tasks.

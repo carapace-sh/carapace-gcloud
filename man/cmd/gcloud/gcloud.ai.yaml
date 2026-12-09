@@ -1,0 +1,3245 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: ai
+description: Manage entities in Vertex AI.
+commands:
+    - name: custom-jobs
+      description: Manage Vertex AI custom jobs.
+      commands:
+        - name: cancel
+          description: Cancel a running custom job.
+          documentation:
+            command: |-
+                If the job is already finished,
+                the command will not perform any operation.
+
+                ## EXAMPLES
+
+                To cancel a job ``123'' under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai custom-jobs cancel 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the custom job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `custom_job` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: create
+          description: Create a new custom job.
+          documentation:
+            command: |-
+                This command will attempt to run the custom job immediately upon creation.
+
+                ## EXAMPLES
+
+                To create a job under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai custom-jobs create --region=us-central1 --project=example
+                  --worker-pool-spec=replica-count=1,machine-type='n1-highmem-2',container-image-uri='gcr.io/ucaip-test/ucaip-training-test'
+                  --display-name=test
+            flag:
+                args: Comma-separated arguments passed to containers or python tasks.
+                command: |-
+                    Command to be invoked when containers are started.
+                    It overrides the entrypoint instruction in Dockerfile when provided.
+                config: |-
+                    Path to the job configuration file. This file should be a YAML document
+                    containing a [`CustomJobSpec`](https://cloud.google.com/vertex-ai/docs/reference/rest/v1/CustomJobSpec).
+                    If an option is specified both in the configuration file **and** via command-line arguments, the command-line arguments
+                    override the configuration file. Note that keys with underscore are invalid.
+                    +
+                    Example(YAML):
+                    +
+                      workerPoolSpecs:
+                        machineSpec:
+                          machineType: n1-highmem-2
+                        replicaCount: 1
+                        containerSpec:
+                          imageUri: gcr.io/ucaip-test/ucaip-training-test
+                          args:
+                          - port=8500
+                          command:
+                          - start
+                display-name: Display name of the custom job to create.
+                enable-dashboard-access: |-
+                    Whether you want Vertex AI to enable dashboard built on the training containers. If set to ``true'', you can access
+                    the dashboard at the URIs given by CustomJob.web_access_uris or
+                    Trial.web_access_uris (within HyperparameterTuningJob.trials).
+                enable-web-access: |-
+                    Whether you want Vertex AI to enable [interactive shell access](https://cloud.google.com/vertex-ai/docs/training/monitor-debug-interactive-shell)
+                    to training containers. If set to ``true'', you can access
+                    interactive shells at the URIs given by CustomJob.web_access_uris or
+                    Trial.web_access_uris (within HyperparameterTuningJob.trials).
+                kms-key: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                kms-keyring: |-
+                    The KMS keyring of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-location: |-
+                    The Google Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    The Google Cloud project for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line;
+                    * set the property `core/project`.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                network: |-
+                    Full name of the Google Compute Engine network to which the Job
+                    is peered with. Private services access must already have been configured.
+                    If unspecified, the Job is not peered with any network.
+                persistent-resource-id: |-
+                    The name of the persistent resource from the same project and region on
+                    which to run this custom job.
+                    +
+                    If this is specified, the job will be run on existing machines held by the
+                    PersistentResource instead of on-demand short-lived machines.
+                    The network and CMEK configs on the job should be consistent with those on
+                    the PersistentResource, otherwise, the job will be rejected.
+                python-package-uris: The common Python package URIs to be used for training with a pre-built container image. e.g. `--python-package-uri=path1,path2` If you are using multiple worker pools and want to specify a different Python packag fo reach pool, use `--config` instead.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                service-account: |-
+                    The email address of a service account to use when running the
+                    training appplication. You must have the `iam.serviceAccounts.actAs`
+                    permission for the specified service account.
+                worker-pool-spec: |-
+                    Define the worker pool configuration used by the custom job. You can
+                    specify multiple worker pool specs in order to create a custom job with
+                    multiple worker pools.
+                    +
+                    The spec can contain the following fields:
+                    +
+                    *machine-type*::: (Required): The type of the machine.
+                      see https://cloud.google.com/vertex-ai/docs/training/configure-compute#machine-types
+                      for supported types. This is corresponding to the `machineSpec.machineType`
+                      field in `WorkerPoolSpec` API message.
+                    *replica-count*::: The number of worker replicas to use for this worker
+                      pool, by default the value is 1. This is corresponding to the `replicaCount`
+                      field in `WorkerPoolSpec` API message.
+                    *accelerator-type*::: The type of GPUs.
+                      see https://cloud.google.com/vertex-ai/docs/training/configure-compute#specifying_gpus
+                      for more requirements. This is corresponding to the `machineSpec.acceleratorType`
+                      field in `WorkerPoolSpec` API message.
+                    *accelerator-count*::: The number of GPUs for each VM in the worker pool to
+                      use, by default the value if 1. This is corresponding to the
+                      `machineSpec.acceleratorCount` field in `WorkerPoolSpec` API message.
+                    *container-image-uri*::: The URI of a container image to be directly run on
+                      each worker replica. This is corresponding to the
+                      `containerSpec.imageUri` field in `WorkerPoolSpec` API message.
+                    *executor-image-uri*::: The URI of a container image that will run the
+                      provided package.
+                    *output-image-uri*::: The URI of a custom container image to be built for
+                    autopackaged custom jobs.
+                    *python-module*::: The Python module name to run within the provided
+                      package.
+                    *local-package-path*::: The local path of a folder that contains training
+                      code.
+                    *script*::: The relative path under the `local-package-path` to a file to
+                      execute. It can be a Python file or an arbitrary bash script.
+                    *requirements*::: Python dependencies to be installed from PyPI, separated
+                      by ";". This is supposed to be used when some public packages are
+                      required by your training application but not in the base images.
+                      It has the same effect as editing a "requirements.txt" file under
+                      `local-package-path`.
+                    *extra-packages*::: Relative paths of local Python archives to be installed,
+                      separated by ";". This is supposed to be used when some custom packages
+                      are required by your training application but not in the base images.
+                      Every path should be relative to the `local-package-path`.
+                    *extra-dirs*::: Relative paths of the folders under `local-package-path`
+                     to be copied into the container, separated by ";". If not specified, only
+                     the parent directory that contains the main executable (`script` or
+                     `python-module`) will be copied.
+                    +
+
+                    ::::
+                    Note that some of these fields are used for different job creation methods
+                    and are categorized as mutually exclusive groups listed below. Exactly one of
+                    these groups of fields must be specified:
+                    +
+
+                    `container-image-uri`::::
+                    Specify this field to use a custom container image for training. Together
+                    with the `--command` and `--args` flags, this field represents a
+                    [`WorkerPoolSpec.ContainerSpec`](https://cloud.google.com/vertex-ai/docs/reference/rest/v1/CustomJobSpec?#containerspec)
+                    message.
+                    In this case, the `--python-package-uris` flag is disallowed.
+                    +
+                    Example:
+                    --worker-pool-spec=replica-count=1,machine-type=n1-highmem-2,container-image-uri=gcr.io/ucaip-test/ucaip-training-test
+                    +
+                    `executor-image-uri, python-module`::::
+                    Specify these fields to train using a pre-built container and Python
+                    packages that are already in Cloud Storage. Together with the
+                    `--python-package-uris` and `--args` flags, these fields represent a
+                    [`WorkerPoolSpec.PythonPackageSpec`](https://cloud.google.com/vertex-ai/docs/reference/rest/v1/CustomJobSpec#pythonpackagespec)
+                    message .
+                    +
+                    Example:
+                    --worker-pool-spec=machine-type=e2-standard-4,executor-image-uri=us-docker.pkg.dev/vertex-ai/training/tf-cpu.2-4:latest,python-module=trainer.task
+                    +
+                    `output-image-uri`::::
+                    Specify this field to push the output custom container training image to a specific path in Container Registry or Artifact Registry for an autopackaged custom job.
+                    +
+                    Example:
+                    --worker-pool-spec=machine-type=e2-standard-4,executor-image-uri=us-docker.pkg.dev/vertex-ai/training/tf-cpu.2-4:latest,output-image-uri='eu.gcr.io/projectName/imageName',python-module=trainer.task
+                    +
+                    `local-package-path, executor-image-uri, output-image-uri, python-module|script`::::
+                    Specify these fields, optionally with `requirements`, `extra-packages`, or
+                    `extra-dirs`, to train using a pre-built container and Python code from a
+                    local path.
+                    In this case, the `--python-package-uris` flag is disallowed.
+                    +
+                    Example using `python-module`:
+                    --worker-pool-spec=machine-type=e2-standard-4,replica-count=1,executor-image-uri=us-docker.pkg.dev/vertex-ai/training/tf-cpu.2-4:latest,python-module=trainer.task,local-package-path=/usr/page/application
+                    +
+                    Example using `script`:
+                    --worker-pool-spec=machine-type=e2-standard-4,replica-count=1,executor-image-uri=us-docker.pkg.dev/vertex-ai/training/tf-cpu.2-4:latest,script=my_run.sh,local-package-path=/usr/jeff/application
+        - name: describe
+          description: Get detailed information about the custom job by given id.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To get a job ``123'' under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai custom-jobs describe 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the custom job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `custom_job` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: list
+          description: Lists the existing custom jobs.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To list the jobs of project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai custom-jobs list --project=example --region=us-central1
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: local-run
+          description: Run a custom training locally.
+          documentation:
+            command: |
+                Packages your training code into a Docker image and executes it locally.
+
+                You should execute this command in the top folder which includes all
+                the code and resources you want to pack and run, or specify the
+                'work-dir' flag to point to it. Any other path you specified via flags
+                should be a relative path to the work-dir and under it; otherwise it
+                will be unaccessible.
+
+                Supposing your directories are like the following structures:
+
+                  /root
+                    - my_project
+                        - my_training
+                            - task.py
+                            - util.py
+                            - setup.py
+                        - other_modules
+                            - some_module.py
+                        - dataset
+                            - small.dat
+                            - large.dat
+                        - config
+                        - dep
+                            - foo.tar.gz
+                        - bar.whl
+                        - requirements.txt
+                    - another_project
+                        - something
+
+                If you set 'my_project' as the package, then you should
+                execute the task.py by specifying "--script=my_training/task.py" or
+                "--python-module=my_training.task", the 'requirements.txt' will be
+                processed. And you will also be able to install extra packages by,
+                e.g. specifying "--extra-packages=dep/foo.tar.gz,bar.whl" or include
+                extra directories, e.g. specifying "--extra-dirs=dataset,config".
+
+                If you set 'my_training' as the package, then you should
+                execute the task.py by specifying "--script=task.py" or
+                "--python-module=task", the 'setup.py' will be processed. However, you
+                won't be able to access any other files or directories that are not in
+                'my_training' folder.
+
+                See more details in the HELP info of the corresponding flags.
+            flag:
+                executor-image-uri: |-
+                    URI or ID of the container image in either the Container Registry or local
+                    that will run the application.
+                    See https://cloud.google.com/vertex-ai/docs/training/pre-built-containers
+                    for available pre-built container images provided by Vertex AI for training.
+                extra-dirs: |-
+                    Extra directories under the working directory to include, besides the one
+                    that contains the main executable.
+                    +
+                    By default, only the parent directory of the main script or python module
+                    is copied to the container.
+                    For example, if the module is "training.task" or the script is
+                    "training/task.py", the whole "training" directory, including its
+                    sub-directories, will always be copied to the container. You may specify
+                    this flag to also copy other directories if necessary.
+                    +
+                    Note: if no parent is specified in 'python_module' or 'scirpt', the whole
+                    working directory is copied, then you don't need to specify this flag.
+                extra-packages: |-
+                    Local paths to Python archives used as training dependencies in the image
+                    container.
+                    These can be absolute or relative paths. However, they have to be under
+                    the work_dir; Otherwise, this tool will not be able to access it.
+                    +
+                    Example:
+                    'dep1.tar.gz, ./downloads/dep2.whl'
+                gpu: Enable to use GPU.
+                local-package-path: |-
+                    local path of the directory where the python-module or script exists.
+                    If not specified, it use the directory where you run the this command.
+                    +
+                    Only the contents of this directory will be accessible to the built
+                    container image.
+                output-image-uri: |-
+                    Uri of the custom container image to be built with the your application
+                    packed in.
+                python-module: |-
+                    Name of the python module to execute, in 'trainer.train' or 'train'
+                    format. Its path should be relative to the `work_dir`.
+                requirements: |-
+                    Python dependencies from PyPI to be used when running the application.
+                    If this is not specified, and there is no "setup.py" or "requirements.txt"
+                    in the working directory, your application will only have access to what
+                    exists in the base image with on other dependencies.
+                    +
+                    Example:
+                    'tensorflow-cpu, pandas==1.2.0, matplotlib>=3.0.2'
+                script: |-
+                    The relative path of the file to execute. Accepets a Python file or an
+                    arbitrary bash script. This path should be relative to the `work_dir`.
+                service-account-key-file: |-
+                    The JSON file of a Google Cloud service account private key.
+                    When specified, the corresponding service account will be used to
+                    authenticate the local container to access Google Cloud services.
+                    Note that the key file won't be copied to the container, it will be
+                    mounted during running time.
+        - name: stream-logs
+          description: Show stream logs from a running custom job.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To stream logs of custom job ``123'' under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai custom-jobs stream-logs 123 --project=example --region=us-central1
+            flag:
+                allow-multiline-logs: Output multiline log messages as single records.
+                polling-interval: Number of seconds to wait between efforts to fetch the latest log messages.
+                region: |-
+                    Cloud region for the custom job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `custom_job` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                task-name: If set, display only the logs for this particular task.
+      documentation:
+        command: Manage Vertex AI custom jobs.
+    - name: endpoints
+      description: Manage Vertex AI endpoints.
+      commands:
+        - name: create
+          description: Create a new Vertex AI endpoint.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To create an endpoint under project ``example'' in region ``us-central1'',
+                run:
+
+                  $ gcloud ai endpoints create --project=example --region=us-central1
+                  --display-name=my_endpoint
+            flag:
+                description: Description of the endpoint.
+                display-name: Display name of the endpoint.
+                encryption-kms-key-name: |-
+                    The Cloud KMS resource identifier of the customer managed encryption key
+                    used to protect a resource. Has the form:
+                    projects/my-project/locations/my-region/keyRings/my-kr/cryptoKeys/my-key.
+                    +
+                    The key needs to be in the same region as where the compute resource is
+                    created.
+                endpoint-id: User-specified ID of the endpoint.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                network: The full name of the Google Compute Engine network to which the endpoint should be peered.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                request-response-logging-rate: Prediction request & response sampling rate for logging to BigQuery table.
+                request-response-logging-table: |-
+                    BigQuery table uri for prediction request & response logging.
+                    +
+                    You can provide table uri that does not exist, it will be created for you.
+                    +
+                    Value should be provided in format: bq://``PROJECT_ID''/``DATASET''/``TABLE''
+        - name: delete
+          description: Delete an existing Vertex AI endpoint.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To delete an endpoint ``123'' under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai endpoints delete 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: deploy-model
+          description: Deploy a model to an existing Vertex AI endpoint.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To deploy a model ``456'' to an endpoint ``123'' under project ``example'' in
+                region ``us-central1'', run:
+
+                  $ gcloud ai endpoints deploy-model 123 --project=example --region=us-central1 --model=456
+                  --display-name=my_deployed_model
+            flag:
+                accelerator: |-
+                    Manage the accelerator config for GPU serving. When deploying a model with
+                    Compute Engine Machine Types, a GPU accelerator may also
+                    be selected.
+                    +
+                    *type*::: The type of the accelerator. Choices are 'nvidia-a100-80gb', 'nvidia-b200', 'nvidia-gb200', 'nvidia-h100-80gb', 'nvidia-h100-mega-80gb', 'nvidia-h200-141gb', 'nvidia-l4', 'nvidia-rtx-pro-6000', 'nvidia-tesla-a100', 'nvidia-tesla-k80', 'nvidia-tesla-p100', 'nvidia-tesla-p4', 'nvidia-tesla-t4', 'nvidia-tesla-v100'.
+                    +
+                    *count*::: The number of accelerators to attach to each machine running the job.
+                     This is usually 1. If not specified, the default value is 1.
+                    +
+                    For example:
+                    `--accelerator=type=nvidia-tesla-k80,count=1`
+                autoscaling-metric-specs: |-
+                    Metric specifications that control autoscaling behavior. At most one entry is
+                    allowed per metric.
+                    +
+                    *METRIC-NAME*::: Resource metric name. Choices are 'cpu-usage', 'dcgm-fi-dev-gpu-util', 'gpu-duty-cycle', 'request-counts-per-minute', 'vllm-gpu-cache-usage-perc', 'vllm-num-requests-waiting'.
+                    +
+                    *TARGET*::: Target value for the given metric. For `cpu-usage`, `gpu-duty-cycle`,
+                    `dcgm-fi-dev-gpu-util`, and `vllm-gpu-cache-usage-perc`, the target is the target
+                    resource utilization in percentage (1% - 100%). For `request-counts-per-minute`,
+                    the target is the number of requests per minute per replica. For
+                    `vllm-num-requests-waiting`, the target is the number of pending requests allowed
+                    on the replica.
+                    +
+                    For example, to set target CPU usage to 70% and target requests to 600 per
+                    minute per replica:
+                    `--autoscaling-metric-specs=cpu-usage=70,request-counts-per-minute=600`
+                deployed-model-id: User-specified ID of the deployed-model.
+                disable-container-logging: |-
+                    For custom-trained Models and AutoML Tabular Models, the container of the
+                    deployed model instances will send `stderr` and `stdout` streams to
+                    Cloud Logging by default. Please note that the logs incur cost,
+                    which are subject to [Cloud Logging
+                    pricing](https://cloud.google.com/stackdriver/pricing).
+                    +
+                    User can disable container logging by setting this flag to true.
+                display-name: Display name of the deployed model.
+                enable-access-logging: |-
+                    If true, online prediction access logs are sent to Cloud Logging.
+                    +
+                    These logs are standard server access logs, containing information like
+                    timestamp and latency for each prediction request.
+                gpu-partition-size: |-
+                    The partition size of the GPU accelerator. This can be used to partition a
+                    single GPU into multiple smaller GPU instances.
+                    See https://cloud.google.com/kubernetes-engine/docs/how-to/gpus-multi#multi-instance_gpu_partitions for more details.
+                machine-type: |-
+                    The machine resources to be used for each node of this deployment.
+                    For available machine types, see
+                    https://cloud.google.com/ai-platform-unified/docs/predictions/machine-types.
+                max-replica-count: |-
+                    Maximum number of machine replicas for the deployment resources the model will be
+                    deployed on.
+                min-replica-count: |-
+                    Minimum number of machine replicas for the deployment resources the model will be
+                    deployed on. For normal deployments, the value must be equal to or larger than 1.
+                    If the value is 0, the deployment will be enrolled in the scale-to-zero feature.
+                    If not specified and the uploaded models use dedicated resources, the default
+                    value is 1.
+                    +
+                    NOTE: DeploymentResourcePools (model-cohosting) is currently not supported for
+                    scale-to-zero deployments.
+                model: ID of the uploaded model.
+                region: |-
+                    Cloud region for the endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                required-replica-count: |-
+                    Required number of machine replicas for the deployment resources the model will
+                    be considered successfully deployed. This value must be greater than or equal
+                    to 1 and less than or equal to min-replica-count.
+                reservation-affinity: |-
+                    A ReservationAffinity can be used to configure a Vertex AI resource (e.g., a
+                    DeployedModel) to draw its Compute Engine resources from a Shared Reservation,
+                    or exclusively from on-demand capacity.
+                service-account: |-
+                    Service account that the deployed model's container runs as. Specify the
+                    email address of the service account. If this service account is not
+                    specified, the container runs as a service account that doesn't have access
+                    to the resource project.
+                spot: If true, schedule the deployment workload on Spot VMs.
+                traffic-split: List of pairs of deployed model id and value to set as traffic split.
+        - name: describe
+          description: Describe an existing Vertex AI endpoint.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To describe an endpoint ``123'' under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai endpoints describe 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: direct-predict
+          description: Run Vertex AI online direct prediction.
+          documentation:
+            command: |-
+                `gcloud ai endpoints direct-predict` sends a direct prediction request to Vertex AI endpoint for the
+                   given instances. The request limit is 10MB.
+
+                ## EXAMPLES
+
+                To direct predict against an endpoint ``123'' under project ``example'' in
+                region ``us-central1'', run:
+
+                  $ gcloud ai endpoints direct-predict 123 --project=example --region=us-central1
+                  --json-request=input.json
+            flag:
+                json-request: |-
+                    Path to a local file containing the body of a JSON request.
+                    +
+                    An example of a JSON request:
+                    +
+                        {
+                          "inputs": [
+                            {"dtype": "STRING", shape: [1], "string_val": ["hello world"]},
+                            {"dtype": "INT32", shape: [1], "int_val": [42]}
+                          ]
+                        }
+                    +
+                    This flag accepts "-" for stdin.
+                region: |-
+                    Cloud region for the endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: direct-raw-predict
+          description: Run Vertex AI online direct raw prediction.
+          documentation:
+            command: |-
+                `gcloud ai endpoints direct-raw-predict` sends a direct raw prediction request to Vertex AI endpoint for
+                   the given input. The request limit is 10MB.
+
+                ## EXAMPLES
+
+                To direct predict against an endpoint ``123'' under project ``example'' in
+                region ``us-central1'', run:
+
+                  $ gcloud ai endpoints direct-raw-predict 123 --project=example --region=us-central1
+                  --json-request=input.json
+            flag:
+                json-request: |-
+                    Path to a local file containing the body of a JSON request.
+                    +
+                    An example of a JSON request:
+                    +
+                        {
+                          "method_name": "my.method.Predict",
+                          "input": "my request bytes"
+                        }
+                    +
+                    This flag accepts "-" for stdin.
+                region: |-
+                    Cloud region for the endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: explain
+          description: Request an online explanation from an Vertex AI endpoint.
+          documentation:
+            command: |-
+                `gcloud ai endpoints explain` sends an explanation request to the Vertex AI endpoint for
+                the given instances. This command reads up to 100 instances, though the
+                service itself accepts instances up to the payload limit size
+                (currently, 1.5MB).
+
+                ## EXAMPLES
+
+                To send an explanation request to the endpoint for the json file,
+                input.json, run:
+
+                $ gcloud ai endpoints explain ENDPOINT_ID --region=us-central1 --json-request=input.json
+            flag:
+                deployed-model-id: Id of the deployed model.
+                json-request: |-
+                    Path to a local file containing the body of a JSON request.
+                    +
+                    An example of a JSON request:
+                    +
+                        {
+                          "instances": [
+                            {"x": [1, 2], "y": [3, 4]},
+                            {"x": [-1, -2], "y": [-3, -4]}
+                          ]
+                        }
+                    +
+                    This flag accepts "-" for stdin.
+                region: |-
+                    Cloud region for the endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: list
+          description: List existing Vertex AI endpoints.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To list the endpoints under project ``example'' in region ``us-central1'',
+                run:
+
+                  $ gcloud ai endpoints list --project=example --region=us-central1
+
+                To list the endpoints under project ``example'' in region ``us-central1''
+                that are created from Model Garden, run:
+
+                  $ gcloud ai endpoints list --project=example --region=us-central1
+                  --list-model-garden-endpoints-only
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                list-model-garden-endpoints-only: Whether to only list endpoints related to Model Garden.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: predict
+          description: Run Vertex AI online prediction.
+          documentation:
+            command: |-
+                `gcloud ai endpoints predict` sends a prediction request to Vertex AI endpoint for the
+                   given instances. This command will read up to 100 instances, though the
+                   service itself will accept instances up to the payload limit size
+                   (currently, 1.5MB).
+
+                ## EXAMPLES
+
+                To predict against an endpoint ``123'' under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai endpoints predict 123 --project=example --region=us-central1
+                  --json-request=input.json
+            flag:
+                json-request: |-
+                    Path to a local file containing the body of a JSON request.
+                    +
+                    An example of a JSON request:
+                    +
+                        {
+                          "instances": [
+                            {"x": [1, 2], "y": [3, 4]},
+                            {"x": [-1, -2], "y": [-3, -4]}
+                          ]
+                        }
+                    +
+                    This flag accepts "-" for stdin.
+                region: |-
+                    Cloud region for the endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: raw-predict
+          description: Run Vertex AI online raw prediction.
+          documentation:
+            command: |-
+                `gcloud ai endpoints raw-predict` sends a raw prediction request to a Vertex AI endpoint. The
+                request can be given on the command line or read from a file or stdin.
+
+                ## EXAMPLES
+
+                To predict against an endpoint ``123'' under project ``example'' in region
+                ``us-central1'', reading the request from the command line, run:
+
+                  $ gcloud ai endpoints raw-predict 123 --project=example --region=us-central1 --request='{
+                      "instances": [
+                        { "values": [1, 2, 3, 4], "key": 1 },
+                        { "values": [5, 6, 7, 8], "key": 2 }
+                      ]
+                    }'
+
+                If the request body was in the file ``input.json'', run:
+
+                  $ gcloud ai endpoints raw-predict 123 --project=example --region=us-central1 --request=@input.json
+
+                To send the image file ``image.jpeg'' and set the *content type*, run:
+
+                  $ gcloud ai endpoints raw-predict 123 --project=example --region=us-central1
+                  --http-headers=Content-Type=image/jpeg --request=@image.jpeg
+            flag:
+                http-headers: |-
+                    List of header and value pairs to send as part of the request. For
+                    example, to set the *Content-Type* and *X-Header*:
+                    +
+                      --http-headers=Content-Type="application/json",X-Header=Value
+                region: |-
+                    Cloud region for the endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                request: |-
+                    The request to send to the endpoint.
+                    +
+                    If the request starts with the letter '*@*', the rest should be a file
+                    name to read the request from, or '*@-*' to read from *stdin*. If the
+                    request body actually starts with '*@*', it must be placed in a file.
+                    +
+                    If required, the *Content-Type* header should also be set appropriately,
+                    particularly for binary data.
+        - name: stream-direct-predict
+          description: Run Vertex AI online stream direct prediction.
+          documentation:
+            command: |-
+                `gcloud ai endpoints stream-direct-predict` sends a stream direct prediction request to Vertex AI endpoint
+                   for the given inputs. The request limit is 10MB.
+
+                ## EXAMPLES
+
+                To stream direct predict against an endpoint ``123'' under project ``example''
+                in region ``us-central1'', run:
+
+                  $ gcloud ai endpoints stream-direct-predict 123 --project=example --region=us-central1
+                  --json-request=input.json
+            flag:
+                json-request: |-
+                    Path to a local file containing the body of a JSON request.
+                    +
+                    An example of a JSON request:
+                    +
+                        {
+                          "inputs": [
+                            {"dtype": "STRING", shape: [1], "string_val": ["hello world"]},
+                            {"dtype": "INT32", shape: [1], "int_val": [42]}
+                          ]
+                        }
+                    +
+                    This flag accepts "-" for stdin.
+                region: |-
+                    Cloud region for the endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: stream-direct-raw-predict
+          description: Run Vertex AI online stream direct raw prediction.
+          documentation:
+            command: |-
+                `gcloud ai endpoints stream-direct-raw-predict` sends a stream direct raw prediction request to Vertex AI
+                   endpoint for the given input. The request limit is 10MB.
+
+                ## EXAMPLES
+
+                To stream direct predict against an endpoint ``123'' under project ``example''
+                in region ``us-central1'', run:
+
+                  $ gcloud ai endpoints stream-direct-raw-predict 123 --project=example --region=us-central1
+                  --json-request=input.json
+            flag:
+                json-request: |-
+                    Path to a local file containing the body of a JSON request.
+                    +
+                    An example of a JSON request:
+                    +
+                        {
+                          "method_name": "my.method.Predict",
+                          "input": "my request bytes"
+                        }
+                    +
+                    This flag accepts "-" for stdin.
+                region: |-
+                    Cloud region for the endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: stream-raw-predict
+          description: Run Vertex AI online stream raw prediction.
+          documentation:
+            command: |-
+                `gcloud ai endpoints stream-raw-predict` sends a stream raw prediction request to a Vertex AI endpoint. The
+                request can be given on the command line or read from a file or stdin.
+
+                ## EXAMPLES
+
+                To predict against an endpoint ``123'' under project ``example'' in region
+                ``us-central1'', reading the request from the command line, run:
+
+                  $ gcloud ai endpoints stream-raw-predict 123 --project=example --region=us-central1 --request='{
+                      "instances": [
+                        { "values": [1, 2, 3, 4], "key": 1 },
+                        { "values": [5, 6, 7, 8], "key": 2 }
+                      ]
+                    }'
+
+                If the request body was in the file ``input.json'', run:
+
+                  $ gcloud ai endpoints stream-raw-predict 123 --project=example --region=us-central1 --request=@input.json
+
+                To send the image file ``image.jpeg'' and set the *content type*, run:
+
+                  $ gcloud ai endpoints stream-raw-predict 123 --project=example --region=us-central1
+                  --http-headers=Content-Type=image/jpeg --request=@image.jpeg
+            flag:
+                http-headers: |-
+                    List of header and value pairs to send as part of the request. For
+                    example, to set the *Content-Type* and *X-Header*:
+                    +
+                      --http-headers=Content-Type="application/json",X-Header=Value
+                region: |-
+                    Cloud region for the endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                request: |-
+                    The request to send to the endpoint.
+                    +
+                    If the request starts with the letter '*@*', the rest should be a file
+                    name to read the request from, or '*@-*' to read from *stdin*. If the
+                    request body actually starts with '*@*', it must be placed in a file.
+                    +
+                    If required, the *Content-Type* header should also be set appropriately,
+                    particularly for binary data.
+        - name: undeploy-model
+          description: Undeploy a model from an existing Vertex AI endpoint.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To undeploy a model ``456'' from an endpoint ``123'' under project ``example''
+                in region ``us-central1'', run:
+
+                  $ gcloud ai endpoints undeploy-model 123 --project=example --region=us-central1
+                  --deployed-model-id=456
+            flag:
+                deployed-model-id: Id of the deployed model.
+                region: |-
+                    Cloud region for the endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                traffic-split: List of pairs of deployed model id and value to set as traffic split.
+        - name: update
+          description: Update an existing Vertex AI endpoint.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To update an endpoint ``123'' under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai endpoints update 123 --project=example --region=us-central1
+                  --display-name=new_name
+            flag:
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                clear-traffic-split: Clears the traffic split map. If the map is empty, the endpoint is to not accept any traffic at the moment.
+                description: Description of the endpoint.
+                disable-request-response-logging: Disable prediction request & response logging.
+                display-name: Display name of the endpoint.
+                region: |-
+                    Cloud region for the endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                request-response-logging-rate: Prediction request & response sampling rate for logging to BigQuery table.
+                request-response-logging-table: |-
+                    BigQuery table uri for prediction request & response logging.
+                    +
+                    You can provide table uri that does not exist, it will be created for you.
+                    +
+                    Value should be provided in format: bq://``PROJECT_ID''/``DATASET''/``TABLE''
+                traffic-split: List of pairs of deployed model id and value to set as traffic split.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: |-
+            An endpoint contains one or more deployed models, all of which must have
+            the same interface but may come from different models.
+            An endpoint is to obtain online prediction and explanation from one of
+            its deployed models.
+
+            When you communicate with Vertex AI services, you identify a specific
+            endpoint that is deployed in the cloud using a combination of the current
+            project, the region, and the endpoint.
+    - name: hp-tuning-jobs
+      description: Manage Vertex AI hyperparameter tuning jobs.
+      commands:
+        - name: cancel
+          description: Cancel a running hyperparameter tuning job.
+          documentation:
+            command: |-
+                If the job is already finished, the command will not perform any operation.
+
+                ## EXAMPLES
+
+                To cancel a job ``123'' under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai hp-tuning-jobs cancel 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the hyperparameter tuning job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `hptuning_job` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: create
+          description: Create a hyperparameter tuning job.
+          documentation:
+            command: Create a hyperparameter tuning job.
+            flag:
+                algorithm: 'Search algorithm specified for the given study. _ALGORITHM_ must be one of: *algorithm-unspecified*, *grid-search*, *random-search*.'
+                config: |-
+                    Path to the job configuration file. This file should be a YAML document containing a HyperparameterTuningSpec.
+                    If an option is specified both in the configuration file **and** via command line arguments, the command line arguments
+                    override the configuration file.
+                    +
+                    Example(YAML):
+                    +
+                      displayName: TestHpTuningJob
+                      maxTrialCount: 1
+                      parallelTrialCount: 1
+                      studySpec:
+                        metrics:
+                        - metricId: x
+                          goal: MINIMIZE
+                        parameters:
+                        - parameterId: z
+                          integerValueSpec:
+                            minValue: 1
+                            maxValue: 100
+                        algorithm: RANDOM_SEARCH
+                      trialJobSpec:
+                        workerPoolSpecs:
+                        - machineSpec:
+                            machineType: n1-standard-4
+                          replicaCount: 1
+                          containerSpec:
+                            imageUri: gcr.io/ucaip-test/ucaip-training-test
+                display-name: Display name of the hyperparameter tuning job to create.
+                enable-dashboard-access: |-
+                    Whether you want Vertex AI to enable dashboard built on the training containers. If set to ``true'', you can access
+                    the dashboard at the URIs given by CustomJob.web_access_uris or
+                    Trial.web_access_uris (within HyperparameterTuningJob.trials).
+                enable-web-access: |-
+                    Whether you want Vertex AI to enable [interactive shell access](https://cloud.google.com/vertex-ai/docs/training/monitor-debug-interactive-shell)
+                    to training containers. If set to ``true'', you can access
+                    interactive shells at the URIs given by CustomJob.web_access_uris or
+                    Trial.web_access_uris (within HyperparameterTuningJob.trials).
+                kms-key: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                kms-keyring: |-
+                    The KMS keyring of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-location: |-
+                    The Google Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    The Google Cloud project for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line;
+                    * set the property `core/project`.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                max-trial-count: Desired total number of trials. The default value is 1.
+                network: |-
+                    Full name of the Google Compute Engine network to which the Job
+                    is peered with. Private services access must already have been configured.
+                    If unspecified, the Job is not peered with any network.
+                parallel-trial-count: Desired number of Trials to run in parallel. The default value is 1.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                service-account: |-
+                    The email address of a service account to use when running the
+                    training appplication. You must have the `iam.serviceAccounts.actAs`
+                    permission for the specified service account.
+        - name: describe
+          description: Get detail information about the hyperparameter tuning job by given id.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To get a job ``123'' under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai hp-tuning-jobs describe 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the hyperparameter tuning job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `hptuning_job` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: list
+          description: List existing hyperparameter tuning jobs.
+          documentation:
+            command: List existing hyperparameter tuning jobs.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: stream-logs
+          description: Stream logs from a running Vertex AI hyperparameter tuning job.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To stream logs of a hyperparameter tuning job, run:
+
+                $ gcloud ai hp-tuning-jobs stream-logs stream-logs HP_TUNING_JOB
+            flag:
+                allow-multiline-logs: Output multiline log messages as single records.
+                polling-interval: Number of seconds to wait between efforts to fetch the latest log messages.
+                region: |-
+                    Cloud region for the hyperparameter tuning job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `hptuning_job` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                task-name: If set, display only the logs for this particular task.
+      documentation:
+        command: Manage Vertex AI hyperparameter tuning jobs.
+    - name: index-endpoints
+      description: Manage Vertex AI index endpoints.
+      commands:
+        - name: create
+          description: Create a new Vertex AI index endpoint.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To create an index endpoint under project `example` with network
+                `projects/123/global/networks/test-network` in region
+                `us-central1`, run:
+
+                  $ gcloud ai index-endpoints create --display-name=index-endpoint --description=test
+                  --network=projects/123/global/networks/test-network
+                  --project=example --region=us-central1
+            flag:
+                description: Description of the index endpoint.
+                display-name: Display name of the index endpoint.
+                enable-private-service-connect: If true, expose the index endpoint via private service connect.
+                encryption-kms-key-name: |-
+                    The Cloud KMS resource identifier of the customer managed encryption key
+                    used to protect a resource. Has the form:
+                    projects/my-project/locations/my-region/keyRings/my-kr/cryptoKeys/my-key.
+                    +
+                    The key needs to be in the same region as where the compute resource is
+                    created.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                network: The Google Compute Engine network name to which the IndexEndpoint should be peered.
+                project-allowlist: |-
+                    List of projects from which the forwarding rule will target the service
+                    attachment.
+                public-endpoint-enabled: If true, the deployed index will be accessible through public endpoint.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: delete
+          description: Delete an existing Vertex AI index endpoint.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To delete an index endpoint `123` of project `example` in region
+                `us-central1`, run:
+
+                  $ gcloud ai index-endpoints delete 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the index_endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `index_endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: deploy-index
+          description: Deploy an index to a Vertex AI index endpoint.
+          documentation:
+            command: Deploy an index to a Vertex AI index endpoint.
+            flag:
+                allowed-issuers: |-
+                    List of allowed JWT issuers for a deployed index.
+                    +
+                    Each entry must be a valid Google service account, in the following format:
+                    `service-account-name@project-id.iam.gserviceaccount.com`
+                audiences: |-
+                    List of JWT audiences that are allowed to access a deployed index.
+                    +
+                    JWT containing any of these audiences
+                    (https://tools.ietf.org/html/draft-ietf-oauth-json-web-token-32#section -4.1.3)
+                    will be accepted.
+                deployed-index-id: Id of the deployed index.
+                deployment-group: |-
+                    Deployment group can be no longer than 64 characters (eg:`test`, `prod`).
+                    If not set, we will use the `default` deployment group.
+                    +
+                    Creating deployment_groups with `reserved_ip_ranges` is a recommended practice
+                    when the peered network has multiple peering ranges.This creates your
+                    deployments from predictable IP spaces for easier traffic administration.
+                deployment-tier: 'The deployment tier that the deployed index is deployed to. If not specified, a system-chosen default tier is used. _DEPLOYMENT_TIER_ must be (only one value is supported): *storage*.'
+                display-name: Display name of the deployed index.
+                enable-access-logging: |-
+                    If true, online prediction access logs are sent to Cloud Logging.
+                    +
+                    These logs are standard server access logs, containing information like
+                    timestamp and latency for each prediction request.
+                index: ID of the index.
+                machine-type: |-
+                    The machine resources to be used for each node of this deployment.
+                    For available machine types, see
+                    https://cloud.google.com/ai-platform-unified/docs/predictions/machine-types.
+                max-replica-count: Maximum number of machine replicas the deployed index will be always deployed on.
+                min-replica-count: |-
+                    Minimum number of machine replicas the deployed index will be always deployed
+                    on. If specified, the value must be equal to or larger than 1.
+                psc-automation-configs: |-
+                    A pair of `project-id` and `network` the PSC index will be deployed to. For
+                    example: `--psc-automation-configs=project-id=my-project,network=my-network`.
+                    For multiple networks, this flag can be repeated:
+                    `--psc-automation-configs=project-id=my-project,network=my-network --psc-automation-configs=project-id=my-project2,network=my-network2`
+                region: |-
+                    Cloud region for the index_endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `index_endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                reserved-ip-ranges: List of reserved IP ranges deployed index will be deployed to.
+        - name: describe
+          description: Gets detailed index endpoint information about the given index endpoint id.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                Describe an index endpoint `123` of project `example` in region `us-central1`,
+                run:
+
+                  $ gcloud ai index-endpoints describe 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the index_endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `index_endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: list
+          description: Lists the index endpoints of the given project and region.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                Lists the index endpoints of project `example` in region `us-central1`, run:
+
+                  $ gcloud ai index-endpoints list --project=example --region=us-central1
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: mutate-deployed-index
+          description: Mutate an existing deployed index from a Vertex AI index endpoint.
+          documentation:
+            command: Mutate an existing deployed index from a Vertex AI index endpoint.
+            flag:
+                allowed-issuers: |-
+                    List of allowed JWT issuers for a deployed index.
+                    +
+                    Each entry must be a valid Google service account, in the following format:
+                    `service-account-name@project-id.iam.gserviceaccount.com`
+                audiences: |-
+                    List of JWT audiences that are allowed to access a deployed index.
+                    +
+                    JWT containing any of these audiences
+                    (https://tools.ietf.org/html/draft-ietf-oauth-json-web-token-32#section -4.1.3)
+                    will be accepted.
+                deployed-index-id: Id of the deployed index.
+                deployment-group: |-
+                    Deployment group can be no longer than 64 characters (eg:`test`, `prod`).
+                    If not set, we will use the `default` deployment group.
+                    +
+                    Creating deployment_groups with `reserved_ip_ranges` is a recommended practice
+                    when the peered network has multiple peering ranges.This creates your
+                    deployments from predictable IP spaces for easier traffic administration.
+                enable-access-logging: |-
+                    If true, online prediction access logs are sent to Cloud Logging.
+                    +
+                    These logs are standard server access logs, containing information like
+                    timestamp and latency for each prediction request.
+                machine-type: |-
+                    The machine resources to be used for each node of this deployment.
+                    For available machine types, see
+                    https://cloud.google.com/ai-platform-unified/docs/predictions/machine-types.
+                max-replica-count: Maximum number of machine replicas the deployed index will be always deployed on.
+                min-replica-count: |-
+                    Minimum number of machine replicas the deployed index will be always deployed
+                    on. If specified, the value must be equal to or larger than 1.
+                region: |-
+                    Cloud region for the index_endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `index_endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                reserved-ip-ranges: List of reserved IP ranges deployed index will be deployed to.
+        - name: undeploy-index
+          description: Undeploy an index from a Vertex AI index endpoint.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To undeploy the deployed-index ``deployed-index-345'' from an index endpoint
+                ``456'' under project ``example'' in region ``us-central1'', run:
+
+                  $ gcloud ai index-endpoints undeploy-index 456 --project=example --region=us-central1
+                  --deployed-index-id=deployed-index-345
+            flag:
+                deployed-index-id: Id of the deployed index.
+                region: |-
+                    Cloud region for the index_endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `index_endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: update
+          description: Update an Vertex AI index endpoint.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To update display name of index endpoint `123` under project `example` in
+                region `us-central1`, run:
+
+                  $ gcloud ai index-endpoints update --display-name=new-name --project=example --region=us-central1
+            flag:
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                description: Description of the index endpoint.
+                display-name: Display name of the index endpoint.
+                region: |-
+                    Cloud region for the index_endpoint.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `index_endpoint` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: Manage Vertex AI index endpoints.
+    - name: indexes
+      description: Manage Vertex AI indexes.
+      commands:
+        - name: create
+          description: Create a new Vertex AI index.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To create an index under project `example` in region
+                `us-central1`, encrypted with KMS key `kms-key-name`, run:
+
+                  $ gcloud ai indexes create --display-name=index --description=test
+                  --metadata-file=path/to/your/metadata.json
+                  --project=example --region=us-central1
+                  --encryption-kms-key-name=kms-key-name
+            flag:
+                description: Description of the index.
+                display-name: Display name of the index.
+                encryption-kms-key-name: |-
+                    The Cloud KMS resource identifier of the customer managed encryption key
+                    used to protect a resource. Has the form:
+                    projects/my-project/locations/my-region/keyRings/my-kr/cryptoKeys/my-key.
+                    +
+                    The key needs to be in the same region as where the compute resource is
+                    created.
+                index-update-method: |-
+                    The update method to use with this index. Choose `stream-update` or
+                    `batch-update` (case insensitive). If not set, batch update will be used by default. _INDEX_UPDATE_METHOD_ must be one of:
+                    +
+                    *batch-update*::: can update index with `gcloud ai indexes update` usingdatapoints files on Cloud Storage.
+                    *stream-update*::: can update datapoints with `upsert-datapoints` and`delete-datapoints` and will be applied nearly real-time.
+                    :::
+                    +
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                metadata-file: Path to a local JSON file that contains the additional metadata information about the index.
+                metadata-schema-uri: Points to a YAML file stored on Google Cloud Storage describing additional information about index.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: delete
+          description: Delete an existing Vertex AI index.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To delete an index `123` of project `example` in region `us-central1`, run:
+
+                  $ gcloud ai indexes delete 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the index.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `index` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: describe
+          description: Gets detailed index information about the given index id.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                Describe an index `123` of project `example` in region `us-central1`, run:
+
+                  $ gcloud ai indexes describe 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the index.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `index` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: list
+          description: Lists the indexes of the given project and region.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                Lists the indexes of project `example` in region `us-central1`, run:
+
+                  $ gcloud ai indexes list --project=example --region=us-central1
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: remove-datapoints
+          description: Remove data points from the specified index.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To remove datapoints from an index '123', run:
+
+                  $ gcloud ai indexes remove-datapoints 123 --datapoint-ids=example1,example2
+                  --project=example --region=us-central1
+
+                Or put datapoint ids in a json file and run:
+
+                  $ gcloud ai indexes remove-datapoints 123 --datapoints-from-file=example.json
+                  --project=example --region=us-central1
+            flag:
+                datapoint-ids: List of index datapoint ids to be removed from the index.
+                datapoints-from-file: Path to a local JSON file that contains the data points that need to be added to the index.
+                region: |-
+                    Cloud region for the index.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `index` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: update
+          description: Update an Vertex AI index.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To update index `123` under project `example` in region `us-central1`, run:
+
+                  $ gcloud ai indexes update --display-name=new-name
+                  --metadata-file=path/to/your/metadata.json --project=example
+                  --region=us-central1
+            flag:
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                description: Description of the index.
+                display-name: Display name of the index.
+                metadata-file: Path to a local JSON file that contains the additional metadata information about the index.
+                region: |-
+                    Cloud region for the index.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `index` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+        - name: upsert-datapoints
+          description: Upsert data points into the specified index.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To upsert datapoints into an index '123', run:
+
+                  $ gcloud ai indexes upsert-datapoints 123 --datapoints-from-file=example.json
+                  --project=example --region=us-central1
+            flag:
+                datapoints-from-file: Path to a local JSON file that contains the data points that need to be added to the index.
+                region: |-
+                    Cloud region for the index.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `index` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                update-mask: |-
+                    Update mask is used to specify the fields to be
+                    overwritten in the datapoints by the update. The fields specified in the
+                    update_mask are relative to each IndexDatapoint inside datapoints, not
+                    the full request.
+                    +
+                    Updatable fields:
+                    * Use --update-mask=`all_restricts` to update both `restricts` and `numeric_restricts`.
+      documentation:
+        command: Manage Vertex AI indexes.
+    - name: model-garden
+      description: Interact with and manage resources in Vertex Model Garden.
+      commands:
+        - name: models
+          description: List and use Model Garden models.
+          commands:
+            - name: deploy
+              description: Deploy a model in Model Garden to a Vertex AI endpoint.
+              documentation:
+                command: |-
+                    ## EXAMPLES
+
+                    To deploy a Model Garden model `google/gemma2/gemma2-9b` under project
+                    `example` in region
+                    `us-central1`, run:
+
+                      $ gcloud ai model-garden models deploy
+                      --model=google/gemma2@gemma-2-9b
+                      --project=example
+                      --region=us-central1
+
+                    To deploy a Hugging Face model `meta-llama/Meta-Llama-3-8B` under project
+                    `example` in region `us-central1`, run:
+
+                      $ gcloud ai model-garden models deploy
+                      --model=meta-llama/Meta-Llama-3-8B
+                      --hugging-face-access-token={hf_token}
+                      --project=example
+                      --region=us-central1
+                flag:
+                    accelerator-count: The accelerator count to serve the model. Accelerator count should be non-negative.
+                    accelerator-type: The accelerator type to serve the model. It should be a supported accelerator type from the verified deployment configurations of the model. Use `gcloud ai model-garden models list-deployment-config` to check the supported accelerator types.
+                    accept-eula: When set, the user accepts the End User License Agreement (EULA) of the model.
+                    asynchronous: If set to true, the command will terminate immediately and not keep polling the operation status.
+                    container-args: |-
+                        Comma-separated arguments passed to the command run by the container
+                        image. If not specified and no `--command` is provided, the container
+                        image's default command is used.
+                    container-command: |-
+                        Entrypoint for the container image. If not specified, the container
+                        image's default entrypoint is run.
+                    container-deployment-timeout-seconds: Deployment timeout in seconds.
+                    container-env-vars: List of key-value pairs to set as environment variables.
+                    container-grpc-ports: |-
+                        Container ports to receive grpc requests at. Must be a number between 1 and
+                        65535, inclusive.
+                    container-health-probe-exec: |-
+                        Exec specifies the action to take. Used by health probe. An example of this
+                        argument would be ["cat", "/tmp/healthy"].
+                    container-health-probe-period-seconds: |-
+                        How often (in seconds) to perform the health probe. Default to 10 seconds.
+                        Minimum value is 1.
+                    container-health-probe-timeout-seconds: |-
+                        Number of seconds after which the health probe times out. Defaults to 1 second.
+                        Minimum value is 1.
+                    container-health-route: HTTP path to send health checks to inside the container.
+                    container-image-uri: |-
+                        URI of the Model serving container file in the Container Registry
+                        (e.g. gcr.io/myproject/server:latest).
+                    container-ports: |-
+                        Container ports to receive http requests at. Must be a number between 1 and
+                        65535, inclusive.
+                    container-predict-route: HTTP path to send prediction requests to inside the container.
+                    container-shared-memory-size-mb: |-
+                        The amount of the VM memory to reserve as the shared memory for the model in
+                        megabytes.
+                    container-startup-probe-exec: |-
+                        Exec specifies the action to take. Used by startup probe. An example of this
+                        argument would be ["cat", "/tmp/healthy"].
+                    container-startup-probe-period-seconds: |-
+                        How often (in seconds) to perform the startup probe. Default to 10 seconds.
+                        Minimum value is 1.
+                    container-startup-probe-timeout-seconds: |-
+                        Number of seconds after which the startup probe times out. Defaults to 1 second.
+                        Minimum value is 1.
+                    disable-dedicated-endpoint: If true, the dedicated endpoint will be disabled and the deployed model will be exposed through the shared DNS.
+                    enable-fast-tryout: If True, model will be deployed using faster deployment path. Useful for quick experiments. Not for production workloads. Only available for most popular models with certain machine types.
+                    endpoint-display-name: Display name of the endpoint with the deployed model.
+                    hugging-face-access-token: The access token from Hugging Face needed to read the model artifacts of gated models. It is only needed when the Hugging Face model to deploy is gated.
+                    machine-type: The machine type to deploy the model to. It should be a supported machine type from the deployment configurations of the model. Use `gcloud ai model-garden models list-deployment-config` to check the supported machine types.
+                    model: The model to be deployed. If it is a Model Garden model, it should be in the format of `{publisher_name}/{model_name}@{model_version_name}, e.g. `google/gemma2@gemma-2-2b`. If it is a Hugging Face model, it should be in the convention of Hugging Face models, e.g. `meta-llama/Meta-Llama-3-8B`. If it is a Custom Weights model, it should be in the format of `gs://{gcs_bucket_uri}`, e.g. `gs://-model-garden-public-us/llama3.1/Meta-Llama-3.1-8B-Instruct`.
+                    region: |-
+                        ID of the region or fully qualified identifier for the region.
+                        +
+                        To set the `region` attribute:
+                        * provide the argument `--region` on the command line;
+                        * set the property `ai/region`;
+                        * choose one from the prompted list of available regions.
+                    reservation-affinity: A ReservationAffinity can be used to configure a Vertex AI resource (e.g., a DeployedModel) to draw its Compute Engine resources from a Shared Reservation, or exclusively from on-demand capacity.
+                    spot: If true, schedule the deployment workload on Spot VM.
+                    system-labels: System labels for Model Garden deployments.
+                    use-dedicated-endpoint: If true, the endpoint will be exposed through a dedicated DNS. Your request to the dedicated DNS will be isolated from other users' traffic and will have better performance and reliability.
+            - name: list
+              description: List the publisher models in Model Garden.
+              documentation:
+                command: |-
+                    This command lists either all models in Model Garden or all Hugging
+                    Face models supported by Model Garden.
+
+                    ## EXAMPLES
+
+                    To list all models in Model Garden, run:
+
+                      $ gcloud ai model-garden models list
+
+                    To list Hugging Face models that can be deployed in Model Garden, run:
+
+                      $ gcloud ai model-garden models list --can-deploy-hugging-face-models
+
+                    To list models with `gemma` in their names, run:
+
+                      $ gcloud ai model-garden models list --model-filter=gemma
+
+                    Note: Since the number of Hugging Face models is large, the default limit is
+                    set to 500 with a page size of 100 when listing supported Hugging Face models.
+                    To override the limit or page size, specify the --limit or --page-size flags,
+                    respectively. To list all models in Model Garden, use `--limit=unlimited`.
+                flag:
+                    can-deploy-hugging-face-models: Whether to only list Hugging Face models that can be deployed.
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    full-resource-name: Whether to return the full resource name of the model.
+                    limit: |-
+                        Maximum number of resources to list. The default is *1000*.
+                        This flag interacts with other flags that are applied in this order:
+                        *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                    model-filter: Filter to apply to the model names or the display names of the list of models.
+                    page-size: |-
+                        Some services group resource list output into pages. This flag specifies
+                        the maximum number of resources per page. The default is determined by the
+                        service if it supports paging, otherwise it is *unlimited* (no paging).
+                        Paging may be applied before or after *--filter* and *--limit* depending
+                        on the service.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+            - name: list-deployment-config
+              description: List the machine specifications supported by and verified for a model in Model Garden.
+              documentation:
+                command: |-
+                    ## EXAMPLES
+
+                    To list the supported machine specifications for `google/gemma2@gemma-2-9b`,
+                    run:
+
+                      $ gcloud ai model-garden models list-deployment-config
+                      --model=google/gemma2@gemma-2-9b
+
+                    To list the supported machine specifications for a Hugging Face model
+                    `meta-llama/Meta-Llama-3-8B`, run:
+
+                      $ gcloud ai model-garden models list-deployment-config
+                      --model=meta-llama/Meta-Llama-3-8B
+                flag:
+                    filter: |-
+                        Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                        If the expression evaluates `True`, then that item is listed. For more
+                        details and examples of filter expressions, run $ gcloud topic filters. This
+                        flag interacts with other flags that are applied in this order: *--flatten*,
+                        *--sort-by*, *--filter*, *--limit*.
+                    hugging-face-access-token: The access token from Hugging Face needed to read the model artifacts of gated models in order to generate the deployment configs. It is only needed when the Hugging Face model to deploy is gated and not verified by Model Garden. You can use the `gcloud ai alpha/beta model-garden models list` command to find out which ones are verified by Model Garden.
+                    model: The model to be deployed. If it is a Model Garden model, it should be in the format of `{publisher_name}/{model_name}@{model_version_name}, e.g. `google/gemma2@gemma-2-2b`. If it is a Hugging Face model, it should be in the convention of Hugging Face models, e.g. `meta-llama/Meta-Llama-3-8B`.
+                    sort-by: |-
+                        Comma-separated list of resource field key names to sort by. The
+                        default order is ascending. Prefix a field with ``~'' for descending
+                        order on that field. This flag interacts with other flags that are applied
+                        in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+          documentation:
+            command: List and use Model Garden models.
+      documentation:
+        command: Interact with and manage resources in Vertex Model Garden.
+    - name: model-monitoring-jobs
+      description: Manage Vertex AI model monitoring jobs.
+      commands:
+        - name: create
+          description: Create a new Vertex AI model monitoring job.
+          documentation:
+            command: Create a new Vertex AI model monitoring job.
+            flag:
+                analysis-instance-schema: |-
+                    YAML schema file uri(Google Cloud Storage) describing the format of a
+                    single instance that you want Tensorflow Data Validation (TFDV) to analyze.
+                anomaly-cloud-logging: If true, anomaly will be sent to Cloud Logging. Use *--anomaly-cloud-logging* to enable and *--no-anomaly-cloud-logging* to disable.
+                bigquery-uri: |-
+                    BigQuery table of the unmanaged Dataset used to train this Model.
+                    For example: `bq://projectId.bqDatasetId.bqTableId`.
+                data-format: |-
+                    Data format of the dataset, must be provided if the input is from Google Cloud Storage.
+                    The possible formats are: tf-record, csv
+                dataset: Id of Vertex AI Dataset used to train this Model.
+                display-name: Display name of the model deployment monitoring job.
+                emails: Comma-separated email address list. e.g. --emails=a@gmail.com,b@gmail.com
+                endpoint: Id of the endpoint.
+                feature-attribution-thresholds: |-
+                    List of feature-attribution score threshold value pairs(Apply for all the
+                    deployed models under the endpoint, if you want to specify different thresholds
+                    for different deployed model, please use flag --monitoring-config-from-file or
+                    call API directly). If only feature name is set, the default threshold value
+                    would be 0.3.
+                    +
+                    For example: `feature-attribution-thresholds=feat1=0.1,feat2,feat3=0.2`
+                feature-thresholds: |-
+                    List of feature-threshold value pairs(Apply for all the deployed models under
+                    the endpoint, if you want to specify different thresholds for different deployed
+                    model, please use flag --monitoring-config-from-file or call API directly).
+                    If only feature name is set, the default threshold value would be 0.3.
+                    +
+                    For example: `--feature-thresholds=feat1=0.1,feat2,feat3=0.2`
+                gcs-uris: Comma-separated Google Cloud Storage uris of the unmanaged Datasets used to train this Model.
+                kms-key: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                kms-keyring: |-
+                    The KMS keyring of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-location: |-
+                    The Google Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    The Google Cloud project for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line;
+                    * set the property `core/project`.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                log-ttl: TTL of BigQuery tables in user projects which stores logs(Day-based unit).
+                monitoring-config-from-file: |-
+                    Path to the model monitoring objective config file. This file should be a YAML
+                    document containing a `ModelDeploymentMonitoringJob`(https://cloud.google.com/vertex-ai/docs/reference/rest/v1beta1/projects.locations.modelDeploymentMonitoringJobs#ModelDeploymentMonitoringJob),
+                    but only the ModelDeploymentMonitoringObjectiveConfig needs to be configured.
+                    +
+                    Note: Only one of --monitoring-config-from-file and other objective config set,
+                    like --feature-thresholds, --feature-attribution-thresholds needs to be set.
+                    +
+                    Example(YAML):
+                    +
+                      modelDeploymentMonitoringObjectiveConfigs:
+                      - deployedModelId: '5251549009234886656'
+                        objectiveConfig:
+                          trainingDataset:
+                            dataFormat: csv
+                            gcsSource:
+                              uris:
+                              - gs://fake-bucket/training_data.csv
+                            targetField: price
+                          trainingPredictionSkewDetectionConfig:
+                            skewThresholds:
+                              feat1:
+                                value: 0.9
+                              feat2:
+                                value: 0.8
+                      - deployedModelId: '2945706000021192704'
+                        objectiveConfig:
+                          predictionDriftDetectionConfig:
+                            driftThresholds:
+                              feat1:
+                                value: 0.3
+                              feat2:
+                                value: 0.4
+                monitoring-frequency: Monitoring frequency, unit is 1 hour.
+                notification-channels: Comma-separated notification channel list. e.g. --notification-channels=projects/fake-project/notificationChannels/123,projects/fake-project/notificationChannels/456
+                predict-instance-schema: |-
+                    YAML schema file uri(Google Cloud Storage) describing the format of a
+                    single instance, which are given to format this Endpoint's prediction.
+                    If not set, predict schema will be generated from collected predict requests.
+                prediction-sampling-rate: Prediction sampling rate.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                sample-predict-request: |-
+                    Path to a local file containing the body of a JSON object. Same format as
+                    [PredictRequest.instances][], this can be set as a replacement of predict-instance-schema.
+                    If not set, predict schema will be generated from collected predict requests.
+                    +
+                    An example of a JSON request:
+                    +
+                        {"x": [1, 2], "y": [3, 4]}
+                target-field: |-
+                    Target field name the model is to predict. Must be provided if you'd like to
+                    do training-prediction skew detection.
+                training-sampling-rate: Training Dataset sampling rate.
+        - name: delete
+          description: Delete an existing Vertex AI model deployment monitoring job.
+          documentation:
+            command: Delete an existing Vertex AI model deployment monitoring job.
+            flag:
+                region: |-
+                    Cloud region for the monitoring_job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `monitoring_job` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: describe
+          description: Get detailed model deployment monitoring job information about the given job id.
+          documentation:
+            command: Get detailed model deployment monitoring job information about the given job id.
+            flag:
+                region: |-
+                    Cloud region for the monitoring_job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `monitoring_job` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: list
+          description: List the model deployment monitoring jobs of the given project and region.
+          documentation:
+            command: List the model deployment monitoring jobs of the given project and region.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: pause
+          description: Pause a running Vertex AI model deployment monitoring job.
+          documentation:
+            command: Pause a running Vertex AI model deployment monitoring job.
+            flag:
+                region: |-
+                    Cloud region for the monitoring_job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `monitoring_job` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: resume
+          description: Resume a paused Vertex AI model deployment monitoring job.
+          documentation:
+            command: Resume a paused Vertex AI model deployment monitoring job.
+            flag:
+                region: |-
+                    Cloud region for the monitoring_job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `monitoring_job` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: update
+          description: Update an Vertex AI model deployment monitoring job.
+          documentation:
+            command: Update an Vertex AI model deployment monitoring job.
+            flag:
+                analysis-instance-schema: |-
+                    YAML schema file uri(Google Cloud Storage) describing the format of a
+                    single instance that you want Tensorflow Data Validation (TFDV) to analyze.
+                anomaly-cloud-logging: If true, anomaly will be sent to Cloud Logging. Use *--anomaly-cloud-logging* to enable and *--no-anomaly-cloud-logging* to disable.
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                display-name: Display name of the model deployment monitoring job.
+                emails: Comma-separated email address list. e.g. --emails=a@gmail.com,b@gmail.com
+                feature-attribution-thresholds: |-
+                    List of feature-attribution score threshold value pairs(Apply for all the
+                    deployed models under the endpoint, if you want to specify different thresholds
+                    for different deployed model, please use flag --monitoring-config-from-file or
+                    call API directly). If only feature name is set, the default threshold value
+                    would be 0.3.
+                    +
+                    For example: `feature-attribution-thresholds=feat1=0.1,feat2,feat3=0.2`
+                feature-thresholds: |-
+                    List of feature-threshold value pairs(Apply for all the deployed models under
+                    the endpoint, if you want to specify different thresholds for different deployed
+                    model, please use flag --monitoring-config-from-file or call API directly).
+                    If only feature name is set, the default threshold value would be 0.3.
+                    +
+                    For example: `--feature-thresholds=feat1=0.1,feat2,feat3=0.2`
+                log-ttl: TTL of BigQuery tables in user projects which stores logs(Day-based unit).
+                monitoring-config-from-file: |-
+                    Path to the model monitoring objective config file. This file should be a YAML
+                    document containing a `ModelDeploymentMonitoringJob`(https://cloud.google.com/vertex-ai/docs/reference/rest/v1beta1/projects.locations.modelDeploymentMonitoringJobs#ModelDeploymentMonitoringJob),
+                    but only the ModelDeploymentMonitoringObjectiveConfig needs to be configured.
+                    +
+                    Note: Only one of --monitoring-config-from-file and other objective config set,
+                    like --feature-thresholds, --feature-attribution-thresholds needs to be set.
+                    +
+                    Example(YAML):
+                    +
+                      modelDeploymentMonitoringObjectiveConfigs:
+                      - deployedModelId: '5251549009234886656'
+                        objectiveConfig:
+                          trainingDataset:
+                            dataFormat: csv
+                            gcsSource:
+                              uris:
+                              - gs://fake-bucket/training_data.csv
+                            targetField: price
+                          trainingPredictionSkewDetectionConfig:
+                            skewThresholds:
+                              feat1:
+                                value: 0.9
+                              feat2:
+                                value: 0.8
+                      - deployedModelId: '2945706000021192704'
+                        objectiveConfig:
+                          predictionDriftDetectionConfig:
+                            driftThresholds:
+                              feat1:
+                                value: 0.3
+                              feat2:
+                                value: 0.4
+                monitoring-frequency: Monitoring frequency, unit is 1 hour.
+                notification-channels: Comma-separated notification channel list. e.g. --notification-channels=projects/fake-project/notificationChannels/123,projects/fake-project/notificationChannels/456
+                prediction-sampling-rate: Prediction sampling rate.
+                region: |-
+                    Cloud region for the monitoring_job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `monitoring_job` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: Manage Vertex AI model monitoring jobs.
+    - name: models
+      description: Manage Vertex AI models.
+      commands:
+        - name: copy
+          description: Copy a model.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To copy a model `123` of project `example` from region `us-central1` to region
+                `europe-west4`, run:
+
+                  $ gcloud ai models copy --source-model=projects/example/locations/us-central1/models/123
+                    --region=projects/example/locations/europe-west4
+            flag:
+                destination-model-id: |-
+                    Copy source_model into a new Model with this ID. The ID will become the final component of the model resource name.
+                    This value may be up to 63 characters, and valid characters are `[a-z0-9_-]`. The first character cannot be a number or hyphen.
+                destination-parent-model: |-
+                    Specify this field to copy source_model into this existing Model as a new version.
+                    Format: `projects/{project}/locations/{location}/models/{model}`.
+                kms-key-name: |-
+                    The Cloud KMS resource identifier of the customer managed encryption key
+                    used to protect the resource.
+                    Has the form:
+                    `projects/my-project/locations/my-region/keyRings/my-kr/cryptoKeys/my-key`.
+                    The key needs to be in the same region as the destination region of the model to be copied.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                source-model: |-
+                    The resource name of the Model to copy. That Model must be in the same Project.
+                    Format: `projects/{project}/locations/{location}/models/{model}`.
+        - name: delete
+          description: Delete an existing Vertex AI model.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To delete a model `123` under project `example` in region
+                `us-central1`, run:
+
+                  $ gcloud ai models delete 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the model.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `model` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: delete-version
+          description: Delete an existing Vertex AI model version.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To delete a model `123` version `1234` under project `example` in region
+                `us-central1`, run:
+
+                  $ gcloud ai models delete-version 123@1234 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the model.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `model_version` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: describe
+          description: Get detailed model information about the given model id.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                Describe a model `123` of project `example` in region `us-central1`,
+                run:
+
+                  $ gcloud ai models describe 123 --project=example --region=us-central1
+
+                Describe a model `123` of version `2` of project `example` in region
+                `us-central1`, run:
+
+                  $ gcloud ai models describe 123@2 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the model.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `model` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: list
+          description: List the models of the given project and region.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                List the models of project ``example'' in region ``us-central1'', run:
+
+                  $ gcloud ai models list --project=example --region=us-central1
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: list-version
+          description: List the model versions of the given region and model.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                List the model version of a model `123` of project `example` in region
+                `us-central1`, run:
+
+                  $ gcloud ai models list-version 123 --project=example --region=us-central1
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    Cloud region for the model.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `model` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: upload
+          description: Upload a new model.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To upload a model under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai models upload --container-image-uri="gcr.io/example/my-image"
+                  --description=example-model --display-name=my-model
+                  --artifact-uri='gs://bucket/path' --project=example --region=us-central1
+            flag:
+                artifact-uri: |-
+                    Path to the directory containing the Model artifact and any of its
+                    supporting files.
+                container-args: |-
+                    Comma-separated arguments passed to the command run by the container
+                    image. If not specified and no `--command` is provided, the container
+                    image's default command is used.
+                container-command: |-
+                    Entrypoint for the container image. If not specified, the container
+                    image's default entrypoint is run.
+                container-deployment-timeout-seconds: Deployment timeout in seconds.
+                container-env-vars: List of key-value pairs to set as environment variables.
+                container-grpc-ports: |-
+                    Container ports to receive grpc requests at. Must be a number between 1 and
+                    65535, inclusive.
+                container-health-probe-exec: |-
+                    Exec specifies the action to take. Used by health probe. An example of this
+                    argument would be ["cat", "/tmp/healthy"].
+                container-health-probe-period-seconds: |-
+                    How often (in seconds) to perform the health probe. Default to 10 seconds.
+                    Minimum value is 1.
+                container-health-probe-timeout-seconds: |-
+                    Number of seconds after which the health probe times out. Defaults to 1 second.
+                    Minimum value is 1.
+                container-health-route: HTTP path to send health checks to inside the container.
+                container-image-uri: |-
+                    URI of the Model serving container file in the Container Registry
+                    (e.g. gcr.io/myproject/server:latest).
+                container-ports: |-
+                    Container ports to receive http requests at. Must be a number between 1 and
+                    65535, inclusive.
+                container-predict-route: HTTP path to send prediction requests to inside the container.
+                container-shared-memory-size-mb: |-
+                    The amount of the VM memory to reserve as the shared memory for the model in
+                    megabytes.
+                container-startup-probe-exec: |-
+                    Exec specifies the action to take. Used by startup probe. An example of this
+                    argument would be ["cat", "/tmp/healthy"].
+                container-startup-probe-period-seconds: |-
+                    How often (in seconds) to perform the startup probe. Default to 10 seconds.
+                    Minimum value is 1.
+                container-startup-probe-timeout-seconds: |-
+                    Number of seconds after which the startup probe times out. Defaults to 1 second.
+                    Minimum value is 1.
+                description: Description of the model.
+                display-name: Display name of the model.
+                explanation-metadata-file: Path to a local JSON file that contains the metadata describing the Model's input and output for explanation.
+                explanation-method: Method used for explanation. Accepted values are `integrated-gradients`, `xrai` and `sampled-shapley`.
+                explanation-path-count: Number of feature permutations to consider when approximating the Shapley values for explanation.
+                explanation-step-count: Number of steps to approximate the path integral for explanation.
+                labels: |-
+                    Labels with user-defined metadata to organize your Models.
+                    +
+                    Label keys and values can be no longer than 64 characters
+                    (Unicode codepoints), can only contain lowercase letters, numeric
+                    characters, underscores and dashes. International characters are allowed.
+                    +
+                    See https://goo.gl/xmQnxf for more information and examples of labels.
+                model-id: ID to use for the uploaded Model, which will become the final component of the model resource name.
+                parent-model: |-
+                    Resource name of the model into which to upload the version. Only specify this field when uploading a new version.
+                    +
+                    Value should be provided in format: projects/``PROJECT_ID''/locations/``REGION''/models/``PARENT_MODEL_ID''
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                smooth-grad-noise-sigma: Single float value used to add noise to all the features for explanation. Only applicable to explanation method `integrated-gradients` or `xrai`.
+                smooth-grad-noise-sigma-by-feature: Noise sigma by features for explanation. Noise sigma represents the standard deviation of the gaussian kernel that will be used to add noise to interpolated inputs prior to computing gradients. Only applicable to explanation method `integrated-gradients` or `xrai`.
+                smooth-grad-noisy-sample-count: Number of gradient samples used for approximation at explanation. Only applicable to explanation method `integrated-gradients` or `xrai`.
+                version-aliases: Aliases used to reference a model version instead of auto-generated version ID. The aliases mentioned in the flag will replace the aliases set in the model.
+                version-description: Description of the model version.
+      documentation:
+        command: Manage Vertex AI models.
+    - name: operations
+      description: Manage Vertex AI operations.
+      commands:
+        - name: describe
+          description: Gets detailed index information about the given operation id.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To describe an operation `123` of project `example` in region
+                `us-central1`, run:
+
+                  $ gcloud ai operations describe 123 --project=example --region=us-central1
+
+                To describe an operation `123` belongs to parent index resource `456` of
+                project `example` in region `us-central1`, run:
+
+                  $ gcloud ai operations describe 123 --index=456 --project=example --region=us-central1
+
+                To describe an operation `123` belongs to parent index endpoint resource `456`
+                of project `example` in region `us-central1`, run:
+
+                  $ gcloud ai operations describe 123 --index-endpoint=456 --project=example --region=us-central1
+            flag:
+                index: ID of the index. Applies to operations belongs to an index resource. Do not set otherwise.
+                index-endpoint: ID of the index endpoint. Applies to operations belongs to an index endpoint resource. Do not set otherwise.
+                region: |-
+                    Cloud region for the operation.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `operation` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+      documentation:
+        command: Manage Vertex AI operations.
+    - name: persistent-resources
+      description: Create and manage Vertex AI persistent resources.
+      commands:
+        - name: create
+          description: Create a new persistent resource.
+          documentation:
+            command: |-
+                This command will create a persistent resource on the users project to use
+                with Vertex AI custom training jobs. Persistent resources remain active until
+                they are deleted by the user.
+
+                ## EXAMPLES
+
+                To create a PersistentResource under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai persistent-resources create --region=us-central1 --project=example
+                  --resource-pool-spec=replica-count=1,machine-type='n1-standard-4'
+                  --display-name=example-resource
+            flag:
+                config: |-
+                    Path to the Persistent Resource configuration file. This file should be a
+                    YAML document containing a list of `ResourcePool`
+                    If an option is specified both in the configuration file **and** via
+                    command-line arguments, the command-line arguments override the
+                    configuration file. Note that keys with underscore are invalid.
+                    +
+                    Example(YAML):
+                    +
+                      resourcePoolSpecs:
+                        machineSpec:
+                          machineType: n1-standard-4
+                        replicaCount: 1
+                display-name: Display name of the Persistent Resource.
+                enable-custom-service-account: |-
+                    Whether or not to use a custom user-managed service account with this
+                    Persistent Resource.
+                kms-key: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                kms-keyring: |-
+                    The KMS keyring of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-location: |-
+                    The Google Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    The Google Cloud project for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line;
+                    * set the property `core/project`.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                network: |-
+                    Full name of the Google Compute Engine network to which the Job
+                    is peered with. Private services access must already have been configured.
+                    If unspecified, the Job is not peered with any network.
+                persistent-resource-id: User-specified ID of the Persistent Resource.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                resource-pool-spec: |-
+                    Defines a resource pool to be created in the Persistent Resource. You can
+                    include multiple resource pool specs in order to create a Persistent
+                    Resource with multiple resource pools.
+                    +
+                    The spec can contain the following fields:
+                    +
+                    *machine-type*::: (Required): The type of the machine.
+                      see https://cloud.google.com/vertex-ai/docs/training/configure-compute#machine-types
+                      for supported types. This field corresponds to the `machineSpec.machineType`
+                      field in `ResourcePool` API message.
+                    *replica-count*::: (Required if autoscaling not enabled) The number of
+                      replicas to use when creating this resource pool. This field
+                      corresponds to the replicaCount field in 'ResourcePool' API message.
+                    *min-replica-count*::: (Optional) The minimum number of replicas that
+                      autoscaling will down-size to for this resource pool. Both
+                      min-replica-count and max-replica-count are required to enable
+                      autoscaling on this resource pool. The value for this parameter must be
+                      at least 1.
+                    *max-replica-count*::: (Optional) The maximum number of replicas that
+                      autoscaling will create for this resource pool. Both min-replica-count
+                      and max-replica-count are required to enable autoscaling on this
+                      resource pool. The maximum value for this parameter is 1000.
+                    *accelerator-type*::: (Optional) The type of GPU to attach to the
+                      machines.
+                      see https://cloud.google.com/vertex-ai/docs/training/configure-compute#specifying_gpus
+                      for more requirements. This field corresponds to the `machineSpec.acceleratorType`
+                      field in `ResourcePool` API message.
+                    *accelerator-count*::: (Required with accelerator-type) The number of GPUs
+                      for each VM in the resource pool to use. The default the value if 1.
+                      This field corresponds to the `machineSpec.acceleratorCount` field in
+                      `ResourcePool` API message.
+                    *disk-type*::: (Optional) The type of disk to use for each machine's boot disk in
+                      the resource pool. The default is `pd-standard`. This field corresponds
+                      to the `diskSpec.bootDiskType` field in `ResourcePool` API message.
+                    *disk-size*::: (Optional) The disk size in Gb for each machine's boot disk in the
+                      resource pool. The default is `100`. This field corresponds to
+                      the `diskSpec.bootDiskSizeGb` field in `ResourcePool` API message.
+                    +
+
+                    ::::
+                    Example:
+                    --worker-pool-spec=replica-count=1,machine-type=n1-highmem-2
+        - name: delete
+          description: Delete an active Persistent Resource.
+          documentation:
+            command: |-
+                If the Persistent Resource is not in the active state,
+                the command will not perform any operation.
+
+                ## EXAMPLES
+
+                To delete a persistent resource ``123'' under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai persistent-resources delete 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the persistent resource.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `persistent_resource` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: describe
+          description: Get detailed information about a PersistentResource with a given id.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To get the persistent resource with the PersistentResource id ``123'' under
+                project ``example'' in region ``us-central1'', run:
+
+                  $ gcloud ai persistent-resources describe 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the persistent resource.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `persistent_resource` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: list
+          description: Lists the active persistent resources.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To list the persistent resources of project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai persistent-resources list --project=example --region=us-central1
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: reboot
+          description: Reboot a Persistent Resource.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To reboot a persistent resource ``123'' under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai persistent-resources reboot 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the persistent resource.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `persistent_resource` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+      documentation:
+        command: Create and manage Vertex AI persistent resources.
+    - name: semantic-governance-policies
+      description: Manage Vertex AI Semantic Governance Policy resources.
+      commands:
+        - name: create
+          description: Create a new semantic governance policy.
+          documentation:
+            command: Create a new semantic governance policy.
+            flag:
+                agent: The name of the agent in Agent Registry that is affected by this policy.
+                agent-response-denial-message: |-
+                    Sets `agent_response_customization.denial_message` on the policy: a
+                    custom message shown to the end user when the policy denies a request.
+                    Max 1000 characters.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                description: The description of the semantic governance policy.
+                display-name: The user-defined name of the semantic governance policy.
+                location: |-
+                    The location to create the policy in.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `policy` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                mcp-tools: |-
+                    The MCP tools that are affected by this policy.
+                    Syntax: --mcp-tools=mcp-server=S1,tools=T1;T2
+                natural-language-constraint: The natural language constraint of the semantic governance policy.
+        - name: delete
+          description: Delete a semantic governance policy.
+          documentation:
+            command: Delete a semantic governance policy.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                etag: |-
+                    The etag of the SemanticGovernancePolicy to delete.
+                    +
+                    If an etag is provided and does not match the current etag of the
+                    SemanticGovernancePolicy, deletion will be blocked and an ABORTED error
+                    will be returned.
+                location: |-
+                    The location containing the policy.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `policy` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+        - name: describe
+          description: Describe a semantic governance policy.
+          documentation:
+            command: Describe a semantic governance policy.
+            flag:
+                location: |-
+                    The location containing the policy.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `policy` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+        - name: list
+          description: List semantic governance policies.
+          documentation:
+            command: List semantic governance policies.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+        - name: update
+          description: Update a semantic governance policy.
+          documentation:
+            command: Update a semantic governance policy.
+            flag:
+                agent: The name of the agent in Agent Registry that is affected by this policy.
+                agent-response-denial-message: |-
+                    Sets `agent_response_customization.denial_message` on the policy: a
+                    custom message shown to the end user when the policy denies a request.
+                    Max 1000 characters.
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                description: The description of the semantic governance policy.
+                display-name: The user-defined name of the semantic governance policy.
+                etag: |-
+                    The etag of the semantic governance policy.
+                    If an etag is provided and does not match the current etag of the
+                    SemanticGovernancePolicy, update will be blocked and an ABORTED error
+                    will be returned.
+                location: |-
+                    The location to update the policy in.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `policy` on the command line with a fully specified name;
+                    * provide the argument `--location` on the command line.
+                mcp-tools: |-
+                    The MCP tools that are affected by this policy.
+                    Syntax: --mcp-tools=mcp-server=S1,tools=T1;T2
+                natural-language-constraint: The natural language constraint of the semantic governance policy.
+      documentation:
+        command: Manage Vertex AI Semantic Governance Policy resources.
+    - name: semantic-governance-policy-engine
+      description: Manage Vertex AI Semantic Governance Policy engine.
+      commands:
+        - name: deprovision
+          description: Deprovision the semantic governance policy engine.
+          documentation:
+            command: |
+                Deprovision the semantic governance policy engine, tearing down the
+                associated tenant project, GKE cluster, and PSC service attachments.
+                This operation is irreversible.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+        - name: describe
+          description: Describe the semantic governance policy engine config.
+          documentation:
+            command: Describe the semantic governance policy engine config.
+            flag:
+                location: Cloud location of the semantic governance policy engine.
+        - name: update
+          description: Update the semantic governance policy engine config.
+          documentation:
+            command: Update the semantic governance policy engine config.
+            flag:
+                async: |-
+                    Return immediately, without waiting for the operation in progress to
+                    complete.
+                gateway-config: |-
+                    Configuration for a single gateway.
+                    The value is a comma-separated list of key-value pairs.
+                    For example: `name=mygateway,network=net,subnetwork=subnet,dns-zone-name=dns`
+                location: |-
+                    ID of the location or fully qualified identifier for the location.
+                    +
+                    To set the `location` attribute:
+                    * provide the argument `--location` on the command line.
+      documentation:
+        command: Manage Vertex AI Semantic Governance Policy engine.
+    - name: tensorboards
+      description: Manage Vertex AI Tensorboards.
+      commands:
+        - name: create
+          description: Create a new Vertex AI Tensorboard.
+          documentation:
+            command: Create a new Vertex AI Tensorboard.
+            flag:
+                description: Description of the tensorboard.
+                display-name: Display name of the tensorboard.
+                kms-key: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                kms-keyring: |-
+                    The KMS keyring of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-location: |-
+                    The Google Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    The Google Cloud project for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line;
+                    * set the property `core/project`.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: delete
+          description: Delete an existing Vertex AI Tensorboard.
+          documentation:
+            command: Delete an existing Vertex AI Tensorboard.
+            flag:
+                region: |-
+                    Cloud region for the tensorboard.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `tensorboard` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: describe
+          description: Gets detailed Tensorboard information about the given Tensorboard id.
+          documentation:
+            command: Gets detailed Tensorboard information about the given Tensorboard id.
+            flag:
+                region: |-
+                    Cloud region for the tensorboard.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `tensorboard` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: list
+          description: Lists the Tensorboards of the given project and region.
+          documentation:
+            command: Lists the Tensorboards of the given project and region.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+        - name: update
+          description: Update an existing Vertex AI Tensorboard.
+          documentation:
+            command: Update an existing Vertex AI Tensorboard.
+            flag:
+                clear-labels: |-
+                    Remove all labels. If `--update-labels` is also specified then
+                    `--clear-labels` is applied first.
+                    +
+                    For example, to remove all labels:
+                    +
+                        $ {command} --clear-labels
+                    +
+                    To remove all existing labels and create two new labels,
+                    ``foo'' and ``baz'':
+                    +
+                        $ {command} --clear-labels --update-labels foo=bar,baz=qux
+                description: Description of the tensorboard.
+                display-name: Display name of the tensorboard.
+                region: |-
+                    Cloud region for the tensorboard.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `tensorboard` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                remove-labels: |-
+                    List of label keys to remove. If a label does not exist it is
+                    silently ignored. If `--update-labels` is also specified then
+                    `--update-labels` is applied first.
+                update-labels: |-
+                    List of label KEY=VALUE pairs to update. If a label exists, its value is modified. Otherwise, a new label is created.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+      documentation:
+        command: Manage Vertex AI Tensorboards.
+    - name: tuning-jobs
+      description: Manage Vertex AI tuning jobs.
+      commands:
+        - name: cancel
+          description: Cancel a running tuning job.
+          documentation:
+            command: |-
+                If the job is already finished, the command will not perform any operation.
+
+                ## EXAMPLES
+
+                To cancel a job ``123'' under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai tuning-jobs cancel 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the tuning job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `tuning_job` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: create
+          description: Create a supervised fine-tuning job.
+          documentation:
+            command: |-
+                This command creates a new supervised fine-tuning (SFT) tuning job in
+                Vertex AI. The job tunes a base foundation model using the provided
+                training dataset to produce a customized tuned model.
+
+                ## EXAMPLES
+
+                To create a tuning job that fine-tunes ``gemini-1.0-pro-002'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai tuning-jobs create --region=us-central1 \
+                    --source-model=gemini-1.0-pro-002 \
+                    --training-dataset-uri=gs://my-bucket/training.jsonl \
+                    --tuned-model-display-name=my-tuned-model
+
+                To create a tuning job with labels and hyperparameters:
+
+                  $ gcloud ai tuning-jobs create --region=us-central1 \
+                    --source-model=gemini-1.0-pro-002 \
+                    --training-dataset-uri=gs://my-bucket/training.jsonl \
+                    --validation-dataset-uri=gs://my-bucket/validation.jsonl \
+                    --epoch-count=3 \
+                    --learning-rate-multiplier=1.0 \
+                    --labels=env=prod,team=ml
+            flag:
+                adapter-size: 'Adapter size for parameter-efficient fine-tuning. This is only applicable when using a PEFT-compatible model. _ADAPTER_SIZE_ must be one of: *1*, *2*, *4*, *8*, *16*, *32*.'
+                description: Description of the tuning job.
+                epoch-count: Number of training epochs. If not set, a default value will be calculated based on the training dataset size.
+                export-last-checkpoint-only: If set, disable intermediate checkpoints for the tuning job and only export the last checkpoint. Default is to enable intermediate checkpoints.
+                kms-key: |-
+                    ID of the key or fully qualified identifier for the key.
+                    +
+                    To set the `kms-key` attribute:
+                    * provide the argument `--kms-key` on the command line.
+                kms-keyring: |-
+                    The KMS keyring of the key.
+                    +
+                    To set the `kms-keyring` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-keyring` on the command line.
+                kms-location: |-
+                    The Google Cloud location for the key.
+                    +
+                    To set the `kms-location` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-location` on the command line.
+                kms-project: |-
+                    The Google Cloud project for the key.
+                    +
+                    To set the `kms-project` attribute:
+                    * provide the argument `--kms-key` on the command line with a fully specified name;
+                    * provide the argument `--kms-project` on the command line;
+                    * set the property `core/project`.
+                labels: |-
+                    List of label KEY=VALUE pairs to add.
+                    +
+                    Keys must start with a lowercase character and contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers. Values must contain only hyphens (`-`), underscores (```_```), lowercase characters, and numbers.
+                learning-rate-multiplier: Multiplier for adjusting the default learning rate. Only applicable to Gemini models. Mutually exclusive with `--learning-rate`. If neither flag is set, a default value will be calculated based on the training dataset size.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                service-account: The service account that the tuning job runs as. If not specified, the Vertex AI Custom Code Service Agent is used.
+                source-model: The base model to tune, e.g. ``gemini-1.0-pro-002`` or ``meta/llama3_1@llama-3.1-8b``. To start tuning from a custom checkpoint or a previously tuned open model, also pass ``--custom-base-model``.
+                training-dataset-uri: Cloud Storage URI of the training dataset. The dataset must be formatted as a JSONL file.
+                tuned-model-display-name: Display name of the tuned model.
+                validation-dataset-uri: Cloud Storage URI of the optional validation dataset. The dataset must be formatted as a JSONL file.
+        - name: describe
+          description: Get detail information about the tuning job by given id.
+          documentation:
+            command: |-
+                ## EXAMPLES
+
+                To get a job ``123'' under project ``example'' in region
+                ``us-central1'', run:
+
+                  $ gcloud ai tuning-jobs describe 123 --project=example --region=us-central1
+            flag:
+                region: |-
+                    Cloud region for the tuning job.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `tuning_job` on the command line with a fully specified name;
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+        - name: list
+          description: List existing tuning jobs.
+          documentation:
+            command: List existing tuning jobs.
+            flag:
+                filter: |-
+                    Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+                    If the expression evaluates `True`, then that item is listed. For more
+                    details and examples of filter expressions, run $ gcloud topic filters. This
+                    flag interacts with other flags that are applied in this order: *--flatten*,
+                    *--sort-by*, *--filter*, *--limit*.
+                limit: |-
+                    Maximum number of resources to list. The default is *unlimited*.
+                    This flag interacts with other flags that are applied in this order:
+                    *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                page-size: |-
+                    Some services group resource list output into pages. This flag specifies
+                    the maximum number of resources per page. The default is determined by the
+                    service if it supports paging, otherwise it is *unlimited* (no paging).
+                    Paging may be applied before or after *--filter* and *--limit* depending
+                    on the service.
+                region: |-
+                    ID of the region or fully qualified identifier for the region.
+                    +
+                    To set the `region` attribute:
+                    * provide the argument `--region` on the command line;
+                    * set the property `ai/region`;
+                    * choose one from the prompted list of available regions.
+                sort-by: |-
+                    Comma-separated list of resource field key names to sort by. The
+                    default order is ascending. Prefix a field with ``~'' for descending
+                    order on that field. This flag interacts with other flags that are applied
+                    in this order: *--flatten*, *--sort-by*, *--filter*, *--limit*.
+                uri: |-
+                    Print a list of resource URIs instead of the default output, and change the
+                    command output to a list of URIs. If this flag is used with *--format*,
+                    the formatting is applied on this URI list. To display URIs alongside other
+                    keys instead, use the *uri()* transform.
+      documentation:
+        command: |-
+            A tuning job runs a supervised fine-tuning (SFT) operation on a base
+            foundation model to create a tuned model customized for your use case.
+documentation:
+    command: Manage entities in Vertex AI.
