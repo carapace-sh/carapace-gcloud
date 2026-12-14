@@ -432,6 +432,8 @@ commands:
             --enable-logging: The logging options for the load balancer traffic served by this backend
             --enable-strong-affinity: Enable or disable strong session affinity.
             --failover-ratio=: Applicable only to backend service-based external passthrough Network load
+            --forward-proxy-cloud-run: Enables Cloud Run in Forward Proxy mode.
+            --forward-proxy-direct-forwarding: Enables Direct Forwarding in Forward Proxy mode.
             --global: If set, the backend service is global.
             --global-health-checks: The geographic scope designation for the associated health checks.
             --global-network-endpoint-group: If set, the network endpoint group is global.
@@ -444,6 +446,7 @@ commands:
             --identity=: Assigns the Managed Identity for the BackendService Workload.
             --idle-timeout-sec=: Specifies how long to keep a connection tracking table entry while there
             --ip-address-selection-policy=: Specifies a preference for traffic sent from the proxy to the backend (or
+            --ip-port-dynamic-forwarding: Enables Dynamic Forwarding in IpPort selection mode.
             --load-balancing-scheme=: Specifies the load balancer type.
             --locality-lb-policy=: The load balancing algorithm used within the scope of the locality, specified as a single string enum value.
             --logging-http-request-headers=: This field can only be specified if logging is enabled for the backend
@@ -467,9 +470,12 @@ commands:
             --no-enable-cdn&: Enable or disable Cloud CDN for the backend service.
             --no-enable-logging&: The logging options for the load balancer traffic served by this backend
             --no-enable-strong-affinity&: Enable or disable strong session affinity.
+            --no-forward-proxy-cloud-run&: Enables Cloud Run in Forward Proxy mode.
+            --no-forward-proxy-direct-forwarding&: Enables Direct Forwarding in Forward Proxy mode.
             --no-global&: If set, the backend service is global.
             --no-global-health-checks&: The geographic scope designation for the associated health checks.
             --no-global-network-endpoint-group&: If set, the network endpoint group is global.
+            --no-ip-port-dynamic-forwarding&: Enables Dynamic Forwarding in IpPort selection mode.
             --no-negative-caching&: Negative caching allows per-status code cache TTLs to be set, in order to
             --no-request-coalescing&: Enables request coalescing to the backend (recommended).
             --outlier-detection-base-ejection-time=: The base time during which a backend endpoint is ejected.
@@ -737,6 +743,8 @@ commands:
             --external-managed-migration-state=: Specifies the migration state.
             --external-managed-migration-testing-percentage=: Determines the fraction of requests that should be processed by
             --failover-ratio=: Applicable only to backend service-based external passthrough Network load
+            --forward-proxy-cloud-run: Enables Cloud Run in Forward Proxy mode.
+            --forward-proxy-direct-forwarding: Enables Direct Forwarding in Forward Proxy mode.
             --global: If set, the backend service is global.
             --global-health-checks: The geographic scope designation for the associated health checks.
             --ha-policy-leader-backend-group=: A fully-qualified URL of the zonal Network Endpoint Group (NEG) with
@@ -748,6 +756,7 @@ commands:
             --iap=: Change the Identity Aware Proxy (IAP) service configuration for the
             --idle-timeout-sec=: Specifies how long to keep a connection tracking table entry while there
             --ip-address-selection-policy=: Specifies a preference for traffic sent from the proxy to the backend (or
+            --ip-port-dynamic-forwarding: Enables Dynamic Forwarding in IpPort selection mode.
             --load-balancing-scheme=: Specifies the load balancer type.
             --locality-lb-policy=: The load balancing algorithm used within the scope of the locality, specified as a single string enum value.
             --logging-http-request-headers=: This field can only be specified if logging is enabled for the backend
@@ -775,9 +784,12 @@ commands:
             --no-enable-cdn&: Enable or disable Cloud CDN for the backend service.
             --no-enable-logging&: The logging options for the load balancer traffic served by this backend
             --no-enable-strong-affinity&: Enable or disable strong session affinity.
+            --no-forward-proxy-cloud-run&: Enables Cloud Run in Forward Proxy mode.
+            --no-forward-proxy-direct-forwarding&: Enables Direct Forwarding in Forward Proxy mode.
             --no-global&: If set, the backend service is global.
             --no-global-health-checks&: The geographic scope designation for the associated health checks.
             --no-health-checks: Removes all health checks for the backend service if the backend service
+            --no-ip-port-dynamic-forwarding&: Enables Dynamic Forwarding in IpPort selection mode.
             --no-locality-lb-policy: A boolean flag that removes the locality load-balancing policy from the backend service.
             --no-logging-http-request-headers: Remove all logging HTTP request headers for the backend service.
             --no-logging-http-response-headers: Remove all logging HTTP response headers for the backend service.
@@ -938,14 +950,14 @@ commands:
           description: Create Compute Engine commitments.
           flags:
             --accelerator=: Manage the configuration of the type and number of accelerator cards attached.
-            --auto-renew: Enable auto renewal for the commitment.
-            --custom-end-time=: Specifies a custom future end date and extends the commitment's ongoing term.
+            --auto-renew: Automatic renewal configuration for the compute commitment.
+            --custom-end-time=: Exact future expiration timestamp for the commitment, formatted as an
             --existing-reservation=: Details of the existing on-demand reservation or auto-created future
             --local-ssd=: Manage the size and the interface of local SSD to use.
-            --machine-type=: The predefined or custom machine type that you want to reserve.
+            --machine-type=: Name of the predefined or custom machine type to reserve (for example,
             --merge-source-commitments=: Creates the new commitment by merging the specified source commitments and combining their resources.
             --min-cpu-platform=: Optional minimum CPU platform of the reservation to create.
-            --no-auto-renew&: Enable auto renewal for the commitment.
+            --no-auto-renew&: Automatic renewal configuration for the compute commitment.
             --no-require-specific-reservation&: Indicates whether the reservation can be consumed by VMs with "any reservation"
             --plan=!: Duration of the commitment.
             --region=: Region of the commitment to create.
@@ -991,6 +1003,7 @@ commands:
                     - general-purpose-c4a
                     - general-purpose-c4d
                     - general-purpose-e2
+                    - general-purpose-e4a
                     - general-purpose-n2
                     - general-purpose-n2d
                     - general-purpose-n4
@@ -1032,9 +1045,9 @@ commands:
         - name: create-license
           description: Create Compute Engine license-based commitments.
           flags:
-            --amount=!: Number of licenses purchased.
+            --amount=!: Total number of licenses to purchase for the commitment, formatted
             --cores-per-license=: Core range of the instance.
-            --license=!: Applicable license URI.
+            --license=!: Fully qualified URI of the applicable license to associate with the
             --plan=!: Duration of the commitment.
             --region=: Region of the commitment to create.
           completion:
@@ -1060,9 +1073,9 @@ commands:
         - name: update
           description: Update Compute Engine commitments.
           flags:
-            --auto-renew: Enable auto renewal for the commitment.
-            --custom-end-time=: Specifies a custom future end date and extends the commitment's ongoing term.
-            --no-auto-renew&: Enable auto renewal for the commitment.
+            --auto-renew: Automatic renewal configuration for the compute commitment.
+            --custom-end-time=: Exact future expiration timestamp for the commitment, formatted as an
+            --no-auto-renew&: Automatic renewal configuration for the compute commitment.
             --plan=: Duration of the commitment.
             --region=: Region of the commitment to update.
           completion:
@@ -1124,22 +1137,22 @@ commands:
       description: Populate SSH config files with Host entries from each instance.
       flags:
         --dry-run: If provided, the proposed changes to the SSH config file are printed to standard output and no actual changes are made.
-        --force-key-file-overwrite: If enabled, the gcloud command-line tool will regenerate and overwrite
+        --force-key-file-overwrite: If set, regenerates and overwrites the files associated with a broken
         --no-dry-run&: If provided, the proposed changes to the SSH config file are printed to standard output and no actual changes are made.
-        --no-force-key-file-overwrite&: If enabled, the gcloud command-line tool will regenerate and overwrite
+        --no-force-key-file-overwrite&: If set, regenerates and overwrites the files associated with a broken
         --no-remove&: If provided, any changes made to the SSH config file by this tool are reverted.
         --remove: If provided, any changes made to the SSH config file by this tool are reverted.
-        --ssh-config-file=: Specifies an alternative per-user SSH configuration file.
+        --ssh-config-file=: Either an absolute or relative file path to an alternative per-user SSH
         --ssh-key-file=: The path to the SSH key file.
     - name: connect-to-serial-port
       description: Connect to the serial port of an instance.
       flags:
         --dry-run: If provided, the ssh command is printed to standard out rather than being executed.
         --extra-args=: Optional arguments can be passed to the serial port connection by
-        --force-key-file-overwrite: If enabled, the gcloud command-line tool will regenerate and overwrite
+        --force-key-file-overwrite: If set, regenerates and overwrites the files associated with a broken
         --location=: If provided, the region in which the serial console connection will
         --no-dry-run&: If provided, the ssh command is printed to standard out rather than being executed.
-        --no-force-key-file-overwrite&: If enabled, the gcloud command-line tool will regenerate and overwrite
+        --no-force-key-file-overwrite&: If set, regenerates and overwrites the files associated with a broken
         --port=: The number of the requested serial port.
         --ssh-key-expiration=: The time when the ssh key will be valid until, such as
         --ssh-key-expire-after=: The maximum length of time an SSH key is valid for once created and
@@ -1149,9 +1162,9 @@ commands:
       description: Copy files to and from Google Compute Engine virtual machines via scp.
       flags:
         --dry-run: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-        --force-key-file-overwrite: If enabled, the gcloud command-line tool will regenerate and overwrite
+        --force-key-file-overwrite: If set, regenerates and overwrites the files associated with a broken
         --no-dry-run&: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-        --no-force-key-file-overwrite&: If enabled, the gcloud command-line tool will regenerate and overwrite
+        --no-force-key-file-overwrite&: If set, regenerates and overwrites the files associated with a broken
         --no-plain&: Suppress the automatic addition of *ssh(1)*/*scp(1)* flags.
         --plain: Suppress the automatic addition of *ssh(1)*/*scp(1)* flags.
         --ssh-key-expiration=: The time when the ssh key will be valid until, such as
@@ -1180,9 +1193,9 @@ commands:
             --container=: The name or ID of a container inside of the virtual machine instance
             --dry-run: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
             --external-route-ip=: For reverse traceroute, this will be the ip given to the VM instance to traceroute to.
-            --force-key-file-overwrite: If enabled, the gcloud command-line tool will regenerate and overwrite
+            --force-key-file-overwrite: If set, regenerates and overwrites the files associated with a broken
             --no-dry-run&: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-            --no-force-key-file-overwrite&: If enabled, the gcloud command-line tool will regenerate and overwrite
+            --no-force-key-file-overwrite&: If set, regenerates and overwrites the files associated with a broken
             --no-plain&: Suppress the automatic addition of *ssh(1)*/*scp(1)* flags.
             --no-reverse-traceroute&: If enabled, will also run traceroute from the VM to the host
             --plain: Suppress the automatic addition of *ssh(1)*/*scp(1)* flags.
@@ -1309,6 +1322,8 @@ commands:
             --source-disk-zone=: Zone of the source disk.
             --source-disk=: Source disk used to create the disk(s).
             --source-instant-snapshot=: Name of the source instant snapshot used to create the disks.
+            --source-machine-image-disk-device-name=: Specifies the device name of the disk within the source machine image
+            --source-machine-image=: Specifies the name, or the full or partial URI, of the source machine
             --source-snapshot=: Source snapshot used to create the disks.
             --storage-pool=: Specifies the URI of the storage pool in which the disk is created.
             --type=: Specifies the type of disk to create.
@@ -1359,7 +1374,7 @@ commands:
           description: Move a disk between zones.
           flags:
             --async: Return immediately, without waiting for the operation in progress to
-            --destination-zone=!: The zone to move the disk to.
+            --destination-zone=!: Target Google Cloud zone where the compute disk will be
             --no-async&: Return immediately, without waiting for the operation in progress to
             --zone=: Zone of the disk to operate on.
         - name: remove-iam-policy-binding
@@ -1375,9 +1390,9 @@ commands:
         - name: remove-labels
           description: Remove labels from Google Compute Engine persistent disks.
           flags:
-            --all: Remove all labels from the resource.
-            --labels=: A comma-separated list of label keys to remove from the resource.
-            --no-all&: Remove all labels from the resource.
+            --all: If set, removes all existing key-value labels from the specified resource.
+            --labels=: Comma-separated list of label keys to remove from the resource.
+            --no-all&: If set, removes all existing key-value labels from the specified resource.
             --region=: Region of the disk to operate on.
             --zone=: Zone of the disk to operate on.
         - name: remove-resource-policies
@@ -1514,7 +1529,7 @@ commands:
             - name: create
               description: Create a new association between a firewall policy and an organization or folder resource.
               flags:
-                --firewall-policy=!: Security policy ID of the association.
+                --firewall-policy=!: Unique security policy ID or short name of the hierarchical
                 --folder=: ID of the folder with which the association is created.
                 --name=: Name to identify this association.
                 --no-replace-association-on-target&: By default, if you attempt to insert an association to an organization or folder resource that is already associated with a firewall policy the method will fail.
@@ -1523,7 +1538,7 @@ commands:
             - name: delete
               description: Delete a Compute Engine organization firewall policy association.
               flags:
-                --firewall-policy=!: Short name or ID of the firewall policy ID of the association.
+                --firewall-policy=!: Short name or numeric ID of the firewall policy that contains
                 --organization=: ID of the organization in which the firewall policy is to be detached.
             - name: list
               description: List the associations of an organization or folder resource.
@@ -1540,7 +1555,7 @@ commands:
           description: Replace the rules of a Compute Engine organization firewall policy with rules from another policy.
           flags:
             --organization=: Organization in which the organization firewall policy to copy the rules to.
-            --source-firewall-policy=!: The URL of the source firewall policy to copy the rules from.
+            --source-firewall-policy=!: Numeric ID or resource URL of the source firewall policy from which
         - name: create
           description: Create a Compute Engine organization firewall policy.
           flags:
@@ -1574,10 +1589,10 @@ commands:
           description: List Compute Engine organization firewall policies.
           flags:
             --filter=: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-            --folder=: Folder in which firewall policies are listed
+            --folder=: Numeric ID of the folder from which to list firewall policies.
             --limit=: Maximum number of resources to list.
             --no-uri&: Print a list of resource URIs instead of the default output, and change the
-            --organization=: Organization in which firewall policies are listed
+            --organization=: Numeric Google Cloud organization ID for which to list
             --page-size=: Some services group resource list output into pages.
             --regexp=: (DEPRECATED)         Regular expression to filter the names of the results  on.
             --sort-by=: Comma-separated list of resource field key names to sort by.
@@ -1616,7 +1631,7 @@ commands:
                 --disabled: Use this flag to disable the rule.
                 --enable-logging: Use this flag to enable logging of connections that allowed or denied by this rule.
                 --firewall-policy=!: Short name of the firewall policy into which the rule should be inserted.
-                --layer4-configs=!: A list of destination protocols and ports to which the firewall rule will apply.
+                --layer4-configs=!: Comma-separated list of destination protocols and optional ports
                 --no-disabled&: Use this flag to disable the rule.
                 --no-enable-logging&: Use this flag to enable logging of connections that allowed or denied by this rule.
                 --no-tls-inspect&: Use this flag to indicate whether TLS traffic should be inspected using the TLS inspection policy when the security profile group is applied.
@@ -1669,7 +1684,7 @@ commands:
                 --disabled: Use this flag to disable the rule.
                 --enable-logging: Use this flag to enable logging of connections that allowed or denied by this rule.
                 --firewall-policy=!: Short name of the firewall policy into which the rule should be updated.
-                --layer4-configs=: A list of destination protocols and ports to which the firewall rule will apply.
+                --layer4-configs=: Comma-separated list of destination protocols and optional ports
                 --new-priority=: New priority for the rule to update.
                 --no-disabled&: Use this flag to disable the rule.
                 --no-enable-logging&: Use this flag to enable logging of connections that allowed or denied by this rule.
@@ -1798,7 +1813,7 @@ commands:
             --allow-global-access: If True, then clients from all regions can access this internal
             --allow-psc-global-access: If specified, clients from all regions can access this Private
             --backend-service-region=: Region of the backend service to operate on.
-            --backend-service=: Target backend service that receives the traffic.
+            --backend-service=: Name or fully-qualified URI of the target backend service that
             --description=: Optional textual description for the forwarding rule.
             --disable-automate-dns-zone: If specified, then a DNS zone will not be auto-generated for this Private
             --global: If set, the forwarding rule is global.
@@ -1838,7 +1853,7 @@ commands:
             --subnet-region=: Region of the subnetwork to operate on.
             --subnet=: (Only for --load-balancing-scheme=INTERNAL and
             --target-google-apis-bundle=: Target bundle of Google APIs that will receive forwarded traffic via Private Service Connect.
-            --target-grpc-proxy=: Target gRPC proxy that receives the traffic.
+            --target-grpc-proxy=: Name or full URI of the target gRPC proxy resource that receives
             --target-http-proxy-region=: Region of the http proxy to operate on.
             --target-http-proxy=: Target HTTP proxy that receives the traffic.
             --target-https-proxy-region=: Region of the https proxy to operate on.
@@ -1923,7 +1938,7 @@ commands:
           description: Modify a forwarding rule to direct network traffic to a new target.
           flags:
             --backend-service-region=: Region of the backend service to operate on.
-            --backend-service=: Target backend service that receives the traffic.
+            --backend-service=: Name or fully-qualified URI of the target backend service that
             --global: If set, the forwarding rule is global.
             --global-backend-service: If set, the backend service is global.
             --global-target-http-proxy: If set, the http proxy is global.
@@ -1939,7 +1954,7 @@ commands:
             --region=: Region of the forwarding rule to operate on.
             --subnet-region=: (DEPRECATED) Region of the subnetwork to operate on.
             --subnet=: (DEPRECATED) Only for --load-balancing-scheme=INTERNAL and --load-balancing-scheme=INTERNAL_MANAGED) Subnetwork that this forwarding rule applies to.
-            --target-grpc-proxy=: Target gRPC proxy that receives the traffic.
+            --target-grpc-proxy=: Name or full URI of the target gRPC proxy resource that receives
             --target-http-proxy-region=: Region of the http proxy to operate on.
             --target-http-proxy=: Target HTTP proxy that receives the traffic.
             --target-https-proxy-region=: Region of the https proxy to operate on.
@@ -1967,7 +1982,7 @@ commands:
           flags:
             --allow-global-access: If True, then clients from all regions can access this internal
             --allow-psc-global-access: If specified, clients from all regions can access this Private
-            --clear-external-managed-backend-bucket-migration-state: Clears current state of external managed migration.
+            --clear-external-managed-backend-bucket-migration-state: Clear current state of an external managed backend bucket migration for
             --clear-labels: Remove all labels.
             --external-managed-backend-bucket-migration-state=: Specifies the migration state.
             --external-managed-backend-bucket-migration-testing-percentage=: Determines the fraction of requests that should be processed by
@@ -1976,7 +1991,7 @@ commands:
             --metadata-filter=: Opaque filter criteria used by load balancer to restrict routing configuration
             --no-allow-global-access&: If True, then clients from all regions can access this internal
             --no-allow-psc-global-access&: If specified, clients from all regions can access this Private
-            --no-clear-external-managed-backend-bucket-migration-state&: Clears current state of external managed migration.
+            --no-clear-external-managed-backend-bucket-migration-state&: Clear current state of an external managed backend bucket migration for
             --no-clear-labels&: Remove all labels.
             --no-global&: If set, the forwarding rule is global.
             --region=: Region of the forwarding rule to operate on.
@@ -2008,7 +2023,7 @@ commands:
             --auto-created-reservations-delete-time=: Automatically deletes an auto-created reservations at a specific time.
             --auto-created-reservations-duration=: Automatically deletes an auto-created reservations after a specified
             --auto-delete-auto-created-reservations!: If specified, the auto-created reservations for a future reservation
-            --chip-count=: The number of chips to reserve.
+            --chip-count=: Exact number of accelerator chips (such as GPUs or TPUs) to allocate
             --commitment-name=: Name of commitment covering the delivered reservation at the time of delivery
             --commitment-plan=: The plan for this commitment to be created, which determines duration and
             --deployment-type=: The deployment type for the reserved capacity.
@@ -2094,7 +2109,7 @@ commands:
             --auto-created-reservations-delete-time=: Automatically deletes an auto-created reservations at a specific time.
             --auto-created-reservations-duration=: Automatically deletes an auto-created reservations after a specified
             --auto-delete-auto-created-reservations: If specified, the auto-created reservations for a future reservation
-            --clear-accelerator: Remove all accelerators from the future reservation.
+            --clear-accelerator: Remove all hardware accelerators (such as GPUs) from the future reservation.
             --clear-local-ssd: Remove all local ssd information on the future reservation.
             --clear-name-prefix: Clears the name prefix for the system generated reservations.
             --clear-share-settings: Clear share settings on future reservation.
@@ -2110,7 +2125,7 @@ commands:
             --min-cpu-platform=: Optional minimum CPU platform of the reservation to create.
             --name-prefix=: A name prefix for the auto-created reservations when capacity is
             --no-auto-delete-auto-created-reservations&: If specified, the auto-created reservations for a future reservation
-            --no-clear-accelerator&: Remove all accelerators from the future reservation.
+            --no-clear-accelerator&: Remove all hardware accelerators (such as GPUs) from the future reservation.
             --no-clear-local-ssd&: Remove all local ssd information on the future reservation.
             --no-clear-name-prefix&: Clears the name prefix for the system generated reservations.
             --no-clear-share-settings&: Clear share settings on future reservation.
@@ -2151,15 +2166,16 @@ commands:
         - name: create
           description: Create a Compute Engine global VM extension policy.
           flags:
-            --config-from-file=: Same as --config except that the value for the entry will be read from a
-            --config=: A comma separated key:value list where the key is the extension name and the value is the
+            --config-from-file=: Comma-separated list of `KEY=FILE_PATH` pairs mapping VM extension names
+            --config=: Comma-separated list of `KEY=VALUE` pairs defining configuration settings
             --description=: An optional text description for the extension policy.
             --extensions=!: One or more extensions to be added to the policy.
             --inclusion-labels=: A list of inclusion labels to select the target VMs.
             --priority=: The priority of the policy.
             --rollout-conflict-behavior=: Specifies the behavior of a rollout if a conflict is detected between
-            --rollout-custom-plan=: Provide the name of a custom rollout plan to be used for the rollout.
+            --rollout-custom-plan=: Name of a user-defined custom rollout plan resource to be used for the
             --rollout-predefined-plan=: Provide the name of a predefined rollout plan from
+            --version=: A comma separated key:value list where the key is the extension name and the value is the
           completion:
             flag:
                 rollout-predefined-plan:
@@ -2168,7 +2184,7 @@ commands:
         - name: delete
           description: Delete a Compute Engine global VM extension policy.
           flags:
-            --rollout-custom-plan=: Provide the name of a custom rollout plan to be used for the rollout.
+            --rollout-custom-plan=: Name of a user-defined custom rollout plan resource to be used for the
             --rollout-predefined-plan=: Provide the name of a predefined rollout plan from
             --rollout-retry-uuid=: The UUID of the rollout retry action.
           completion:
@@ -2190,16 +2206,17 @@ commands:
         - name: update
           description: Update a Compute Engine global VM extension policy.
           flags:
-            --config-from-file=: Same as --config except that the value for the entry will be read from a
-            --config=: A comma separated key:value list where the key is the extension name and the value is the
+            --config-from-file=: Comma-separated list of `KEY=FILE_PATH` pairs mapping VM extension names
+            --config=: Comma-separated list of `KEY=VALUE` pairs defining configuration settings
             --description=: An optional text description for the extension policy.
             --extensions=!: One or more extensions to be added to the policy.
             --inclusion-labels=: A list of inclusion labels to select the target VMs.
             --priority=: The priority of the policy.
             --rollout-conflict-behavior=: Specifies the behavior of a rollout if a conflict is detected between
-            --rollout-custom-plan=: Provide the name of a custom rollout plan to be used for the rollout.
+            --rollout-custom-plan=: Name of a user-defined custom rollout plan resource to be used for the
             --rollout-predefined-plan=: Provide the name of a predefined rollout plan from
             --rollout-retry-uuid=: The UUID of the rollout retry action.
+            --version=: A comma separated key:value list where the key is the extension name and the value is the
           completion:
             flag:
                 rollout-predefined-plan:
@@ -2216,7 +2233,7 @@ commands:
             --healthy-percent-threshold=: Can only be set if the policyType field is
             --min-healthy-threshold=: Can only be set if the policyType field is
             --no-async&: Return immediately, without waiting for the operation in progress to
-            --policy-type=: Specifies the type of the healthAggregationPolicy.
+            --policy-type=: Classification type of the health aggregation policy, provided as
             --region=: The name of the Google Compute Engine region.
           completion:
             flag:
@@ -2633,7 +2650,7 @@ commands:
           flags:
             --async: Return immediately, without waiting for the operation in progress to
             --description=: A textual description of the HealthSource.
-            --health-aggregation-policy=!: URL to the health aggregation policy resource.
+            --health-aggregation-policy=!: Name, partial resource path, or complete API URL of the health
             --no-async&: Return immediately, without waiting for the operation in progress to
             --region=: The name of the Google Compute Engine region.
             --source-type=: Specifies the type of the HealthSource.
@@ -2677,7 +2694,7 @@ commands:
           flags:
             --async: Return immediately, without waiting for the operation in progress to
             --description=: A textual description of the health source.
-            --health-aggregation-policy=: URL to the health aggregation policy resource.
+            --health-aggregation-policy=: Name, partial resource path, or fully-qualified API URL of the
             --no-async&: Return immediately, without waiting for the operation in progress to
             --region=: The name of the Google Compute Engine region.
             --sources=: URLs to the source resources.
@@ -2862,7 +2879,7 @@ commands:
             --kms-location=: The Google Cloud location for the key.
             --kms-project=: The Google Cloud project for the key.
             --labels=: List of label KEY=VALUE pairs to add.
-            --licenses=: Comma-separated list of URIs to license resources.
+            --licenses=: License resource URIs to associate with the created image.
             --locked&: Specifies that any boot disk created from this image can't be used
             --no-force&: By default, image creation fails when it is created from a disk that
             --no-locked&: Specifies that any boot disk created from this image can't be used
@@ -2953,7 +2970,7 @@ commands:
             --custom-workflow=&: Specifies a custom workflow to use for image translation.
             --data-disk: Specifies that the disk has no bootable OS installed on it.
             --description=: Description to set for the imported image.
-            --family=: Family to set for the imported image.
+            --family=: Name of the image family to assign to the imported image.
             --guest-environment: Installs the guest environment on the image.
             --guest-os-features=: Enables one or more features for VM instances that use the
             --log-location=: Directory in Cloud Storage to hold build logs.
@@ -3032,15 +3049,15 @@ commands:
             --filter=: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
             --limit=: Maximum number of resources to list.
             --no-preview-images&: Show images that are in limited preview.
-            --no-show-deprecated&: If provided, deprecated images are shown.
-            --no-show-preview-images&: When this flag is enabled, gcloud expands the scope of projects it queries.
+            --no-show-deprecated&: If set, deprecated images are shown in the list output.
+            --no-show-preview-images&: ""
             --no-standard-images&: List images from public image projects.
             --no-uri&: Print a list of resource URIs instead of the default output, and change the
             --page-size=: Some services group resource list output into pages.
             --preview-images: Show images that are in limited preview.
             --regexp=: (DEPRECATED)         Regular expression to filter the names of the results  on.
-            --show-deprecated: If provided, deprecated images are shown.
-            --show-preview-images&: When this flag is enabled, gcloud expands the scope of projects it queries.
+            --show-deprecated: If set, deprecated images are shown in the list output.
+            --show-preview-images&: ""
             --sort-by=: Comma-separated list of resource field key names to sort by.
             --standard-images: List images from public image projects.
             --uri: Print a list of resource URIs instead of the default output, and change the
@@ -3056,9 +3073,9 @@ commands:
         - name: remove-labels
           description: Remove labels from Google Compute Engine images.
           flags:
-            --all: Remove all labels from the resource.
-            --labels=: A comma-separated list of label keys to remove from the resource.
-            --no-all&: Remove all labels from the resource.
+            --all: If set, removes all existing key-value labels from the specified resource.
+            --labels=: Comma-separated list of label keys to remove from the resource.
+            --no-all&: If set, removes all existing key-value labels from the specified resource.
         - name: set-iam-policy
           description: Set the IAM policy for a Compute Engine image.
         - name: test-iam-permissions
@@ -3133,7 +3150,7 @@ commands:
             - name: abandon-instances
               description: Abandon instances owned by a managed instance group.
               flags:
-                --instances=!: Names of instances to abandon.
+                --instances=!: Comma-separated list of instance names or URIs to abandon from the
                 --region=: Region of the managed instance group to operate on.
                 --zone=: Zone of the managed instance group to operate on.
             - name: all-instances-config
@@ -3174,7 +3191,7 @@ commands:
                 --on-repair-allow-changing-zone=: Specifies whether the MIG can change a VM's zone during a repair.
                 --region=: Region of the managed instance group to create.
                 --size=!: Initial number of instances you want in this group.
-                --standby-policy-initial-delay=: Specifies the number of seconds that the MIG should wait before suspending or stopping a VM.
+                --standby-policy-initial-delay=: Duration in seconds that the Managed Instance Group (MIG) waits
                 --standby-policy-mode=: Defines how a MIG resumes or starts VMs from a standby pool when the          group scales out.
                 --stateful-disk=: Disks considered stateful by the instance group.
                 --stateful-external-ip=: External IPs considered stateful by the instance group.
@@ -3185,13 +3202,13 @@ commands:
                 --target-pool=: Specifies any target pools you want the instances of this managed instance group to be part of.
                 --target-size-policy-mode=: Specifies the mode in which the MIG creates VMs in the group.
                 --template=!: Specifies the instance template to use when creating new instances.
-                --update-policy-max-surge=: Maximum additional number of VMs that can be created during the update process.
-                --update-policy-max-unavailable=: Maximum number of VMs that can be unavailable during the update process.
+                --update-policy-max-surge=: Maximum number of additional virtual machines that can be created
+                --update-policy-max-unavailable=: Maximum number of virtual machines that can be unavailable during
                 --update-policy-minimal-action=: Use this flag to minimize disruption as much as possible or to apply a more disruptive action than is strictly necessary.
                 --update-policy-most-disruptive-action=: Use this flag to prevent an update if it requires more disruption than you can afford.
                 --update-policy-replacement-method=: Type of replacement method.
                 --update-policy-type=: Specifies the type of update process.
-                --workload-policy=: Specifies the workload policy for the managed instance group.
+                --workload-policy=: Full or partial URL to a Compute Engine resource policy that defines
                 --zone=: Zone of the managed instance group to create.
                 --zones=: If this flag is specified a regional managed instance group will be
               completion:
@@ -3242,7 +3259,7 @@ commands:
             - name: create-instance
               description: Create a new virtual machine instance in a managed instance group with a defined name and optionally its stateful configuration.
               flags:
-                --instance=!: Name of the new instance to create.
+                --instance=!: Unique short name or partial URI of the new Compute Engine instance to
                 --region=: Region of the managed instance group to create instance in.
                 --stateful-disk=: Disks considered stateful by the instance group.
                 --stateful-external-ip=: Managed instance groups preserve stateful IPs on VM autohealing, update,
@@ -3260,7 +3277,7 @@ commands:
             - name: delete-instances
               description: Delete instances that are managed by a managed instance group.
               flags:
-                --instances=!: Names of instances to delete.
+                --instances=!: Comma-separated list of VM instance names or fully-qualified URIs to
                 --no-graceful-shutdown: End an ongoing graceful shutdown, or delete the specified instances without graceful shutdown.
                 --no-skip-instances-on-validation-error&: Specifies whether the request should proceed even if the
                 --region=: Region of the managed instance group to operate on.
@@ -3315,7 +3332,7 @@ commands:
                   description: Delete per-instance configs from a managed instance group.
                   flags:
                     --instance-update-minimal-action=: Perform at least this action on the instance while updating, if
-                    --instances=!: Names of instances to delete instance-configs from.
+                    --instances=!: Comma-separated list of instance names or URIs whose per-instance
                     --no-update-instance&: ""
                     --region=: Region of the managed instance group to delete.
                     --update-instance: Apply the configuration changes immediately to the instance.
@@ -3398,7 +3415,7 @@ commands:
             - name: recreate-instances
               description: Recreate instances managed by a managed instance group.
               flags:
-                --instances=!: Names of instances to recreate.
+                --instances=!: Comma-separated list of instance names to recreate within the target
                 --no-graceful-shutdown: End an ongoing graceful shutdown, or recreate the specified instances without graceful shutdown.
                 --region=: Region of the managed instance group to operate on.
                 --zone=: Zone of the managed instance group to operate on.
@@ -3452,7 +3469,7 @@ commands:
             - name: resume-instances
               description: Resume the suspended instances in a managed instance group.
               flags:
-                --instances=!: Names of instances to resume.
+                --instances=!: Comma-separated list of instance names within the
                 --region=: Region of the managed instance group to operate on.
                 --zone=: Zone of the managed instance group to operate on.
             - name: rolling-action
@@ -3490,6 +3507,7 @@ commands:
                     --region=: Region of the managed instance group to operate on.
                     --replacement-method=: Type of replacement method.
                     --type=: Desired update type.
+                    --version=!: Original instance template resource to be used.
                     --zone=: Zone of the managed instance group to operate on.
                   completion:
                     flag:
@@ -3519,7 +3537,7 @@ commands:
                 --cpu-utilization-predictive-method=: Indicates whether to use a predictive algorithm when scaling based on
                 --custom-metric-utilization=: Adds a target metric value for the Autoscaler to use.
                 --description=: Notes about Autoscaler.
-                --max-num-replicas=!: Maximum number of replicas Autoscaler can set.
+                --max-num-replicas=!: Maximum number of replicas the Autoscaler is permitted to create for
                 --min-num-replicas=: Minimum number of replicas Autoscaler can set.
                 --mode=: Set the mode of an autoscaler for a managed instance group.
                 --no-scale-based-on-cpu&: Autoscaler will be based on CPU utilization.
@@ -3634,7 +3652,7 @@ commands:
                 --remove-stateful-internal-ips=: Remove stateful configuration for the specified interfaces for
                 --remove-workload-policy: Detaches the workload policy from the managed instance group.
                 --size=: Target number of running instances in managed instance group.
-                --standby-policy-initial-delay=: Specifies the number of seconds that the MIG should wait before suspending or stopping a VM.
+                --standby-policy-initial-delay=: Duration in seconds that the Managed Instance Group (MIG) waits
                 --standby-policy-mode=: Defines how a MIG resumes or starts VMs from a standby pool when the          group scales out.
                 --stateful-disk=: Disks considered stateful by the instance group.
                 --stateful-external-ip=: Managed instance groups preserve stateful IPs on VM autohealing, update,
@@ -3643,13 +3661,13 @@ commands:
                 --suspended-size=: Specifies the target size of suspended VMs in the group.
                 --target-distribution-shape=: Specifies how a regional managed instance group distributes its instances
                 --template=: Specifies the instance template that will replace the existing template used by the MIG.
-                --update-policy-max-surge=: Maximum additional number of VMs that can be created during the update process.
-                --update-policy-max-unavailable=: Maximum number of VMs that can be unavailable during the update process.
+                --update-policy-max-surge=: Maximum number of additional virtual machines that can be created
+                --update-policy-max-unavailable=: Maximum number of virtual machines that can be unavailable during
                 --update-policy-minimal-action=: Use this flag to minimize disruption as much as possible or to apply a more disruptive action than is strictly necessary.
                 --update-policy-most-disruptive-action=: Use this flag to prevent an update if it requires more disruption than you can afford.
                 --update-policy-replacement-method=: Type of replacement method.
                 --update-policy-type=: Specifies the type of update process.
-                --workload-policy=: Specifies the workload policy for the managed instance group.
+                --workload-policy=: Full or partial URL to a Compute Engine resource policy that defines
                 --zone=: Zone of the managed instance group to update.
               completion:
                 flag:
@@ -3700,7 +3718,7 @@ commands:
                 --cpu-utilization-predictive-method=: Indicates whether to use a predictive algorithm when scaling based on
                 --disable-schedule=: Name of the scaling schedule to be disabled.
                 --enable-schedule=: Name of the scaling schedule to be enabled.
-                --max-num-replicas=: Maximum number of replicas Autoscaler can set.
+                --max-num-replicas=: Maximum number of replicas the Autoscaler is permitted to create for
                 --min-num-replicas=: Minimum number of replicas Autoscaler can set.
                 --mode=: Set the mode of an autoscaler for a managed instance group.
                 --no-clear-scale-in-control&: If specified, the scale-in-control field will be cleared.
@@ -3864,10 +3882,10 @@ commands:
             --confidential-compute-type=: The instance boots with Confidential Computing enabled.
             --configure-disk=: This option has effect only when used with `--source-instance`.
             --create-disk=: Creates and attaches persistent disks to the instances.
-            --custom-cpu=!: A whole number value specifying the number of cores that are needed in
-            --custom-extensions: Use the extended custom machine type.
-            --custom-memory=!: A whole number value indicating how much memory is desired in the custom
-            --custom-vm-type=: Specifies a custom machine type.
+            --custom-cpu=!: Number of vCPUs required for a custom machine type configuration.
+            --custom-extensions: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
+            --custom-memory=!: Amount of memory allocated for a custom machine type instance.
+            --custom-vm-type=: Base machine series used to construct a custom machine type when configuring custom vCPU and memory dimensions.
             --description=: Specifies a textual description for the instance template.
             --discard-local-ssds-at-termination-timestamp=: Required to be set to `true` and only allowed for VMs that have one or
             --disk=: Attaches an existing disk to the instances.
@@ -3898,27 +3916,27 @@ commands:
             --machine-type=: Specifies the machine type used for the instances.
             --maintenance-policy=: Specifies the behavior of the VMs when their host machines undergo
             --max-run-duration=: Limits how long this VM instance can run, specified as a duration relative
-            --metadata-from-file=: Same as ``--metadata'' except that the value for the entry will
+            --metadata-from-file=: Comma-separated list of key-value pairs where the key is the metadata
             --metadata=: Metadata to be made available to the guest operating system
             --min-cpu-platform=: When specified, the VM will be scheduled on host with specified CPU
             --min-node-cpu=: Minimum number of virtual CPUs this instance will consume when running on
             --network-interface=: Adds a network interface to the instance.
-            --network-performance-configs=: Configures network performance settings for the instance.
+            --network-performance-configs=: Network performance configuration settings for the instance, formatted
             --network-tier=: Specifies the network tier that will be used to configure the instance.
             --network=: Specifies the network that the VM instances are a part of.
             --no-address: If provided, the instances are not assigned external IP
             --no-boot-disk-auto-delete&: Automatically delete boot disks when their instances are deleted.
             --no-can-ip-forward&: If provided, allows the instances to send and receive packets with non-matching destination or source IP addresses.
             --no-confidential-compute&: (DEPRECATED)       The instance boots with Confidential Computing enabled.
-            --no-custom-extensions&: Use the extended custom machine type.
+            --no-custom-extensions&: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
             --no-enable-nested-virtualization&: If set to true, enables nested virtualization for the instance.
             --no-enable-uefi-networking&: If set to true, enables UEFI networking for the instance creation.
             --no-expose-host-topology&: If true, exposes the hashed physical host ID in the VM's ResourceStatus.
             --no-identity-certificate&: Enables or disables managed workload identity certificates on a VM.
             --no-preemptible&: If provided, instances will be preemptible and time-limited.
             --no-restart-on-failure&: The instances will be restarted if they are terminated by Compute Engine.
-            --no-scopes: Create instance without scopes
-            --no-service-account: Create instance without service account
+            --no-scopes: Create the instance without default Google Cloud API access scopes.
+            --no-service-account: Create the instance without an attached service account.
             --no-shielded-integrity-monitoring&: Enables monitoring and attestation of the boot integrity of the
             --no-shielded-secure-boot&: The instance boots with secure boot enabled.
             --no-shielded-vtpm&: The instance boots with the TPM (Trusted Platform Module) enabled.
@@ -4025,14 +4043,14 @@ commands:
             --container-mount-host-path=: Mounts a volume by using host-path.
             --container-mount-tmpfs=: Mounts empty tmpfs into container at MOUNTPATH.
             --container-privileged: Specify whether to run container in privileged mode.
-            --container-restart-policy=: Specify whether to restart a container on exit.
+            --container-restart-policy=: Restart policy for containers running on the VM instance.
             --container-stdin: Keep container STDIN open even if not attached.
             --container-tty: Allocate a pseudo-TTY for the container.
             --create-disk=: Creates and attaches persistent disks to the instances.
-            --custom-cpu=!: A whole number value specifying the number of cores that are needed in
-            --custom-extensions: Use the extended custom machine type.
-            --custom-memory=!: A whole number value indicating how much memory is desired in the custom
-            --custom-vm-type=: Specifies a custom machine type.
+            --custom-cpu=!: Number of vCPUs required for a custom machine type configuration.
+            --custom-extensions: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
+            --custom-memory=!: Amount of memory allocated for a custom machine type instance.
+            --custom-vm-type=: Base machine series used to construct a custom machine type when configuring custom vCPU and memory dimensions.
             --description=: Specifies a textual description for the instance template.
             --disk=: Attaches an existing disk to the instances.
             --external-ipv6-address=: Assigns the given external IPv6 address to the instance that is created.
@@ -4049,7 +4067,7 @@ commands:
             --labels=: List of label KEY=VALUE pairs to add.
             --machine-type=: Specifies the machine type used for the instances.
             --maintenance-policy=: Specifies the behavior of the VMs when their host machines undergo
-            --metadata-from-file=: Same as ``--metadata'' except that the value for the entry will
+            --metadata-from-file=: Comma-separated list of key-value pairs where the key is the metadata
             --metadata=: Metadata to be made available to the guest operating system
             --min-cpu-platform=: When specified, the VM will be scheduled on host with specified CPU
             --network-interface=: Adds a network interface to the instance.
@@ -4062,12 +4080,12 @@ commands:
             --no-container-privileged&: Specify whether to run container in privileged mode.
             --no-container-stdin&: Keep container STDIN open even if not attached.
             --no-container-tty&: Allocate a pseudo-TTY for the container.
-            --no-custom-extensions&: Use the extended custom machine type.
+            --no-custom-extensions&: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
             --no-identity-certificate&: Enables or disables managed workload identity certificates on a VM.
             --no-preemptible&: If provided, instances will be preemptible and time-limited.
             --no-restart-on-failure&: The instances will be restarted if they are terminated by Compute Engine.
-            --no-scopes: Create instance without scopes
-            --no-service-account: Create instance without service account
+            --no-scopes: Create the instance without default Google Cloud API access scopes.
+            --no-service-account: Create the instance without an attached service account.
             --no-shielded-integrity-monitoring&: Enables monitoring and attestation of the boot integrity of the
             --no-shielded-secure-boot&: The instance boots with secure boot enabled.
             --no-shielded-vtpm&: The instance boots with the TPM (Trusted Platform Module) enabled.
@@ -4215,7 +4233,7 @@ commands:
             --no-public-ptr: If provided, no DNS PTR record is created for the external IP in the
             --no-public-ptr-domain: If both this flag and --public-ptr are specified, creates a DNS PTR
             --public-ptr: Creates a DNS PTR record for the external IP in the access
-            --public-ptr-domain=: Assigns a custom PTR domain for the external IP in the access
+            --public-ptr-domain=: Fully qualified domain name (FQDN) assigned as the custom DNS PTR record for reverse DNS resolution of the external IP address in the access configuration.
             --zone=: Zone of the instance to operate on.
         - name: add-iam-policy-binding
           description: Add IAM policy binding to a Compute Engine instance.
@@ -4233,7 +4251,7 @@ commands:
         - name: add-metadata
           description: Add or update instance metadata.
           flags:
-            --metadata-from-file=: Same as ``--metadata'' except that the value for the entry will
+            --metadata-from-file=: Comma-separated list of key-value pairs where the key is the metadata
             --metadata=: Metadata to be made available to the guest operating system
             --zone=: Zone of the instance to set metadata on.
         - name: add-resource-policies
@@ -4295,10 +4313,10 @@ commands:
                 --confidential-compute-type=: The instance boots with Confidential Computing enabled.
                 --count=: Number of Compute Engine virtual machines to create.
                 --create-disk=: Creates and attaches persistent disks to the instances.
-                --custom-cpu=!: A whole number value specifying the number of cores that are needed in
-                --custom-extensions: Use the extended custom machine type.
-                --custom-memory=!: A whole number value indicating how much memory is desired in the custom
-                --custom-vm-type=: Specifies a custom machine type.
+                --custom-cpu=!: Number of vCPUs required for a custom machine type configuration.
+                --custom-extensions: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
+                --custom-memory=!: Amount of memory allocated for a custom machine type instance.
+                --custom-vm-type=: Base machine series used to construct a custom machine type when configuring custom vCPU and memory dimensions.
                 --description=: Specifies a textual description of the instances.
                 --discard-local-ssds-at-termination-timestamp=: Required to be set to `true` and only allowed for VMs that have one or
                 --disk=: Attaches persistent disks to the instances.
@@ -4328,14 +4346,14 @@ commands:
                 --maintenance-policy=: (DEPRECATED)   Specifies the behavior of the VMs when their host machines undergo
                 --max-count-per-zone=: Maximum number of instances per zone specified as key-value pairs.
                 --max-run-duration=: Limits how long this VM instance can run, specified as a duration relative
-                --metadata-from-file=: Same as ``--metadata'' except that the value for the entry will
+                --metadata-from-file=: Comma-separated list of key-value pairs where the key is the metadata
                 --metadata=: Metadata to be made available to the guest operating system
                 --min-count=: The minimum number of Compute Engine virtual machines that must be
                 --min-cpu-platform=: When specified, the VM will be scheduled on host with specified CPU
                 --min-node-cpu=: Minimum number of virtual CPUs this instance will consume when running on
                 --name-pattern=: Name pattern for generating instance names.
                 --network-interface=: Adds a network interface to the instance.
-                --network-performance-configs=: Configures network performance settings for the instance.
+                --network-performance-configs=: Network performance configuration settings for the instance, formatted
                 --network-tier=: Specifies the network tier that will be used to configure the instance.
                 --network=: Specifies the network that the VM instances are a part of.
                 --no-address: If provided, the instances are not assigned external IP
@@ -4343,7 +4361,7 @@ commands:
                 --no-boot-disk-auto-delete&: Automatically delete boot disks when their instances are deleted.
                 --no-can-ip-forward&: If provided, allows the instances to send and receive packets with non-matching destination or source IP addresses.
                 --no-confidential-compute&: (DEPRECATED)       The instance boots with Confidential Computing enabled.
-                --no-custom-extensions&: Use the extended custom machine type.
+                --no-custom-extensions&: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
                 --no-enable-nested-virtualization&: If set to true, enables nested virtualization for the instance.
                 --no-enable-uefi-networking&: If set to true, enables UEFI networking for the instance creation.
                 --no-erase-windows-vss-signature&: ""
@@ -4352,8 +4370,8 @@ commands:
                 --no-preemptible&: If provided, instances will be preemptible and time-limited.
                 --no-public-dns: If provided, the instance will not be assigned a public DNS name.
                 --no-restart-on-failure&: The instances will be restarted if they are terminated by Compute Engine.
-                --no-scopes: Create instance without scopes
-                --no-service-account: Create instance without service account
+                --no-scopes: Create the instance without default Google Cloud API access scopes.
+                --no-service-account: Create the instance without an attached service account.
                 --no-shielded-integrity-monitoring&: Enables monitoring and attestation of the boot integrity of the
                 --no-shielded-secure-boot&: The instance boots with secure boot enabled.
                 --no-shielded-vtpm&: The instance boots with the TPM (Trusted Platform Module) enabled.
@@ -4457,11 +4475,11 @@ commands:
             --confidential-compute-type=: The instance boots with Confidential Computing enabled.
             --create-disk=: Creates and attaches persistent disks to the instances.
             --csek-key-file=: (DEPRECATED)       Path to a Customer-Supplied Encryption Key (CSEK) key file that maps
-            --custom-cpu=!: A whole number value specifying the number of cores that are needed in
-            --custom-extensions: Use the extended custom machine type.
-            --custom-memory=!: A whole number value indicating how much memory is desired in the custom
-            --custom-vm-type=: Specifies a custom machine type.
-            --deletion-protection: Enables deletion protection for the instance.
+            --custom-cpu=!: Number of vCPUs required for a custom machine type configuration.
+            --custom-extensions: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
+            --custom-memory=!: Amount of memory allocated for a custom machine type instance.
+            --custom-vm-type=: Base machine series used to construct a custom machine type when configuring custom vCPU and memory dimensions.
+            --deletion-protection: Enables deletion protection for the VM instance.
             --description=: Specifies a textual description of the instances.
             --discard-local-ssds-at-termination-timestamp=: Required to be set to `true` and only allowed for VMs that have one or
             --disk=: Attaches an existing disk to the instances.
@@ -4491,7 +4509,7 @@ commands:
             --internal-ipv6-address=: Assigns the given internal IPv6 address or range to the instance that is
             --internal-ipv6-prefix-length=: Optional field that indicates the prefix length of the internal IPv6
             --ipv6-network-tier=: Specifies the IPv6 network tier that will be used to configure the instance network interface IPv6 access config.
-            --ipv6-public-ptr-domain=: Assigns a custom PTR domain for the external IPv6 in the IPv6 access
+            --ipv6-public-ptr-domain=: Fully qualified domain name (FQDN) assigned as the custom DNS PTR record for reverse DNS resolution of the external IPv6 address in the instance's IPv6 access configuration.
             --key-revocation-action-type=: Specifies the behavior of the instance when the KMS key of one of its attached disks is revoked.
             --labels=: List of label KEY=VALUE pairs to add.
             --local-ssd-encryption-mode=: Specifies which method should be used for encrypting the Local SSDs
@@ -4501,12 +4519,12 @@ commands:
             --machine-type=: Specifies the machine type used for the instances.
             --maintenance-policy=: Specifies the behavior of the VMs when their host machines undergo
             --max-run-duration=: Limits how long this VM instance can run, specified as a duration relative
-            --metadata-from-file=: Same as ``--metadata'' except that the value for the entry will
+            --metadata-from-file=: Comma-separated list of key-value pairs where the key is the metadata
             --metadata=: Metadata to be made available to the guest operating system
             --min-cpu-platform=: When specified, the VM will be scheduled on host with specified CPU
             --min-node-cpu=: Minimum number of virtual CPUs this instance will consume when running on
             --network-interface=: Adds a network interface to the instance.
-            --network-performance-configs=: Configures network performance settings for the instance.
+            --network-performance-configs=: Network performance configuration settings for the instance, formatted
             --network-tier=: Specifies the network tier that will be used to configure the instance.
             --network=: Specifies the network that the VM instances are a part of.
             --no-address: If provided, the instances are not assigned external IP
@@ -4514,8 +4532,8 @@ commands:
             --no-boot-disk-auto-delete&: Automatically delete boot disks when their instances are deleted.
             --no-can-ip-forward&: If provided, allows the instances to send and receive packets with non-matching destination or source IP addresses.
             --no-confidential-compute&: (DEPRECATED)       The instance boots with Confidential Computing enabled.
-            --no-custom-extensions&: Use the extended custom machine type.
-            --no-deletion-protection&: Enables deletion protection for the instance.
+            --no-custom-extensions&: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
+            --no-deletion-protection&: Enables deletion protection for the VM instance.
             --no-enable-display-device&: Enable a display device on VM instances.
             --no-enable-nested-virtualization&: If set to true, enables nested virtualization for the instance.
             --no-enable-uefi-networking&: If set to true, enables UEFI networking for the instance creation.
@@ -4527,8 +4545,8 @@ commands:
             --no-public-ptr-domain: If both this flag and --public-ptr are specified, creates a DNS PTR
             --no-require-csek-key-create&: (DEPRECATED)         Refuse to create resources not protected by a user managed key in
             --no-restart-on-failure&: The instances will be restarted if they are terminated by Compute Engine.
-            --no-scopes: Create instance without scopes
-            --no-service-account: Create instance without service account
+            --no-scopes: Create the instance without default Google Cloud API access scopes.
+            --no-service-account: Create the instance without an attached service account.
             --no-shielded-integrity-monitoring&: Enables monitoring and attestation of the boot integrity of the
             --no-shielded-secure-boot&: The instance boots with secure boot enabled.
             --no-shielded-vtpm&: The instance boots with the TPM (Trusted Platform Module) enabled.
@@ -4544,7 +4562,7 @@ commands:
             --private-network-ip=: Specifies the internal IPv4 address to assign to the instance.
             --provisioning-model=: Specifies the provisioning model for your VM instances.
             --public-ptr: Creates a DNS PTR record for the external IP of the instance.
-            --public-ptr-domain=: Assigns a custom PTR domain for the external IP of the instance.
+            --public-ptr-domain=: Fully qualified domain name (FQDN) assigned as the custom DNS PTR record for reverse DNS resolution of the external IP address of the instance.
             --request-valid-for-duration=: When you create an instance by using the FLEX_START provisioning model,
             --require-csek-key-create: (DEPRECATED)         Refuse to create resources not protected by a user managed key in
             --reservation-affinity=: The type of reservation for the instance.
@@ -4645,14 +4663,14 @@ commands:
             --container-mount-host-path=: Mounts a volume by using host-path.
             --container-mount-tmpfs=: Mounts empty tmpfs into container at MOUNTPATH.
             --container-privileged: Specify whether to run container in privileged mode.
-            --container-restart-policy=: Specify whether to restart a container on exit.
+            --container-restart-policy=: Restart policy for containers running on the VM instance.
             --container-stdin: Keep container STDIN open even if not attached.
             --container-tty: Allocate a pseudo-TTY for the container.
             --create-disk=: Creates and attaches persistent disks to the instances.
-            --custom-cpu=!: A whole number value specifying the number of cores that are needed in
-            --custom-extensions: Use the extended custom machine type.
-            --custom-memory=!: A whole number value indicating how much memory is desired in the custom
-            --custom-vm-type=: Specifies a custom machine type.
+            --custom-cpu=!: Number of vCPUs required for a custom machine type configuration.
+            --custom-extensions: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
+            --custom-memory=!: Amount of memory allocated for a custom machine type instance.
+            --custom-vm-type=: Base machine series used to construct a custom machine type when configuring custom vCPU and memory dimensions.
             --description=: Specifies a textual description of the instances.
             --discard-local-ssds-at-termination-timestamp=: Required to be set to `true` and only allowed for VMs that have one or
             --disk=: Attaches an existing disk to the instances.
@@ -4678,11 +4696,11 @@ commands:
             --machine-type=: Specifies the machine type used for the instances.
             --maintenance-policy=: Specifies the behavior of the VMs when their host machines undergo
             --max-run-duration=: Limits how long this VM instance can run, specified as a duration relative
-            --metadata-from-file=: Same as ``--metadata'' except that the value for the entry will
+            --metadata-from-file=: Comma-separated list of key-value pairs where the key is the metadata
             --metadata=: Metadata to be made available to the guest operating system
             --min-cpu-platform=: When specified, the VM will be scheduled on host with specified CPU
             --network-interface=: Adds a network interface to the instance.
-            --network-performance-configs=: Configures network performance settings for the instance.
+            --network-performance-configs=: Network performance configuration settings for the instance, formatted
             --network-tier=: Specifies the network tier that will be used to configure the instance.
             --network=: Specifies the network that the VM instances are a part of.
             --no-address: If provided, the instances are not assigned external IP
@@ -4692,7 +4710,7 @@ commands:
             --no-container-privileged&: Specify whether to run container in privileged mode.
             --no-container-stdin&: Keep container STDIN open even if not attached.
             --no-container-tty&: Allocate a pseudo-TTY for the container.
-            --no-custom-extensions&: Use the extended custom machine type.
+            --no-custom-extensions&: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
             --no-enable-nested-virtualization&: If set to true, enables nested virtualization for the instance.
             --no-expose-host-topology&: If true, exposes the hashed physical host ID in the VM's ResourceStatus.
             --no-identity-certificate&: Enables or disables managed workload identity certificates on a VM.
@@ -4700,8 +4718,8 @@ commands:
             --no-public-ptr: If provided, no DNS PTR record is created for the external IP of the
             --no-public-ptr-domain: If both this flag and --public-ptr are specified, creates a DNS PTR
             --no-restart-on-failure&: The instances will be restarted if they are terminated by Compute Engine.
-            --no-scopes: Create instance without scopes
-            --no-service-account: Create instance without service account
+            --no-scopes: Create the instance without default Google Cloud API access scopes.
+            --no-service-account: Create the instance without an attached service account.
             --no-shielded-integrity-monitoring&: Enables monitoring and attestation of the boot integrity of the
             --no-shielded-secure-boot&: The instance boots with secure boot enabled.
             --no-shielded-vtpm&: The instance boots with the TPM (Trusted Platform Module) enabled.
@@ -4711,7 +4729,7 @@ commands:
             --private-network-ip=: Specifies the internal IPv4 address to assign to the instance.
             --provisioning-model=: Specifies the provisioning model for your VM instances.
             --public-ptr: Creates a DNS PTR record for the external IP of the instance.
-            --public-ptr-domain=: Assigns a custom PTR domain for the external IP of the instance.
+            --public-ptr-domain=: Fully qualified domain name (FQDN) assigned as the custom DNS PTR record for reverse DNS resolution of the external IP address of the instance.
             --request-valid-for-duration=: When you create an instance by using the FLEX_START provisioning model,
             --reservation-affinity=: The type of reservation for the instance.
             --reservation=: The name of the reservation, required when `--reservation-affinity=specific`.
@@ -4853,11 +4871,11 @@ commands:
             --can-ip-forward: If provided, allows the instances to send and receive packets with non-matching destination or source IP addresses.
             --cloudbuild-service-account=: Image import and export tools use Cloud Build to import and export images
             --compute-service-account=: A temporary virtual machine instance is created in your project during
-            --custom-cpu=!: A whole number value specifying the number of cores that are needed in
-            --custom-extensions: Use the extended custom machine type.
-            --custom-memory=!: A whole number value indicating how much memory is desired in the custom
-            --custom-vm-type=: Specifies a custom machine type.
-            --deletion-protection: Enables deletion protection for the instance.
+            --custom-cpu=!: Number of vCPUs required for a custom machine type configuration.
+            --custom-extensions: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
+            --custom-memory=!: Amount of memory allocated for a custom machine type instance.
+            --custom-vm-type=: Base machine series used to construct a custom machine type when configuring custom vCPU and memory dimensions.
+            --deletion-protection: Enables deletion protection for the VM instance.
             --description=: Specifies a textual description of the VM instances.
             --docker-image-tag=&: Specify which docker image tag (of tools from compute-image-tools)
             --guest-environment: The guest environment will be installed on the instance.
@@ -4872,12 +4890,12 @@ commands:
             --no-async&: Return immediately, without waiting for the operation in progress to
             --no-byol&: Specifies that you want to import an image with an existing license.
             --no-can-ip-forward&: If provided, allows the instances to send and receive packets with non-matching destination or source IP addresses.
-            --no-custom-extensions&: Use the extended custom machine type.
-            --no-deletion-protection&: Enables deletion protection for the instance.
+            --no-custom-extensions&: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
+            --no-deletion-protection&: Enables deletion protection for the VM instance.
             --no-guest-environment&: The guest environment will be installed on the instance.
             --no-restart-on-failure&: The instances will be restarted if they are terminated by Compute Engine.
-            --no-scopes: Import instance without scopes
-            --no-service-account: Import instance without service account
+            --no-scopes: Import the instance without default Google Cloud API access scopes.
+            --no-service-account: Import the instance without an attached service account.
             --node-affinity-file=: The JSON/YAML file containing the configuration of desired nodes onto
             --node-group=: The name of the node group to schedule this instance on.
             --node=: The name of the node to schedule this instance on.
@@ -5041,8 +5059,8 @@ commands:
                 --network-interface=: The name of the network interface to update.
                 --network=: Specifies the network this network interface belongs to.
                 --private-network-ip=: Assign the given IP address to the interface.
-                --security-policy-region=: Region of the security policy to operate on.
-                --security-policy=: The security policy that will be set for this instance network interface.
+                --security-policy-region=: Google Cloud region of the security policy to be operated on, specified as a standard region name (for example, `us-central1`).
+                --security-policy=: Name or URI of the Google Cloud Armor security policy to attach to this instance network interface.
                 --stack-type=: The stack type for the network interface.
                 --subnetwork=: Specifies the subnetwork this network interface belongs to.
                 --zone=: Zone of the instance to operate on.
@@ -5134,9 +5152,9 @@ commands:
         - name: remove-labels
           description: Remove labels from Google Compute Engine virtual machine instances.
           flags:
-            --all: Remove all labels from the resource.
-            --labels=: A comma-separated list of label keys to remove from the resource.
-            --no-all&: Remove all labels from the resource.
+            --all: If set, removes all existing key-value labels from the specified resource.
+            --labels=: Comma-separated list of label keys to remove from the resource.
+            --no-all&: If set, removes all existing key-value labels from the specified resource.
             --zone=: Zone of the instance to operate on.
         - name: remove-metadata
           description: Remove instance metadata.
@@ -5205,12 +5223,12 @@ commands:
         - name: set-machine-type
           description: Set machine type for Compute Engine virtual machines.
           flags:
-            --custom-cpu=!: A whole number value specifying the number of cores that are needed in
-            --custom-extensions: Use the extended custom machine type.
-            --custom-memory=!: A whole number value indicating how much memory is desired in the custom
-            --custom-vm-type=: Specifies a custom machine type.
+            --custom-cpu=!: Number of vCPUs required for a custom machine type configuration.
+            --custom-extensions: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
+            --custom-memory=!: Amount of memory allocated for a custom machine type instance.
+            --custom-vm-type=: Base machine series used to construct a custom machine type when configuring custom vCPU and memory dimensions.
             --machine-type=: Specifies the machine type used for the instances.
-            --no-custom-extensions&: Use the extended custom machine type.
+            --no-custom-extensions&: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
             --zone=: Zone of the instance to operate on.
         - name: set-name
           description: Set the name of a Compute Engine virtual machine.
@@ -5323,7 +5341,7 @@ commands:
           flags:
             --clear-labels: Remove all labels.
             --clear-node-affinities: Removes the node affinities field from the instance.
-            --deletion-protection: Enables deletion protection for the instance.
+            --deletion-protection: Enables or disables deletion protection for the VM instance.
             --enable-display-device: Enable a display device on VM instances.
             --expose-host-topology: If true, exposes the hashed physical host ID in the VM's ResourceStatus.
             --graceful-shutdown: Enables or disables graceful shutdown for the instance.
@@ -5335,7 +5353,7 @@ commands:
             --most-disruptive-allowed-action=: If specified, Compute Engine returns an error if the update
             --no-clear-labels&: Remove all labels.
             --no-clear-node-affinities&: Removes the node affinities field from the instance.
-            --no-deletion-protection&: Enables deletion protection for the instance.
+            --no-deletion-protection&: Enables or disables deletion protection for the VM instance.
             --no-enable-display-device&: Enable a display device on VM instances.
             --no-expose-host-topology&: If true, exposes the hashed physical host ID in the VM's ResourceStatus.
             --no-graceful-shutdown&: Enables or disables graceful shutdown for the instance.
@@ -5373,7 +5391,7 @@ commands:
             --no-public-ptr: If provided, no DNS PTR record is created for the external IP in the
             --no-public-ptr-domain: If both this flag and --public-ptr are specified, creates a DNS PTR
             --public-ptr: Creates a DNS PTR record for the external IP in the access
-            --public-ptr-domain=: Assigns a custom PTR domain for the external IP in the access
+            --public-ptr-domain=: Fully qualified domain name (FQDN) assigned as the custom DNS PTR record for reverse DNS resolution of the external IP address in the access configuration.
             --zone=: Zone of the instance to operate on.
         - name: update-container
           description: '*(DEPRECATED)*  Updates Compute Engine virtual machine instances running container     images.'
@@ -6048,6 +6066,10 @@ commands:
                 --interconnects=!: Member interconnects to add to or remove from the interconnect group.
             - name: set-iam-policy
               description: Set the IAM policy for a Compute Engine interconnect group.
+            - name: test-iam-permissions
+              description: Test IAM permissions for a Compute Engine interconnect group.
+              flags:
+                --permissions=!: Permissions to be tested.
             - name: update
               description: Update a Compute Engine interconnect group.
               flags:
@@ -6229,7 +6251,9 @@ commands:
           flags:
             --csek-key-file=: (DEPRECATED)       Path to a Customer-Supplied Encryption Key (CSEK) key file that maps
             --description=: Specifies a text description of the machine image.
+            --exclude-disks=: Specifies a filter for disks to be excluded from the machine image.
             --guest-flush: Create an application-consistent machine image by informing the OS
+            --include-disks=: Specifies a filter for disks to be included in the machine image.
             --kms-key=!: ID of the key or fully qualified identifier for the key.
             --kms-keyring=: The KMS keyring of the key.
             --kms-location=: The Google Cloud location for the key.
@@ -6262,10 +6286,10 @@ commands:
             --cloudbuild-service-account=: Image import and export tools use Cloud Build to import and export images
             --cmd-deprecated!: The command you're using is deprecated and will be removed by December 31,
             --compute-service-account=: A temporary virtual machine instance is created in your project during
-            --custom-cpu=!: A whole number value specifying the number of cores that are needed in
-            --custom-extensions: Use the extended custom machine type.
-            --custom-memory=!: A whole number value indicating how much memory is desired in the custom
-            --custom-vm-type=: Specifies a custom machine type.
+            --custom-cpu=!: Number of vCPUs required for a custom machine type configuration.
+            --custom-extensions: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
+            --custom-memory=!: Amount of memory allocated for a custom machine type instance.
+            --custom-vm-type=: Base machine series used to construct a custom machine type when configuring custom vCPU and memory dimensions.
             --description=: Specifies a text description of the machine image.
             --guest-environment: The guest environment will be installed on the machine image.
             --guest-flush: Create an application-consistent machine image by informing the OS
@@ -6280,12 +6304,12 @@ commands:
             --no-byol&: Specifies that you want to import an image with an existing license.
             --no-can-ip-forward&: If provided, allows the VMs created from the imported machine
             --no-cmd-deprecated!&: ""
-            --no-custom-extensions&: Use the extended custom machine type.
+            --no-custom-extensions&: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
             --no-guest-environment&: The guest environment will be installed on the machine image.
             --no-guest-flush&: ""
             --no-restart-on-failure&: The VMs created from the imported machine image are restarted if
-            --no-scopes: Import machine image without scopes
-            --no-service-account: Import machine image without service account
+            --no-scopes: Import the machine image without default Google Cloud API access scopes.
+            --no-service-account: Import the machine image without an attached service account.
             --os=: Specifies the OS of the machine image being imported.
             --restart-on-failure: The VMs created from the imported machine image are restarted if
             --scopes=: If not provided, the machine image will be assigned the default scopes, described below.
@@ -7052,7 +7076,7 @@ commands:
             --internal-ipv6-range=: When enabling ULA internal IPv6, caller can optionally specify
             --mtu=: Maximum transmission unit (MTU) is the size of the largest
             --network-firewall-policy-enforcement-order=: The Network Firewall Policy enforcement order of this network.
-            --network-profile=: The network profile to apply to this network.
+            --network-profile=: Resource name or fully qualified URI of the network profile to apply to this VPC network.
             --no-bgp-bps-always-compare-med&: Enables/disables the comparison of MED across routes with different Neighbor ASNs.
             --no-enable-ula-internal-ipv6&: Enable/disable ULA internal IPv6 on this network.
             --range=: Specifies the IPv4 address range of legacy mode networks.
@@ -7114,16 +7138,16 @@ commands:
               flags:
                 --async: Return immediately, without waiting for the operation in progress to
                 --auto-create-routes: (DEPRECATED) If set, will automatically create routes for the network peering.
-                --export-custom-routes: If set, the network will export custom routes to peer network.
+                --export-custom-routes: Export custom routes (specifically static routes and dynamic BGP routes) from the local VPC network to the peered network.
                 --export-subnet-routes-with-public-ip: If set, the network will export subnet routes with addresses in the
-                --import-custom-routes: If set, the network will import custom routes from peer network.
+                --import-custom-routes: Import custom routes (including static routes and dynamic routes learned via Cloud Router) into the local VPC network from the specified peer network.
                 --import-subnet-routes-with-public-ip: If set, the network will import subnet routes with addresses in the
                 --network=!: The name of the network in the current project to be peered with the peer network.
                 --no-async&: Return immediately, without waiting for the operation in progress to
                 --no-auto-create-routes&: (DEPRECATED) If set, will automatically create routes for the network peering.
-                --no-export-custom-routes&: If set, the network will export custom routes to peer network.
+                --no-export-custom-routes&: Export custom routes (specifically static routes and dynamic BGP routes) from the local VPC network to the peered network.
                 --no-export-subnet-routes-with-public-ip&: If set, the network will export subnet routes with addresses in the
-                --no-import-custom-routes&: If set, the network will import custom routes from peer network.
+                --no-import-custom-routes&: Import custom routes (including static routes and dynamic routes learned via Cloud Router) into the local VPC network from the specified peer network.
                 --no-import-subnet-routes-with-public-ip&: If set, the network will import subnet routes with addresses in the
                 --peer-network=!: The name of the network to be peered with the current network.
                 --peer-project=: The name of the project for the peer network.
@@ -7138,7 +7162,7 @@ commands:
               flags:
                 --filter=: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
                 --limit=: Maximum number of resources to list.
-                --network=: Only show peerings of a specific network.
+                --network=: Name of the VPC network used to filter the returned list of network peerings.
                 --no-uri&: Print a list of resource URIs instead of the default output, and change the
                 --page-size=: Some services group resource list output into pages.
                 --sort-by=: Comma-separated list of resource field key names to sort by.
@@ -7149,7 +7173,7 @@ commands:
                 --direction=!: Direction of the routes to list.
                 --filter=: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
                 --limit=: Maximum number of resources to list.
-                --network=!: Network of the peering.
+                --network=!: Name of the VPC network containing the specified peering connection (for example, `my-vpc-network`).
                 --no-uri&: Print a list of resource URIs instead of the default output, and change the
                 --page-size=: Some services group resource list output into pages.
                 --region=!: Region to list the routes for.
@@ -7169,14 +7193,14 @@ commands:
             - name: update
               description: Update a Compute Engine network peering.
               flags:
-                --export-custom-routes: If set, the network will export custom routes to peer network.
+                --export-custom-routes: Export custom routes (including static routes and dynamic routes learned via Cloud Router) from the local VPC network to the peered network.
                 --export-subnet-routes-with-public-ip: If set, the network will export subnet routes with addresses in the
-                --import-custom-routes: If set, the network will import custom routes from peer network.
+                --import-custom-routes: Import custom routes (consisting of static routes and dynamic BGP routes) into the local network from the peered VPC network.
                 --import-subnet-routes-with-public-ip: If set, the network will import subnet routes with addresses in the
                 --network=!: The name of the network in the current project to be peered with the peer network.
-                --no-export-custom-routes&: If set, the network will export custom routes to peer network.
+                --no-export-custom-routes&: Export custom routes (including static routes and dynamic routes learned via Cloud Router) from the local VPC network to the peered network.
                 --no-export-subnet-routes-with-public-ip&: If set, the network will export subnet routes with addresses in the
-                --no-import-custom-routes&: If set, the network will import custom routes from peer network.
+                --no-import-custom-routes&: Import custom routes (consisting of static routes and dynamic BGP routes) into the local network from the peered VPC network.
                 --no-import-subnet-routes-with-public-ip&: If set, the network will import subnet routes with addresses in the
                 --stack-type=: Stack type of the peering.
                 --update-strategy=: Update strategy of the peering.
@@ -7192,13 +7216,13 @@ commands:
             - name: create
               description: Define a subnet for a network in custom subnet mode.
               flags:
-                --allow-cidr-routes-overlap: Allow/disallow this subnetwork's IP address ranges to conflict with existing custom routes.
+                --allow-cidr-routes-overlap: Allow or disallow this subnetwork's IP address ranges to conflict with existing custom routes (manually configured static routes or dynamically learned Cloud Router routes) in the VPC network.
                 --description=: An optional description of this subnetwork.
                 --enable-flow-logs: Enable/disable VPC Flow Logs for this subnet.
                 --enable-private-ip-google-access: Enable/disable access to Google Cloud APIs from this subnet for instances without a public ip address.
                 --external-ipv6-prefix=: The /64 external IPv6 CIDR range to assign to this subnet.
                 --internal-ipv6-prefix=: The /64 internal IPv6 CIDR range to assign to this subnet.
-                --ip-collection-region=&: 'Region of the ipCollection to operate on. '
+                --ip-collection-region=&: Region of the associated IP collection used for allocating the subnet's IP address range.
                 --ip-collection=: Resource reference to a public delegated prefix.
                 --ipv6-access-type=: IPv6 access type can be specified only when the subnet is created, or when the subnet is first updated to have a stack type of IPV4_IPV6.
                 --logging-aggregation-interval=: Can only be specified if VPC Flow Logs for this subnetwork is
@@ -7206,8 +7230,8 @@ commands:
                 --logging-flow-sampling=: Can only be specified if VPC Flow Logs for this subnetwork is
                 --logging-metadata-fields=: Can only be specified if VPC Flow Logs for this subnetwork is enabled
                 --logging-metadata=: Can only be specified if VPC Flow Logs for this subnetwork is
-                --network=!: The network to which the subnetwork belongs.
-                --no-allow-cidr-routes-overlap&: Allow/disallow this subnetwork's IP address ranges to conflict with existing custom routes.
+                --network=!: Virtual Private Cloud (VPC) network to which the subnetwork belongs.
+                --no-allow-cidr-routes-overlap&: Allow or disallow this subnetwork's IP address ranges to conflict with existing custom routes (manually configured static routes or dynamically learned Cloud Router routes) in the VPC network.
                 --no-enable-flow-logs&: Enable/disable VPC Flow Logs for this subnet.
                 --no-enable-private-ip-google-access&: Enable/disable access to Google Cloud APIs from this subnet for instances without a public ip address.
                 --private-ipv6-google-access-type=: The private IPv6 google access type for the VMs in this subnet.
@@ -7292,7 +7316,7 @@ commands:
               flags:
                 --filter=: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
                 --limit=: Maximum number of resources to list.
-                --network=: Only show subnetworks of a specific network.
+                --network=: Name of the target VPC network used to filter the returned list of subnetworks (for example, `my-custom-vpc`).
                 --no-uri&: Print a list of resource URIs instead of the default output, and change the
                 --page-size=: Some services group resource list output into pages.
                 --regexp=: (DEPRECATED)         Regular expression to filter the names of the results  on.
@@ -7334,13 +7358,13 @@ commands:
               flags:
                 --add-secondary-ranges-with-reserved-internal-range=: Adds secondary IP ranges that are associated with internal range
                 --add-secondary-ranges=: Adds secondary IP ranges to the subnetwork for use in IP aliasing.
-                --allow-cidr-routes-overlap: Allow/disallow this subnetwork's IP address ranges to conflict with existing custom routes.
+                --allow-cidr-routes-overlap: Allow or disallow this subnetwork's IP address ranges to overlap with existing custom routes in the VPC network.
                 --drain-timeout=: The time period for draining traffic from Internal HTTP(S) Load Balancer
                 --enable-flow-logs: Enable/disable VPC Flow Logs for this subnet.
                 --enable-private-ip-google-access: Enable/disable access to Google Cloud APIs from this subnet for instances without a public ip address.
                 --external-ipv6-prefix=: The /64 external IPv6 CIDR range to assign to this subnet.
                 --internal-ipv6-prefix=: The /64 internal IPv6 CIDR range to assign to this subnet.
-                --ip-collection-region=&: 'Region of the ipCollection to update. '
+                --ip-collection-region=&: Google Cloud region of the IP collection to update, specified as a valid region name string (for example, `us-central1`).
                 --ip-collection=: Resource reference to a public delegated prefix.
                 --ipv6-access-type=: IPv6 access type can be specified only when the subnet is created, or when the subnet is first updated to have a stack type of IPV4_IPV6.
                 --logging-aggregation-interval=: Can only be specified if VPC Flow Logs for this subnetwork is
@@ -7348,7 +7372,7 @@ commands:
                 --logging-flow-sampling=: Can only be specified if VPC Flow logs for this subnetwork is
                 --logging-metadata-fields=: Can only be specified if VPC Flow Logs for this subnetwork is enabled
                 --logging-metadata=: Can only be specified if VPC Flow Logs for this subnetwork is
-                --no-allow-cidr-routes-overlap&: Allow/disallow this subnetwork's IP address ranges to conflict with existing custom routes.
+                --no-allow-cidr-routes-overlap&: Allow or disallow this subnetwork's IP address ranges to overlap with existing custom routes in the VPC network.
                 --no-enable-flow-logs&: Enable/disable VPC Flow Logs for this subnet.
                 --no-enable-private-ip-google-access&: Enable/disable access to Google Cloud APIs from this subnet for instances without a public ip address.
                 --private-ipv6-google-access-type=: The private IPv6 google access type for the VMs in this subnet.
@@ -7396,12 +7420,12 @@ commands:
             --enable-ula-internal-ipv6: Enable/disable ULA internal IPv6 on this network.
             --internal-ipv6-range=: When enabling ULA internal IPv6, caller can optionally specify
             --mtu=: Maximum transmission unit (MTU) is the size of the largest
-            --network-firewall-policy-enforcement-order=: The Network Firewall Policy enforcement order of this network.
+            --network-firewall-policy-enforcement-order=: Network Firewall Policy enforcement order for the VPC network, specified as a string enum.
             --no-async&: Return immediately, without waiting for the operation in progress to
             --no-bgp-bps-always-compare-med&: Enables/disables the comparison of MED across routes with different Neighbor ASNs.
             --no-enable-ula-internal-ipv6&: Enable/disable ULA internal IPv6 on this network.
-            --no-switch-to-custom-subnet-mode&: Switch to custom subnet mode.
-            --switch-to-custom-subnet-mode: Switch to custom subnet mode.
+            --no-switch-to-custom-subnet-mode&: Switch the VPC network from auto subnet mode to custom subnet mode.
+            --switch-to-custom-subnet-mode: Switch the VPC network from auto subnet mode to custom subnet mode.
           completion:
             flag:
                 bgp-best-path-selection-mode:
@@ -7536,12 +7560,12 @@ commands:
                 --organization=: ID of the organization to associate the security policy with.
                 --project-number=: Project number to associate the security policy with.
                 --replace-association-on-target: By default, if you attempt to insert an association to an organization or folder resource that is already associated with a security policy the method will fail.
-                --security-policy=!: Security policy ID of the association.
+                --security-policy=!: Unique numeric ID or short name of the organization security policy to associate with the target resource.
             - name: delete
               description: Delete a Compute Engine organization security policy association.
               flags:
                 --organization=: ID of the organization in which the security policy is to be detached.
-                --security-policy=!: short name or ID of the security policy ID of the association.
+                --security-policy=!: Short name or numeric identifier of the organization security policy containing the association to delete.
             - name: list
               description: List the associations of an organization or folder resource.
               flags:
@@ -7557,7 +7581,7 @@ commands:
           description: Replace the rules of a Compute Engine organization security policy with rules from another policy.
           flags:
             --organization=: Organization in which the organization security policy to copy the rules to.
-            --source-security-policy=!: The URL of the source security policy to copy the rules from.
+            --source-security-policy=!: Numeric policy ID or resource URL of the source organization security policy from which to copy rules.
         - name: create
           description: Create a Compute Engine organization security policy.
           flags:
@@ -7589,10 +7613,10 @@ commands:
           description: List Compute Engine organization security policies.
           flags:
             --filter=: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
-            --folder=: Folder in which security policies are listed
+            --folder=: Numeric Google Cloud Resource Manager folder ID in which organization security policies are listed (for example, `123456789012`).
             --limit=: Maximum number of resources to list.
             --no-uri&: Print a list of resource URIs instead of the default output, and change the
-            --organization=: Organization in which security policies are listed
+            --organization=: Google Cloud organization ID in which the security policies are listed (for example, `123456789012`).
             --page-size=: Some services group resource list output into pages.
             --regexp=: (DEPRECATED)         Regular expression to filter the names of the results  on.
             --sort-by=: Comma-separated list of resource field key names to sort by.
@@ -8098,21 +8122,21 @@ commands:
               flags:
                 --action=: Action to be taken on policy.
                 --async: Return immediately, without waiting for the operation in progress to
-                --clear-folders: Clears included folders from policy orchestrator selectors.
-                --clear-locations: Clears included locations from policy orchestrator selectors.
-                --clear-projects: Clears included projects from policy orchestrator selectors.
+                --clear-folders: If set, clears all included folders from the policy orchestrator
+                --clear-locations: If set, clears all included locations from the policy orchestrator
+                --clear-projects: If set, clears all included projects from the policy orchestrator
                 --description=: Description of the policy orchestrator.
                 --folder=: Folder of the policy_orchestrator.
-                --include-folders=: Applies policy to selected folders only.
-                --include-locations=: Applies policy to selected locations only.
-                --include-projects=: Applies policy to selected projects only.
+                --include-folders=: Comma-separated list of numeric Google Cloud folder IDs to which the
+                --include-locations=: Comma-separated list of Google Cloud locations to which the policy
+                --include-projects=: Comma-separated list of Google Cloud project numbers to which the
                 --no-async&: Return immediately, without waiting for the operation in progress to
-                --no-clear-folders&: Clears included folders from policy orchestrator selectors.
-                --no-clear-locations&: Clears included locations from policy orchestrator selectors.
-                --no-clear-projects&: Clears included projects from policy orchestrator selectors.
+                --no-clear-folders&: If set, clears all included folders from the policy orchestrator
+                --no-clear-locations&: If set, clears all included locations from the policy orchestrator
+                --no-clear-projects&: If set, clears all included projects from the policy orchestrator
                 --organization=: Organization of the policy_orchestrator.
                 --policy-file=: Absolute path to the OS policy assignment file on your local client.
-                --policy-id=: Policy id.
+                --policy-id=: Unique name of the OS policy assignment that the update targets,
                 --state=: State of the policy orchestrator.
               completion:
                 flag:
@@ -8130,7 +8154,7 @@ commands:
             - name: update
               description: Update VM Manager project feature settings.
               flags:
-                --patch-and-config-feature-set=!: Specifies the feature set for VM Manager.
+                --patch-and-config-feature-set=!: Feature set level for VM Manager.
               completion:
                 flag:
                     patch-and-config-feature-set:
@@ -8221,7 +8245,7 @@ commands:
             --async: Return immediately, without waiting for the operation in progress to
             --collector-ilb=!: Forwarding rule configured as collector.
             --description=: Optional, textual description for the packet mirroring.
-            --enable: Enable or disable the packet-mirroring.
+            --enable: Enable or disable the packet mirroring policy.
             --filter-cidr-ranges=: One or more IPv4 or IPv6 CIDR ranges that apply as filters on the source
             --filter-direction=: '- For `ingress`, only ingress traffic is mirrored.'
             --filter-protocols=: List of IP protocols that apply as filters for packet mirroring traffic.
@@ -8230,7 +8254,7 @@ commands:
             --mirrored-tags=: List of virtual machine instance tags to be mirrored.
             --network=!: Network for this packet mirroring.
             --no-async&: Return immediately, without waiting for the operation in progress to
-            --no-enable&: Enable or disable the packet-mirroring.
+            --no-enable&: Enable or disable the packet mirroring policy.
             --region=: Region of the packet mirroring to create.
           completion:
             flag:
@@ -8278,7 +8302,7 @@ commands:
             --clear-mirrored-tags: If specified, clear the existing tags from the packet mirroring.
             --collector-ilb=: Forwarding rule configured as collector.
             --description=: Optional, textual description for the packet mirroring.
-            --enable: Enable or disable the packet-mirroring.
+            --enable: Enable or disable the packet mirroring policy.
             --filter-direction=: '- For `ingress`, only ingress traffic is mirrored.'
             --no-async&: Return immediately, without waiting for the operation in progress to
             --no-clear-filter-cidr-ranges&: If specified, clear the existing filter CIDR ranges from the packet
@@ -8286,7 +8310,7 @@ commands:
             --no-clear-mirrored-instances&: If specified, clear the existing instances from the packet mirroring.
             --no-clear-mirrored-subnets&: If specified, clear the existing subnets from the packet mirroring.
             --no-clear-mirrored-tags&: If specified, clear the existing tags from the packet mirroring.
-            --no-enable&: Enable or disable the packet-mirroring.
+            --no-enable&: Enable or disable the packet mirroring policy.
             --region=: Region of the packet mirroring to update.
             --remove-filter-cidr-ranges=: List of filter CIDR ranges to remove from the packet mirroring.
             --remove-filter-protocols=: List of filter IP protocols to remove from the packet mirroring.
@@ -8322,7 +8346,7 @@ commands:
           description: Update a preview feature's activation status.
           flags:
             --activation-status=!: The activation status of the preview feature.
-            --custom-rollout-plan=: Use a custom rollout plan by name.
+            --custom-rollout-plan=: Resource name of an existing custom rollout plan to apply to the
             --rollout-plan=: Use a predefined rollout plan.
           completion:
             flag:
@@ -8338,16 +8362,16 @@ commands:
         - name: add-metadata
           description: Add or update project-wide metadata.
           flags:
-            --metadata-from-file=: Same as ``--metadata'' except that the value for the entry will
+            --metadata-from-file=: Comma-separated list of key-value pairs where the key is the metadata
             --metadata=: Metadata to be made available to the guest operating system
         - name: describe
           description: Describe the Compute Engine project resource.
         - name: remove-metadata
           description: Remove project-wide metadata entries.
           flags:
-            --all: If provided, all metadata entries are removed.
-            --keys=: The keys of the entries to remove.
-            --no-all&: If provided, all metadata entries are removed.
+            --all: If set, permanently removes all custom project-wide metadata entries
+            --keys=: Project-wide custom metadata keys to remove, specified as a
+            --no-all&: If set, permanently removes all custom project-wide metadata entries
         - name: set-usage-bucket
           description: '*(REMOVED)*  Set usage reporting bucket for a project.'
           hidden: true
@@ -8602,11 +8626,11 @@ commands:
             --description=: An optional description of the reservation to create.
             --local-ssd=: Manage the size and the interface of local SSD to use.
             --location-hint=&: Used by internal tools to control sub-zone location of the instance.
-            --machine-type=!: The predefined or custom machine type that you want to reserve.
+            --machine-type=!: Name of the predefined or custom machine type to reserve (for example,
             --min-cpu-platform=: Optional minimum CPU platform of the reservation to create.
             --no-require-specific-reservation&: Indicates whether the reservation can be consumed by VMs with "any reservation"
             --require-specific-reservation: Indicates whether the reservation can be consumed by VMs with "any reservation"
-            --reservation-sharing-policy=: The reservation sharing policy to use for this reservation.
+            --reservation-sharing-policy=: Reservation sharing policy that specifies whether the reservation capacity
             --resource-manager-tags=: Resource manager tags to be bound to the reservation.
             --resource-policies=: The resource policies to include in this reservation.
             --share-setting=: The projects that can use the reservation.
@@ -8733,12 +8757,12 @@ commands:
               description: Get the version of a reservation slot.
               flags:
                 --block-name=!: The name of the reservation block.
-                --current: Whether to get the current version.
-                --no-current&: Whether to get the current version.
-                --no-target&: Whether to get the target version.
+                --current: Return the applied component versions (`currentComponentVersions`) for the reservation slot.
+                --no-current&: Return the applied component versions (`currentComponentVersions`) for the reservation slot.
+                --no-target&: Return the target component versions (`targetComponentVersions`) for the reservation slot.
                 --slot-name=!: The name of the reservation slot.
                 --sub-block-name=!: The name of the reservation sub block.
-                --target: Whether to get the target version.
+                --target: Return the target component versions (`targetComponentVersions`) for the reservation slot.
                 --zone=: Zone of the reservation to get-version.
             - name: list
               description: List Compute Engine reservation slots.
@@ -8771,11 +8795,11 @@ commands:
               description: Get the version of a reservation sub-block.
               flags:
                 --block-name=!: The name of the reservation block.
-                --current: Whether to get the current version.
-                --no-current&: Whether to get the current version.
-                --no-target&: Whether to get the target version.
+                --current: Return the applied component versions (`currentComponentVersions`) for the reservation sub-block.
+                --no-current&: Return the applied component versions (`currentComponentVersions`) for the reservation sub-block.
+                --no-target&: Return the target component versions (`targetComponentVersions`) for the reservation sub-block.
                 --sub-block-name=!: The name of the reservation sub block.
-                --target: Whether to get the target version.
+                --target: Return the target component versions (`targetComponentVersions`) for the reservation sub-block.
                 --zone=: Zone of the reservation to get-version.
             - name: list
               description: List Compute Engine reservation sub-blocks.
@@ -8839,7 +8863,7 @@ commands:
             --no-require-specific-reservation&: Whether VMs with matching properties can automatically consume the
             --remove-share-with=: A list of specific projects to remove from the list of projects that this
             --require-specific-reservation: Whether VMs with matching properties can automatically consume the
-            --reservation-sharing-policy=: The reservation sharing policy to use for this reservation.
+            --reservation-sharing-policy=: Reservation sharing policy that specifies whether the reservation capacity
             --scheduling-type=: How Compute Engine schedules maintenance events for your reserved hosts.
             --share-setting=: The projects that can use the reservation.
             --vm-count=: The number of VM instances that are allocated to this reservation.
@@ -8906,12 +8930,12 @@ commands:
             - name: snapshot-schedule
               description: Create a Compute Engine Snapshot Schedule Resource Policy.
               flags:
-                --daily-schedule: Snapshot schedule starts daily at START_TIME.
+                --daily-schedule: Start the snapshot schedule once every day at the UTC time specified by `--start-time`.
                 --description=: An optional, textual description for the backend.
                 --guest-flush: Create an application consistent snapshot by informing the OS to prepare for the snapshot process.
                 --hourly-schedule=: Snapshot schedule occurs every n hours starting at START_TIME.
                 --max-retention-days=!: Maximum number of days snapshot can be retained.
-                --no-daily-schedule&: Snapshot schedule starts daily at START_TIME.
+                --no-daily-schedule&: Start the snapshot schedule once every day at the UTC time specified by `--start-time`.
                 --no-guest-flush&: Create an application consistent snapshot by informing the OS to prepare for the snapshot process.
                 --on-source-disk-delete=: Retention behavior of automatic snapshots in the event of source disk deletion.
                 --region=: Region of the resource policy to operate on.
@@ -9006,11 +9030,11 @@ commands:
             - name: snapshot-schedule
               description: Update a Compute Engine Snapshot Schedule Resource Policy.
               flags:
-                --daily-schedule: Snapshot schedule starts daily at START_TIME.
+                --daily-schedule: Start the snapshot schedule once every day at the UTC time specified by `--start-time`.
                 --description=: An optional, textual description for the backend.
                 --hourly-schedule=: Snapshot schedule occurs every n hours starting at START_TIME.
                 --max-retention-days=: Maximum number of days snapshot can be retained.
-                --no-daily-schedule&: Snapshot schedule starts daily at START_TIME.
+                --no-daily-schedule&: Start the snapshot schedule once every day at the UTC time specified by `--start-time`.
                 --on-source-disk-delete=: Retention behavior of automatic snapshots in the event of source disk deletion.
                 --region=: Region of the resource policy to operate on.
                 --snapshot-labels=: List of label KEY=VALUE pairs to add.
@@ -9137,7 +9161,7 @@ commands:
             --redundant-interface=: The interface that is redundant to the current interface.
             --region=: Region of the router to update.
             --subnetwork-region=: Region of the subnetwork to operate on.
-            --subnetwork=: The subnetwork of the interface being added.
+            --subnetwork=: Name or URI of the subnetwork for the interface being added.
             --vpn-tunnel-region=: Region of the vpn tunnel to operate on.
             --vpn-tunnel=: The tunnel of the interface being added.
           completion:
@@ -9174,12 +9198,12 @@ commands:
                     - EXPORT
                     - IMPORT
         - name: add-route-policy-term
-          description: Adds a new term to an existing route policy of a Comute Engine router.
+          description: Adds a new term to an existing route policy of a Compute Engine router.
           flags:
             --actions=!: Semicolon separated CEL expressions for the actions to take when the rule matches.
-            --match=!: CEL expression for matching a route.
+            --match=!: Common Expression Language (CEL) boolean expression that Cloud Router evaluates against a BGP route to determine whether the term's actions apply (for example, `destination == '192.168.0.0/16'`).
             --policy-name=!: Name of the route policy to which to add the term.
-            --priority=!: Order of the term within the policy.
+            --priority=!: Evaluation priority for the term within the route policy.
             --region=: Region of the router to update.
         - name: create
           description: Create a Compute Engine router.
@@ -9192,7 +9216,7 @@ commands:
             --encrypted-interconnect-router: Indicates if a router is dedicated for use with encrypted interconnect attachments (VLAN attachments).
             --keepalive-interval=: The interval between BGP keepalive messages that are sent to the peer.
             --ncc-gateway=: The NCC Gateway URI for this router.
-            --network=: The network for this router
+            --network=: VPC network that the Cloud Router manages BGP sessions and dynamic routing for.
             --no-async&: Return immediately, without waiting for the operation in progress to
             --no-encrypted-interconnect-router&: Indicates if a router is dedicated for use with encrypted interconnect attachments (VLAN attachments).
             --region=: Region of the router to create.
@@ -9279,14 +9303,14 @@ commands:
           description: List routes advertised and learned on individual BGP sessions, both pre- and post-policy evaluation.
           flags:
             --address-family=!: Limit results to routes learned for this Address Family Identifier.
-            --destination-range=: Limit results to prefixes.
+            --destination-range=: IPv4 or IPv6 destination network prefix, in CIDR notation (for example,
             --filter=: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
             --limit=: Maximum number of resources to list.
-            --no-policy-applied&: Routes returned are post-policy evaluation.
+            --no-policy-applied&: If set, returns BGP routes after routing policy evaluation (post-policy)
             --no-uri&: Print a list of resource URIs instead of the default output, and change the
             --page-size=: Some services group resource list output into pages.
             --peer=!: Limit results to routes learned from this peer (name).
-            --policy-applied: Routes returned are post-policy evaluation.
+            --policy-applied: If set, returns BGP routes after routing policy evaluation (post-policy)
             --region=: Region of the router to list.
             --route-direction=!: Limit results to routes in this direction.
             --sort-by=: Comma-separated list of resource field key names to sort by.
@@ -9329,7 +9353,7 @@ commands:
                 --auto-allocate-nat-external-ips: Automatically allocate external IP addresses for Cloud NAT
                 --auto-network-tier=: Network tier to use when automatically reserving NAT IP addresses.
                 --enable-dynamic-port-allocation: Enable dynamic port allocation.
-                --enable-endpoint-independent-mapping: Enable endpoint-independent mapping for the NAT (as defined in RFC 5128).
+                --enable-endpoint-independent-mapping: If set, enables endpoint-independent mapping for the Cloud NAT gateway (as
                 --enable-logging: Enable logging for the NAT.
                 --endpoint-types=: Endpoint Types supported by the NAT Gateway.
                 --icmp-idle-timeout=: Timeout for ICMP connections.
@@ -9346,7 +9370,7 @@ commands:
                 --no-async&: Return immediately, without waiting for the operation in progress to
                 --no-auto-allocate-nat-external-ips&: Automatically allocate external IP addresses for Cloud NAT
                 --no-enable-dynamic-port-allocation&: Enable dynamic port allocation.
-                --no-enable-endpoint-independent-mapping&: Enable endpoint-independent mapping for the NAT (as defined in RFC 5128).
+                --no-enable-endpoint-independent-mapping&: If set, enables endpoint-independent mapping for the Cloud NAT gateway (as
                 --no-enable-logging&: Enable logging for the NAT.
                 --region=: Region of the NAT to create.
                 --router-region=&: 'Region of the router to operate on. '
@@ -9429,13 +9453,13 @@ commands:
                   description: Update a Rule in a Compute Engine NAT.
                   flags:
                     --async: Return immediately, without waiting for the operation in progress to
-                    --clear-source-nat-drain-ips: Clear drained IPs from the rule
-                    --clear-source-nat-drain-ranges: Clear drained ranges from the rule
+                    --clear-source-nat-drain-ips: If set, removes all configured source NAT drain IP addresses from the rule, stopping connection draining for those addresses.
+                    --clear-source-nat-drain-ranges: If set, removes all configured source NAT drain subnetwork ranges from the rule, stopping connection draining for those ranges.
                     --match=: CEL Expression used to identify traffic to which this rule applies.
                     --nat=!: Name of the NAT that contains the Rule
                     --no-async&: Return immediately, without waiting for the operation in progress to
-                    --no-clear-source-nat-drain-ips&: Clear drained IPs from the rule
-                    --no-clear-source-nat-drain-ranges&: Clear drained ranges from the rule
+                    --no-clear-source-nat-drain-ips&: If set, removes all configured source NAT drain IP addresses from the rule, stopping connection draining for those addresses.
+                    --no-clear-source-nat-drain-ranges&: If set, removes all configured source NAT drain subnetwork ranges from the rule, stopping connection draining for those ranges.
                     --region=: Region of the NAT containing the Rule to update.
                     --router-region=&: 'Region of the router to operate on. '
                     --router=!: Router to use for NAT.
@@ -9453,18 +9477,18 @@ commands:
                 --async: Return immediately, without waiting for the operation in progress to
                 --auto-allocate-nat-external-ips: Automatically allocate external IP addresses for Cloud NAT
                 --auto-network-tier=: Network tier to use when automatically reserving NAT IP addresses.
-                --clear-icmp-idle-timeout: Clear timeout for ICMP connections
+                --clear-icmp-idle-timeout: If set, removes any custom ICMP idle timeout configured on the Cloud NAT gateway, resetting the timeout for ICMP connections to the default of 30 seconds.
                 --clear-max-ports-per-vm: Clear maximum ports to be allocated to a VM
                 --clear-min-ports-per-vm: Clear minimum ports to be allocated to a VM
-                --clear-nat-external-drain-ip-pool: Clear the drained NAT IPs
-                --clear-nat-subnet-ip-ranges: Clear IPv4 subnetwork ranges.
+                --clear-nat-external-drain-ip-pool: If set, removes all previously configured external drain IP addresses from the Cloud NAT gateway so they are no longer used for connection draining.
+                --clear-nat-subnet-ip-ranges: If set, removes all configured IPv4 subnetwork IP ranges from the
                 --clear-nat64-subnet-ip-ranges: Clear IPv6 subnetwork ranges.
                 --clear-tcp-established-idle-timeout: Clear timeout for TCP established connections
-                --clear-tcp-time-wait-timeout: Clear timeout for TCP connections in the TIME_WAIT state
+                --clear-tcp-time-wait-timeout: If set, removes any custom TCP TIME_WAIT timeout configured on the Cloud NAT gateway, resetting the timeout for TCP connections in the TIME_WAIT state to the gateway's default (30 seconds or 120 seconds, depending on when the gateway was created).
                 --clear-tcp-transitory-idle-timeout: Clear timeout for TCP transitory connections
                 --clear-udp-idle-timeout: Clear timeout for UDP connections
                 --enable-dynamic-port-allocation: Enable dynamic port allocation.
-                --enable-endpoint-independent-mapping: Enable endpoint-independent mapping for the NAT (as defined in RFC 5128).
+                --enable-endpoint-independent-mapping: If set, enables endpoint-independent mapping for the Cloud NAT gateway (as
                 --enable-logging: Enable logging for the NAT.
                 --icmp-idle-timeout=: Timeout for ICMP connections.
                 --log-filter=: Filter for logs exported to stackdriver.
@@ -9481,18 +9505,18 @@ commands:
                 --nat64-custom-v6-subnet-ip-ranges=: List of subnetworks with IPv6 ranges to be allowed to use NAT.
                 --no-async&: Return immediately, without waiting for the operation in progress to
                 --no-auto-allocate-nat-external-ips&: Automatically allocate external IP addresses for Cloud NAT
-                --no-clear-icmp-idle-timeout&: Clear timeout for ICMP connections
+                --no-clear-icmp-idle-timeout&: If set, removes any custom ICMP idle timeout configured on the Cloud NAT gateway, resetting the timeout for ICMP connections to the default of 30 seconds.
                 --no-clear-max-ports-per-vm&: Clear maximum ports to be allocated to a VM
                 --no-clear-min-ports-per-vm&: Clear minimum ports to be allocated to a VM
-                --no-clear-nat-external-drain-ip-pool&: Clear the drained NAT IPs
-                --no-clear-nat-subnet-ip-ranges&: Clear IPv4 subnetwork ranges.
+                --no-clear-nat-external-drain-ip-pool&: If set, removes all previously configured external drain IP addresses from the Cloud NAT gateway so they are no longer used for connection draining.
+                --no-clear-nat-subnet-ip-ranges&: If set, removes all configured IPv4 subnetwork IP ranges from the
                 --no-clear-nat64-subnet-ip-ranges&: Clear IPv6 subnetwork ranges.
                 --no-clear-tcp-established-idle-timeout&: Clear timeout for TCP established connections
-                --no-clear-tcp-time-wait-timeout&: Clear timeout for TCP connections in the TIME_WAIT state
+                --no-clear-tcp-time-wait-timeout&: If set, removes any custom TCP TIME_WAIT timeout configured on the Cloud NAT gateway, resetting the timeout for TCP connections in the TIME_WAIT state to the gateway's default (30 seconds or 120 seconds, depending on when the gateway was created).
                 --no-clear-tcp-transitory-idle-timeout&: Clear timeout for TCP transitory connections
                 --no-clear-udp-idle-timeout&: Clear timeout for UDP connections
                 --no-enable-dynamic-port-allocation&: Enable dynamic port allocation.
-                --no-enable-endpoint-independent-mapping&: Enable endpoint-independent mapping for the NAT (as defined in RFC 5128).
+                --no-enable-endpoint-independent-mapping&: If set, enables endpoint-independent mapping for the Cloud NAT gateway (as
                 --no-enable-logging&: Enable logging for the NAT.
                 --region=: Region of the NAT to create.
                 --router-region=&: 'Region of the router to operate on. '
@@ -9638,9 +9662,9 @@ commands:
           description: Updates a term of an existing route policy of a Comute Engine router.
           flags:
             --actions=!: Semicolon separated CEL expressions for the actions to take when the rule matches.
-            --match=!: CEL expression for matching a route.
+            --match=!: Common Expression Language (CEL) boolean expression used to match a BGP
             --policy-name=!: Name of the route policy to which the term should be updated.
-            --priority=!: Order of the term within the policy.
+            --priority=!: Evaluation order of the term within the route policy, specified as an
             --region=: Region of the router to update.
         - name: upload-named-set
           description: Upload a named set into a Compute Engine router.
@@ -9703,26 +9727,26 @@ commands:
     - name: scp
       description: Copy files to and from Google Compute Engine virtual machines via scp.
       flags:
-        --compress: Enable compression.
+        --compress: If set, enables inline data compression in the underlying SSH connection during the file transfer.
         --dest-group=: Configures the destination group to use when connecting via IP address or FQDN.
         --dry-run: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-        --force-key-file-overwrite: If enabled, the gcloud command-line tool will regenerate and overwrite
-        --iap-tunnel-insecure-disable-websocket-cert-check&: Disables checking certificates on the WebSocket connection.
+        --force-key-file-overwrite: If set, regenerates and overwrites the files associated with a broken
+        --iap-tunnel-insecure-disable-websocket-cert-check&: If set, disables TLS/SSL certificate validation on the underlying WebSocket connection for the Identity-Aware Proxy (IAP) tunnel.
         --iap-tunnel-url-override=&: Allows for overriding the connection endpoint for integration testing.
         --internal-ip: Connect to instances using their internal IP addresses rather than their
         --network=!: Configures the VPC network to use when connecting via IP address or FQDN.
-        --no-compress&: Enable compression.
+        --no-compress&: If set, enables inline data compression in the underlying SSH connection during the file transfer.
         --no-dry-run&: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-        --no-force-key-file-overwrite&: If enabled, the gcloud command-line tool will regenerate and overwrite
-        --no-iap-tunnel-insecure-disable-websocket-cert-check&: Disables checking certificates on the WebSocket connection.
+        --no-force-key-file-overwrite&: If set, regenerates and overwrites the files associated with a broken
+        --no-iap-tunnel-insecure-disable-websocket-cert-check&: If set, disables TLS/SSL certificate validation on the underlying WebSocket connection for the Identity-Aware Proxy (IAP) tunnel.
         --no-internal-ip&: Connect to instances using their internal IP addresses rather than their
         --no-plain&: Suppress the automatic addition of *ssh(1)*/*scp(1)* flags.
-        --no-recurse&: Upload directories recursively.
+        --no-recurse&: If set, copies directories and their nested contents recursively.
         --no-tunnel-through-iap&: Tunnel the ssh connection through Cloud Identity-Aware Proxy for TCP
         --no-verify-internal-ip&: Whether or not `gcloud` should perform an initial SSH connection to verify an instance ID is correct when connecting via its internal IP.
         --plain: Suppress the automatic addition of *ssh(1)*/*scp(1)* flags.
-        --port=: The port to connect to.
-        --recurse: Upload directories recursively.
+        --port=: Network port number used to connect to the Compute Engine instance over SSH (for example, `2222`).
+        --recurse: If set, copies directories and their nested contents recursively.
         --region=!: Configures the region to use when connecting via IP address or FQDN.
         --scp-flag=: Extra flag to be sent to scp.
         --ssh-key-expiration=: The time when the ssh key will be valid until, such as
@@ -9752,7 +9776,7 @@ commands:
             --detection-load-threshold=: The threshold on backend's load, over which adaptive protection detects an attack.
             --detection-relative-to-baseline-qps=: The QPS of the incoming traffic relative to the average baseline QPS, over which adaptive protection detects an attack.
             --threshold-config-name=!: The name for the threshold config.
-            --traffic-granularity-configs=: Specify up to 2 configs matching a specific type/value of traffic.
+            --traffic-granularity-configs=: Up to 2 semicolon-separated configurations for Layer 7 DDoS defense thresholds.
         - name: add-user-defined-field
           description: Add a user defined field to a Compute Engine security policy.
           flags:
@@ -9867,7 +9891,7 @@ commands:
                 --request-header-to-exclude=: Adds a request header to the request field exclusions associated with the rule
                 --request-query-param-to-exclude=: Adds a request query parameter to the request field exclusions associated with
                 --request-uri-to-exclude=: Adds a request URI to the request field exclusions associated with the rule set
-                --security-policy=: The security policy that this rule belongs to.
+                --security-policy=: Name of the Cloud Armor security policy that this rule belongs to.
                 --target-rule-ids=: A comma-separated list of target rule IDs under the WAF rule set where the
                 --target-rule-set=!: Target WAF rule set where the request field exclusions being added would apply.
             - name: create
@@ -9904,7 +9928,7 @@ commands:
                 --redirect-type=: Type for the redirect action.
                 --region=: Region of the security policy to add.
                 --request-headers-to-add=: A comma-separated list of header names and header values to add to
-                --security-policy=: The security policy that this rule belongs to.
+                --security-policy=: Name of the Cloud Armor security policy that this rule belongs to.
                 --src-ip-ranges=: The source IPs/IP ranges to match for this rule.
               completion:
                 flag:
@@ -9950,12 +9974,12 @@ commands:
               description: Delete Compute Engine security policy rules.
               flags:
                 --region=: Region of the security policy to delete.
-                --security-policy=: The security policy that this rule belongs to.
+                --security-policy=: Name of the Cloud Armor security policy that this rule belongs to.
             - name: describe
               description: Describe a Compute Engine security policy rule.
               flags:
                 --region=: Region of the security policy to describe.
-                --security-policy=: The security policy that this rule belongs to.
+                --security-policy=: Name of the Cloud Armor security policy that this rule belongs to.
             - name: remove-preconfig-waf-exclusion
               description: Remove an exclusion configuration for preconfigured WAF evaluation from a security policy rule.
               flags:
@@ -9965,7 +9989,7 @@ commands:
                 --request-header-to-exclude=: Removes a request header from the existing request field exclusions associated
                 --request-query-param-to-exclude=: Removes a request query parameter from the existing request field exclusions
                 --request-uri-to-exclude=: Removes a request URI from the existing request field exclusions associated with
-                --security-policy=: The security policy that this rule belongs to.
+                --security-policy=: Name of the Cloud Armor security policy that this rule belongs to.
                 --target-rule-ids=: A comma-separated list of target rule IDs under the WAF rule set from where to
                 --target-rule-set=!: Target WAF rule set from where to remove the request field exclusions.
             - name: update
@@ -10002,7 +10026,7 @@ commands:
                 --redirect-type=: Type for the redirect action.
                 --region=: Region of the security policy to update.
                 --request-headers-to-add=: A comma-separated list of header names and header values to add to
-                --security-policy=: The security policy that this rule belongs to.
+                --security-policy=: Name of the Cloud Armor security policy that this rule belongs to.
                 --src-ip-ranges=: The source IPs/IP ranges to match for this rule.
               completion:
                 flag:
@@ -10051,7 +10075,7 @@ commands:
             --description=: An optional, textual description for the security policy.
             --enable-layer7-ddos-defense: Whether to enable Cloud Armor Layer 7 DDoS Defense Adaptive Protection.
             --global: If set, the security policy is global.
-            --json-custom-content-types=: A comma-separated list of custom Content-Type header values to apply JSON
+            --json-custom-content-types=: Comma-separated list of custom HTTP Content-Type header values for which
             --json-parsing=: The JSON parsing behavior for this rule.
             --layer7-ddos-defense-rule-visibility=: The visibility type indicates whether the rules are opaque or transparent.
             --log-level=: The level of detail to display for WAF logging.
@@ -10096,16 +10120,16 @@ commands:
             --description=: An optional, textual description for the service attachment.
             --domain-names=: Specifies a comma separated list of DNS domain names that are used during
             --enable-proxy-protocol: If True, then enable the proxy protocol which is for supplying client
-            --global-producer-forwarding-rule: If set, the forwarding rule is global.
+            --global-producer-forwarding-rule: If set, the target forwarding rule specified by `--producer-forwarding-rule` is global rather than regional.
             --nat-ips-per-endpoint=: The number of NAT IP addresses to be allocated per connected endpoint.
             --nat-subnets-region=: Region of the subnetworks to operate on.
             --nat-subnets=!: The subnetworks provided by service producer to use for NAT
             --no-enable-proxy-protocol&: If True, then enable the proxy protocol which is for supplying client
-            --no-global-producer-forwarding-rule&: If set, the forwarding rule is global.
+            --no-global-producer-forwarding-rule&: If set, the target forwarding rule specified by `--producer-forwarding-rule` is global rather than regional.
             --no-reconcile-connections&: Determines whether to apply changes to consumer accept or reject lists
             --producer-forwarding-rule-region=: Region of the forwarding rule to operate on.
-            --producer-forwarding-rule=: Target forwarding rule that receives forwarded traffic.
-            --propagated-connection-limit=: The number of consumer spokes that connected Private Service Connect
+            --producer-forwarding-rule=: Name or URI of the target internal forwarding rule that receives forwarded Private Service Connect traffic.
+            --propagated-connection-limit=: The maximum number of propagated Private Service Connect connections that
             --reconcile-connections: Determines whether to apply changes to consumer accept or reject lists
             --region=: Region of the service attachment to create.
             --target-service=: URL of the target service that receives forwarded traffic.
@@ -10153,7 +10177,7 @@ commands:
             --no-enable-proxy-protocol&: If True, then enable the proxy protocol which is for supplying client
             --no-reconcile-connections&: Determines whether to apply changes to consumer accept or reject lists
             --no-remove-obsolete-endpoint-accept-reject-entries&: If set to true, this flag cleans up the service attachment's consumer accept
-            --propagated-connection-limit=: The number of consumer spokes that connected Private Service Connect
+            --propagated-connection-limit=: The maximum number of propagated Private Service Connect connections that
             --reconcile-connections: Determines whether to apply changes to consumer accept or reject lists
             --region=: Region of the service attachment to update.
             --remove-obsolete-endpoint-accept-reject-entries: If set to true, this flag cleans up the service attachment's consumer accept
@@ -10314,9 +10338,9 @@ commands:
         - name: remove-labels
           description: Remove labels from Google Compute Engine snapshots.
           flags:
-            --all: Remove all labels from the resource.
-            --labels=: A comma-separated list of label keys to remove from the resource.
-            --no-all&: Remove all labels from the resource.
+            --all: If set, removes all existing key-value labels from the specified resource.
+            --labels=: Comma-separated list of label keys to remove from the resource.
+            --no-all&: If set, removes all existing key-value labels from the specified resource.
         - name: set-iam-policy
           description: Set the IAM policy for a Compute Engine snapshot.
         - name: test-iam-permissions
@@ -10484,7 +10508,7 @@ commands:
                 --cpu-overcommit-type=: CPU overcommit type for nodes created based on this template.
                 --description=: An optional description of this resource.
                 --disk=: Option to specify disk properties.
-                --node-affinity-labels=: Labels to use for node affinity, which will be used in instance scheduling.
+                --node-affinity-labels=: Labels to use for node affinity, specified as a comma-separated list of key-value pairs (for example, `env=prod,tier=web`), used for instance scheduling.
                 --node-requirements=: The requirements for nodes.
                 --node-type=: The node type to use for nodes in node groups using this template.
                 --region=: Region of the node templates to operate on.
@@ -10560,14 +10584,14 @@ commands:
         --container=: The name or ID of a container inside of the virtual machine instance
         --dest-group=: Configures the destination group to use when connecting via IP address or FQDN.
         --dry-run: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-        --force-key-file-overwrite: If enabled, the gcloud command-line tool will regenerate and overwrite
-        --iap-tunnel-insecure-disable-websocket-cert-check&: Disables checking certificates on the WebSocket connection.
+        --force-key-file-overwrite: If set, regenerates and overwrites the files associated with a broken
+        --iap-tunnel-insecure-disable-websocket-cert-check&: If set, disables TLS/SSL certificate validation on the underlying WebSocket connection for the Identity-Aware Proxy (IAP) tunnel.
         --iap-tunnel-url-override=&: Allows for overriding the connection endpoint for integration testing.
         --internal-ip: Connect to instances using their internal IP addresses rather than their
         --network=!: Configures the VPC network to use when connecting via IP address or FQDN.
         --no-dry-run&: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-        --no-force-key-file-overwrite&: If enabled, the gcloud command-line tool will regenerate and overwrite
-        --no-iap-tunnel-insecure-disable-websocket-cert-check&: Disables checking certificates on the WebSocket connection.
+        --no-force-key-file-overwrite&: If set, regenerates and overwrites the files associated with a broken
+        --no-iap-tunnel-insecure-disable-websocket-cert-check&: If set, disables TLS/SSL certificate validation on the underlying WebSocket connection for the Identity-Aware Proxy (IAP) tunnel.
         --no-internal-ip&: Connect to instances using their internal IP addresses rather than their
         --no-plain&: Suppress the automatic addition of *ssh(1)*/*scp(1)* flags.
         --no-troubleshoot&: 'If you can''t connect to a virtual machine (VM) instance using SSH, you can investigate the problem using the `--troubleshoot` flag:'
@@ -10631,10 +10655,18 @@ commands:
     - name: ssl-policies
       description: List, create, delete and update Compute Engine SSL policies.
       commands:
+        - name: add-iam-policy-binding
+          description: Add an IAM policy binding to a Compute Engine SSL policy.
+          flags:
+            --global: If set, the SSL policy is global.
+            --member=!: The principal to add the binding for.
+            --no-global&: If set, the SSL policy is global.
+            --region=: Region of the SSL policy to operate on.
+            --role=!: Role name to assign to the principal.
         - name: create
           description: Create a new Compute Engine SSL policy.
           flags:
-            --custom-features=: A comma-separated list of custom features, required when the profile being used is CUSTOM.
+            --custom-features=: Comma-separated list of custom SSL/TLS cryptographic features to enable for the policy (for example, `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`), required when the profile being used is `CUSTOM`.
             --description=: An optional, textual description for the SSL policy.
             --global: If set, the SSL policy is global.
             --min-tls-version=: Minimum TLS version.
@@ -10671,6 +10703,16 @@ commands:
             --global: If set, the SSL policy is global.
             --no-global&: If set, the SSL policy is global.
             --region=: Region of the SSL policy to describe.
+        - name: get-iam-policy
+          description: Get the IAM policy for a Compute Engine SSL policy.
+          flags:
+            --filter=: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
+            --global: If set, the SSL policy is global.
+            --limit=: Maximum number of resources to list.
+            --no-global&: If set, the SSL policy is global.
+            --page-size=: Some services group resource list output into pages.
+            --region=: Region of the SSL policy to operate on.
+            --sort-by=: Comma-separated list of resource field key names to sort by.
         - name: list
           description: List Google Compute Engine SSL policies.
           flags:
@@ -10694,10 +10736,24 @@ commands:
             --region=: If provided, only features for the given region are shown.
             --sort-by=: Comma-separated list of resource field key names to sort by.
             --uri: Print a list of resource URIs instead of the default output, and change the
+        - name: remove-iam-policy-binding
+          description: Remove an IAM policy binding from a Compute Engine SSL policy.
+          flags:
+            --global: If set, the SSL policy is global.
+            --member=!: The principal to remove the binding for.
+            --no-global&: If set, the SSL policy is global.
+            --region=: Region of the SSL policy to operate on.
+            --role=!: The role to remove the principal from.
+        - name: set-iam-policy
+          description: Set the IAM policy for a Compute Engine SSL policy.
+          flags:
+            --global: If set, the SSL policy is global.
+            --no-global&: If set, the SSL policy is global.
+            --region=: Region of the SSL policy to operate on.
         - name: update
           description: Update a Compute Engine SSL policy.
           flags:
-            --custom-features=: A comma-separated list of custom features, required when the profile being used is CUSTOM.
+            --custom-features=: Comma-separated list of custom SSL/TLS cryptographic features to enable for the policy (for example, `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`), required when the profile being used is `CUSTOM`.
             --global: If set, the SSL policy is global.
             --min-tls-version=: Minimum TLS version.
             --no-global&: If set, the SSL policy is global.
@@ -10725,15 +10781,15 @@ commands:
       description: Starts an IAP TCP forwarding tunnel.
       flags:
         --dest-group=: Configures the destination group to use when connecting via IP address or FQDN.
-        --iap-tunnel-disable-connection-check: Disables the immediate check of the connection.
-        --iap-tunnel-insecure-disable-websocket-cert-check&: Disables checking certificates on the WebSocket connection.
+        --iap-tunnel-disable-connection-check: If set, it disables the immediate verification of the IAP TCP forwarding tunnel connection.
+        --iap-tunnel-insecure-disable-websocket-cert-check&: If set, disables TLS/SSL certificate validation on the underlying WebSocket connection for the Identity-Aware Proxy (IAP) tunnel.
         --iap-tunnel-url-override=&: Allows for overriding the connection endpoint for integration testing.
-        --listen-on-stdin&: Whether to get/put local data on stdin/stdout instead of listening on a socket.
+        --listen-on-stdin&: If set, reads and writes local tunnel data on standard input (`stdin`) and standard output (`stdout`) instead of listening on a local TCP socket.
         --local-host-port=: '`LOCAL_HOST:LOCAL_PORT` on which gcloud should bind and listen for connections'
         --network=!: Configures the VPC network to use when connecting via IP address or FQDN.
-        --no-iap-tunnel-disable-connection-check&: Disables the immediate check of the connection.
-        --no-iap-tunnel-insecure-disable-websocket-cert-check&: Disables checking certificates on the WebSocket connection.
-        --no-listen-on-stdin&: Whether to get/put local data on stdin/stdout instead of listening on a socket.
+        --no-iap-tunnel-disable-connection-check&: If set, it disables the immediate verification of the IAP TCP forwarding tunnel connection.
+        --no-iap-tunnel-insecure-disable-websocket-cert-check&: If set, disables TLS/SSL certificate validation on the underlying WebSocket connection for the Identity-Aware Proxy (IAP) tunnel.
+        --no-listen-on-stdin&: If set, reads and writes local tunnel data on standard input (`stdin`) and standard output (`stdout`) instead of listening on a local TCP socket.
         --region=!: Configures the region to use when connecting via IP address or FQDN.
         --zone=: Zone of the instance to operate on.
     - name: storage-pool-types
@@ -10761,8 +10817,8 @@ commands:
             --description=: Description of the storage pool.
             --no-async&: Return immediately, without waiting for the operation in progress to
             --performance-provisioning-type=: Performance provisioning type.
-            --provisioned-capacity=!: Provisioned capacity of the storage pool.
-            --provisioned-iops=: IOPS with which to provision the pool.
+            --provisioned-capacity=!: Total storage capacity provisioned for the storage pool, specified as an
+            --provisioned-iops=: Total number of provisioned Input/Output Operations Per Second (IOPS)
             --provisioned-throughput=: Throughput in MB/s with which to provision the pool.
             --resource-manager-tags=: Resource manager tags to be bound to the storage pool.
             --share-with=&: Specify a comma-separated list of projects to share the storage pool with.
@@ -10819,9 +10875,9 @@ commands:
             --exapool-read-optimized-capacity=: Provisioned read-optimized capacity of the exapool.
             --exapool-write-optimized-capacity=: Provisioned write-optimized capacity of the exapool.
             --no-async&: Return immediately, without waiting for the operation in progress to
-            --provisioned-capacity=: Provisioned capacity of the storage pool.
-            --provisioned-iops=: IOPS to provision the pool with.
-            --provisioned-throughput=: Throughput in MB/s provision the pool with.
+            --provisioned-capacity=: Total provisioned storage capacity for the storage pool, specified as an
+            --provisioned-iops=: Total number of provisioned Input/Output Operations Per Second (IOPS) to
+            --provisioned-throughput=: Provisioned throughput for the storage pool, specified as an integer in
             --remove-share-with=&: Projects to remove from storage pool share list.
             --zone=: The name of the Google Compute Engine zone.
     - name: target-grpc-proxies
@@ -10831,11 +10887,11 @@ commands:
           description: Create a target gRPC proxy.
           flags:
             --description=: An optional, textual description for the target gRPC proxy.
-            --global-url-map: If set, the URL map is global.
-            --no-global-url-map&: If set, the URL map is global.
+            --global-url-map: If set, the URL map specified by `--url-map` is a global resource rather than a regional one.
+            --no-global-url-map&: If set, the URL map specified by `--url-map` is a global resource rather than a regional one.
             --no-validate-for-proxyless&: If specified, configuration in the associated urlMap and the
-            --url-map-region=: Region of the URL map to operate on.
-            --url-map=!: A reference to a URL map resource.
+            --url-map-region=: Google Cloud region of the regional URL map to operate on (for example, `us-central1`).
+            --url-map=!: Existing name or URI of a URL map resource (for example, `my-url-map`)
             --validate-for-proxyless: If specified, configuration in the associated urlMap and the
         - name: delete
           description: Delete one or more target gRPC proxy.
@@ -10859,13 +10915,13 @@ commands:
           flags:
             --description=: An optional, textual description for the target HTTP proxy.
             --global: If set, the target HTTP proxy is global.
-            --global-url-map: If set, the URL map is global.
+            --global-url-map: If set, the URL map specified by `--url-map` is a global resource rather than a regional one.
             --http-keep-alive-timeout-sec=: Represents the maximum amount of time that a TCP connection can be idle
             --no-global&: If set, the target HTTP proxy is global.
-            --no-global-url-map&: If set, the URL map is global.
+            --no-global-url-map&: If set, the URL map specified by `--url-map` is a global resource rather than a regional one.
             --region=: Region of the target HTTP proxy to create.
-            --url-map-region=: Region of the URL map to operate on.
-            --url-map=!: A reference to a URL map resource.
+            --url-map-region=: Google Cloud region of the regional URL map to operate on (for example, `us-central1`).
+            --url-map=!: Existing name or URI of a URL map resource (for example, `my-url-map`)
         - name: delete
           description: Delete target HTTP proxies.
           flags:
@@ -10908,16 +10964,16 @@ commands:
         - name: update
           description: Update a target HTTP proxy.
           flags:
-            --clear-http-keep-alive-timeout-sec: Clears the previously configured HTTP keepalive timeout.
+            --clear-http-keep-alive-timeout-sec: If set, clears the previously configured HTTP keepalive timeout on the
             --global: If set, the target HTTP proxy is global.
-            --global-url-map: If set, the URL map is global.
+            --global-url-map: If set, the URL map specified by `--url-map` is a global resource rather than a regional one.
             --http-keep-alive-timeout-sec=: Represents the maximum amount of time that a TCP connection can be idle
-            --no-clear-http-keep-alive-timeout-sec&: Clears the previously configured HTTP keepalive timeout.
+            --no-clear-http-keep-alive-timeout-sec&: If set, clears the previously configured HTTP keepalive timeout on the
             --no-global&: If set, the target HTTP proxy is global.
-            --no-global-url-map&: If set, the URL map is global.
+            --no-global-url-map&: If set, the URL map specified by `--url-map` is a global resource rather than a regional one.
             --region=: Region of the target HTTP proxy to update.
-            --url-map-region=: Region of the URL map to operate on.
-            --url-map=!: A reference to a URL map resource.
+            --url-map-region=: Google Cloud region of the regional URL map to operate on (for example, `us-central1`).
+            --url-map=!: Existing name or URI of a URL map resource (for example, `my-url-map`)
     - name: target-https-proxies
       description: List, create, and delete target HTTPS proxies.
       commands:
@@ -10928,24 +10984,24 @@ commands:
             --certificate-map=!: ID of the certificate map or fully qualified identifier for the certificate map.
             --description=: An optional, textual description for the target HTTPS proxy.
             --global: If set, the target HTTPS proxy is global.
-            --global-ssl-certificates: If set, the ssl certificates are global.
-            --global-ssl-policy: If set, the SSL policy is global.
-            --global-url-map: If set, the URL map is global.
+            --global-ssl-certificates: If set, the SSL certificates specified by `--ssl-certificates` are global resources rather than regional ones.
+            --global-ssl-policy: If set, the SSL policy specified by `--ssl-policy` is a global resource rather than a regional one.
+            --global-url-map: If set, the URL map specified by `--url-map` is a global resource rather than a regional one.
             --http-keep-alive-timeout-sec=: Represents the maximum amount of time that a TCP connection can be idle
             --no-global&: If set, the target HTTPS proxy is global.
-            --no-global-ssl-certificates&: If set, the ssl certificates are global.
-            --no-global-ssl-policy&: If set, the SSL policy is global.
-            --no-global-url-map&: If set, the URL map is global.
+            --no-global-ssl-certificates&: If set, the SSL certificates specified by `--ssl-certificates` are global resources rather than regional ones.
+            --no-global-ssl-policy&: If set, the SSL policy specified by `--ssl-policy` is a global resource rather than a regional one.
+            --no-global-url-map&: If set, the URL map specified by `--url-map` is a global resource rather than a regional one.
             --quic-override=: Controls whether load balancer may negotiate QUIC with clients.
             --region=: Region of the target HTTPS proxy to create.
             --server-tls-policy=!: ID of the server_tls_policy or fully qualified identifier for the server_tls_policy.
             --ssl-certificates-region=: Region of the ssl certificates to operate on.
             --ssl-certificates=: References to at most 15 SSL certificate resources that are used for
-            --ssl-policy-region=: Region of the SSL policy to operate on.
-            --ssl-policy=: A reference to an SSL policy resource that defines the server-side
+            --ssl-policy-region=: Google Cloud region of the regional SSL policy to operate on (for example, `us-central1`).
+            --ssl-policy=: Name or URI of an existing SSL policy resource (for example,
             --tls-early-data=: TLS 1.3 Early Data ("0-RTT" or "zero round trip") allows clients to include HTTP request data alongside a TLS handshake.
-            --url-map-region=: Region of the URL map to operate on.
-            --url-map=!: A reference to a URL map resource.
+            --url-map-region=: Google Cloud region of the regional URL map to operate on (for example, `us-central1`).
+            --url-map=!: Existing name or URI of a URL map resource (for example, `my-url-map`)
           completion:
             flag:
                 quic-override:
@@ -11012,35 +11068,35 @@ commands:
           flags:
             --certificate-manager-certificates=!: IDs of the certificates or fully qualified identifiers for the certificates.
             --certificate-map=!: ID of the certificate map or fully qualified identifier for the certificate map.
-            --clear-certificate-map: Removes any attached certificate map from the HTTPS proxy.
-            --clear-http-keep-alive-timeout-sec: Clears the previously configured HTTP keepalive timeout.
-            --clear-server-tls-policy: Removes any attached Server TLS policy.
+            --clear-certificate-map: If set, removes any attached Certificate Manager certificate map from the target HTTPS proxy.
+            --clear-http-keep-alive-timeout-sec: If set, clears the previously configured HTTP keepalive timeout on the
+            --clear-server-tls-policy: If set, removes any currently attached Server TLS policy from the target
             --clear-ssl-certificates: Remove any attached SSL certificates from the HTTPS proxy.
-            --clear-ssl-policy: Removes any attached SSL policy from the HTTPS proxy.
+            --clear-ssl-policy: If set, removes any attached SSL policy from the target HTTPS proxy and
             --global: If set, the target HTTPS proxy is global.
-            --global-ssl-certificates: If set, the ssl certificates are global.
-            --global-ssl-policy: If set, the SSL policy is global.
-            --global-url-map: If set, the URL map is global.
+            --global-ssl-certificates: If set, the SSL certificates specified by `--ssl-certificates` are global resources rather than regional ones.
+            --global-ssl-policy: If set, the SSL policy specified by `--ssl-policy` is a global resource rather than a regional one.
+            --global-url-map: If set, the URL map specified by `--url-map` is a global resource rather than a regional one.
             --http-keep-alive-timeout-sec=: Represents the maximum amount of time that a TCP connection can be idle
-            --no-clear-certificate-map&: Removes any attached certificate map from the HTTPS proxy.
-            --no-clear-http-keep-alive-timeout-sec&: Clears the previously configured HTTP keepalive timeout.
-            --no-clear-server-tls-policy&: Removes any attached Server TLS policy.
+            --no-clear-certificate-map&: If set, removes any attached Certificate Manager certificate map from the target HTTPS proxy.
+            --no-clear-http-keep-alive-timeout-sec&: If set, clears the previously configured HTTP keepalive timeout on the
+            --no-clear-server-tls-policy&: If set, removes any currently attached Server TLS policy from the target
             --no-clear-ssl-certificates&: Remove any attached SSL certificates from the HTTPS proxy.
-            --no-clear-ssl-policy&: Removes any attached SSL policy from the HTTPS proxy.
+            --no-clear-ssl-policy&: If set, removes any attached SSL policy from the target HTTPS proxy and
             --no-global&: If set, the target HTTPS proxy is global.
-            --no-global-ssl-certificates&: If set, the ssl certificates are global.
-            --no-global-ssl-policy&: If set, the SSL policy is global.
-            --no-global-url-map&: If set, the URL map is global.
+            --no-global-ssl-certificates&: If set, the SSL certificates specified by `--ssl-certificates` are global resources rather than regional ones.
+            --no-global-ssl-policy&: If set, the SSL policy specified by `--ssl-policy` is a global resource rather than a regional one.
+            --no-global-url-map&: If set, the URL map specified by `--url-map` is a global resource rather than a regional one.
             --quic-override=: Controls whether load balancer may negotiate QUIC with clients.
             --region=: Region of the target HTTPS proxy to update.
             --server-tls-policy=!: ID of the server_tls_policy or fully qualified identifier for the server_tls_policy.
             --ssl-certificates-region=: Region of the ssl certificates to operate on.
             --ssl-certificates=: References to at most 15 SSL certificate resources that are used for
-            --ssl-policy-region=: Region of the SSL policy to operate on.
-            --ssl-policy=: A reference to an SSL policy resource that defines the server-side
+            --ssl-policy-region=: Google Cloud region of the regional SSL policy to operate on (for example, `us-central1`).
+            --ssl-policy=: Name or URI of an existing SSL policy resource (for example,
             --tls-early-data=: TLS 1.3 Early Data ("0-RTT" or "zero round trip") allows clients to include HTTP request data alongside a TLS handshake.
-            --url-map-region=: Region of the URL map to operate on.
-            --url-map=: A reference to a URL map resource.
+            --url-map-region=: Google Cloud region of the regional URL map to operate on (for example, `us-central1`).
+            --url-map=: Existing name or URI of a URL map resource (for example, `my-url-map`)
           completion:
             flag:
                 quic-override:
@@ -11084,8 +11140,8 @@ commands:
         - name: update
           description: Update a Compute Engine target instance.
           flags:
-            --security-policy-region=: Region of the security policy to operate on.
-            --security-policy=: The security policy that will be set for this target instance.
+            --security-policy-region=: Google Cloud region of the security policy to be operated on, specified as a standard region name (for example, `us-central1`).
+            --security-policy=: Name or URI of the Google Cloud Armor security policy to attach to this target instance.
             --zone=: Zone of the target instance to update.
     - name: target-pools
       description: Control Compute Engine target pools for network load balancing.
@@ -11158,14 +11214,14 @@ commands:
           flags:
             --backup-pool=: Name of the target pool that will serve as backup.
             --failover-ratio=: The new failover ratio value for the target pool.
-            --no-backup-pool: Unsets the backup pool.
+            --no-backup-pool: If set, removes the currently configured backup target pool and disables failover routing so traffic is no longer rerouted to a secondary pool when instances in the primary pool become unhealthy.
             --region=: Region of the target pool to set a backup pool for.
         - name: update
           description: Update a Compute Engine target pool.
           flags:
             --region=: Region of the target pool to update.
-            --security-policy-region=: Region of the security policy to operate on.
-            --security-policy=: The security policy that will be set for this target pool.
+            --security-policy-region=: Google Cloud region of the security policy to be operated on, specified as a standard region name (for example, `us-central1`).
+            --security-policy=: Name or URI of the Google Cloud Armor security policy to attach to this target pool.
     - name: target-ssl-proxies
       description: List, create, and delete target SSL proxies.
       commands:
@@ -11175,12 +11231,12 @@ commands:
             --backend-service=!: A backend service that will be used for connections to the target SSL
             --certificate-map=!: ID of the certificate map or fully qualified identifier for the certificate map.
             --description=: An optional, textual description for the target SSL proxy.
-            --global-ssl-policy: If set, the SSL policy is global.
-            --no-global-ssl-policy&: If set, the SSL policy is global.
+            --global-ssl-policy: If set, the SSL policy specified by `--ssl-policy` is a global resource rather than a regional one.
+            --no-global-ssl-policy&: If set, the SSL policy specified by `--ssl-policy` is a global resource rather than a regional one.
             --proxy-header=: The type of proxy protocol header to be sent to the backend.
             --ssl-certificates=: References to at most 15 SSL certificate resources that are used for
-            --ssl-policy-region=: Region of the SSL policy to operate on.
-            --ssl-policy=: A reference to an SSL policy resource that defines the server-side
+            --ssl-policy-region=: Google Cloud region of the regional SSL policy to operate on (for example, `us-central1`).
+            --ssl-policy=: Name or URI of an existing SSL policy resource (for example,
           completion:
             flag:
                 proxy-header:
@@ -11209,18 +11265,18 @@ commands:
           flags:
             --backend-service=: A backend service that will be used for connections to the target SSL
             --certificate-map=!: ID of the certificate map or fully qualified identifier for the certificate map.
-            --clear-certificate-map: Removes any attached certificate map from the SSL proxy.
+            --clear-certificate-map: If set, removes any attached Certificate Manager certificate map from the target SSL proxy.
             --clear-ssl-certificates: Remove any attached SSL certificates from the SSL proxy.
-            --clear-ssl-policy: Removes any attached SSL policy from the SSL proxy.
-            --global-ssl-policy: If set, the SSL policy is global.
-            --no-clear-certificate-map&: Removes any attached certificate map from the SSL proxy.
+            --clear-ssl-policy: If set, removes any attached SSL policy from the target SSL proxy and
+            --global-ssl-policy: If set, the SSL policy specified by `--ssl-policy` is a global resource rather than a regional one.
+            --no-clear-certificate-map&: If set, removes any attached Certificate Manager certificate map from the target SSL proxy.
             --no-clear-ssl-certificates&: Remove any attached SSL certificates from the SSL proxy.
-            --no-clear-ssl-policy&: Removes any attached SSL policy from the SSL proxy.
-            --no-global-ssl-policy&: If set, the SSL policy is global.
+            --no-clear-ssl-policy&: If set, removes any attached SSL policy from the target SSL proxy and
+            --no-global-ssl-policy&: If set, the SSL policy specified by `--ssl-policy` is a global resource rather than a regional one.
             --proxy-header=: The type of proxy protocol header to be sent to the backend.
             --ssl-certificates=: References to at most 15 SSL certificate resources that are used for
-            --ssl-policy-region=: Region of the SSL policy to operate on.
-            --ssl-policy=: A reference to an SSL policy resource that defines the server-side
+            --ssl-policy-region=: Google Cloud region of the regional SSL policy to operate on (for example, `us-central1`).
+            --ssl-policy=: Name or URI of an existing SSL policy resource (for example,
           completion:
             flag:
                 proxy-header:
@@ -11236,10 +11292,10 @@ commands:
             --backend-service=: A backend service that will be used for connections to the target TCP
             --description=: An optional, textual description for the target TCP proxy.
             --global: If set, the target TCP proxy is global.
-            --global-backend-service: If set, the backend service is global.
+            --global-backend-service: If set, the backend service specified by `--backend-service` is a global resource.
             --load-balancing-scheme=: Specifies the load balancing scheme for the target TCP proxy.
             --no-global&: If set, the target TCP proxy is global.
-            --no-global-backend-service&: If set, the backend service is global.
+            --no-global-backend-service&: If set, the backend service specified by `--backend-service` is a global resource.
             --no-proxy-bind&: This field only applies when the forwarding rule that references this
             --proxy-bind: This field only applies when the forwarding rule that references this
             --proxy-header=: The type of proxy protocol header to be sent to the backend.
@@ -11357,7 +11413,7 @@ commands:
             - name: create
               description: Create a Queued Resource.
               flags:
-                --accelerator-type=!: Accelerator type for the TPU.
+                --accelerator-type=!: Hardware configuration and topology type for the Tensor Processing Unit
                 --async: Return immediately, without waiting for the operation in progress to
                 --boot-disk=: Specifies the boot disk configuration.
                 --data-disk=: Additional data disks for the TPU VM.
@@ -11390,7 +11446,7 @@ commands:
                 --spot: If provided, the Node requested here will be created as Spot VMs.
                 --subnetwork=: Subnetwork that this TPU will be a part of.
                 --tags=: Tags to apply to the TPU Node.
-                --topology=!: Chip topology for TPU.
+                --topology=!: Physical chip topology or grid dimensions for the TPU resource, specified
                 --type=!: Type of TPU.
                 --valid-after-duration=: A duration before which the TPU must not be provisioned, relative to the current time.
                 --valid-after-time=: An absolute time before which the TPU must not be provisioned.
@@ -11435,20 +11491,20 @@ commands:
               description: Copy files to and from a Cloud TPU Queued Resource via SCP.
               flags:
                 --batch-size=: Batch size for simultaneous command execution on the client's side.
-                --compress: Enable compression.
+                --compress: If set, enables SSH/SCP data compression for the file transfer between the local machine and the TPU nodes of the queued resource.
                 --dry-run: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-                --force-key-file-overwrite: If enabled, the gcloud command-line tool will regenerate and overwrite
+                --force-key-file-overwrite: If set, regenerates and overwrites the files associated with a broken
                 --internal-ip: Connect to TPU VMs using their internal IP addresses rather than their
-                --no-compress&: Enable compression.
+                --no-compress&: If set, enables SSH/SCP data compression for the file transfer between the local machine and the TPU nodes of the queued resource.
                 --no-dry-run&: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-                --no-force-key-file-overwrite&: If enabled, the gcloud command-line tool will regenerate and overwrite
+                --no-force-key-file-overwrite&: If set, regenerates and overwrites the files associated with a broken
                 --no-internal-ip&: Connect to TPU VMs using their internal IP addresses rather than their
                 --no-plain&: Suppress the automatic addition of *ssh(1)*/*scp(1)* flags.
-                --no-recurse&: Upload directories recursively.
+                --no-recurse&: If set, transfers directories and all nested subdirectories recursively.
                 --no-tunnel-through-iap&: Tunnel the SSH connection through Cloud Identity-Aware Proxy for TCP
                 --node=: TPU node(s) to connect to.
                 --plain: Suppress the automatic addition of *ssh(1)*/*scp(1)* flags.
-                --recurse: Upload directories recursively.
+                --recurse: If set, transfers directories and all nested subdirectories recursively.
                 --scp-flag=: Additional flags to be passed to *scp(1)*.
                 --ssh-key-expiration=: The time when the ssh key will be valid until, such as
                 --ssh-key-expire-after=: The maximum length of time an SSH key is valid for once created and
@@ -11469,10 +11525,10 @@ commands:
                 --batch-size=: Batch size for simultaneous command execution on the client's side.
                 --command=!: Command to run on the Cloud TPU VM.
                 --dry-run: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-                --force-key-file-overwrite: If enabled, the gcloud command-line tool will regenerate and overwrite
+                --force-key-file-overwrite: If set, regenerates and overwrites the files associated with a broken
                 --internal-ip: Connect to TPU VMs using their internal IP addresses rather than their
                 --no-dry-run&: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-                --no-force-key-file-overwrite&: If enabled, the gcloud command-line tool will regenerate and overwrite
+                --no-force-key-file-overwrite&: If set, regenerates and overwrites the files associated with a broken
                 --no-internal-ip&: Connect to TPU VMs using their internal IP addresses rather than their
                 --no-plain&: Suppress the automatic addition of *ssh(1)*/*scp(1)* flags.
                 --no-tunnel-through-iap&: Tunnel the SSH connection through Cloud Identity-Aware Proxy for TCP
@@ -11551,8 +11607,9 @@ commands:
                 --spot: If specified, create this VM as a spot VM.
                 --subnetwork=: Subnetwork that this TPU will be a part of.
                 --tags=: Tags to apply to the TPU Node.
-                --topology=!: Chip topology for TPU.
+                --topology=!: Physical chip topology or grid dimensions for the TPU resource, specified
                 --type=!: Type of TPU.
+                --version=!: Runtime version for the TPU, such as `2.3`.
                 --zone=: Zone of the Cloud TPU.
               completion:
                 flag:
@@ -11592,18 +11649,18 @@ commands:
             - name: scp
               description: Copy files to and from a Cloud TPU VM via SCP.
               flags:
-                --compress: Enable compression.
+                --compress: If set, enables SSH/SCP data compression for the file transfer between the local machine and the Cloud TPU VM.
                 --dry-run: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-                --force-key-file-overwrite: If enabled, the gcloud command-line tool will regenerate and overwrite
+                --force-key-file-overwrite: If set, regenerates and overwrites the files associated with a broken
                 --internal-ip: Connect to TPU VMs using their internal IP addresses rather than their
-                --no-compress&: Enable compression.
+                --no-compress&: If set, enables SSH/SCP data compression for the file transfer between the local machine and the Cloud TPU VM.
                 --no-dry-run&: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-                --no-force-key-file-overwrite&: If enabled, the gcloud command-line tool will regenerate and overwrite
+                --no-force-key-file-overwrite&: If set, regenerates and overwrites the files associated with a broken
                 --no-internal-ip&: Connect to TPU VMs using their internal IP addresses rather than their
                 --no-plain&: Suppress the automatic addition of *ssh(1)*/*scp(1)* flags.
-                --no-recurse&: Upload directories recursively.
+                --no-recurse&: If set, transfers directories and all of their nested contents recursively between the local file system and the Cloud TPU VM.
                 --plain: Suppress the automatic addition of *ssh(1)*/*scp(1)* flags.
-                --recurse: Upload directories recursively.
+                --recurse: If set, transfers directories and all of their nested contents recursively between the local file system and the Cloud TPU VM.
                 --scp-flag=: Additional flags to be passed to *scp(1)*.
                 --ssh-key-expiration=: The time when the ssh key will be valid until, such as
                 --ssh-key-expire-after=: The maximum length of time an SSH key is valid for once created and
@@ -11629,10 +11686,10 @@ commands:
               flags:
                 --command=: Command to run on the Cloud TPU VM.
                 --dry-run: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-                --force-key-file-overwrite: If enabled, the gcloud command-line tool will regenerate and overwrite
+                --force-key-file-overwrite: If set, regenerates and overwrites the files associated with a broken
                 --internal-ip: Connect to TPU VMs using their internal IP addresses rather than their
                 --no-dry-run&: Print the equivalent scp/ssh command that would be run to stdout, instead of executing it.
-                --no-force-key-file-overwrite&: If enabled, the gcloud command-line tool will regenerate and overwrite
+                --no-force-key-file-overwrite&: If set, regenerates and overwrites the files associated with a broken
                 --no-internal-ip&: Connect to TPU VMs using their internal IP addresses rather than their
                 --no-plain&: Suppress the automatic addition of *ssh(1)*/*scp(1)* flags.
                 --output-directory=: Path to the directory to output the logs of the commands.
@@ -11732,7 +11789,7 @@ commands:
           description: Add a path matcher to a URL map.
           flags:
             --backend-bucket-path-rules=: Rules for mapping request paths to backend buckets.
-            --backend-service-path-rules=: Rules for mapping request paths to services.
+            --backend-service-path-rules=: Comma-separated list of rules mapping URL request paths to destination backend services, formatted as `PATH=SERVICE` (for example, `/video/*=video-service,/audio/*=audio-service`).
             --default-backend-bucket=: A backend bucket that will be used for requests that the path matcher cannot match.
             --default-service=: A backend service that will be used for requests that the path matcher cannot match.
             --delete-orphaned-path-matcher: If provided and a path matcher is orphaned as a result of this command, the command removes the orphaned path matcher instead of failing.
@@ -11743,7 +11800,7 @@ commands:
             --no-delete-orphaned-path-matcher&: If provided and a path matcher is orphaned as a result of this command, the command removes the orphaned path matcher instead of failing.
             --no-global&: If set, the URL map is global.
             --path-matcher-name=!: The name to assign to the path matcher.
-            --path-rules=: Rules for mapping request paths to services.
+            --path-rules=: Comma-separated list of rules mapping HTTP request paths to destination backend services, formatted as `PATH=SERVICE` (for example, `/video/*=video-backend-service,/audio/*=audio-backend-service`).
             --region=: Region of the URL map to operate on.
         - name: create
           description: Create a URL map.
@@ -11939,23 +11996,23 @@ commands:
             --peer-external-gateway=: Peer side external VPN gateway representing the remote tunnel endpoint, this flag is used when creating HA VPN tunnels from Google Cloud to your external VPN gateway.Either --peer-external-gateway or --peer-gcp-gateway must be specified when creating VPN tunnels from High Available VPN gateway.
             --peer-gcp-gateway-region=: Region of the VPN Gateway to operate on.
             --peer-gcp-gateway=: Reference to the peer side Highly Available VPN gateway.
-            --phase1-dh=: Phase 1 Diffie-Hellman groups.
-            --phase1-encryption=: Phase 1 encryption algorithms.
-            --phase1-integrity=: Phase 1 integrity algorithms.
-            --phase1-prf=: Phase 1 pseudorandom functions.
-            --phase2-encryption=: Phase 2 encryption algorithms.
-            --phase2-integrity=: Phase 2 integrity algorithms.
-            --phase2-pfs=: Phase 2 perfect forward secrecy algorithms.
+            --phase1-dh=: Comma-separated list of Diffie-Hellman (DH) group identifiers to use during Internet Key Exchange (IKE) Phase 1 key exchange for the VPN tunnel (for example, `Group-14,Group-19`).
+            --phase1-encryption=: Comma-separated list of Phase 1 encryption algorithms for the Internet Key Exchange (IKE) negotiation of the VPN tunnel (for example, `AES-GCM-16-128,AES-CBC-128`).
+            --phase1-integrity=: Comma-separated list of Internet Key Exchange (IKE) Phase 1 integrity algorithms used to authenticate messages for the VPN tunnel (for example, `HMAC-SHA2-256-128,HMAC-SHA2-384-192`).
+            --phase1-prf=: Comma-separated list of Phase 1 pseudorandom function (PRF) algorithms used during Internet Key Exchange (IKE) negotiation to generate keying material (for example, `PRF-HMAC-SHA2-256,PRF-HMAC-SHA2-384`).
+            --phase2-encryption=: Comma-separated list of Phase 2 (IPsec) encryption algorithms used to secure the data plane of the VPN tunnel (for example, `AES-GCM-16-256,AES-CBC-256`).
+            --phase2-integrity=: Comma-separated list of Phase 2 (IPsec) integrity algorithms used during IPsec Security Association (SA) negotiation for the VPN tunnel (for example, `HMAC-SHA2-256-128,HMAC-SHA1-96`).
+            --phase2-pfs=: Comma-separated list of Phase 2 Perfect Forward Secrecy (PFS) Diffie-Hellman group identifiers used during Internet Key Exchange (IKE) negotiation for the VPN tunnel (for example, `Group-14,Group-5`).
             --region=: Region of the VPN Tunnel to create.
             --remote-traffic-selector=: Traffic selector is an agreement between IKE peers to permit traffic
             --resource-manager-tags=: A comma-separated list of Resource Manager tags to apply to the VPN tunnel.
             --router-region=: Region of the router to operate on.
-            --router=: Router to use for dynamic routing.
+            --router=: Name or URI of the Cloud Router to use for dynamic BGP routing over the VPN tunnel.
             --shared-secret=!: Shared secret consisting of printable characters.
             --target-vpn-gateway-region=: Region of the Target VPN Gateway to operate on.
             --target-vpn-gateway=: A reference to a Cloud VPN Classic Target VPN Gateway.
             --vpn-gateway-region=: Region of the VPN Gateway to operate on.
-            --vpn-gateway=: Reference to a Highly Available VPN gateway.
+            --vpn-gateway=: Name or URI of the Highly Available (HA) VPN gateway to which the VPN tunnel is attached.
           completion:
             flag:
                 ike-version:
@@ -11994,12 +12051,13 @@ commands:
         - name: create
           description: Create a Compute Engine zone VM extension policy.
           flags:
-            --config-from-file=: Same as --config except that the value for the entry will be read from a
-            --config=: A comma separated key:value list where the key is the extension name and the value is the
+            --config-from-file=: Comma-separated list of `KEY=FILE_PATH` pairs mapping VM extension names
+            --config=: Comma-separated list of `KEY=VALUE` pairs defining configuration settings
             --description=: An optional text description for the extension policy.
             --extensions=!: One or more extensions to be added to the policy.
             --inclusion-labels=: A list of inclusion labels to select the target VMs.
             --priority=: The priority of the policy.
+            --version=: A comma separated key:value list where the key is the extension name and the value is the
             --zone=: Zone of the zone vm extension policy to create.
         - name: delete
           description: Delete a Compute Engine zone VM extension policy.
@@ -12022,12 +12080,13 @@ commands:
         - name: update
           description: Update a Compute Engine zone VM extension policy.
           flags:
-            --config-from-file=: Same as --config except that the value for the entry will be read from a
-            --config=: A comma separated key:value list where the key is the extension name and the value is the
+            --config-from-file=: Comma-separated list of `KEY=FILE_PATH` pairs mapping VM extension names
+            --config=: Comma-separated list of `KEY=VALUE` pairs defining configuration settings
             --description=: An optional text description for the extension policy.
             --extensions=!: One or more extensions to be added to the policy.
             --inclusion-labels=: A list of inclusion labels to select the target VMs.
             --priority=: The priority of the policy.
+            --version=: A comma separated key:value list where the key is the extension name and the value is the
             --zone=: Zone of the zone vm extension policy to update.
     - name: zones
       description: List Compute Engine zones.
