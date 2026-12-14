@@ -58,6 +58,49 @@ commands:
             --no-async&: Return immediately, without waiting for the operation in progress to
         - name: describe
           description: Describe a connectivity test.
+        - name: execute
+          description: Execute a resourceless connectivity test.
+          hidden: true
+          flags:
+            --bypass-firewall-checks: If set, skips firewall checking.
+            --destination-cloud-sql-instance=: Cloud SQL instance URI as the destination endpoint.
+            --destination-forwarding-rule=: Forwarding rule URI as the destination endpoint.
+            --destination-fqdn=: Hostname as the destination endpoint.
+            --destination-gke-master-cluster=: Cluster URI for Google Kubernetes Engine master as the destination endpoint.
+            --destination-gke-pod=: GKE Pod URI as the destination endpoint.
+            --destination-instance=: Compute Engine instance URI as the destination endpoint.
+            --destination-ip-address=: IP address of the destination, which can be an external or internal IP.
+            --destination-network=: VPC network URI for the destination endpoint.
+            --destination-port=: IP protocol port of the destination.
+            --destination-project=: Project ID of the destination endpoint.
+            --destination-redis-cluster=: Redis cluster URI as the destination endpoint.
+            --destination-redis-instance=: Redis instance URI as the destination endpoint.
+            --no-bypass-firewall-checks&: If set, skips firewall checking.
+            --no-round-trip&: If set, return traces from the destination to the source are also
+            --other-projects=: IDs of other projects involved in the connectivity test, besides
+            --protocol=: Type of protocol for the test.
+            --round-trip: If set, return traces from the destination to the source are also
+            --source-app-engine-version=: App Engine version URI as the source endpoint.
+            --source-cloud-function=: Cloud function URI as the source endpoint.
+            --source-cloud-run-job=: Cloud Run job URI as the source endpoint.
+            --source-cloud-run-revision=: Cloud Run revision URI as the source endpoint.
+            --source-cloud-sql-instance=: Cloud SQL instance URI as the source endpoint.
+            --source-datastream-private-connection=: Datastream private connection URI as the source endpoint.
+            --source-dms-private-connection=: DMS private connection URI as the source endpoint.
+            --source-gke-master-cluster=: Cluster URI for Google Kubernetes Engine master as the source endpoint.
+            --source-gke-pod=: GKE Pod URI as the source endpoint.
+            --source-instance=: Compute Engine instance URI as the source endpoint.
+            --source-ip-address=: IP address of the source, which can be an external or internal IP.
+            --source-network-type=: Type of the network where the source is located.
+            --source-network=: VPC network URI for the source endpoint.
+            --source-project=: Project ID of the source endpoint.
+          completion:
+            flag:
+                source-network-type:
+                    - gcp-network
+                    - internet
+                    - non-gcp-network
+                    - unspecified
         - name: list
           description: List connectivity tests.
           flags:
@@ -210,11 +253,12 @@ commands:
             - name: download-install-script
               description: Download an installation script for a Monitoring Point.
               flags:
+                --cloud-deployment-type=: Deployment format of the package.
                 --dns-server-address=: Primary DNS server address.
                 --dns-server-secondary-address=: Secondary DNS server address.
                 --domain=: Domain name of the Monitoring Point.
                 --gateway-address=: Gateway IP address.
-                --hostname=!: 'The hostname of the Monitoring Point (example: `test-vm`).'
+                --hostname=!: 'Hostname of the Monitoring Point (example: `test-vm`).'
                 --location=!: The location of the Network Monitoring Provider (example:, `global`).
                 --monitoring-point-type=!: The type of the Monitoring Point.
                 --netmask=: 'Network mask (example: "255.255.255.0"). Used with `--static-ip-address`.'
@@ -229,6 +273,10 @@ commands:
                 --use-dhcp: Whether to use DHCP for IP address configuration.
               completion:
                 flag:
+                    cloud-deployment-type:
+                        - bicep
+                        - cloud-formation
+                        - terraform
                     monitoring-point-type:
                         - aws-ec2
                         - azure-vm

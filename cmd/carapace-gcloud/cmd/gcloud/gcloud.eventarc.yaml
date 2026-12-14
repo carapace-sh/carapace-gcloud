@@ -66,11 +66,11 @@ commands:
           description: Publish to an Eventarc channel connection.
           hidden: true
           flags:
-            --event-attributes=: Event attributes.
-            --event-data=!: An event data.
-            --event-id=!: An event id.
-            --event-source=!: An event source.
-            --event-type=!: An event type.
+            --event-attributes=: Event attributes of the published event.
+            --event-data=!: Event data of the published event.
+            --event-id=!: ID of the published event.
+            --event-source=!: Event source of the published event.
+            --event-type=!: Event type of the published event.
             --location=: The location for the Eventarc channel connection, which should be either ``global'' or one of the supported regions.
     - name: channels
       description: Manage Eventarc channels.
@@ -108,11 +108,11 @@ commands:
           description: Publish to an Eventarc channel.
           hidden: true
           flags:
-            --event-attributes=: Event attributes.
-            --event-data=!: An event data.
-            --event-id=!: An event id.
-            --event-source=!: An event source.
-            --event-type=!: An event type.
+            --event-attributes=: Event attributes of the published event.
+            --event-data=!: Event data of the published event.
+            --event-id=!: ID of the published event.
+            --event-source=!: Event source of the published event.
+            --event-type=!: Event type of the published event.
             --location=: The location for the Eventarc channel, which should be either ``global'' or one of the supported regions.
         - name: update
           description: Update an Eventarc channel.
@@ -127,6 +127,73 @@ commands:
             --no-clear-labels&: Remove all labels.
             --remove-labels=: List of label keys to remove.
             --update-labels=: List of label KEY=VALUE pairs to update.
+    - name: default-message-bus
+      description: Manage the Eventarc default message bus.
+      hidden: true
+      commands:
+        - name: describe
+          description: Describe the Eventarc default message bus.
+          hidden: true
+          flags:
+            --endpoint-mode=: Specifies endpoint mode for a given command.
+            --location=: ID of the location or fully qualified identifier for the location.
+          completion:
+            flag:
+                endpoint-mode:
+                    - global
+                    - regional
+                    - regional-preferred
+        - name: publish
+          description: Publish an event to the Eventarc default message bus.
+          hidden: true
+          flags:
+            --avro-message=: Base64-encoded Avro message to publish to the message bus.
+            --endpoint-mode=: Specifies endpoint mode for a given command.
+            --event-attributes=: Event attributes of the published event.
+            --event-data=!: Event data of the published event.
+            --event-id=!: ID of the published event.
+            --event-source=!: Event source of the published event.
+            --event-type=!: Event type of the published event.
+            --json-message=: JSON message to publish to the message bus.
+            --location=: ID of the location or fully qualified identifier for the location.
+          completion:
+            flag:
+                endpoint-mode:
+                    - global
+                    - regional
+                    - regional-preferred
+        - name: update
+          description: Update the Eventarc default message bus.
+          hidden: true
+          flags:
+            --async: Return immediately, without waiting for the operation in progress to
+            --clear-crypto-key: Remove the previously configured crypto key.
+            --clear-labels: Remove all labels.
+            --crypto-key=: Fully qualified name of the crypto key to use for customer-managed encryption.
+            --endpoint-mode=: Specifies endpoint mode for a given command.
+            --location=: ID of the location or fully qualified identifier for the location.
+            --logging-config=: Logging config of the default message bus.
+            --no-async&: Return immediately, without waiting for the operation in progress to
+            --no-clear-crypto-key&: Remove the previously configured crypto key.
+            --no-clear-labels&: Remove all labels.
+            --remove-labels=: List of label keys to remove.
+            --update-labels=: List of label KEY=VALUE pairs to update.
+          completion:
+            flag:
+                endpoint-mode:
+                    - global
+                    - regional
+                    - regional-preferred
+                logging-config:
+                    - NONE
+                    - DEBUG
+                    - INFO
+                    - NOTICE
+                    - WARNING
+                    - ERROR
+                    - CRITICAL
+                    - ALERT
+                    - EMERGENCY
     - name: enrollments
       description: Manage Eventarc enrollments.
       commands:
@@ -349,15 +416,15 @@ commands:
         - name: publish
           description: Publish to an Eventarc message bus.
           flags:
-            --avro-message=: An Avro message to publish to the message bus.
+            --avro-message=: Base64-encoded Avro message to publish to the message bus.
             --destination-enrollment-project=&: Project ID of the Google Cloud project for the enrollment.
             --destination-enrollment=&: ID of the enrollment or fully qualified identifier for the enrollment.
-            --event-attributes=: Event attributes.
-            --event-data=!: An event data.
-            --event-id=!: An event id.
-            --event-source=!: An event source.
-            --event-type=!: An event type.
-            --json-message=: A JSON message to publish to the message bus.
+            --event-attributes=: Event attributes of the published event.
+            --event-data=!: Event data of the published event.
+            --event-id=!: ID of the published event.
+            --event-source=!: Event source of the published event.
+            --event-type=!: Event type of the published event.
+            --json-message=: JSON message to publish to the message bus.
             --location=: The location for the Eventarc message bus, which should be one of the supported regions.
         - name: update
           description: Update an Eventarc message bus.
@@ -496,7 +563,9 @@ commands:
           description: Create an Eventarc trigger.
           flags:
             --async: Return immediately, without waiting for the operation in progress to
+            --cel-match=&: CEL filter expression for the trigger.
             --channel=!: ID of the channel or fully qualified identifier for the channel.
+            --crypto-key=&: Fully qualified name of the crypto key to use for customer-managed encryption.
             --destination-function-location=&: Location that the destination Function is running in.
             --destination-function=!&: ID of the Function that receives the events for the trigger.
             --destination-gke-cluster=!: Name of the GKE cluster that the destination GKE service is running in.
@@ -517,6 +586,8 @@ commands:
             --labels=: List of label KEY=VALUE pairs to add.
             --location=: The location for the Eventarc trigger, which should be either ``global'' or one of the supported regions.
             --max-retry-attempts=: The maximum number of delivery attempts.
+            --message-bus-project=&: Project ID containing the message bus.
+            --message-bus=!&: Message bus resource to attach trigger to.
             --network-attachment=!: The network attachment associated with the trigger that allows access to the destination VPC.
             --no-async&: Return immediately, without waiting for the operation in progress to
             --service-account=: The IAM service account email associated with the trigger.
@@ -545,16 +616,20 @@ commands:
           description: Update an Eventarc trigger.
           flags:
             --async: Return immediately, without waiting for the operation in progress to
+            --cel-match=&: CEL filter expression for the trigger.
+            --clear-crypto-key&: Remove the previously configured crypto key.
             --clear-destination-gke-path: Clear the relative path on the destination GKE service to which the events for the trigger should be sent.
             --clear-destination-run-path: Clear the relative path on the destination Cloud Run service to which the events for the trigger should be sent.
             --clear-labels: Remove all labels.
             --clear-max-retry-attempts: Clear the maximum number of delivery attempts for the trigger.
             --clear-service-account: Clear the IAM service account associated with the trigger.
+            --crypto-key=&: Fully qualified name of the crypto key to use for customer-managed encryption.
             --destination-function-location=&: Location that the destination Function is running in.
             --destination-function=&: ID of the Function that receives the events for the trigger.
             --destination-gke-namespace=: Namespace that the destination GKE service is running in.
             --destination-gke-path=: Relative path on the destination GKE service to which the events for the trigger should be sent.
             --destination-gke-service=: Name of the destination GKE service that receives the events for the trigger.
+            --destination-http-endpoint-uri=&: URI that the destination HTTP Endpoint is connecting to.
             --destination-run-job=&: Name of the Cloud Run fully-managed job that receives the events for the trigger.
             --destination-run-path=: Relative path on the destination Cloud Run service to which the events for the trigger should be sent.
             --destination-run-region=: Region in which the destination Cloud Run service can be found.
@@ -567,6 +642,7 @@ commands:
             --location=: The location for the Eventarc trigger, which should be either ``global'' or one of the supported regions.
             --max-retry-attempts=: The maximum number of delivery attempts.
             --no-async&: Return immediately, without waiting for the operation in progress to
+            --no-clear-crypto-key&: Remove the previously configured crypto key.
             --no-clear-destination-gke-path&: Clear the relative path on the destination GKE service to which the events for the trigger should be sent.
             --no-clear-destination-run-path&: Clear the relative path on the destination Cloud Run service to which the events for the trigger should be sent.
             --no-clear-labels&: Remove all labels.
