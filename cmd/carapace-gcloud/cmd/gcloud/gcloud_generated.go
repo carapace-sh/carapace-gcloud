@@ -70,6 +70,7 @@ func init() {
 		"endpoints":              "Create, enable and manage API services.",
 		"essential-contacts":     "Manage Essential Contacts.",
 		"eventarc":               "Manage Eventarc resources.",
+		"fault-testing":          "Manage Fault Testing resources.",
 		"feedback":               "Provide feedback to the Google Cloud CLI team.",
 		"filestore":              "Create and manipulate Filestore resources.",
 		"firebase":               "Work with Google Firebase.",

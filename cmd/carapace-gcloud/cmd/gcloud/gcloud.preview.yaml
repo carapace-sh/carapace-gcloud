@@ -64,7 +64,6 @@ commands:
                 --sort-by=: Comma-separated list of resource field key names to sort by.
                 --uri: Print a list of resource URIs instead of the default output, and change the
                 --zone=: Zone of the accelerator interconnects to list.
-                --zones=: Zone of the accelerator interconnects to list (alias for --zone).
               completion:
                 flag:
                     endpoint-mode:
@@ -3224,13 +3223,13 @@ commands:
                     --instance-redistribution-type=: Specifies the type of the instance redistribution policy.
                     --instance-selection-machine-types=: A single selection of machine types.
                     --instance-selection=: Named selection of machine types with optional rank.
-                    --list-managed-instances-results=: Pagination behavior for the group's listManagedInstances API method.
+                    --list-managed-instances-results=: Pagination behavior for the managed instance group's `listManagedInstances` API method.
                     --no-force-update-on-repair&: ""
                     --on-repair-allow-changing-zone=: Specifies whether the MIG can change a VM's zone during a repair.
                     --region=: Region of the managed instance group to create.
                     --size=!: Initial number of instances you want in this group.
-                    --standby-policy-initial-delay=: Duration in seconds that the Managed Instance Group (MIG) waits
-                    --standby-policy-mode=: Defines how a MIG resumes or starts VMs from a standby pool when the          group scales out.
+                    --standby-policy-initial-delay=: Number of seconds that the managed instance group (MIG) waits before suspending or stopping a VM instance.
+                    --standby-policy-mode=: Defines how a managed instance group (MIG) resumes or starts VM instances from a standby pool when the group scales out.
                     --stateful-disk=: Disks considered stateful by the instance group.
                     --stateful-external-ip=: External IPs considered stateful by the instance group.
                     --stateful-internal-ip=: Internal IPs considered stateful by the instance group.
@@ -3240,13 +3239,13 @@ commands:
                     --target-pool=: Specifies any target pools you want the instances of this managed instance group to be part of.
                     --target-size-policy-mode=: Specifies the mode in which the MIG creates VMs in the group.
                     --template=!: Specifies the instance template to use when creating new instances.
-                    --update-policy-max-surge=: Maximum number of additional virtual machines that can be created
-                    --update-policy-max-unavailable=: Maximum number of virtual machines that can be unavailable during
+                    --update-policy-max-surge=: Maximum number of additional VM instances that can be temporarily created above the managed instance group's target size during an update process.
+                    --update-policy-max-unavailable=: Maximum number of VM instances that can be unavailable during the update process.
                     --update-policy-minimal-action=: Use this flag to minimize disruption as much as possible or to apply a more disruptive action than is strictly necessary.
                     --update-policy-most-disruptive-action=: Use this flag to prevent an update if it requires more disruption than you can afford.
-                    --update-policy-replacement-method=: Type of replacement method.
+                    --update-policy-replacement-method=: Replacement method used to update VM instances during a managed instance group rolling update.
                     --update-policy-type=: Specifies the type of update process.
-                    --workload-policy=: Full or partial URL to a Compute Engine resource policy that defines
+                    --workload-policy=: Full or partial URL of a resource policy containing the workload configuration for the managed instance group.
                     --zone=: Zone of the managed instance group to create.
                     --zones=: If this flag is specified a regional managed instance group will be
                   completion:
@@ -3572,27 +3571,27 @@ commands:
                   description: '*(PREVIEW)*  Set autoscaling parameters of a managed instance group.'
                   flags:
                     --cool-down-period=: The number of seconds that your application takes to initialize on a VM instance.
-                    --cpu-utilization-predictive-method=: Indicates whether to use a predictive algorithm when scaling based on
+                    --cpu-utilization-predictive-method=: Predictive autoscaling method to use when scaling based on CPU utilization.
                     --custom-metric-utilization=: Adds a target metric value for the Autoscaler to use.
                     --description=: Notes about Autoscaler.
                     --max-cpu-utilization=!: Maximum CPU utilization for range-based scaling.
-                    --max-num-replicas=!: Maximum number of replicas the Autoscaler is permitted to create for
+                    --max-num-replicas=!: Maximum number of replicas that the autoscaler can provision for the managed instance group.
                     --min-cpu-utilization=!: Minimum CPU utilization for range-based scaling.
-                    --min-num-replicas=: Minimum number of replicas Autoscaler can set.
+                    --min-num-replicas=: Minimum number of replicas that the autoscaler can set for the managed instance group.
                     --mode=: Set the mode of an autoscaler for a managed instance group.
-                    --no-scale-based-on-cpu&: Autoscaler will be based on CPU utilization.
-                    --no-scale-based-on-load-balancing&: Use autoscaling based on load balancing utilization.
+                    --no-scale-based-on-cpu&: Enable autoscaling based on average CPU utilization across the managed instance group.
+                    --no-scale-based-on-load-balancing&: Enable autoscaling based on load balancing utilization so the managed instance group scales to maintain a target fraction of the backend service's serving capacity.
                     --region=: Region of the managed instance group to operate on.
                     --remove-stackdriver-metric=: Stackdriver metric to remove from autoscaling configuration.
-                    --scale-based-on-cpu: Autoscaler will be based on CPU utilization.
-                    --scale-based-on-load-balancing: Use autoscaling based on load balancing utilization.
+                    --scale-based-on-cpu: Enable autoscaling based on average CPU utilization across the managed instance group.
+                    --scale-based-on-load-balancing: Enable autoscaling based on load balancing utilization so the managed instance group scales to maintain a target fraction of the backend service's serving capacity.
                     --scale-in-control=: Configuration that allows slower scale in so that even if Autoscaler
                     --schedule-cron=: Start time of the scaling schedule in cron format.
-                    --schedule-description=: A verbose description of the scaling schedule.
+                    --schedule-description=: Detailed, human-readable explanation of the purpose and operational context of the scaling schedule.
                     --schedule-duration-sec=: How long should the scaling schedule be active, measured in seconds.
                     --schedule-min-required-replicas=: How many VMs the autoscaler should provision for the duration of this
                     --schedule-time-zone=: Name of the timezone that the scaling schedule's start time is in.
-                    --set-schedule=: Unique name for the scaling schedule.
+                    --set-schedule=: Unique name for the scaling schedule to configure on the managed instance group.
                     --stabilization-period=: The number of seconds that the autoscaler waits for load stabilization before making scale-in decisions.
                     --stackdriver-metric-filter=: Expression for filtering samples used to autoscale, see https://cloud.google.com/monitoring/api/v3/filters.
                     --stackdriver-metric-single-instance-assignment=: Value that indicates the amount of work that each instance is expected to handle.
@@ -3637,7 +3636,7 @@ commands:
                 - name: start-instances
                   description: '*(PREVIEW)*  Start the stopped instances in a managed instance group.'
                   flags:
-                    --instances=!: Names of instances to start.
+                    --instances=!: Comma-separated list of names or URIs of the VM instances to start within the managed instance group.
                     --region=: Region of the managed instance group to operate on.
                     --zone=: Zone of the managed instance group to operate on.
                 - name: stop-autoscaling
@@ -3649,7 +3648,7 @@ commands:
                   description: '*(PREVIEW)*  Stop instances owned by a managed instance group.'
                   flags:
                     --force: Immediately stop the specified instances, skipping the initial
-                    --instances=!: Names of instances to stop.
+                    --instances=!: Comma-separated list of names or URIs of the VM instances to stop within the managed instance group.
                     --no-force&: ""
                     --no-graceful-shutdown: End an ongoing graceful shutdown, or stop the specified instances without graceful shutdown.
                     --region=: Region of the managed instance group to operate on.
@@ -3658,7 +3657,7 @@ commands:
                   description: '*(PREVIEW)*  Suspend instances owned by a managed instance group.'
                   flags:
                     --force: Immediately suspend the specified instances, skipping the initial
-                    --instances=!: Names of instances to suspend.
+                    --instances=!: Comma-separated list of names or URIs of the VM instances to suspend within the managed instance group.
                     --no-force&: ""
                     --region=: Region of the managed instance group to operate on.
                     --zone=: Zone of the managed instance group to operate on.
@@ -3678,22 +3677,22 @@ commands:
                     --instance-redistribution-type=: Specifies the type of the instance redistribution policy.
                     --instance-selection-machine-types=: A single selection of machine types.
                     --instance-selection=: Named selection of machine types with optional rank.
-                    --list-managed-instances-results=: Pagination behavior for the group's listManagedInstances API method.
+                    --list-managed-instances-results=: Pagination behavior for the managed instance group's `listManagedInstances` API method.
                     --no-clear-autohealing&: Clears all autohealing policy fields for the managed instance group.
                     --no-force-update-on-repair&: ""
                     --no-remove-instance-selections-all&: Remove all instance selections from the instance flexibility policy.
-                    --no-remove-workload-policy&: Detaches the workload policy from the managed instance group.
+                    --no-remove-workload-policy&: Detach the currently assigned workload policy from the managed instance group.
                     --on-repair-allow-changing-zone=: Specifies whether the MIG can change a VM's zone during a repair.
                     --region=: Region of the managed instance group to update.
                     --remove-instance-selections-all: Remove all instance selections from the instance flexibility policy.
                     --remove-instance-selections=: Remove specific instance selections from the instance flexibility policy.
-                    --remove-stateful-disks=: Remove stateful configuration for the specified disks.
+                    --remove-stateful-disks=: Device names of the disks whose stateful configuration should be removed from the managed instance group's stateful policy, provided as a comma-separated list.
                     --remove-stateful-external-ips=: Remove stateful configuration for the specified interfaces for
                     --remove-stateful-internal-ips=: Remove stateful configuration for the specified interfaces for
-                    --remove-workload-policy: Detaches the workload policy from the managed instance group.
+                    --remove-workload-policy: Detach the currently assigned workload policy from the managed instance group.
                     --size=: Target number of running instances in managed instance group.
-                    --standby-policy-initial-delay=: Duration in seconds that the Managed Instance Group (MIG) waits
-                    --standby-policy-mode=: Defines how a MIG resumes or starts VMs from a standby pool when the          group scales out.
+                    --standby-policy-initial-delay=: Number of seconds that the managed instance group (MIG) waits before suspending or stopping a VM instance.
+                    --standby-policy-mode=: Defines how a managed instance group (MIG) resumes or starts VM instances from a standby pool when the group scales out.
                     --stateful-disk=: Disks considered stateful by the instance group.
                     --stateful-external-ip=: Managed instance groups preserve stateful IPs on VM autohealing, update,
                     --stateful-internal-ip=: Managed instance groups preserve stateful IPs on VM autohealing, update,
@@ -3701,13 +3700,13 @@ commands:
                     --suspended-size=: Specifies the target size of suspended VMs in the group.
                     --target-distribution-shape=: Specifies how a regional managed instance group distributes its instances
                     --template=: Specifies the instance template that will replace the existing template used by the MIG.
-                    --update-policy-max-surge=: Maximum number of additional virtual machines that can be created
-                    --update-policy-max-unavailable=: Maximum number of virtual machines that can be unavailable during
+                    --update-policy-max-surge=: Maximum number of additional VM instances that can be temporarily created above the managed instance group's target size during an update process.
+                    --update-policy-max-unavailable=: Maximum number of VM instances that can be unavailable during the update process.
                     --update-policy-minimal-action=: Use this flag to minimize disruption as much as possible or to apply a more disruptive action than is strictly necessary.
                     --update-policy-most-disruptive-action=: Use this flag to prevent an update if it requires more disruption than you can afford.
-                    --update-policy-replacement-method=: Type of replacement method.
+                    --update-policy-replacement-method=: Replacement method used to update VM instances during a managed instance group rolling update.
                     --update-policy-type=: Specifies the type of update process.
-                    --workload-policy=: Full or partial URL to a Compute Engine resource policy that defines
+                    --workload-policy=: Full or partial URL of a resource policy containing the workload configuration for the managed instance group.
                     --zone=: Zone of the managed instance group to update.
                   completion:
                     flag:
@@ -3756,13 +3755,13 @@ commands:
                   flags:
                     --clear-cpu-range-boundaries: If specified, the CPU utilization range boundaries (`--min-cpu-utilization` and `--max-cpu-utilization`) will be cleared.
                     --clear-scale-in-control: If specified, the scale-in-control field will be cleared.
-                    --cpu-utilization-predictive-method=: Indicates whether to use a predictive algorithm when scaling based on
+                    --cpu-utilization-predictive-method=: Predictive autoscaling method to use when scaling based on CPU utilization.
                     --disable-schedule=: Name of the scaling schedule to be disabled.
                     --enable-schedule=: Name of the scaling schedule to be enabled.
                     --max-cpu-utilization=: Maximum CPU utilization for range-based scaling.
-                    --max-num-replicas=: Maximum number of replicas the Autoscaler is permitted to create for
+                    --max-num-replicas=: Maximum number of replicas that the autoscaler can provision for the managed instance group.
                     --min-cpu-utilization=: Minimum CPU utilization for range-based scaling.
-                    --min-num-replicas=: Minimum number of replicas Autoscaler can set.
+                    --min-num-replicas=: Minimum number of replicas that the autoscaler can set for the managed instance group.
                     --mode=: Set the mode of an autoscaler for a managed instance group.
                     --no-clear-cpu-range-boundaries&: If specified, the CPU utilization range boundaries (`--min-cpu-utilization` and `--max-cpu-utilization`) will be cleared.
                     --no-clear-scale-in-control&: If specified, the scale-in-control field will be cleared.
@@ -3770,11 +3769,11 @@ commands:
                     --remove-schedule=: Name of the scaling schedule to be removed.
                     --scale-in-control=: Configuration that allows slower scale in so that even if Autoscaler
                     --schedule-cron=: Start time of the scaling schedule in cron format.
-                    --schedule-description=: A verbose description of the scaling schedule.
+                    --schedule-description=: Detailed, human-readable explanation of the purpose and operational context of the scaling schedule.
                     --schedule-duration-sec=: How long should the scaling schedule be active, measured in seconds.
                     --schedule-min-required-replicas=: How many VMs the autoscaler should provision for the duration of this
                     --schedule-time-zone=: Name of the timezone that the scaling schedule's start time is in.
-                    --set-schedule=: A unique name for the scaling schedule to be configured.
+                    --set-schedule=: Unique name for the scaling schedule to create or replace on the managed instance group.
                     --stabilization-period=: The number of seconds that the autoscaler waits for load stabilization before making scale-in decisions.
                     --update-schedule=: Name of the scaling schedule to be updated.
                     --zone=: Zone of the managed instance group to operate on.
@@ -3791,11 +3790,11 @@ commands:
                 - name: update-instances
                   description: '*(PREVIEW)*  Immediately update selected instances in a Compute Engine managed instance group.'
                   flags:
-                    --all-instances: Update all instances in the group.
-                    --instances=: Names of instances to update.
+                    --all-instances: Immediately apply the configuration update to all instances in the managed instance group according to the command's action flags, rather than following the group's rolling update policy.
+                    --instances=: Comma-separated list of names or URIs of the VM instances to update within the specified managed instance group.
                     --minimal-action=: Use this flag to minimize disruption as much as possible or to
                     --most-disruptive-allowed-action=: Use this flag to prevent an update if it requires more disruption
-                    --no-all-instances&: Update all instances in the group.
+                    --no-all-instances&: Immediately apply the configuration update to all instances in the managed instance group according to the command's action flags, rather than following the group's rolling update policy.
                     --region=: Region of the managed instance group to operate on.
                     --zone=: Zone of the managed instance group to operate on.
                   completion:
@@ -3813,12 +3812,12 @@ commands:
                 - name: wait-until
                   description: '*(PREVIEW)*  Wait until the managed instance group reaches the desired state.'
                   flags:
-                    --no-stable&: Wait until the group is stable.
-                    --no-version-target-reached&: Wait until version target is reached.
+                    --no-stable&: Wait until the managed instance group reaches a stable state with no ongoing or scheduled instance changes (such as creation, deletion, restart, or rolling updates) and no group modifications in progress.
+                    --no-version-target-reached&: Wait until all VM instances in the managed instance group have transitioned to their target version configurations.
                     --region=: Region of the managed instance group to operate on.
-                    --stable: Wait until the group is stable.
+                    --stable: Wait until the managed instance group reaches a stable state with no ongoing or scheduled instance changes (such as creation, deletion, restart, or rolling updates) and no group modifications in progress.
                     --timeout=: Waiting time in seconds for the group to reach the desired state.
-                    --version-target-reached: Wait until version target is reached.
+                    --version-target-reached: Wait until all VM instances in the managed instance group have transitioned to their target version configurations.
                     --zone=: Zone of the managed instance group to operate on.
                 - name: wait-until-stable
                   description: '*(PREVIEW)*  *(DEPRECATED)*  Waits until state of managed instance group is stable.'
@@ -6221,11 +6220,11 @@ commands:
                 - name: describe
                   description: '*(PREVIEW)*  Describe a Compute Engine wire group.'
                   flags:
-                    --cross-site-network=!: Name of the crossSiteNetwork to operate on.
+                    --cross-site-network=!: Name of the Cross-Site Network associated with the wire group to describe.
                 - name: list
                   description: '*(PREVIEW)*  List Google Compute Engine wire groups.'
                   flags:
-                    --cross-site-network=!: Name of the crossSiteNetwork to operate on.
+                    --cross-site-network=!: Name of the cross-site network resource for which to list wire groups.
                     --filter=: Apply a Boolean filter _EXPRESSION_ to each resource item to be listed.
                     --limit=: Maximum number of resources to list.
                     --no-uri&: Print a list of resource URIs instead of the default output, and change the
@@ -6235,13 +6234,13 @@ commands:
                 - name: remove-endpoint
                   description: '*(PREVIEW)*  Remove endpoint from a Compute Engine wire group.'
                   flags:
-                    --cross-site-network=!: Name of the crossSiteNetwork to operate on.
-                    --endpoint-label=!: The endpoint label for the wire group.
+                    --cross-site-network=!: Name of the Cross-Site Network resource from which the wire group endpoint is being removed.
+                    --endpoint-label=!: Endpoint label identifying the specific endpoint to remove from the interconnect wire group.
                 - name: remove-interconnect
                   description: '*(PREVIEW)*  Remove interconnect from a wire group.'
                   flags:
-                    --cross-site-network=!: Name of the crossSiteNetwork to operate on.
-                    --endpoint-label=!: The endpoint label for the wire group.
+                    --cross-site-network=!: Name of the Cross-Site Network resource that contains the wire group being modified.
+                    --endpoint-label=!: Endpoint label of the wire group identifying the specific endpoint from which the interconnect is removed.
                     --interconnect-label=!: The interconnect label for the wire group endpoint.
                 - name: update
                   description: '*(PREVIEW)*  Update a Compute Engine wire group.'
@@ -6249,7 +6248,7 @@ commands:
                     --admin-enabled: Administrative status of the wire group.
                     --bandwidth-allocation=: The bandwidth allocation for the wire group.
                     --bandwidth-unmetered=: The amount of unmetered bandwidth to assign to the wire group.
-                    --cross-site-network=!: Name of the crossSiteNetwork to operate on.
+                    --cross-site-network=!: Name of the cross-site network containing the wire group to be updated.
                     --description=: An optional, textual description for the wire group.
                     --fault-response=: The fault response for the wire group.
                     --no-admin-enabled&: Administrative status of the wire group.
@@ -6309,10 +6308,10 @@ commands:
                 --cloudbuild-service-account=: Image import and export tools use Cloud Build to import and export images
                 --cmd-deprecated!: The command you're using is deprecated and will be removed by December 31,
                 --compute-service-account=: A temporary virtual machine instance is created in your project during
-                --custom-cpu=!: Number of vCPUs required for a custom machine type configuration.
-                --custom-extensions: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
-                --custom-memory=!: Amount of memory allocated for a custom machine type instance.
-                --custom-vm-type=: Base machine series used to construct a custom machine type when configuring custom vCPU and memory dimensions.
+                --custom-cpu=!: Total number of CPU cores allocated to the custom machine type of the imported machine image.
+                --custom-extensions: Allow the custom machine type to use extended memory beyond the standard memory-to-vCPU ratio limits during the import operation.
+                --custom-memory=!: Amount of memory for the custom machine type of the imported machine image.
+                --custom-vm-type=: Machine series (for example, `n2` or `e2`) used as the base to construct a custom machine type for the imported machine image.
                 --description=: Specifies a text description of the machine image.
                 --guest-environment: The guest environment will be installed on the machine image.
                 --guest-flush: Create an application-consistent machine image by informing the OS
@@ -6327,12 +6326,12 @@ commands:
                 --no-byol&: Specifies that you want to import an image with an existing license.
                 --no-can-ip-forward&: If provided, allows the VMs created from the imported machine
                 --no-cmd-deprecated!&: ""
-                --no-custom-extensions&: Enables extended custom machine types for the instance, allowing the memory-to-vCPU ratio to exceed standard limitations.
+                --no-custom-extensions&: Allow the custom machine type to use extended memory beyond the standard memory-to-vCPU ratio limits during the import operation.
                 --no-guest-environment&: The guest environment will be installed on the machine image.
                 --no-guest-flush&: ""
                 --no-restart-on-failure&: The VMs created from the imported machine image are restarted if
-                --no-scopes: Import the machine image without default Google Cloud API access scopes.
-                --no-service-account: Import the machine image without an attached service account.
+                --no-scopes: Prevent the inclusion of service account access scopes in the imported machine image.
+                --no-service-account: Import the machine image without attaching a service account.
                 --os=: Specifies the OS of the machine image being imported.
                 --restart-on-failure: The VMs created from the imported machine image are restarted if
                 --scopes=: If not provided, the machine image will be assigned the default scopes, described below.
@@ -6442,8 +6441,8 @@ commands:
               flags:
                 --connection-preference=: The connection preference of network attachment.
                 --description=: An optional, textual description for the network attachment.
-                --producer-accept-list=: Projects that are allowed to connect to this network attachment.
-                --producer-reject-list=: Projects that are not allowed to connect to this network attachment.
+                --producer-accept-list=: Comma-separated list of Google Cloud project IDs, project numbers, or service class IDs that are allowed to connect to this network attachment.
+                --producer-reject-list=: Comma-separated list of Google Cloud project IDs, project numbers, or service class IDs that are not allowed to connect to this network attachment.
                 --region=: Region of the network attachment to create.
                 --subnets-region=: Region of the subnetworks to operate on.
                 --subnets=!: The subnetworks provided by the consumer for the producers
@@ -6485,8 +6484,8 @@ commands:
               flags:
                 --connection-preference=: Connection preference of the network attachment.
                 --description=: An optional, textual description for the network attachment.
-                --producer-accept-list=: Projects that are allowed to connect to this network attachment.
-                --producer-reject-list=: Comma-separated list of Google Cloud project IDs or project numbers that are not allowed to connect to this network attachment.
+                --producer-accept-list=: Comma-separated list of Google Cloud project IDs, project numbers, or service class IDs allowed to connect to this network attachment.
+                --producer-reject-list=: Comma-separated list of Google Cloud project IDs, project numbers, or service class IDs that are not allowed to connect to this network attachment.
                 --region=: Region of the network attachment to update.
                 --subnets-region=: Region of the subnetworks to operate on.
                 --subnets=: The subnetworks provided by the consumer for the producers
@@ -6768,9 +6767,9 @@ commands:
                 - name: describe
                   description: '*(PREVIEW)*  Describes a Compute Engine network firewall policy pakcet mirroring rule.'
                   flags:
-                    --firewall-policy=!: Firewall policy ID with which to describe rule.
-                    --global-firewall-policy!: Use this flag to indicate that firewall policy is global.
-                    --no-global-firewall-policy!&: Use this flag to indicate that firewall policy is global.
+                    --firewall-policy=!: Name of the network firewall policy containing the mirroring rule to describe (for example, `policy-1`).
+                    --global-firewall-policy!: Indicate that the specified network firewall policy operates at the global scope.
+                    --no-global-firewall-policy!&: Indicate that the specified network firewall policy operates at the global scope.
                 - name: update
                   description: '*(PREVIEW)*  Updates a Compute Engine network firewall policy packet mirroring rule.'
                   flags:
@@ -6779,13 +6778,13 @@ commands:
                     --dest-ip-ranges=: Destination IP ranges to match for this rule.
                     --direction=: Direction of the traffic the rule is applied.
                     --disabled: Use this flag to disable the rule.
-                    --firewall-policy=!: Firewall policy ID with which to update rule.
-                    --global-firewall-policy!: Use this flag to indicate that firewall policy is global.
-                    --layer4-configs=: A list of destination protocols and ports to which the firewall rule will apply.
+                    --firewall-policy=!: Name of the network firewall policy that contains the mirroring rule to be updated (for example, `policy-1`).
+                    --global-firewall-policy!: Indicate that the specified network firewall policy operates at the global scope.
+                    --layer4-configs=: Comma-separated list of destination protocols and optional port ranges to which the mirroring rule applies.
                     --new-priority=: New priority for the rule to update.
                     --no-disabled&: Use this flag to disable the rule.
-                    --no-global-firewall-policy!&: Use this flag to indicate that firewall policy is global.
-                    --security-profile-group=: A security profile group to be used with mirror action.
+                    --no-global-firewall-policy!&: Indicate that the specified network firewall policy operates at the global scope.
+                    --security-profile-group=: Resource URI of the security profile group to use with the `mirror` action.
                     --src-ip-ranges=: A list of IP address blocks that are allowed to make inbound connections that match the firewall rule to the instances on the network.
                     --target-secure-tags=: An optional, list of target secure tags with a name of the format tagValues/ or full namespaced name
                   completion:
@@ -6814,15 +6813,15 @@ commands:
                     --direction=: Direction of the traffic the rule is applied.
                     --disabled: Use this flag to disable the rule.
                     --enable-logging: Use this flag to enable logging of connections that allowed or denied by this rule.
-                    --firewall-policy-region=: Region of the firewall policy to create.
-                    --firewall-policy=!: Firewall policy ID with which to create rule.
-                    --global-firewall-policy: If set, the firewall policy is global.
-                    --layer4-configs=!: A list of destination protocols and ports to which the firewall rule will apply.
+                    --firewall-policy-region=: Google Cloud region of the firewall policy containing the rule (for example, `us-central1`).
+                    --firewall-policy=!: Name of the target network firewall policy for the new rule, such as `policy-1`.
+                    --global-firewall-policy: If set, the rule is created in a global network firewall policy rather than a regional one.
+                    --layer4-configs=!: Comma-separated list of destination protocols and ports that the firewall rule applies to.
                     --no-disabled&: Use this flag to disable the rule.
                     --no-enable-logging&: Use this flag to enable logging of connections that allowed or denied by this rule.
-                    --no-global-firewall-policy&: If set, the firewall policy is global.
+                    --no-global-firewall-policy&: If set, the rule is created in a global network firewall policy rather than a regional one.
                     --no-tls-inspect&: Use this flag to indicate whether TLS traffic should be inspected using the TLS inspection policy when the security profile group is applied.
-                    --security-profile-group=: A security profile group to be used with apply_security_profile_group action.
+                    --security-profile-group=: Resource URI of the security profile group to apply to matching traffic.
                     --src-address-groups=: Source address groups to match for this rule.
                     --src-fqdns=: Source FQDNs to match for this rule.
                     --src-ip-ranges=: A list of IP address blocks that are allowed to make inbound connections that match the firewall rule to the instances on the network.
@@ -6852,17 +6851,17 @@ commands:
                 - name: delete
                   description: '*(PREVIEW)*  Deletes a Compute Engine network firewall policy rule.'
                   flags:
-                    --firewall-policy-region=: Region of the firewall policy to delete.
-                    --firewall-policy=!: Firewall policy ID with which to delete rule.
-                    --global-firewall-policy: If set, the firewall policy is global.
-                    --no-global-firewall-policy&: If set, the firewall policy is global.
+                    --firewall-policy-region=: Google Cloud region of the firewall policy containing the rule (for example, `us-central1`).
+                    --firewall-policy=!: Name of the network firewall policy containing the rule to delete, such as `policy-1`.
+                    --global-firewall-policy: If set, the rule is deleted from a global network firewall policy rather than a regional one.
+                    --no-global-firewall-policy&: If set, the rule is deleted from a global network firewall policy rather than a regional one.
                 - name: describe
                   description: '*(PREVIEW)*  Describes a Compute Engine network firewall policy rule.'
                   flags:
-                    --firewall-policy-region=: Region of the firewall policy to operate on.
-                    --firewall-policy=!: Firewall policy ID with which to describe rule.
-                    --global-firewall-policy: If set, the firewall policy is global.
-                    --no-global-firewall-policy&: If set, the firewall policy is global.
+                    --firewall-policy-region=: Google Cloud region of the firewall policy containing the rule (for example, `us-central1`).
+                    --firewall-policy=!: Name of the network firewall policy containing the rule to describe, such as `policy-1`.
+                    --global-firewall-policy: If set, the rule to describe is in a global network firewall policy rather than a regional one.
+                    --no-global-firewall-policy&: If set, the rule to describe is in a global network firewall policy rather than a regional one.
                 - name: update
                   description: '*(PREVIEW)*  Updates a Compute Engine network firewall policy rule.'
                   flags:
@@ -6877,16 +6876,16 @@ commands:
                     --direction=: Direction of the traffic the rule is applied.
                     --disabled: Use this flag to disable the rule.
                     --enable-logging: Use this flag to enable logging of connections that allowed or denied by this rule.
-                    --firewall-policy-region=: Region of the firewall policy to operate on.
-                    --firewall-policy=!: Firewall policy ID with which to update rule.
-                    --global-firewall-policy: If set, the firewall policy is global.
-                    --layer4-configs=: A list of destination protocols and ports to which the firewall rule will apply.
+                    --firewall-policy-region=: Google Cloud region of the firewall policy containing the rule (for example, `us-central1`).
+                    --firewall-policy=!: Name of the network firewall policy containing the rule to update, such as `policy-1`.
+                    --global-firewall-policy: If set, the rule is updated in a global network firewall policy rather than a regional one.
+                    --layer4-configs=: Comma-separated list of destination protocols and ports that the firewall rule applies to.
                     --new-priority=: New priority for the rule to update.
                     --no-disabled&: Use this flag to disable the rule.
                     --no-enable-logging&: Use this flag to enable logging of connections that allowed or denied by this rule.
-                    --no-global-firewall-policy&: If set, the firewall policy is global.
+                    --no-global-firewall-policy&: If set, the rule is updated in a global network firewall policy rather than a regional one.
                     --no-tls-inspect&: Use this flag to indicate whether TLS traffic should be inspected using the TLS inspection policy when the security profile group is applied.
-                    --security-profile-group=: A security profile group to be used with apply_security_profile_group action.
+                    --security-profile-group=: Resource URI of the security profile group to apply to matching traffic.
                     --src-address-groups=: Source address groups to match for this rule.
                     --src-fqdns=: Source FQDNs to match for this rule.
                     --src-ip-ranges=: A list of IP address blocks that are allowed to make inbound connections that match the firewall rule to the instances on the network.
@@ -6992,7 +6991,7 @@ commands:
                 --enable-ula-internal-ipv6: Enable/disable ULA internal IPv6 on this network.
                 --internal-ipv6-range=: When enabling ULA internal IPv6, caller can optionally specify
                 --mtu=: Maximum transmission unit (MTU) is the size of the largest
-                --network-firewall-policy-enforcement-order=: The Network Firewall Policy enforcement order of this network.
+                --network-firewall-policy-enforcement-order=: Network firewall policy enforcement order for the network.
                 --network-profile=: Resource name or fully qualified URI of the network profile to apply to this VPC network.
                 --no-bgp-bps-always-compare-med&: Enables/disables the comparison of MED across routes with different Neighbor ASNs.
                 --no-enable-ula-internal-ipv6&: Enable/disable ULA internal IPv6 on this network.
@@ -8460,13 +8459,13 @@ commands:
               description: '*(PREVIEW)*  Add a BGP peer to a Compute Engine router.'
               flags:
                 --advertised-route-priority=: The priority of routes advertised to this BGP peer.
-                --advertisement-mode=: The new advertisement mode for this peer.
+                --advertisement-mode=: The BGP advertisement mode for this peer, which determines how
                 --async: Return immediately, without waiting for the operation in progress to
                 --bfd-min-receive-interval=: The minimum receive interval between BFD control packets.
                 --bfd-min-transmit-interval=: The minimum transmit interval between BFD control packets.
                 --bfd-multiplier=: The number of consecutive BFD control packets that must be missed before BFD declares that a peer is unavailable.
                 --bfd-session-initialization-mode=: The BFD session initialization mode for this BGP peer.
-                --custom-learned-route-priority=: An integral value `0` <= priority <= `65535`, to be applied to all
+                --custom-learned-route-priority=: Routing priority assigned to all manually configured custom
                 --enable-ipv4: If IPv4 is enabled, the peer connection can be established with IPv4 route exchange.
                 --enable-ipv6: If IPv6 is enabled, the peer connection can be established with IPv6 route exchange.
                 --enabled: If enabled, the peer connection can be established with routing information.
@@ -8488,9 +8487,9 @@ commands:
                 --peer-ipv6-nexthop-address=: If IPv6 route exchange is enabled for IPv4-based BGP, the IPv6 next hop address of the peer router.
                 --peer-name=!: The name of the new BGP peer being added.
                 --region=: Region of the router to operate on.
-                --set-advertisement-groups=: The list of pre-defined groups of IP ranges to dynamically
-                --set-advertisement-ranges=: The list of individual IP ranges, in CIDR format, to dynamically
-                --set-custom-learned-route-ranges=: The list of user-defined custom learned route IP address ranges
+                --set-advertisement-groups=: Comma-separated list of predefined groups of IP ranges to
+                --set-advertisement-ranges=: Comma-separated list of individual IP ranges, in CIDR format, to
+                --set-custom-learned-route-ranges=: Comma-separated list of user-defined custom learned route IP
               completion:
                 flag:
                     advertisement-mode:
@@ -8514,7 +8513,7 @@ commands:
                 --subnetwork-region=: Region of the subnetwork to operate on.
                 --subnetwork=: Name or URI of the subnetwork for the interface being added.
                 --vpn-tunnel-region=: Region of the vpn tunnel to operate on.
-                --vpn-tunnel=: The tunnel of the interface being added.
+                --vpn-tunnel=: Name or URI of the Cloud VPN tunnel associated with the router interface being added.
               completion:
                 flag:
                     ip-version:
@@ -8559,7 +8558,7 @@ commands:
             - name: create
               description: '*(PREVIEW)*  Create a Compute Engine router.'
               flags:
-                --advertisement-mode=: The new advertisement mode for this router.
+                --advertisement-mode=: The BGP advertisement mode for this router, which determines how
                 --asn=: The optional BGP autonomous system number (ASN) for this router.
                 --async: Return immediately, without waiting for the operation in progress to
                 --bgp-identifier-range=: The range of valid BGP Identifiers for this Router.
@@ -8572,8 +8571,8 @@ commands:
                 --no-encrypted-interconnect-router&: Indicates if a router is dedicated for use with encrypted interconnect attachments (VLAN attachments).
                 --region=: Region of the router to create.
                 --resource-manager-tags=: Comma-separated list of Resource Manager tags to attach to the router.
-                --set-advertisement-groups=: The list of pre-defined groups of IP ranges to dynamically
-                --set-advertisement-ranges=: The list of individual IP ranges, in CIDR format, to dynamically
+                --set-advertisement-groups=: Comma-separated list of predefined groups of IP ranges to
+                --set-advertisement-ranges=: Comma-separated list of individual IP ranges, in CIDR format, to
               completion:
                 flag:
                     advertisement-mode:
@@ -8725,7 +8724,7 @@ commands:
                     --no-enable-logging&: Enable logging for the NAT.
                     --region=: Region of the NAT to create.
                     --router-region=&: 'Region of the router to operate on. '
-                    --router=!: Router to use for NAT.
+                    --router=!: Name or URI of the existing Cloud Router that is associated with the Cloud NAT gateway in the specified region.
                     --rules=: Path to YAML file containing NAT Rules applied to the NAT.
                     --tcp-established-idle-timeout=: Timeout for TCP established connections.
                     --tcp-time-wait-timeout=: Timeout for TCP connections in the TIME_WAIT state.
@@ -8749,19 +8748,19 @@ commands:
                   flags:
                     --region=: Region of the NATs to delete.
                     --router-region=&: 'Region of the router to operate on. '
-                    --router=!: Router to use for NAT.
+                    --router=!: Name or URI of the existing Cloud Router that is associated with the Cloud NAT gateway in the specified region.
                 - name: describe
                   description: '*(PREVIEW)*  Describe a NAT in a Compute Engine router.'
                   flags:
                     --region=: Region of the NAT to describe.
                     --router-region=&: 'Region of the router to operate on. '
-                    --router=!: Router to use for NAT.
+                    --router=!: Name or URI of the existing Cloud Router that is associated with the Cloud NAT gateway in the specified region.
                 - name: list
                   description: '*(PREVIEW)*  Lists the NATs on a Compute Engine router.'
                   flags:
                     --region=: Region of the NATs to list.
                     --router-region=&: 'Region of the router to operate on. '
-                    --router=!: Router to use for NAT.
+                    --router=!: Name or URI of the existing Cloud Router that is associated with the Cloud NAT gateway in the specified region.
                 - name: rules
                   description: '*(PREVIEW)*  List, create, update, describe, and delete Cloud NAT Rules.'
                   commands:
@@ -8774,7 +8773,7 @@ commands:
                         --no-async&: Return immediately, without waiting for the operation in progress to
                         --region=: Region of the NAT to create.
                         --router-region=&: 'Region of the router to operate on. '
-                        --router=!: Router to use for NAT.
+                        --router=!: Name or URI of the existing Cloud Router that is associated with the Cloud NAT gateway in the specified region.
                         --source-nat-active-ips-region=&: 'Region of the addresss to operate on. '
                         --source-nat-active-ips=: External IP Addresses to use for connections matching this rule.
                         --source-nat-active-ranges-region=&: 'Region of the subnetworkss to operate on. '
@@ -8785,21 +8784,21 @@ commands:
                         --nat=!: Name of the NAT that contains the Rule
                         --region=: Region of the NAT containing the Rules to delete.
                         --router-region=&: 'Region of the router to operate on. '
-                        --router=!: Router to use for NAT.
+                        --router=!: Name or URI of the existing Cloud Router that is associated with the Cloud NAT gateway in the specified region.
                     - name: describe
                       description: '*(PREVIEW)*  Describe a Rule in a Compute Engine NAT.'
                       flags:
                         --nat=!: Name of the NAT that contains the Rule
                         --region=: Region of the NAT containing the Rule to describe.
                         --router-region=&: 'Region of the router to operate on. '
-                        --router=!: Router to use for NAT.
+                        --router=!: Name or URI of the existing Cloud Router that is associated with the Cloud NAT gateway in the specified region.
                     - name: list
                       description: '*(PREVIEW)*  Lists the NATs on a Compute Engine router.'
                       flags:
                         --nat=!: Name of the NAT that contains the Rule
                         --region=: Region of the NAT containing the Rules to list.
                         --router-region=&: 'Region of the router to operate on. '
-                        --router=!: Router to use for NAT.
+                        --router=!: Name or URI of the existing Cloud Router that is associated with the Cloud NAT gateway in the specified region.
                     - name: update
                       description: '*(PREVIEW)*  Update a Rule in a Compute Engine NAT.'
                       flags:
@@ -8813,7 +8812,7 @@ commands:
                         --no-clear-source-nat-drain-ranges&: If set, removes all configured source NAT drain subnetwork ranges from the rule, stopping connection draining for those ranges.
                         --region=: Region of the NAT containing the Rule to update.
                         --router-region=&: 'Region of the router to operate on. '
-                        --router=!: Router to use for NAT.
+                        --router=!: Name or URI of the existing Cloud Router that is associated with the Cloud NAT gateway in the specified region.
                         --source-nat-active-ips-region=&: 'Region of the addresss to operate on. '
                         --source-nat-active-ips=: External IP Addresses to use for connections matching this rule.
                         --source-nat-active-ranges-region=&: 'Region of the subnetworkss to operate on. '
@@ -8829,15 +8828,15 @@ commands:
                     --auto-allocate-nat-external-ips: Automatically allocate external IP addresses for Cloud NAT
                     --auto-network-tier=: Network tier to use when automatically reserving NAT IP addresses.
                     --clear-icmp-idle-timeout: If set, removes any custom ICMP idle timeout configured on the Cloud NAT gateway, resetting the timeout for ICMP connections to the default of 30 seconds.
-                    --clear-max-ports-per-vm: Clear maximum ports to be allocated to a VM
-                    --clear-min-ports-per-vm: Clear minimum ports to be allocated to a VM
+                    --clear-max-ports-per-vm: If set, removes any custom maximum ports per VM configured on the Cloud NAT gateway, resetting the maximum ports to be allocated to a VM to the default of 65536 (when Dynamic Port Allocation is enabled).
+                    --clear-min-ports-per-vm: If set, removes any custom minimum ports per VM configured on the Cloud NAT gateway, resetting the minimum ports to be allocated to a VM to the default (64 if Dynamic Port Allocation is disabled, or 32 if enabled).
                     --clear-nat-external-drain-ip-pool: If set, removes all previously configured external drain IP addresses from the Cloud NAT gateway so they are no longer used for connection draining.
                     --clear-nat-subnet-ip-ranges: If set, removes all configured IPv4 subnetwork IP ranges from the
-                    --clear-nat64-subnet-ip-ranges: Clear IPv6 subnetwork ranges.
-                    --clear-tcp-established-idle-timeout: Clear timeout for TCP established connections
-                    --clear-tcp-time-wait-timeout: If set, removes any custom TCP TIME_WAIT timeout configured on the Cloud NAT gateway, resetting the timeout for TCP connections in the TIME_WAIT state to the gateway's default (30 seconds or 120 seconds, depending on when the gateway was created).
-                    --clear-tcp-transitory-idle-timeout: Clear timeout for TCP transitory connections
-                    --clear-udp-idle-timeout: Clear timeout for UDP connections
+                    --clear-nat64-subnet-ip-ranges: If set, clears the NAT64 IPv6 subnet configuration from the
+                    --clear-tcp-established-idle-timeout: If set, clears any custom TCP established connection idle timeout
+                    --clear-tcp-time-wait-timeout: If set, clears any custom TCP TIME_WAIT timeout configured on the
+                    --clear-tcp-transitory-idle-timeout: If set, clears the previously configured idle timeout for TCP
+                    --clear-udp-idle-timeout: If set, clears any custom UDP connection idle timeout configured for
                     --enable-dynamic-port-allocation: Enable dynamic port allocation.
                     --enable-endpoint-independent-mapping: If set, enables endpoint-independent mapping for the Cloud NAT gateway (as
                     --enable-logging: Enable logging for the NAT.
@@ -8857,21 +8856,21 @@ commands:
                     --no-async&: Return immediately, without waiting for the operation in progress to
                     --no-auto-allocate-nat-external-ips&: Automatically allocate external IP addresses for Cloud NAT
                     --no-clear-icmp-idle-timeout&: If set, removes any custom ICMP idle timeout configured on the Cloud NAT gateway, resetting the timeout for ICMP connections to the default of 30 seconds.
-                    --no-clear-max-ports-per-vm&: Clear maximum ports to be allocated to a VM
-                    --no-clear-min-ports-per-vm&: Clear minimum ports to be allocated to a VM
+                    --no-clear-max-ports-per-vm&: If set, removes any custom maximum ports per VM configured on the Cloud NAT gateway, resetting the maximum ports to be allocated to a VM to the default of 65536 (when Dynamic Port Allocation is enabled).
+                    --no-clear-min-ports-per-vm&: If set, removes any custom minimum ports per VM configured on the Cloud NAT gateway, resetting the minimum ports to be allocated to a VM to the default (64 if Dynamic Port Allocation is disabled, or 32 if enabled).
                     --no-clear-nat-external-drain-ip-pool&: If set, removes all previously configured external drain IP addresses from the Cloud NAT gateway so they are no longer used for connection draining.
                     --no-clear-nat-subnet-ip-ranges&: If set, removes all configured IPv4 subnetwork IP ranges from the
-                    --no-clear-nat64-subnet-ip-ranges&: Clear IPv6 subnetwork ranges.
-                    --no-clear-tcp-established-idle-timeout&: Clear timeout for TCP established connections
-                    --no-clear-tcp-time-wait-timeout&: If set, removes any custom TCP TIME_WAIT timeout configured on the Cloud NAT gateway, resetting the timeout for TCP connections in the TIME_WAIT state to the gateway's default (30 seconds or 120 seconds, depending on when the gateway was created).
-                    --no-clear-tcp-transitory-idle-timeout&: Clear timeout for TCP transitory connections
-                    --no-clear-udp-idle-timeout&: Clear timeout for UDP connections
+                    --no-clear-nat64-subnet-ip-ranges&: If set, clears the NAT64 IPv6 subnet configuration from the
+                    --no-clear-tcp-established-idle-timeout&: If set, clears any custom TCP established connection idle timeout
+                    --no-clear-tcp-time-wait-timeout&: If set, clears any custom TCP TIME_WAIT timeout configured on the
+                    --no-clear-tcp-transitory-idle-timeout&: If set, clears the previously configured idle timeout for TCP
+                    --no-clear-udp-idle-timeout&: If set, clears any custom UDP connection idle timeout configured for
                     --no-enable-dynamic-port-allocation&: Enable dynamic port allocation.
                     --no-enable-endpoint-independent-mapping&: If set, enables endpoint-independent mapping for the Cloud NAT gateway (as
                     --no-enable-logging&: Enable logging for the NAT.
                     --region=: Region of the NAT to create.
                     --router-region=&: 'Region of the router to operate on. '
-                    --router=!: Router to use for NAT.
+                    --router=!: Name or URI of the existing Cloud Router that is associated with the Cloud NAT gateway in the specified region.
                     --rules=: Path to YAML file containing NAT Rules applied to the NAT.
                     --tcp-established-idle-timeout=: Timeout for TCP established connections.
                     --tcp-time-wait-timeout=: Timeout for TCP connections in the TIME_WAIT state.
@@ -8918,24 +8917,24 @@ commands:
               description: '*(PREVIEW)*  Remove a route policy term of a Compute Engine router.'
               flags:
                 --policy-name=!: Name of the route policy from which the term should be removed.
-                --priority=!: Order of the term within the policy.
+                --priority=!: Priority order of the term within the route policy, specified
                 --region=: Region of the router to remove a route policy term from.
             - name: update
               description: '*(PREVIEW)*  Update a Compute Engine router.'
               flags:
-                --add-advertisement-groups=: A list of pre-defined groups of IP ranges to dynamically advertise
-                --add-advertisement-ranges=: A list of individual IP ranges, in CIDR format, to dynamically
-                --advertisement-mode=: The new advertisement mode for this router.
+                --add-advertisement-groups=: Comma-separated list of predefined groups of IP ranges to
+                --add-advertisement-ranges=: Comma-separated list of individual IP ranges, in CIDR format, to
+                --advertisement-mode=: The BGP advertisement mode for this router, which determines how
                 --asn=: The optional BGP autonomous system number (ASN) for this router.
                 --async: Return immediately, without waiting for the operation in progress to
                 --bgp-identifier-range=: The range of valid BGP Identifiers for this Router.
                 --keepalive-interval=: The interval between BGP keepalive messages that are sent to the peer.
                 --no-async&: Return immediately, without waiting for the operation in progress to
                 --region=: Region of the router to update.
-                --remove-advertisement-groups=: A list of pre-defined groups of IP ranges to remove from dynamic
-                --remove-advertisement-ranges=: A list of individual IP ranges, in CIDR format, to remove from
-                --set-advertisement-groups=: The list of pre-defined groups of IP ranges to dynamically
-                --set-advertisement-ranges=: The list of individual IP ranges, in CIDR format, to dynamically
+                --remove-advertisement-groups=: Comma-separated list of predefined groups of IP ranges to remove
+                --remove-advertisement-ranges=: Comma-separated list of individual IP ranges, in CIDR format, to
+                --set-advertisement-groups=: Comma-separated list of predefined groups of IP ranges to
+                --set-advertisement-ranges=: Comma-separated list of individual IP ranges, in CIDR format, to
               completion:
                 flag:
                     advertisement-mode:
@@ -8944,18 +8943,18 @@ commands:
             - name: update-bgp-peer
               description: '*(PREVIEW)*  Update a BGP peer on a Compute Engine router.'
               flags:
-                --add-advertisement-groups=: A list of pre-defined groups of IP ranges to dynamically advertise
-                --add-advertisement-ranges=: A list of individual IP ranges, in CIDR format, to dynamically
-                --add-custom-learned-route-ranges=: A list of user-defined custom learned route IP address ranges to
+                --add-advertisement-groups=: Comma-separated list of predefined groups of IP ranges to
+                --add-advertisement-ranges=: Comma-separated list of individual IP ranges, in CIDR format, to
+                --add-custom-learned-route-ranges=: Comma-separated list of user-defined IP address ranges to append
                 --advertised-route-priority=: The priority of routes advertised to this BGP peer.
-                --advertisement-mode=: The new advertisement mode for this peer.
+                --advertisement-mode=: The BGP advertisement mode for this peer, which determines how
                 --async: Return immediately, without waiting for the operation in progress to
                 --bfd-min-receive-interval=: The minimum receive interval between BFD control packets.
                 --bfd-min-transmit-interval=: The minimum transmit interval between BFD control packets.
                 --bfd-multiplier=: The number of consecutive BFD control packets that must be missed before BFD declares that a peer is unavailable.
                 --bfd-session-initialization-mode=: The BFD session initialization mode for this BGP peer.
                 --clear-md5-authentication-key: If specified, remove MD5 authentication from the BGP peer.
-                --custom-learned-route-priority=: An integral value `0` <= priority <= `65535`, to be applied to all
+                --custom-learned-route-priority=: Routing priority assigned to all manually configured custom
                 --enable-ipv4: If IPv4 is enabled, the peer connection can be established with IPv4 route exchange.
                 --enable-ipv6: If IPv6 is enabled, the peer connection can be established with IPv6 route exchange.
                 --enabled: If enabled, the peer connection can be established with routing information.
@@ -8977,12 +8976,12 @@ commands:
                 --peer-ipv6-nexthop-address=: If IPv6 route exchange is enabled for IPv4-based BGP, the IPv6 next hop address of the peer router.
                 --peer-name=!: The name of the new BGP peer being updated.
                 --region=: Region of the router to operate on.
-                --remove-advertisement-groups=: A list of pre-defined groups of IP ranges to remove from dynamic
-                --remove-advertisement-ranges=: A list of individual IP ranges, in CIDR format, to remove from
-                --remove-custom-learned-route-ranges=: A list of user-defined custom learned route IP address ranges to
-                --set-advertisement-groups=: The list of pre-defined groups of IP ranges to dynamically
-                --set-advertisement-ranges=: The list of individual IP ranges, in CIDR format, to dynamically
-                --set-custom-learned-route-ranges=: The list of user-defined custom learned route IP address ranges
+                --remove-advertisement-groups=: Comma-separated list of predefined groups of IP ranges to remove
+                --remove-advertisement-ranges=: Comma-separated list of individual IP ranges, in CIDR format, to
+                --remove-custom-learned-route-ranges=: Comma-separated list of user-defined custom learned route IP
+                --set-advertisement-groups=: Comma-separated list of predefined groups of IP ranges to
+                --set-advertisement-ranges=: Comma-separated list of individual IP ranges, in CIDR format, to
+                --set-custom-learned-route-ranges=: Comma-separated list of user-defined custom learned route IP
               completion:
                 flag:
                     advertisement-mode:
@@ -9003,7 +9002,7 @@ commands:
                 --mask-length=!: The subnet mask for the IP range of the interface.
                 --region=: Region of the router to update.
                 --vpn-tunnel-region=: Region of the vpn tunnel to operate on.
-                --vpn-tunnel=: The tunnel of the interface being updated.
+                --vpn-tunnel=: Name or URI of the Cloud VPN tunnel associated with the router interface being updated.
               completion:
                 flag:
                     ip-version:
@@ -11088,6 +11087,7 @@ commands:
               flags:
                 --activate: If true, activate this configuration upon create.
                 --no-activate&: If true, activate this configuration upon create.
+                --universe-domain=&: If set, creates the configuration with the specified [core/universe_domain].
             - name: delete
               description: '*(PREVIEW)*  Deletes a named configuration.'
             - name: describe
@@ -11144,5 +11144,6 @@ commands:
         --no-launch-browser: Prevent the command from launching a browser for authorization.
         --no-skip-diagnostics&: Do not run diagnostics.
         --skip-diagnostics: Do not run diagnostics.
+        --universe-domain=&: If set, creates the configuration with the specified [core/universe_domain].
     - name: survey
       description: '*(PREVIEW)*  Invoke a customer satisfaction survey for Google Cloud CLI.'
