@@ -1,4 +1,4 @@
-FROM google/cloud-sdk:596.0.1
+FROM google/cloud-sdk:596.0.2
 
 RUN gcloud alpha interactive; true
 
